@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { riddles } from './data/riddles';
-import BookScene from './components/BookScene';
-import ConfirmButton from './components/ConfirmButton';
-import OrientationToggle from './components/OrientationToggle';
-import SkipButton from './components/SkipButton';
-import Timer from './components/Timer';
-import WinLoseBanner from './components/WinLoseBanner';
+import '../minigames/M02/index.css';
+import { riddles } from '../minigames/M02/data/riddles';
+import BookScene from '../minigames/M02/components/BookScene';
+import ConfirmButton from '../minigames/M02/components/ConfirmButton';
+import OrientationToggle from '../minigames/M02/components/OrientationToggle';
+import SkipButton from '../minigames/M02/components/SkipButton';
+import Timer from '../minigames/M02/components/Timer';
+import WinLoseBanner from '../minigames/M02/components/WinLoseBanner';
 
 const INITIAL_SLOTS = ['', '', ''];
 const ANSWER_SEQUENCE = riddles.map(({ answerSymbol }) => answerSymbol);
@@ -14,7 +15,7 @@ const createInitialHints = () => Object.fromEntries(
   riddles.map(({ id }) => [id, [false, false]]),
 );
 
-export default function App() {
+export default function MiniGame1APage() {
   const [orientation, setOrientation] = useState('cover');
   const [slotSymbols, setSlotSymbols] = useState(INITIAL_SLOTS);
   const [timeRemaining, setTimeRemaining] = useState(600);

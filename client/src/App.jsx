@@ -1,14 +1,7 @@
-import { Suspense } from 'react'
-import { minigames } from './minigames'
-
-const LockedVolumeGame = minigames.M02.component
+import MiniGame1APage from './pages/MiniGame1APage.jsx'
 
 function App() {
-  return (
-    <Suspense fallback={<main className="game-loading">Loading The Locked Volume…</main>}>
-      <LockedVolumeGame />
-    </Suspense>
-  )
+  return <MiniGame1APage />
 }
 
 export default App
