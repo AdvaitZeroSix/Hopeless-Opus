@@ -78,6 +78,11 @@ const UserSchema = new Schema({
     default: "0001",
   },
 
+  globalStartTime: {
+    type: Number,
+    default: null,
+  },
+
   sessionId: {
     type: String,
     default: "",
