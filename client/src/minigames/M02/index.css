@@ -1,0 +1,9 @@
+@import './styles/theme.css';
+@import './styles/book.css';
+@import './styles/riddle.css';
+@import './styles/hint.css';
+@import './styles/controls.css';
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; margin: 0; }
+body { min-width: 320px; background: var(--ink); color: var(--cream); font-family: Georgia, 'Times New Roman', serif; }
+button { font: inherit; }

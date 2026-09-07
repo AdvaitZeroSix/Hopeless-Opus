@@ -1,0 +1,64 @@
+:root {
+  --ink: #0e1013;
+  --night: #19212a;
+  --leather: #351a19;
+  --leather-hi: #6b3930;
+  --gold: #c99b50;
+  --gold-soft: #e3c684;
+  --cream: #f1dfb5;
+  --parchment: #dbc28e;
+  --wine: #6a2424;
+  --shadow: rgba(0, 0, 0, .55);
+}
+
+.game-shell {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4rem 1.25rem 5.25rem;
+  color: var(--cream);
+  background: radial-gradient(circle at 50% 42%, #465261 0%, var(--night) 35%, var(--ink) 85%);
+}
+
+.ambient {
+  position: absolute;
+  z-index: -1;
+  width: 42rem;
+  height: 42rem;
+  border-radius: 50%;
+  opacity: .16;
+  filter: blur(80px);
+}
+
+.ambient-one { top: -20rem; left: -18rem; background: #c38b44; }
+.ambient-two { right: -18rem; bottom: -22rem; background: #772e2e; }
+
+.game-stage {
+  position: relative;
+  width: min(100%, 850px);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 .45rem;
+  color: var(--gold-soft);
+  font-size: .67rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.game-stage h1 {
+  margin: 0 0 1.2rem;
+  font-size: clamp(1.9rem, 5vw, 3.5rem);
+  font-weight: normal;
+  letter-spacing: .04em;
+  text-shadow: 0 3px 18px #000;
+}
+
+@media (max-width: 560px) {
+  .game-shell { padding-top: 5.5rem; }
+  .game-stage h1 { font-size: 2rem; }
+}
