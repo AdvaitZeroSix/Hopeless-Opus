@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Heart, Info, Waves } from 'lucide-react'
-import oceanImage from './assets/ocean-whirlpool.png'
-import './App.css'
+import oceanImage from '../assets/ocean-whirlpool.png'
+import './WhirlpoolGame.css'
 
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15
