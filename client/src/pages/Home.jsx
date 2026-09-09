@@ -1,17 +1,20 @@
 import backgroundVideo from '../assets/home-page-bg.mp4'
-import { useEffect } from 'react'
+import { useRef, useState } from 'react'
 
 function Home() {
-  useEffect(() => {
-    const enableHomeAudio = () => {
-      const video = document.querySelector('.home-page__video')
-      video.muted = false
-      void video.play()
-    }
+  const videoRef = useRef(null)
+  const [muted, setMuted] = useState(true)
 
-    window.addEventListener('pointerdown', enableHomeAudio, { once: true })
-    return () => window.removeEventListener('pointerdown', enableHomeAudio)
-  }, [])
+  // ponytail: browsers block audio until a user gesture — this button is that gesture
+  const toggleSound = () => {
+    const video = videoRef.current
+    if (!video) return
+    const next = !muted
+    video.muted = next
+    video.volume = 1
+    if (!next) void video.play()
+    setMuted(next)
+  }
 
   return <main className="home-page" id="home">
     <style>{`
@@ -31,15 +34,20 @@ function Home() {
       .home-page__links b { color: #ae7125; font-size: 9px; text-shadow: 0 0 5px #ffd47499; }
       .home-page__login { margin-left: auto; min-width: 143px; box-sizing: border-box; padding: 10px 18px 12px; border: 2px solid #965d19; outline: 1px solid #351b08; background: linear-gradient(135deg, #1d0f06, #5b3211 48%, #170b04); box-shadow: inset 0 0 0 2px #ab6d22, inset 0 0 14px #050201, 0 2px 8px #160901; color: #e8b65c; font-size: 22px; line-height: 1; text-align: center; text-decoration: none; text-shadow: 1px 2px #1b0b03; transition: filter .18s ease, transform .18s ease; }
       .home-page__login:hover, .home-page__login:focus-visible { filter: brightness(1.18); transform: translateY(-1px); outline: 1px solid #e5ad4c; }
+      .home-page__sound { position: absolute; right: 16px; bottom: 16px; z-index: 1; padding: 9px 15px; border: 2px solid #965d19; outline: 1px solid #351b08; background: linear-gradient(135deg, #1d0f06, #5b3211 48%, #170b04); box-shadow: inset 0 0 0 2px #ab6d22, 0 2px 8px #160901; color: #e8b65c; font-family: inherit; font-size: 15px; cursor: pointer; text-shadow: 1px 1px #1b0b03; transition: filter .18s ease; }
+      .home-page__sound:hover, .home-page__sound:focus-visible { filter: brightness(1.18); outline: 1px solid #e5ad4c; }
       .home-page__hero { position: absolute; left: clamp(42px, 5.2vw, 63px); top: 45.4%; width: min(760px, calc(100% - 86px)); transform: translateY(-50%); }
       .home-page__hero h1 { margin: 0 0 36px; color: #fff4de; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(45px, 5.25vw, 70px); font-weight: 500; line-height: .95; letter-spacing: .018em; text-transform: uppercase; text-shadow: 2px 3px 5px rgba(45, 20, 7, .5); }
       .home-page__copy { width: min(700px, 100%); box-sizing: border-box; padding: 38px 29px; background: linear-gradient(90deg, rgba(47, 25, 13, .76), rgba(94, 61, 33, .62)); box-shadow: inset 0 0 24px rgba(220, 173, 103, .14); backdrop-filter: blur(2px); }
       .home-page__copy p { margin: 0; color: #fff0db; font-size: clamp(16px, 1.54vw, 21px); font-weight: 500; line-height: 2.08; text-transform: uppercase; text-shadow: 1px 1px 2px #301608; }
       @media (max-width: 780px) { .home-page__nav { gap: 10px; padding: 8px 13px 0; } .home-page__mark { width: 46px; height: 47px; font-size: 40px; line-height: 40px; } .home-page__mark i { left: 23px; font-size: 32px; } .home-page__links { gap: 7px; overflow: hidden; } .home-page__links b { display: none; } .home-page__links a { font-size: 13px; } .home-page__login { min-width: 76px; padding: 8px 8px; font-size: 14px; } .home-page__hero { top: 51%; left: 27px; width: calc(100% - 54px); } .home-page__hero h1 { margin-bottom: 24px; } .home-page__copy { padding: 22px 18px; } .home-page__copy p { line-height: 1.8; } }
     `}</style>
-    <video className="home-page__video" autoPlay muted loop playsInline aria-hidden="true">
+    <video ref={videoRef} className="home-page__video" autoPlay muted loop playsInline aria-hidden="true">
       <source src={backgroundVideo} type="video/mp4" />
     </video>
+    <button type="button" className="home-page__sound" onClick={toggleSound} aria-pressed={!muted}>
+      {muted ? '🔇 Sound off' : '🔊 Sound on'}
+    </button>
     <div className="home-page__shade" aria-hidden="true" />
     <div className="home-page__frame" aria-hidden="true" />
 
