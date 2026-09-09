@@ -36,7 +36,9 @@ git pull
 git checkout -b <branch-name>
 ```
 
-Always branch from an up-to-date `staging` so your PR diff is clean.
+Always branch from an up-to-date `staging` so your PR diff is clean. Branch from
+`staging`, not `main` — `main` lags behind and you'll get a messy diff and merge
+conflicts.
 
 ## 2. Branch naming
 
@@ -152,6 +154,10 @@ and merged same day. Huge PRs sit for days and hide bugs.
 
 ## 7. Keeping your branch fresh
 
+Update your branch from `staging`, never from `main`. All PRs target `staging`, so
+`staging` is the source of truth; merging `main` into your branch pulls in stale
+or divergent history.
+
 If `staging` moved ahead while your PR was open and GitHub shows conflicts:
 
 ```bash
@@ -183,7 +189,7 @@ If it's already on the remote `staging`, coordinate with a lead — usually a
 
 ## TL;DR
 
-1. Branch off latest `staging`: `type/issue-short-desc`
+1. Branch off latest `staging` (not `main`): `type/issue-short-desc`
 2. Commit small, push the branch
 3. Open a PR into `staging`, link the issue, fill the checklist
 4. Request a review — need 1 approval (2 for auth/scoring/deploy)
