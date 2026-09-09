@@ -4,10 +4,10 @@ Read this once. It's short. Follow it every time.
 
 ## The one hard rule
 
-**Never push to `main`.** Not a hotfix, not a "tiny" change, not a README typo.
-`main` only ever changes through a reviewed and merged pull request.
+**Never push to `staging`.** Not a hotfix, not a "tiny" change, not a README typo.
+`staging` only ever changes through a reviewed and merged pull request.
 
-`main` is always deployable. If it's broken, the whole team is blocked.
+`staging` is always deployable. If it's broken, the whole team is blocked.
 
 ---
 
@@ -15,7 +15,7 @@ Read this once. It's short. Follow it every time.
 
 ```
 1. Pick an issue / feature
-2. Branch off the latest main
+2. Branch off the latest staging
 3. Commit your work on that branch
 4. Push the branch, open a PR
 5. Request a code review
@@ -28,15 +28,15 @@ branch.
 
 ---
 
-## 1. Start from the latest main
+## 1. Start from the latest staging
 
 ```bash
-git checkout main
+git checkout staging
 git pull
 git checkout -b <branch-name>
 ```
 
-Always branch from an up-to-date `main` so your PR diff is clean.
+Always branch from an up-to-date `staging` so your PR diff is clean.
 
 ## 2. Branch naming
 
@@ -101,7 +101,7 @@ Closes #48.
 git push -u origin <branch-name>
 ```
 
-Then open a PR on GitHub **targeting `main`**.
+Then open a PR on GitHub **targeting `staging`**.
 
 ### PR checklist (before you request review)
 
@@ -147,18 +147,18 @@ and merged same day. Huge PRs sit for days and hide bugs.
 
 ## 6. Merge
 
-- **Squash merge** only (keeps `main` history one-commit-per-PR and clean).
+- **Squash merge** only (keeps `staging` history one-commit-per-PR and clean).
 - Merge is done by the author **after** approval + green CI.
 
 ## 7. Keeping your branch fresh
 
-If `main` moved ahead while your PR was open and GitHub shows conflicts:
+If `staging` moved ahead while your PR was open and GitHub shows conflicts:
 
 ```bash
-git checkout main
+git checkout staging
 git pull
 git checkout <your-branch>
-git merge main          # resolve conflicts, commit
+git merge staging          # resolve conflicts, commit
 git push
 ```
 
@@ -166,27 +166,27 @@ git push
 
 ---
 
-## If you pushed to main by accident
+## If you pushed to staging by accident
 
 Tell the team immediately. Don't try to quietly fix it.
 
 ```bash
 # you have NOT been pulled by others yet, and it's safe:
-git checkout main
-git reset --hard origin/main   # if the bad commit is only local
+git checkout staging
+git reset --hard origin/staging   # if the bad commit is only local
 ```
 
-If it's already on the remote `main`, coordinate with a lead — usually a
-`git revert <sha>` PR, never a force-push to `main`.
+If it's already on the remote `staging`, coordinate with a lead — usually a
+`git revert <sha>` PR, never a force-push to `staging`.
 
 ---
 
 ## TL;DR
 
-1. Branch off latest `main`: `type/issue-short-desc`
+1. Branch off latest `staging`: `type/issue-short-desc`
 2. Commit small, push the branch
-3. Open a PR into `main`, link the issue, fill the checklist
+3. Open a PR into `staging`, link the issue, fill the checklist
 4. Request a review — need 1 approval (2 for auth/scoring/deploy)
 5. Address feedback, get green CI
 6. Squash merge
-7. **Never push to `main`.**
+7. **Never push to `staging`.**
