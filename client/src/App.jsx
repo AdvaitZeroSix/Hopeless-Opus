@@ -1,11 +1,18 @@
 import M1A from './minigames/M1A.jsx'
 import M5 from './minigames/M5.jsx'
+import WhirlpoolGame from './minigames/WhirlpoolGame.jsx'
+import VishnuSanctuaryPage from './minigames/VishnuSanctuaryPage.jsx'
 
 function App() {
-  const selectedGame = new URLSearchParams(window.location.search).get('game')?.toUpperCase()
+  const selectedGameRaw = new URLSearchParams(window.location.search).get('game')
+  const selectedGameLower = selectedGameRaw?.toLowerCase()
+  const selectedGameUpper = selectedGameRaw?.toUpperCase()
 
-  if (selectedGame === 'M1A') return <M1A />
-  if (selectedGame === 'M5') return <M5 />
+  if (selectedGameUpper === 'M1A') return <M1A />
+  if (selectedGameUpper === 'M5') return <M5 />
+  if (selectedGameLower === 'sanctuary') return <VishnuSanctuaryPage />
+
+  return <WhirlpoolGame />
 }
 
 export default App

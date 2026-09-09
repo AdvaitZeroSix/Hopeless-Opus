@@ -1,8 +1,28 @@
 @import 'tailwindcss';
 
+html {
+  background: #020c14;
+}
+
 html,
 body,
 #root {
+  min-width: 320px;
   min-height: 100%;
   margin: 0;
+}
+
+body {
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+button,
+canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid #d9fff7;
+  outline-offset: 3px;
 }
