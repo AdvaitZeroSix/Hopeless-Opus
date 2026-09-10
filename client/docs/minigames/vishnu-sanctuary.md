@@ -12,13 +12,13 @@
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx)
 > - Assets: `client/src/assets/vishnu-sanctuary/` (statue + background)
-> - Design plan: [`../../../docs/statue-temple-game-plan.md`](../../../docs/statue-temple-game-plan.md)
+> - Design plan: [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
 > - Rendered via: `client/src/App.jsx` (`?game=sanctuary`)
 >
 > **Change log:**
 > - 2026-09-09 sparrow7559 — first version. Documents the prototype; the
 >   full intended design (temple gates, pedestal clue object, falling-petal
->   reward, server verification) is in `docs/statue-temple-game-plan.md`.
+>   reward, server verification) is in `./statue-temple-game-plan.md`.
 
 ---
 
@@ -30,7 +30,7 @@ statue centred over a temple background, four inscription tablets in the corners
 a weapon inventory bar, and a score/lives HUD.
 
 This is the frontend-only prototype called for in
-[`docs/statue-temple-game-plan.md`](../../../docs/statue-temple-game-plan.md) §7 —
+[`./statue-temple-game-plan.md`](./statue-temple-game-plan.md) §7 —
 local score and lives, no backend.
 
 ## 2. Working principle
