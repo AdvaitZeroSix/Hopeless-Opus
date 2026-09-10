@@ -108,15 +108,38 @@ role before considering it done.
 
 ## Doc–Code Sync Rule
 
-Update the doc that describes the behaviour you changed, in the same task. Do not
-touch unrelated docs.
+Update the doc that describes the behaviour you changed, in the **same task / PR**.
+Do not touch unrelated docs. If a change makes a doc wrong, the change is not
+done. Server documentation lives in [`server/docs/`](./docs/) — start at
+[`server/docs/README.md`](./docs/README.md).
 
 | Code changed | Doc to update |
 |---|---|
+| `models/` — **new model** | new `server/docs/models/<name>.md` (from [`../docs/DOC-TEMPLATE.md`](../docs/DOC-TEMPLATE.md)) + a row in [`server/docs/models/README.md`](./docs/models/README.md) |
+| `models/` — new/renamed/removed field, index, or constraint on an existing model | that model's doc in `server/docs/models/` (body **and** its `Date modified` / change log) + `docs/api.md` schema section |
 | `routes/` or `controllers/` (endpoint added, removed, or shape changed) | `docs/api.md` |
 | `services/` (game rules, scoring, story advance) | `docs/api.md` + the module doc if one exists |
-| `models/` (new field or collection) | `docs/api.md` schema section |
+| New backend module / subsystem | a `server/docs/<area>/` doc (models, then api, then a developer guide as needed) |
 | `config/env.js` (new var) | `server/.env.example` + README env table |
+
+## Documenting a New Model or Feature
+
+A model, module, or feature is **not finished until it is documented** under
+`server/docs/`, in the same PR as the code:
+
+- **New model** → `server/docs/models/<name>.md` from
+  [`../docs/DOC-TEMPLATE.md`](../docs/DOC-TEMPLATE.md), keeping the same front
+  matter and sections as the existing model docs. Document **every field** (type,
+  required, unique, default, constraints), **every index**, the model's
+  relationships, and which fields are server-authoritative. Add it to the models
+  index table.
+- **New module** (auth, session lifecycle, leaderboard, …) → a doc under the
+  matching `server/docs/` folder at the same depth (overview, how it works,
+  files, data, gotchas), linked from `server/docs/README.md`.
+- **Behaviour change to anything already documented** → update that doc's body
+  and bump its `Date modified` / add a change-log line in the same PR.
+- **Author** each doc / change-log line with the name (or GitHub handle) of the
+  person making the change — not a generic team name.
 
 ---
 
