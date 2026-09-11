@@ -1,7 +1,7 @@
 # Temple Statue Puzzle — Game Plan
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-09-07
+> **Date modified**: 2026-09-10
 > **Status**: Planned
 > **Classification**: Minigame design and implementation plan
 > **Summary**: Design for the opening Vishnu sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
@@ -13,11 +13,13 @@
 > - Server session routes: `server/routes/sessionRoutes.js`
 > - Server session service: `server/services/sessionService.js`
 > - Story content: `server/story/`
-> - Related docs: [API reference](api.md), [setup and development plan](SETUP-AND-PLAN.md)
+> - Prototype-as-built: [`./vishnu-sanctuary.md`](./vishnu-sanctuary.md)
+> - Related docs: [API reference](../../../docs/api.md), [setup and development plan](../../../docs/SETUP-AND-PLAN.md)
 >
 > **Change log:**
 > - 2026-09-07 Hopeless Opus team — Replaced the earlier tile-puzzle idea with the temple statue and inscription-weapon puzzle.
 > - 2026-09-07 Hopeless Opus team — Defined the Vishnu sanctuary setting, inscription clues, weapon placement, Reveal action, and Kapu progression.
+> - 2026-09-10 sparrow7559 — Moved from `docs/` to `client/docs/minigames/`; fixed relative links.
 
 ---
 
@@ -323,7 +325,7 @@ A provisional payload shape is:
 }
 ```
 
-This is a planning shape only. The first implementation keeps this state local in the frontend. The actual request and response must be documented in [api.md](api.md) when the session endpoint is implemented.
+This is a planning shape only. The first implementation keeps this state local in the frontend. The actual request and response must be documented in [api.md](../../../docs/api.md) when the session endpoint is implemented.
 
 The server must determine whether the solution is correct. The client may provide interaction history for verification or telemetry, but the server must not trust client-provided score, reward, progress, or completion status.
 
@@ -489,7 +491,7 @@ The server must enforce:
 - Rate limits on session endpoints.
 - Server-authoritative score, progress, inventory/reward changes, and story advancement.
 
-The API contract remains provisional until the backend session routes and services exist. Update [api.md](api.md) in the same change that stabilizes the endpoints.
+The API contract remains provisional until the backend session routes and services exist. Update [api.md](../../../docs/api.md) in the same change that stabilizes the endpoints.
 
 ## 8. UX and Accessibility Requirements
 
