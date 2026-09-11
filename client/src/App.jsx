@@ -17,14 +17,11 @@ function App() {
   if (path === '/m3') return <M3 />
   if (path === '/m4c') return <M4c />
   if (path === '/m5') return <M5 />
+  if (path === '/m4a') return <M4A />
 
-  if (path === '/sanctuary') return <VishnuSanctuaryPage />
+  if (path === '/rules') return <Rules />
+  if (path === '/contact') return <ContactUs />
   if (path === '/whirlpool') return <WhirlpoolGame />
-
-  if (selectedGameUpper === 'M1A') return <M1A />
-  if (selectedGameUpper === 'M5') return <M5 />
-  if (selectedGameUpper === 'M4A') return <M4A />
-  if (selectedGameLower === 'whirlpool') return <WhirlpoolGame />
 
   return <Home />
 }

@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function RulesAndRegulations() {
   const rules = [
     "Respect all players – no harassment, hate speech, or discrimination.",
