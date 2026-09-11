@@ -26,9 +26,10 @@ IDs like `M1A` / `M4c` are working names, not final registry IDs. The registry
 
 ## Design plans
 
-Longer-form design docs (not yet implemented as written) live in the project docs
-folder:
+Longer-form design docs — a full intended design, ahead of (or beyond) what is
+built:
 
-- [`../../../docs/statue-temple-game-plan.md`](../../../docs/statue-temple-game-plan.md)
+- [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
   — full design for the Vishnu sanctuary puzzle. `VishnuSanctuaryPage.jsx` is the
-  frontend-only prototype of that plan.
+  frontend-only prototype of that plan; [`vishnu-sanctuary.md`](./vishnu-sanctuary.md)
+  documents the prototype as built.
