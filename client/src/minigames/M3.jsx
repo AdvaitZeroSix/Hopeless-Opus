@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 import rookImg from "../assets/M3/M3_rook.png";
 import bishopImg from "../assets/M3/M3_bishop.png";
@@ -30,7 +30,10 @@ export default function KnightPuzzleGame() {
   const [enemyTurn, setEnemyTurn] = useState(0);
   const [captured, setCaptured] = useState({ Ra: false, Rb: false, B: false });
   const [attempts, setAttempts] = useState(1);
-  const [timeLeft, setTimeLeft] = useState(15 * 60);
+  const [timeLeft, setTimeLeft] = useState(() => {
+    const savedTime = localStorage.getItem('knightPuzzleTime');
+    return savedTime !== null ? parseInt(savedTime, 10) : 15 * 60;
+  });
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
   const [isKnightSelected, setIsKnightSelected] = useState(false);
@@ -39,16 +42,11 @@ export default function KnightPuzzleGame() {
   
   // NEW: State-driven animation handler instead of refs
   const [pendingAnimation, setPendingAnimation] = useState(null);
-
-  // GAME TIMER
+  // PERSIST TIMER TO STORAGE
   useEffect(() => {
-    if (gameOver || gameWon || timeLeft <= 0) return;
-    const interval = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [gameOver, gameWon, timeLeft]);
-
+    localStorage.setItem('knightPuzzleTime', timeLeft.toString());
+  }, [timeLeft]);
+  
   // GAME TIMER
   useEffect(() => {
     if (gameOver || gameWon || timeLeft <= 0) return;
@@ -229,6 +227,20 @@ export default function KnightPuzzleGame() {
   const currentEnemyPieces = getActivePiecesAtTurn(enemyTurn, captured);
   const { Ra: activeRa, Rb: activeRb, B: activeB } = currentEnemyPieces;
 
+  // NEW: Collect only the specific landing coordinates from PATHS for alive pieces, excluding their current spot.
+  const currentPathSquares = new Set();
+  Object.keys(PATHS).forEach(pieceKey => {
+    if (!captured[pieceKey]) {
+      const currentPos = currentEnemyPieces[pieceKey];
+      PATHS[pieceKey].forEach(pos => {
+        // Add to set if it's not the exact coordinate the piece is currently on
+        if (!currentPos || pos[0] !== currentPos[0] || pos[1] !== currentPos[1]) {
+          currentPathSquares.add(`${pos[0]},${pos[1]}`);
+        }
+      });
+    }
+  });
+
   const timerPercentage = (timeLeft / (15 * 60)) * 100;
 
   const renderPieceIcon = (assetUrl, text, subText) => {
@@ -324,6 +336,52 @@ export default function KnightPuzzleGame() {
           <img src={chessImage} alt="Chess Board" style={styles.boardImage} />
 
           <div style={styles.playableBoard}>
+            {/* ENEMY PATHS & NEXT MOVE INDICATORS */}
+            <svg style={styles.svgOverlay}>
+              {Object.entries(PATHS).map(([pieceKey, path]) => {
+                if (captured[pieceKey]) return null;
+
+                const nextTurnIndex = (enemyTurn + 1) % path.length;
+
+                return (
+                  <g key={`path-group-${pieceKey}`}>
+                    {/* Draw Dotted Lines for the Full Path */}
+                    {path.map((point, index) => {
+                      const nextPoint = path[(index + 1) % path.length];
+                      
+                      // Convert coordinates to center percentages (12.5% per square, centered at +6.25%)
+                      const x1 = `${point[0] * 12.5 + 6.25}%`;
+                      const y1 = `${(7 - point[1]) * 12.5 + 6.25}%`;
+                      const x2 = `${nextPoint[0] * 12.5 + 6.25}%`;
+                      const y2 = `${(7 - nextPoint[1]) * 12.5 + 6.25}%`;
+
+                      return (
+                        <line
+                          key={`line-${pieceKey}-${index}`}
+                          x1={x1}
+                          y1={y1}
+                          x2={x2}
+                          y2={y2}
+                          stroke="white"
+                          strokeWidth="3"
+                          strokeDasharray="3, 3"
+                          opacity="0.6"
+                        />
+                      );
+                    })}
+
+                    {/* Draw Big Red Dot on the Next Spot */}
+                    <circle
+                      cx={`${path[nextTurnIndex][0] * 12.5 + 6.25}%`}
+                      cy={`${(7 - path[nextTurnIndex][1]) * 12.5 + 6.25}%`}
+                      r="10"
+                      fill="white"
+                      opacity="0.85"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
             {/* GRID CELLS */}
             {rows.map(y =>
               cols.map(x => {
@@ -334,6 +392,9 @@ export default function KnightPuzzleGame() {
                   (activeRa && activeRa[0] === x && activeRa[1] === y) ||
                   (activeRb && activeRb[0] === x && activeRb[1] === y) ||
                   (activeB && activeB[0] === x && activeB[1] === y);
+                  
+                // NEW: Check if this grid coordinate is one of the designated PATH landing spots
+                const isPathSquare = currentPathSquares.has(`${x},${y}`);
 
                 return (
                   <div
@@ -347,6 +408,10 @@ export default function KnightPuzzleGame() {
                   >
                     {isPossibleMove && !hasEnemy && <div style={styles.highlightDot} />}
                     {isPossibleMove && hasEnemy && <div style={styles.captureRing} />}
+                    
+                    {/* Render white dot on path landing squares, excluding the piece's own square */}
+                    {isPathSquare && !hasEnemy && <div style={styles.pathDot} />}
+
                     {isGoal && !isKnightSquare && <span style={styles.goal}>
                       <img 
                           src={PIECE_ASSETS.Goal} 
@@ -744,5 +809,25 @@ const styles = {
     opacity: 1,
     fontSize: '40px',
     pointerEvents: 'none'
+  },
+  svgOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    pointerEvents: 'none',
+    zIndex: 5,
+  },
+  pathDot: {
+    position: 'absolute',
+    width: '14px',
+    height: '14px',
+    backgroundColor: '#ffffff',
+    borderRadius: '50%',
+    zIndex: 4,
+    pointerEvents: 'none',
+    opacity: 0.75,
+    boxShadow: '0 0 4px rgba(0,0,0,0.5)'
   }
 };
