@@ -34,648 +34,8 @@ const symbolCycle = ["moon", "diamond", "lotus", "ring", "star"];
 const answerSequence = riddles.map(({ answerSymbol }) => answerSymbol);
 const initialSlots = ["", "", ""];
 const GAME_DURATION_SECONDS = 600;
-const PAGE_LAYER_COUNT = 5;
-const css = String.raw;
-const styles = css`
-  /* ---- Shared game shell ---- */
-  :root {
-    --ink: #0e1013;
-    --night: #19212a;
-    --gold: #c99b50;
-    --gold-soft: #e3c684;
-    --cream: #f1dfb5;
-    --shadow: rgba(0, 0, 0, 0.55);
-  }
-  * {
-    box-sizing: border-box;
-  }
-  html,
-  body,
-  #root {
-    min-height: 100%;
-    margin: 0;
-  }
-  body {
-    min-width: 320px;
-    background: var(--ink);
-    color: var(--cream);
-    font-family: Georgia, "Times New Roman", serif;
-  }
-  button {
-    font: inherit;
-  }
-  .game-shell {
-    min-height: 100vh;
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    padding: 4rem 1.25rem 5.25rem;
-    color: var(--cream);
-    background: radial-gradient(
-      circle at 50% 42%,
-      #465261 0%,
-      var(--night) 35%,
-      var(--ink) 85%
-    );
-  }
-  .ambient {
-    position: absolute;
-    z-index: -1;
-    width: 42rem;
-    height: 42rem;
-    border-radius: 50%;
-    opacity: 0.16;
-    filter: blur(80px);
-  }
-  .ambient-one {
-    top: -20rem;
-    left: -18rem;
-    background: #c38b44;
-  }
-  .ambient-two {
-    right: -18rem;
-    bottom: -22rem;
-    background: #772e2e;
-  }
-  .game-stage {
-    position: relative;
-    width: min(100%, 850px);
-    text-align: center;
-  }
-  .eyebrow {
-    margin: 0 0 0.45rem;
-    color: var(--gold-soft);
-    font-size: 0.67rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-  }
-  .game-stage h1 {
-    margin: 0 0 1.2rem;
-    font-size: clamp(1.9rem, 5vw, 3.5rem);
-    font-weight: normal;
-    letter-spacing: 0.04em;
-    text-shadow: 0 3px 18px #000;
-  }
-  .scene {
-    height: 515px;
-    display: grid;
-    place-items: center;
-    perspective: 1400px;
-    perspective-origin: 50% 27%;
-  }
-  /* ---- Book and spine ---- */
-  .book {
-    --book-depth: 82px;
-    --book-half-depth: 41px;
-    width: 320px;
-    height: 430px;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.58s cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-  .book--cover {
-    transform: rotateX(4deg) rotateY(-8deg);
-  }
-  .book--spine {
-    transform: scale(1.08) rotateX(-15deg) rotateY(70deg) translateX(-28px);
-  }
-  .book-cover,
-  .book-back {
-    position: absolute;
-    inset: 0;
-    border-radius: 7px 13px 13px 7px;
-    backface-visibility: hidden;
-    background: linear-gradient(115deg, #240e12, #6d3128 43%, #2c1216);
-    box-shadow:
-      inset 4px 0 4px #a15e43,
-      inset -5px 0 14px #150609,
-      0 25px 30px var(--shadow);
-  }
-  .book-cover {
-    transform: translateZ(var(--book-half-depth));
-  }
-  .book-back {
-    transform: translateZ(calc(var(--book-half-depth) * -1)) rotateY(180deg);
-  }
-  .book-cover:before,
-  .book-back:before {
-    content: "";
-    position: absolute;
-    inset: 11px;
-    border: 1px solid #bb8547aa;
-    border-radius: 4px 9px 9px 4px;
-    pointer-events: none;
-  }
-  .book-pages {
-    position: absolute;
-    top: 9px;
-    left: 16px;
-    width: 292px;
-    height: 412px;
-    border-radius: 3px 9px 9px 3px;
-    transform: translateZ(0);
-    background: repeating-linear-gradient(
-      to bottom,
-      #d2b980 0 2px,
-      #8d704a 3px,
-      #d9c18c 5px
-    );
-    box-shadow: inset 3px 0 #866140;
-  }
-  .book-page-edge {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-    width: 320px;
-    height: var(--book-depth);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateZ(calc(var(--book-half-depth) * -1)) rotateX(90deg);
-    transform-origin: top;
-    background: repeating-linear-gradient(
-      to bottom,
-      #f5e8c5 0 6px,
-      #c7aa74 7px 8px
-    );
-    box-shadow: inset 0 -5px 8px #59402166;
-    transition: opacity 0.2s;
-  }
-  .book--spine .book-page-edge {
-    opacity: 1;
-  }
-  .book-page-edge i {
-    position: absolute;
-    right: 0;
-    left: 0;
-    height: 1px;
-    background: #805f3d66;
-  }
-  .book-page-edge i:nth-child(1) {
-    top: 15%;
-  }
-  .book-page-edge i:nth-child(2) {
-    top: 31%;
-  }
-  .book-page-edge i:nth-child(3) {
-    top: 49%;
-  }
-  .book-page-edge i:nth-child(4) {
-    top: 68%;
-  }
-  .book-page-edge i:nth-child(5) {
-    top: 85%;
-  }
-  .book-spine {
-    position: absolute;
-    top: 0;
-    left: calc(var(--book-depth) * -1);
-    z-index: 2;
-    width: var(--book-depth);
-    height: 430px;
-    padding: 14px 9px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--gold);
-    transform: translateZ(var(--book-half-depth)) rotateY(-90deg);
-    transform-origin: right center;
-    background: linear-gradient(
-      90deg,
-      #160608 0%,
-      #351214 17%,
-      #7a3d31 50%,
-      #2b0b0e 100%
-    );
-    box-shadow:
-      inset 9px 0 12px #120407,
-      inset -8px 0 11px #100407;
-  }
-  .book-spine:before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-left: 1px solid #d49d5555;
-    border-right: 1px solid #140406bb;
-    border-radius: 50% 6px 6px 50%;
-    pointer-events: none;
-  }
-  .book-spine:after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 10px;
-    width: 15px;
-    background: linear-gradient(90deg, #e1a35a35, transparent);
-    filter: blur(2px);
-    pointer-events: none;
-  }
-  .book-shadow {
-    position: absolute;
-    bottom: -70px;
-    left: 15px;
-    width: 330px;
-    height: 90px;
-    opacity: 0.55;
-    transform: rotateX(72deg) translateZ(-75px);
-    background: #000;
-    filter: blur(23px);
-  }
-  .cover-frame {
-    position: absolute;
-    inset: 22px;
-    padding: 9px;
-    border: 1px solid #b58442aa;
-    border-radius: 4px 10px 10px 4px;
-    background: #27111055;
-  }
-  .spine-slots {
-    position: absolute;
-    inset: 14px 9px;
-    z-index: 1;
-    display: grid;
-    grid-template-rows: repeat(3, 1fr);
-    place-items: center;
-  }
-  .spine-slot {
-    width: 48px;
-    height: 48px;
-    padding: 5px;
-    display: grid;
-    place-items: center;
-    border: 1px solid #c28a45;
-    border-radius: 50%;
-    color: var(--gold-soft);
-    cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, #4b241f, #1c0709);
-    box-shadow:
-      inset 0 0 8px #000,
-      0 1px 1px #a76e3d;
-  }
-  .spine-slot:hover:not(:disabled) {
-    transform: translateZ(2px);
-    filter: brightness(1.25);
-  }
-  .spine-slot:disabled {
-    cursor: not-allowed;
-  }
-  .spine-slot svg,
-  .riddle-slot svg {
-    width: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3;
-  }
-  .slot-empty {
-    color: #9c7045;
-    font-size: 12px;
-  }
-  .orientation-toggle {
-    position: absolute;
-    top: 59%;
-    left: 50%;
-    width: calc(100% + 150px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-  .orientation-toggle button {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    border: 1px solid #b38953;
-    border-radius: 50%;
-    color: var(--gold-soft);
-    cursor: pointer;
-    font-size: 2rem;
-    line-height: 1;
-    pointer-events: auto;
-    background: #27191a;
-  }
-  .orientation-toggle button:hover:not(:disabled) {
-    background: #573126;
-  }
-  .orientation-toggle button:disabled {
-    opacity: 0.45;
-  }
-  .orientation-toggle span {
-    position: absolute;
-    top: 248px;
-    left: 50%;
-    color: #d6be8b;
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-  /* ---- Riddles and hints ---- */
-  .riddle-page {
-    height: 100%;
-    padding: 14px 12px;
-    overflow: auto;
-    color: #342314;
-    text-align: left;
-    background: radial-gradient(ellipse at top, #f5e5b8, #c7aa70);
-    box-shadow: inset 0 0 25px #815d33;
-  }
-  .page-kicker {
-    margin: 0 0 0.55rem;
-    color: #805923;
-    font-size: 0.58rem;
-    font-weight: bold;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-  .riddle {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    margin-bottom: 0.34rem;
-    padding: 0 0 0.48rem;
-    border-bottom: 1px solid #8b693d66;
-  }
-  .riddle:last-child {
-    margin-bottom: 0;
-    border-bottom: 0;
-  }
-  .riddle-content {
-    position: relative;
-    min-width: 0;
-    padding-left: 1.35rem;
-  }
-  .riddle-content > span {
-    position: absolute;
-    top: 0;
-    left: 0;
-    color: #98712d;
-    font-size: 0.67rem;
-    font-weight: bold;
-  }
-  .riddle-content p {
-    margin: 0 0 0.3rem;
-    white-space: pre-line;
-    font-size: 0.65rem;
-    line-height: 1.28;
-  }
-  .hint-button {
-    padding: 0;
-    border: 0;
-    color: #74421d;
-    cursor: pointer;
-    font-size: 0.62rem;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    background: transparent;
-  }
-  .hint-button:hover:not(:disabled) {
-    color: #35120f;
-  }
-  .hint-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-  /* ---- Timer and result controls ---- */
-  .timer {
-    position: fixed;
-    top: 1.25rem;
-    right: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: end;
-    color: #d4bd88;
-    font-size: 0.61rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    z-index: 2;
-  }
-  .timer strong {
-    color: var(--cream);
-    font-size: 1.35rem;
-    letter-spacing: 0.08em;
-  }
-  .action-bar {
-    position: fixed;
-    bottom: 1.4rem;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 0.7rem;
-    z-index: 2;
-  }
-  .action-bar button,
-  .result-banner button {
-    padding: 0.72rem 1rem;
-    border-radius: 3px;
-    cursor: pointer;
-    letter-spacing: 0.06em;
-  }
-  .skip-button {
-    border: 1px solid #856d4c;
-    color: #d5c198;
-    background: #171a1b;
-  }
-  .confirm-button {
-    border: 1px solid #e3bd6d;
-    color: #28150f;
-    background: linear-gradient(#e3bd6d, #a87838);
-    font-weight: bold;
-  }
-  .confirm-button span {
-    font-size: 1.1rem;
-  }
-  .confirm-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .result-overlay {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: #07090acc;
-    z-index: 20;
-  }
-  .result-banner {
-    width: min(92%, 480px);
-    padding: 3rem 2rem;
-    text-align: center;
-    border: 1px solid var(--gold);
-    background: radial-gradient(circle, #42271e, #1c1112);
-    box-shadow: 0 0 60px #000;
-  }
-  .result-banner.lost {
-    border-color: #a75042;
-  }
-  .result-symbol {
-    display: block;
-    color: var(--gold-soft);
-    font-size: 2.3rem;
-  }
-  .lost .result-symbol {
-    color: #d77361;
-  }
-  .result-banner p {
-    margin: 0.5rem 0;
-    text-transform: uppercase;
-    font-size: 0.65rem;
-    letter-spacing: 0.18em;
-    color: #d0b67e;
-  }
-  .result-banner h2 {
-    margin: 0 0 1.5rem;
-    font-weight: normal;
-    font-size: 1.9rem;
-  }
-  .result-banner button {
-    border: 1px solid var(--gold);
-    color: #2b1710;
-    background: var(--gold-soft);
-  }
-  .hint-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: #080a0acc;
-    backdrop-filter: blur(5px);
-    animation: fade 0.2s ease;
-  }
-  .hint-dialog {
-    position: relative;
-    width: min(100%, 470px);
-    padding: 2rem;
-    border: 1px solid #c49853;
-    border-radius: 7px;
-    color: #402917;
-    background: radial-gradient(ellipse, #f1dfae, #c9a971);
-    box-shadow:
-      0 20px 70px #000,
-      inset 0 0 30px #8b6434;
-  }
-  .hint-dialog h2 {
-    margin: 0 0 1rem;
-    font-size: 1.45rem;
-    font-weight: normal;
-  }
-  .dialog-close {
-    position: absolute;
-    top: 0.65rem;
-    right: 0.8rem;
-    border: 0;
-    background: transparent;
-    color: #4a1d16;
-    font-size: 1.8rem;
-    cursor: pointer;
-  }
-  .hint-cards {
-    display: grid;
-    gap: 0.75rem;
-  }
-  .hint-card {
-    min-height: 94px;
-    width: 100%;
-    padding: 1rem;
-    border: 1px solid #87562c;
-    border-radius: 4px;
-    color: #f4dca0;
-    background: linear-gradient(120deg, #40201d, #6b3329);
-    box-shadow: inset 0 0 14px #1f0c0a;
-    cursor: pointer;
-    transition:
-      transform 0.25s,
-      background 0.25s;
-  }
-  .hint-card:not(.is-unlocked):hover {
-    transform: rotateX(5deg) scale(1.01);
-  }
-  .hint-card b {
-    display: block;
-    font-size: 1.1rem;
-    letter-spacing: 0.06em;
-  }
-  .hint-card small {
-    color: #d8b77e;
-  }
-  .hint-card.is-unlocked {
-    color: #432b17;
-    text-align: left;
-    background: #e5cd98;
-    box-shadow: inset 0 0 12px #906c42;
-    cursor: default;
-    line-height: 1.4;
-  }
-  .hint-card.is-unlocked span {
-    animation: reveal 0.35s ease;
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes reveal {
-    from {
-      opacity: 0;
-      transform: rotateX(45deg);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @media (max-width: 720px) {
-    .orientation-toggle {
-      width: calc(100% - 0.5rem);
-    }
-  }
-  @media (max-width: 560px) {
-    .game-shell {
-      padding-top: 5.5rem;
-    }
-    .game-stage h1 {
-      font-size: 2rem;
-    }
-    .scene {
-      height: 460px;
-    }
-    .book {
-      transform: scale(0.82) !important;
-    }
-    .book--spine {
-      transform: scale(0.88) rotateX(-15deg) rotateY(70deg) translateX(-28px) !important;
-    }
-    .orientation-toggle {
-      top: 56%;
-      width: calc(100% - 0.5rem);
-    }
-    .orientation-toggle span {
-      top: 210px;
-    }
-    .timer {
-      right: 1rem;
-      top: 1rem;
-    }
-    .action-bar {
-      bottom: 1rem;
-      width: calc(100% - 2rem);
-      justify-content: center;
-    }
-    .action-bar button {
-      font-size: 0.78rem;
-    }
-  }
-`;
 
 const symbolIcon = (symbol) => {
-  const iconProps = { viewBox: "0 0 64 64", "aria-hidden": true };
   const paths = {
     moon: <path d="M43 8C24 13 17 37 30 50c7 7 18 8 27 1C38 52 25 31 43 8Z" />,
     diamond: (
@@ -694,7 +54,15 @@ const symbolIcon = (symbol) => {
       <path d="m32 8 6 17 18 .4-14 11 5 18-15-10-15 10 5-18-14-11 18-.4 6-17Z" />
     ),
   };
-  return <svg {...iconProps}>{paths[symbol] || paths.star}</svg>;
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      aria-hidden="true"
+      className="size-6 fill-none stroke-current [stroke-width:3]"
+    >
+      {paths[symbol] || paths.star}
+    </svg>
+  );
 };
 
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
@@ -706,40 +74,53 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
   return (
-    <div className="hint-modal" role="presentation" onMouseDown={onClose}>
+    <div
+      data-hint-modal
+      role="presentation"
+      onMouseDown={onClose}
+      className="fixed inset-0 z-10 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
+    >
       <section
-        className="hint-dialog"
+        className="relative w-full max-w-[470px] rounded-[7px] border border-[#c49853] bg-[radial-gradient(ellipse,#f1dfae,#c9a971)] p-8 text-[#402917] shadow-[0_20px_70px_#000,inset_0_0_30px_#8b6434]"
         role="dialog"
         aria-modal="true"
         aria-label="Riddle hints"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button
-          className="dialog-close"
+          className="absolute right-[0.8rem] top-[0.65rem] cursor-pointer border-0 bg-transparent text-[1.8rem] text-[#4a1d16]"
           type="button"
           onClick={onClose}
           aria-label="Close hints"
         >
           ×
         </button>
-        <p className="page-kicker">Whispers from the margin</p>
-        <h2>A hint for the riddle</h2>
-        <div className="hint-cards">
+        <p className="mb-[0.55rem] text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#805923]">
+          Whispers from the margin
+        </p>
+        <h2 className="mb-4 text-[1.45rem] font-normal">
+          A hint for the riddle
+        </h2>
+        <div className="grid gap-3">
           {riddle.hints.map((hint, index) => {
             const isUnlocked = unlocked[index];
             return (
               <button
                 key={hint}
                 type="button"
-                className={`hint-card ${isUnlocked ? "is-unlocked" : ""}`}
+                className={`min-h-[94px] w-full rounded border border-[#87562c] p-4 text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] transition-[transform,background] duration-200 ${isUnlocked ? "cursor-default bg-[#e5cd98] text-left leading-[1.4] text-[#432b17] shadow-[inset_0_0_12px_#906c42]" : "cursor-pointer bg-[linear-gradient(120deg,#40201d,#6b3329)] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"}`}
                 onClick={() => !isUnlocked && onUnlock(riddle.id, index)}
               >
                 {isUnlocked ? (
-                  <span>{hint}</span>
+                  <span className="motion-safe:animate-[reveal_0.35s_ease]">
+                    {hint}
+                  </span>
                 ) : (
                   <>
-                    <b>Unlock</b>
-                    <small>Break the wax seal</small>
+                    <b className="block text-[1.1rem] tracking-[0.06em]">
+                      Unlock
+                    </b>
+                    <small className="text-[#d8b77e]">Break the wax seal</small>
                   </>
                 )}
               </button>
@@ -754,15 +135,24 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
 function RiddlePage({ hintsUnlocked, onUnlockHint, disabled }) {
   const [openRiddle, setOpenRiddle] = useState(null);
   return (
-    <article className="riddle-page">
-      <p className="page-kicker">Three signs bind the lock</p>
+    <article className="h-full overflow-auto bg-[radial-gradient(ellipse_at_top,#f5e5b8,#c7aa70)] p-[14px_12px] text-left text-[#342314] shadow-[inset_0_0_25px_#815d33]">
+      <p className="mb-[0.55rem] text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#805923]">
+        Three signs bind the lock
+      </p>
       {riddles.map((riddle, index) => (
-        <section className="riddle" key={riddle.id}>
-          <div className="riddle-content">
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <p>{riddle.text}</p>
+        <section
+          className="mb-[0.34rem] grid grid-cols-1 items-start border-b border-[#8b693d66] pb-[0.48rem] last:mb-0 last:border-b-0"
+          key={riddle.id}
+        >
+          <div className="relative min-w-0 pl-[1.35rem]">
+            <span className="absolute left-0 top-0 text-[0.67rem] font-bold text-[#98712d]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <p className="mb-[0.3rem] whitespace-pre-line text-[0.65rem] leading-[1.28]">
+              {riddle.text}
+            </p>
             <button
-              className="hint-button"
+              className="cursor-pointer border-0 bg-transparent p-0 text-[0.62rem] text-[#74421d] underline decoration-1 underline-offset-[3px] hover:text-[#35120f] disabled:cursor-not-allowed disabled:opacity-55"
               type="button"
               onClick={() => setOpenRiddle(riddle)}
               disabled={disabled}
@@ -804,18 +194,36 @@ function BookScene({
       ),
     );
   };
+  const bookTransform =
+    orientation === "cover"
+      ? "[transform:rotateX(4deg)_rotateY(-8deg)]"
+      : "[transform:scale(1.08)_rotateX(-15deg)_rotateY(70deg)_translateX(-28px)]";
   return (
-    <div className={`scene scene--${orientation}`}>
-      <div className={`book book--${orientation}`}>
-        <div className="book-shadow" />
-        <div className="book-pages" />
-        <div className="book-page-edge" aria-hidden="true">
-          {Array.from({ length: PAGE_LAYER_COUNT }, (_, index) => (
-            <i key={index} />
+    <div className="grid h-[515px] place-items-center [perspective:1400px] [perspective-origin:50%_27%] max-[560px]:h-[460px]">
+      <div
+        className={`relative h-[430px] w-[320px] [--book-half-depth:41px] [transform-style:preserve-3d] transition-transform duration-[580ms] [transition-timing-function:cubic-bezier(0.2,0.75,0.25,1)] ${bookTransform} max-[560px]:[transform:scale(0.82)!important] ${orientation === "spine" ? "max-[560px]:[transform:scale(0.88)_rotateX(-15deg)_rotateY(70deg)_translateX(-28px)!important]" : ""}`}
+      >
+        <div className="absolute -bottom-[70px] left-[15px] h-[90px] w-[330px] bg-black opacity-55 blur-[23px] [transform:rotateX(72deg)_translateZ(-75px)]" />
+        <div className="absolute left-4 top-[9px] h-[412px] w-[292px] rounded-[3px_9px_9px_3px] bg-[repeating-linear-gradient(to_bottom,#d2b980_0_2px,#8d704a_3px,#d9c18c_5px)] shadow-[inset_3px_0_#866140]" />
+        <div
+          className={`absolute left-0 top-0 z-[1] h-[82px] w-[320px] overflow-hidden bg-[repeating-linear-gradient(to_bottom,#f5e8c5_0_6px,#c7aa74_7px_8px)] opacity-0 shadow-[inset_0_-5px_8px_#59402166] transition-opacity duration-200 [transform:translateZ(calc(var(--book-half-depth)*-1))_rotateX(90deg)] [transform-origin:top] ${orientation === "spine" ? "opacity-100" : ""}`}
+          aria-hidden="true"
+        >
+          {[
+            "top-[15%]",
+            "top-[31%]",
+            "top-[49%]",
+            "top-[68%]",
+            "top-[85%]",
+          ].map((top) => (
+            <i
+              key={top}
+              className={`absolute left-0 right-0 h-px bg-[#805f3d66] ${top}`}
+            />
           ))}
         </div>
-        <div className="book-cover">
-          <div className="cover-frame">
+        <div className="absolute inset-0 rounded-[7px_13px_13px_7px] bg-[linear-gradient(115deg,#240e12,#6d3128_43%,#2c1216)] shadow-[inset_4px_0_4px_#a15e43,inset_-5px_0_14px_#150609,0_25px_30px_#0000008c] [backface-visibility:hidden] [transform:translateZ(var(--book-half-depth))] before:absolute before:inset-[11px] before:rounded-[4px_9px_9px_4px] before:border before:border-[#bb8547aa] before:content-[''] before:pointer-events-none">
+          <div className="absolute inset-[22px] rounded-[4px_10px_10px_4px] border border-[#b58442aa] bg-[#27111055] p-[9px]">
             <RiddlePage
               hintsUnlocked={hintsUnlocked}
               onUnlockHint={onUnlockHint}
@@ -823,13 +231,13 @@ function BookScene({
             />
           </div>
         </div>
-        <div className="book-spine">
-          <div className="spine-slots">
+        <div className="absolute left-[calc(var(--book-half-depth)*-2)] top-0 z-[2] flex h-[430px] w-[82px] flex-col items-center bg-[linear-gradient(90deg,#160608_0%,#351214_17%,#7a3d31_50%,#2b0b0e_100%)] p-[14px_9px] text-[#c99b50] shadow-[inset_9px_0_12px_#120407,inset_-8px_0_11px_#100407] [transform:translateZ(var(--book-half-depth))_rotateY(-90deg)] [transform-origin:right_center] before:absolute before:inset-1 before:rounded-[50%_6px_6px_50%] before:border-l before:border-l-[#d49d5555] before:border-r before:border-r-[#140406bb] before:content-[''] before:pointer-events-none after:absolute after:bottom-0 after:left-[10px] after:top-0 after:w-[15px] after:bg-[linear-gradient(90deg,#e1a35a35,transparent)] after:content-[''] after:pointer-events-none after:blur-[2px]">
+          <div className="absolute inset-[14px_9px] z-[1] grid grid-rows-3 place-items-center">
             {slotSymbols.map((symbol, index) => (
               <button
                 key={`slot-${index}`}
                 type="button"
-                className="spine-slot"
+                className="grid size-12 cursor-pointer place-items-center rounded-full border border-[#c28a45] bg-[radial-gradient(circle_at_35%_30%,#4b241f,#1c0709)] p-[5px] text-[#e3c684] shadow-[inset_0_0_8px_#000,0_1px_1px_#a76e3d] hover:brightness-125 disabled:cursor-not-allowed"
                 onClick={() => handleSlotClick(index)}
                 disabled={disabled}
                 aria-label={`Set symbol for slot ${index + 1}`}
@@ -837,20 +245,19 @@ function BookScene({
                 {symbol ? (
                   symbolIcon(symbol)
                 ) : (
-                  <span className="slot-empty">✦</span>
+                  <span className="text-xs text-[#9c7045]">✦</span>
                 )}
               </button>
             ))}
           </div>
         </div>
-        <div className="book-back" />
+        <div className="absolute inset-0 rounded-[7px_13px_13px_7px] bg-[linear-gradient(115deg,#240e12,#6d3128_43%,#2c1216)] shadow-[inset_4px_0_4px_#a15e43,inset_-5px_0_14px_#150609,0_25px_30px_#0000008c] [backface-visibility:hidden] [transform:translateZ(calc(var(--book-half-depth)*-1))_rotateY(180deg)] before:absolute before:inset-[11px] before:rounded-[4px_9px_9px_4px] before:border before:border-[#bb8547aa] before:content-[''] before:pointer-events-none" />
       </div>
     </div>
   );
 }
 
 export default function M1A() {
-  // These states make the book, timer, and hint overlay restart as one puzzle.
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS);
@@ -884,7 +291,7 @@ export default function M1A() {
       if (
         !isArrowKey ||
         gameStatus !== "playing" ||
-        document.querySelector(".hint-modal")
+        document.querySelector("[data-hint-modal]")
       )
         return;
       event.preventDefault();
@@ -915,98 +322,117 @@ export default function M1A() {
   const timedOut = gameStatus === "timed-out";
   const won = gameStatus === "won";
   return (
-    <>
-      <style>{styles}</style>
-      <main className="game-shell">
-        <div className="ambient ambient-one" />
-        <div className="ambient ambient-two" />
-        <div className="timer">
-          <span>Time remaining</span>
-          <strong>
-            {minutes}:{seconds}
-          </strong>
-        </div>
-        <section className="game-stage" aria-label="The Locked Volume puzzle">
-          <p className="eyebrow">An antique puzzle of signs</p>
-          <h1>The Locked Volume</h1>
-          <BookScene
-            orientation={orientation}
-            slotSymbols={slotSymbols}
-            setSlotSymbols={setSlotSymbols}
-            hintsUnlocked={hintsUnlocked}
-            onUnlockHint={unlockHint}
-            disabled={!active}
-          />
-          <div className="orientation-toggle">
-            <button
-              type="button"
-              onClick={flipOrientation}
-              disabled={!active}
-              aria-label="View previous side"
-            >
-              ‹
-            </button>
-            <span>
-              {orientation === "cover" ? "Read the leaves" : "Set the spine"}
-            </span>
-            <button
-              type="button"
-              onClick={flipOrientation}
-              disabled={!active}
-              aria-label="View next side"
-            >
-              ›
-            </button>
-          </div>
-        </section>
-        <div className="action-bar">
-          <button className="skip-button" type="button">
-            Skip puzzle
-          </button>
+    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#465261_0%,#19212a_35%,#0e1013_85%)] px-5 pb-[5.25rem] pt-16 font-serif text-[#f1dfb5] max-[560px]:pt-[5.5rem]">
+      <div className="absolute -left-72 -top-80 z-[-1] size-[42rem] rounded-full bg-[#c38b44] opacity-[0.16] blur-[80px]" />
+      <div className="absolute -bottom-[22rem] -right-72 z-[-1] size-[42rem] rounded-full bg-[#772e2e] opacity-[0.16] blur-[80px]" />
+      <div className="fixed right-6 top-5 z-[2] flex flex-col items-end text-[0.61rem] uppercase tracking-[0.14em] text-[#d4bd88] max-[560px]:right-4 max-[560px]:top-4">
+        <span>Time remaining</span>
+        <strong className="text-[1.35rem] tracking-[0.08em] text-[#f1dfb5]">
+          {minutes}:{seconds}
+        </strong>
+      </div>
+      <section
+        className="relative w-full max-w-[850px] text-center"
+        aria-label="The Locked Volume puzzle"
+      >
+        <p className="mb-[0.45rem] text-[0.67rem] uppercase tracking-[0.2em] text-[#e3c684]">
+          An antique puzzle of signs
+        </p>
+        <h1 className="mb-[1.2rem] text-[clamp(1.9rem,5vw,3.5rem)] font-normal tracking-[0.04em] [text-shadow:0_3px_18px_#000] max-[560px]:text-[2rem]">
+          The Locked Volume
+        </h1>
+        <BookScene
+          orientation={orientation}
+          slotSymbols={slotSymbols}
+          setSlotSymbols={setSlotSymbols}
+          hintsUnlocked={hintsUnlocked}
+          onUnlockHint={unlockHint}
+          disabled={!active}
+        />
+        <div className="pointer-events-none absolute left-1/2 top-[59%] flex w-[calc(100%+150px)] -translate-x-1/2 -translate-y-1/2 items-center justify-between max-[720px]:w-[calc(100%-0.5rem)] max-[560px]:top-[56%]">
           <button
-            className="confirm-button"
             type="button"
-            onClick={() =>
-              setGameStatus(
-                slotSymbols.every(
-                  (symbol, index) => symbol === answerSequence[index],
-                )
-                  ? "won"
-                  : "lost",
-              )
-            }
+            onClick={flipOrientation}
             disabled={!active}
+            aria-label="View previous side"
+            className="pointer-events-auto grid size-[42px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2rem] leading-none text-[#e3c684] hover:enabled:bg-[#573126] disabled:opacity-45"
           >
-            Confirm sequence <span>→</span>
+            ‹
+          </button>
+          <span className="absolute left-1/2 top-[248px] -translate-x-1/2 whitespace-nowrap text-[0.8rem] tracking-[0.08em] text-[#d6be8b] max-[560px]:top-[210px]">
+            {orientation === "cover" ? "Read the leaves" : "Set the spine"}
+          </span>
+          <button
+            type="button"
+            onClick={flipOrientation}
+            disabled={!active}
+            aria-label="View next side"
+            className="pointer-events-auto grid size-[42px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2rem] leading-none text-[#e3c684] hover:enabled:bg-[#573126] disabled:opacity-45"
+          >
+            ›
           </button>
         </div>
-        {gameStatus !== "playing" && (
-          <div className="result-overlay">
-            <section className={`result-banner ${won ? "won" : "lost"}`}>
-              <span className="result-symbol">{won ? "✦" : "✕"}</span>
-              <p>
-                {won
-                  ? "The lock yields"
-                  : timedOut
-                    ? "The final grain has fallen"
-                    : "The volume remains sealed"}
-              </p>
-              <h2>
-                {won
-                  ? "The Locked Volume Opens"
-                  : timedOut
-                    ? "Time has run out"
-                    : "The sequence is not the key"}
-              </h2>
-              {!timedOut && (
-                <button type="button" onClick={() => restart(won)}>
-                  {won ? "Seal it anew" : "Try again"}
-                </button>
-              )}
-            </section>
-          </div>
-        )}
-      </main>
-    </>
+      </section>
+      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-4 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
+        <button
+          className="border border-[#856d4c] bg-[#171a1b] text-[#d5c198]"
+          type="button"
+        >
+          Skip puzzle
+        </button>
+        <button
+          className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          onClick={() =>
+            setGameStatus(
+              slotSymbols.every(
+                (symbol, index) => symbol === answerSequence[index],
+              )
+                ? "won"
+                : "lost",
+            )
+          }
+          disabled={!active}
+        >
+          Confirm sequence <span className="text-[1.1rem]">→</span>
+        </button>
+      </div>
+      {gameStatus !== "playing" && (
+        <div className="fixed inset-0 z-20 grid place-items-center bg-[#07090acc]">
+          <section
+            className={`w-[min(92%,480px)] border p-8 text-center shadow-[0_0_60px_#000] ${won ? "border-[#c99b50]" : "border-[#a75042]"} bg-[radial-gradient(circle,#42271e,#1c1112)]`}
+          >
+            <span
+              className={`block text-[2.3rem] ${won ? "text-[#e3c684]" : "text-[#d77361]"}`}
+            >
+              {won ? "✦" : "✕"}
+            </span>
+            <p className="my-2 text-[0.65rem] uppercase tracking-[0.18em] text-[#d0b67e]">
+              {won
+                ? "The lock yields"
+                : timedOut
+                  ? "The final grain has fallen"
+                  : "The volume remains sealed"}
+            </p>
+            <h2 className="mb-6 text-[1.9rem] font-normal">
+              {won
+                ? "The Locked Volume Opens"
+                : timedOut
+                  ? "Time has run out"
+                  : "The sequence is not the key"}
+            </h2>
+            {!timedOut && (
+              <button
+                className="cursor-pointer border border-[#c99b50] bg-[#e3c684] px-4 py-[0.72rem] text-[#2b1710]"
+                type="button"
+                onClick={() => restart(won)}
+              >
+                {won ? "Seal it anew" : "Try again"}
+              </button>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
   );
 }

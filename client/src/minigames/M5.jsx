@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";
@@ -16,622 +16,6 @@ const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
   ]),
   { state: "off", duration: UNIT_MS * 5 },
 ]);
-
-const css = String.raw;
-const styles = css`
-  * {
-    box-sizing: border-box;
-  }
-  /* ---- Lighthouse intro scene ---- */
-  .m5-scene {
-    min-height: 100vh;
-    overflow: hidden;
-    position: relative;
-    background: radial-gradient(
-      ellipse at 74% 8%,
-      #243d5e 0,
-      #101f34 33%,
-      #06111d 78%
-    );
-    color: #f4e5ba;
-    font-family: Georgia, serif;
-  }
-  .lighthouse-scene {
-    isolation: isolate;
-  }
-  .stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(#d6cfad 1px, transparent 1.5px),
-      radial-gradient(#fff5d3 1px, transparent 1.5px);
-    background-size:
-      81px 70px,
-      127px 113px;
-    opacity: 0.55;
-  }
-  .moon {
-    position: absolute;
-    right: 14%;
-    top: 10%;
-    width: 9rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #f7e9bb;
-    box-shadow: 0 0 60px 18px #e6c67a55;
-  }
-  .sea {
-    position: absolute;
-    left: -5%;
-    width: 110%;
-    background: repeating-linear-gradient(
-      175deg,
-      transparent 0 10px,
-      #6f93a522 12px 14px,
-      transparent 17px
-    );
-  }
-  .sea-back {
-    height: 32%;
-    bottom: 18%;
-    background-color: #0a2639;
-  }
-  .sea-front {
-    height: 25%;
-    bottom: -2%;
-    background-color: #061a2a;
-    z-index: 3;
-  }
-  .lighthouse {
-    position: absolute;
-    z-index: 2;
-    bottom: 20%;
-    left: 48%;
-    width: 10rem;
-    height: 27rem;
-    transform: translateX(-50%) scale(1.08);
-    transform-origin: bottom;
-  }
-  .tower {
-    position: absolute;
-    bottom: 0;
-    left: 2.9rem;
-    width: 4.15rem;
-    height: 22rem;
-    background: linear-gradient(90deg, #263342, #ddd0ad 48%, #756d64);
-    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
-  }
-  .lantern-room {
-    position: absolute;
-    top: 2.2rem;
-    left: 2.1rem;
-    width: 5.8rem;
-    height: 3.8rem;
-    border: 5px solid #18212a;
-    background: repeating-linear-gradient(
-      90deg,
-      #fbdc7e 0 12px,
-      #302b25 13px 17px
-    );
-    box-shadow: 0 0 30px #f5bf5188;
-  }
-  .lighthouse-glow {
-    position: absolute;
-    z-index: -1;
-    top: 2.6rem;
-    left: -22rem;
-    width: 26rem;
-    height: 4rem;
-    transform: skewY(-7deg);
-    background: linear-gradient(90deg, transparent, #ffd46744 58%, #ffe69f88);
-    filter: blur(3px);
-  }
-  .lighthouse-rock {
-    position: absolute;
-    bottom: -1rem;
-    left: 0;
-    width: 10rem;
-    height: 4.2rem;
-    border-radius: 48% 42% 18% 15%;
-    background: #14202b;
-    box-shadow: inset 12px 8px 0 #26313b;
-  }
-  .character {
-    position: absolute;
-    z-index: 4;
-    bottom: 20%;
-    width: 1.8rem;
-    height: 4.7rem;
-    border-radius: 42% 42% 16% 16%;
-    background: linear-gradient(90deg, #03080d, #111d26 55%, #02070b);
-    clip-path: polygon(25% 15%, 75% 15%, 90% 42%, 100% 100%, 0 100%, 10% 42%);
-  }
-  .character:before {
-    content: "";
-    position: absolute;
-    top: -1.15rem;
-    left: 0.37rem;
-    width: 1.05rem;
-    height: 1.22rem;
-    border-radius: 50%;
-    background: #0a121a;
-    box-shadow: -0.15rem 0.2rem 0 #071018;
-  }
-  .character:after {
-    content: "";
-    position: absolute;
-    left: -0.3rem;
-    bottom: 0.15rem;
-    width: 2.4rem;
-    height: 2.2rem;
-    background: #0a151e;
-    border-radius: 55% 55% 8% 8%;
-    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
-  }
-  .character-one {
-    left: 34%;
-    transform: scale(1.05);
-  }
-  .character-two {
-    right: 31%;
-    transform: scale(0.89);
-  }
-  .lighthouse-scene:after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 43%;
-    background: linear-gradient(180deg, transparent, #020b13aa 75%);
-    pointer-events: none;
-  }
-  .next-button {
-    position: absolute;
-    z-index: 5;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 0.8rem 2.2rem;
-    border: 1px solid #e8c672;
-    color: #2d2118;
-    background: linear-gradient(#fae2a1, #c8913f);
-    font-weight: 700;
-    font-size: 1.2rem;
-    box-shadow: 0 8px 28px #0008;
-    cursor: pointer;
-  }
-  .intro-actions {
-    position: absolute;
-    z-index: 6;
-    bottom: 2rem;
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    transform: translateX(-50%);
-  }
-  .intro-actions button {
-    position: static;
-    transform: none;
-    padding: 0.75rem 1.1rem;
-    border: 1px solid #e8c672;
-    color: #2d2118;
-    background: linear-gradient(#fae2a1, #c8913f);
-    font-weight: 700;
-    box-shadow: 0 8px 28px #0008;
-  }
-  .instructions-button {
-    color: #f3ddb0 !important;
-    background: #1a2c3caa !important;
-  }
-  .instructions-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: #040b12bb;
-    backdrop-filter: blur(5px);
-  }
-  .instructions-dialog {
-    position: relative;
-    width: min(100%, 620px);
-    max-height: min(88vh, 680px);
-    overflow: auto;
-    padding: 2rem 2.2rem;
-    border: 1px solid #c99b50;
-    color: #f1dfb5;
-    background: radial-gradient(ellipse at top, #263d50, #101d2a 75%);
-    box-shadow:
-      0 20px 70px #000,
-      inset 0 0 30px #162d3f;
-  }
-  .instructions-dialog h2 {
-    margin: 0.35rem 0 0.8rem;
-    color: #e3c684;
-    font-size: 1.8rem;
-    font-weight: normal;
-  }
-  .instructions-dialog p {
-    margin: 0.65rem 0;
-    color: #e6dcc3;
-    line-height: 1.55;
-  }
-  .instructions-dialog strong {
-    color: #f1dfb5;
-  }
-  .instructions-close {
-    position: absolute;
-    top: 0.65rem;
-    right: 0.8rem;
-    border: 0;
-    color: #e3c684;
-    background: transparent;
-    font-size: 1.8rem;
-    cursor: pointer;
-  }
-  .instructions-dialog ol {
-    margin: 1rem 0 0;
-    padding-left: 1.4rem;
-    color: #e6dcc3;
-  }
-  .instructions-dialog li {
-    margin: 0.8rem 0;
-    padding-left: 0.3rem;
-    line-height: 1.5;
-  }
-  .instructions-dialog li::marker {
-    color: #e3c684;
-    font-weight: bold;
-  }
-  .telescope-scene {
-    padding: 2rem 1.25rem 5rem;
-  }
-  .telescope-header {
-    text-align: center;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #e8c978;
-  }
-  .telescope-header span {
-    font-size: 0.83rem;
-  }
-  .telescope-header p {
-    margin: 0.5rem 0 1.7rem;
-    color: #e6dcc3;
-    font-size: 1.1rem;
-    letter-spacing: 0.05em;
-    text-transform: none;
-  }
-  .telescope-console {
-    width: min(100%, 770px);
-    margin: auto;
-    padding: 2rem;
-    background: linear-gradient(135deg, #182b3aee, #0c1722ee);
-    border: 1px solid #6f789066;
-    box-shadow: 0 22px 55px #0008;
-  }
-  /* ---- Telescope lens and knobs ---- */
-  .lens {
-    position: relative;
-    width: min(63vw, 330px);
-    aspect-ratio: 1;
-    margin: auto;
-    overflow: hidden;
-    border-radius: 50%;
-    border: 12px solid #26333d;
-    box-shadow:
-      0 0 0 3px #987a47,
-      0 0 45px #000 inset;
-  }
-  .lens-world {
-    position: absolute;
-    inset: -12%;
-    background:
-      radial-gradient(circle at 62% 25%, #e7dda8 0 8%, transparent 9%),
-      linear-gradient(#2d4c6b 0 48%, #102f41 49%);
-    filter: blur(10px);
-    transform: scale(1.1);
-    transition:
-      filter 0.8s ease,
-      transform 0.8s ease;
-  }
-  .lens-water {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 42%;
-    background: repeating-linear-gradient(
-      176deg,
-      #4a708244 0 3px,
-      transparent 4px 16px
-    );
-  }
-  .lens-lighthouse {
-    position: absolute;
-    bottom: 28%;
-    left: 33%;
-    height: 48%;
-    width: 2rem;
-    background: #ded5b7;
-    clip-path: polygon(27% 0, 73% 0, 100% 100%, 0 100%);
-  }
-  .lens-lighthouse i {
-    position: absolute;
-    top: -9%;
-    left: -15%;
-    width: 130%;
-    height: 16%;
-    background: #f1bf61;
-  }
-  .lens-rim {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    box-shadow: inset 0 0 28px #000c;
-  }
-  .blur-readout {
-    position: absolute;
-    bottom: 0.2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 0.25rem 0.65rem;
-    border: 1px solid #e4c98277;
-    border-radius: 100px;
-    background: #09131dbb;
-    color: #d7c28f;
-    font-family: monospace;
-    font-size: 0.64rem;
-    text-transform: uppercase;
-  }
-  .blur-readout strong {
-    margin-left: 0.45rem;
-    color: #fff0bc;
-    font-size: 1rem;
-  }
-  .knob-deck {
-    display: flex;
-    justify-content: center;
-    gap: 3.6rem;
-    margin: 1.7rem 0 1.3rem;
-  }
-  .knob-control {
-    text-align: center;
-    color: #c7bb98;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-  }
-  .knob-control p {
-    margin: 0 0 0.7rem;
-  }
-  .knob-control > span {
-    display: block;
-    margin-top: 0.45rem;
-    font-family: monospace;
-    font-size: 0.63rem;
-    color: #e6c676;
-  }
-  .knob {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 5.8rem;
-    aspect-ratio: 1;
-    border: 5px solid #121a20;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 35% 28%,
-      #6f8590,
-      #2b3a42 57%,
-      #10191f 61%
-    );
-    box-shadow:
-      inset 0 0 0 4px #8095a044,
-      0 7px 12px #0008;
-    touch-action: none;
-    transform: rotate(var(--rotation));
-    transition: transform 0.12s linear;
-    cursor: pointer;
-  }
-  .knob:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-  .knob-notch {
-    position: absolute;
-    top: 0.32rem;
-    width: 0.22rem;
-    height: 1rem;
-    background: #f1d681;
-  }
-  .knob-value {
-    font-family: monospace;
-    color: #f9e5ac;
-    font-size: 1.45rem;
-    transform: rotate(calc(var(--rotation) * -1));
-  }
-  .reset-button {
-    display: block;
-    margin: 0 auto;
-    padding: 0.56rem 1rem;
-    border: 1px solid #a18c65;
-    background: transparent;
-    color: #e0c993;
-    letter-spacing: 0.08em;
-    font-size: 0.87rem;
-    cursor: pointer;
-  }
-  /* ---- Morse beam and answer form ---- */
-  .stone-beam-view {
-    position: relative;
-    min-height: 20rem;
-    overflow: hidden;
-    border: 1px solid #657b8b66;
-    background: linear-gradient(#122a41 0 58%, #0b2636 59%);
-    box-shadow: inset 0 -35px 50px #03111c;
-  }
-  .distant-light {
-    position: absolute;
-    top: 2.2rem;
-    left: 18%;
-    width: 1rem;
-    height: 5rem;
-    background: #33414a;
-  }
-  .distant-light i {
-    position: absolute;
-    top: -0.3rem;
-    left: -0.18rem;
-    width: 1.35rem;
-    height: 0.45rem;
-    background: #e9c86d;
-  }
-  .sweeping-beam {
-    position: absolute;
-    top: 2.2rem;
-    left: 20%;
-    width: 63%;
-    height: 12rem;
-    background: linear-gradient(105deg, #f9df8755, transparent 73%);
-    clip-path: polygon(0 0, 100% 47%, 100% 54%, 0 100%);
-    opacity: 0.05;
-  }
-  .signal-stone {
-    position: absolute;
-    bottom: 15%;
-    right: 23%;
-    width: 10rem;
-    height: 5rem;
-    background: #243846;
-    clip-path: polygon(
-      0 100%,
-      12% 52%,
-      30% 60%,
-      48% 12%,
-      72% 49%,
-      89% 39%,
-      100% 100%
-    );
-  }
-  .signal-stone i {
-    position: absolute;
-    left: 42%;
-    top: 25%;
-    width: 2rem;
-    height: 1rem;
-    border-radius: 50%;
-    background: #405c65;
-  }
-  .signal-stone b {
-    position: absolute;
-    left: 48%;
-    top: 12%;
-    width: 0.7rem;
-    height: 1.2rem;
-    border-radius: 50% 50% 20% 20%;
-    background: #17252d;
-  }
-  .beam-water {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
-    height: 24%;
-    background: repeating-linear-gradient(
-      177deg,
-      #83b6bf25 0 2px,
-      transparent 3px 12px
-    );
-  }
-  .beam-lit .distant-light i {
-    background: #fff2aa;
-    box-shadow: 0 0 15px 5px #ffd75b;
-  }
-  .beam-lit .sweeping-beam {
-    opacity: 1;
-  }
-  .beam-lit .signal-stone {
-    box-shadow: inset 16px -5px 20px #e9cf7255;
-  }
-  .morse-panel {
-    max-width: 430px;
-    margin: 1.7rem auto 0;
-    text-align: center;
-  }
-  .morse-panel label {
-    display: block;
-    margin-bottom: 0.45rem;
-    color: #c6c1ad;
-    font-size: 0.85rem;
-  }
-  .answer-row {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .answer-row input {
-    min-width: 0;
-    flex: 1;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid #9d9170;
-    background: #08141d;
-    color: #f7e4b2;
-    outline: none;
-  }
-  .confirm-button {
-    padding: 0.65rem 0.95rem;
-    border: 1px solid #efca72;
-    background: #e2b759;
-    color: #302216;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .morse-result {
-    min-height: 2.8rem;
-    margin: 1rem 0;
-    color: #f5d98a;
-  }
-  .morse-result.failure {
-    color: #e9a28d;
-  }
-  .morse-panel .reset-button {
-    margin-top: 1rem;
-  }
-  @media (max-width: 650px) {
-    .lighthouse {
-      left: 55%;
-      transform: translateX(-50%) scale(0.78);
-    }
-    .character-one {
-      left: 22%;
-    }
-    .character-two {
-      right: 17%;
-    }
-    .knob-deck {
-      gap: 1.8rem;
-    }
-    .telescope-console {
-      padding: 1.5rem 1rem;
-    }
-    .morse-panel {
-      padding: 1.6rem 1rem;
-    }
-    .intro-actions {
-      bottom: 1.2rem;
-      width: calc(100% - 2rem);
-      justify-content: center;
-    }
-    .intro-actions button {
-      font-size: 0.88rem;
-    }
-    .instructions-dialog {
-      padding: 1.8rem 1.2rem;
-    }
-    .instructions-dialog h2 {
-      font-size: 1.45rem;
-    }
-  }
-`;
 
 function Knob({ value, onStep, disabled }) {
   // Thirty degrees is one physical dial step; keeping the remainder lets slow drags work.
@@ -671,7 +55,7 @@ function Knob({ value, onStep, disabled }) {
   };
   return (
     <button
-      className="knob"
+      className="relative grid aspect-square w-[5.8rem] touch-none place-items-center rounded-full border-[5px] border-[#121a20] bg-[radial-gradient(circle_at_35%_28%,#6f8590,#2b3a42_57%,#10191f_61%)] shadow-[inset_0_0_0_4px_#8095a044,0_7px_12px_#0008] transition-transform duration-100 ease-linear [transform:rotate(var(--rotation))] disabled:cursor-default disabled:opacity-60"
       type="button"
       disabled={disabled}
       style={{ "--rotation": `${rotation}deg` }}
@@ -694,14 +78,17 @@ function Knob({ value, onStep, disabled }) {
       }}
       aria-label={`Rotate dial by ${value}`}
     >
-      <span className="knob-notch" />
-      <span className="knob-value">{value}</span>
+      <span className="absolute top-[0.32rem] h-4 w-[0.22rem] bg-[#f1d681]" />
+      <span className="font-mono text-[1.45rem] text-[#f9e5ac] [transform:rotate(calc(var(--rotation)*-1))]">
+        {value}
+      </span>
     </button>
   );
 }
 
 function StoneBeamView() {
   const [pulse, setPulse] = useState(0);
+  const isLit = morseTimingConfig[pulse].state === "on";
   useEffect(() => {
     let timeout;
     const next = (index) => {
@@ -716,17 +103,19 @@ function StoneBeamView() {
   }, []);
   return (
     <div
-      className={`stone-beam-view ${morseTimingConfig[pulse].state === "on" ? "beam-lit" : ""}`}
+      className={`relative h-full min-h-full w-full overflow-hidden bg-[linear-gradient(#163c59_0_57%,#0a2739_58%)] shadow-[inset_0_-35px_45px_#04121ddd] transition-[filter] duration-150 ${isLit ? "brightness-125" : "brightness-75"}`}
     >
-      <div className="distant-light">
-        <i />
+      <div className="absolute left-[18%] top-[12%] h-[42%] w-4 bg-[#33414a]">
+        <i className="absolute -left-[0.18rem] -top-[0.3rem] h-[0.45rem] w-[1.35rem] bg-[#e9c86d] transition-[background,box-shadow] duration-150" />
       </div>
-      <div className="sweeping-beam" />
-      <div className="signal-stone">
-        <i />
-        <b />
+      <div
+        className={`absolute left-[17%] top-[12%] h-[57%] w-[70%] bg-[linear-gradient(105deg,#ffe39377,transparent_75%)] [clip-path:polygon(0_0,100%_47%,100%_54%,0_100%)] transition-opacity duration-150 ${isLit ? "opacity-100" : "opacity-5"}`}
+      />
+      <div className="absolute bottom-[19%] right-[17%] h-[21%] w-[52%] rounded-[48%_42%_36%_41%/58%_52%_30%_34%] bg-[radial-gradient(ellipse_at_34%_28%,#66818b_0_7%,transparent_8%),radial-gradient(ellipse_at_68%_42%,#3c5863_0_6%,transparent_7%),linear-gradient(155deg,#5a727a,#283f4b_55%,#172e3b)] shadow-[inset_-15px_-8px_13px_#102531,0_12px_13px_#04131d] before:absolute before:-bottom-[13%] before:left-[12%] before:h-[35%] before:w-[78%] before:rounded-full before:bg-[#0b2637] before:blur-[3px]">
+        <i className="absolute left-[43%] top-[14%] h-[13%] w-[16%] rounded-full bg-[#738e90] opacity-55" />
+        <b className="absolute left-[51%] top-[10%] h-[13%] w-[6%] rounded-[50%_50%_20%_20%] bg-[#1a2e38]" />
       </div>
-      <div className="beam-water" />
+      <div className="absolute bottom-0 h-[29%] w-full bg-[repeating-linear-gradient(177deg,#97c3c135_0_2px,transparent_3px_12px)]" />
     </div>
   );
 }
@@ -746,30 +135,40 @@ function MorseInputForm({ onReset }) {
     onReset();
   };
   return (
-    <section className="morse-panel">
+    <section className="mx-auto mt-[1.7rem] max-w-[430px] text-center">
       <form onSubmit={confirm}>
         <label htmlFor="morse-answer">Decoded word</label>
-        <div className="answer-row">
+        <div className="flex gap-2">
           <input
             id="morse-answer"
+            className="min-w-0 flex-1 border border-[#9d9170] bg-[#08141d] px-3 py-[0.65rem] text-[#f7e4b2] outline-none focus:border-[#f2cb71]"
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
             placeholder="Enter the signal"
             autoComplete="off"
           />
-          <button className="confirm-button" type="submit">
+          <button
+            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-[0.65rem] font-bold text-[#302216]"
+            type="submit"
+          >
             Confirm
           </button>
         </div>
       </form>
       {result !== "idle" && (
-        <p className={`morse-result ${result}`}>
+        <p
+          className={`min-h-[2.8rem] my-4 ${result === "success" ? "text-[#f5d98a]" : "text-[#e9a28d]"}`}
+        >
           {result === "success"
             ? "The stone answers. The path is open."
             : "The sea keeps its secret. Read the signal again."}
         </p>
       )}
-      <button className="reset-button" type="button" onClick={reset}>
+      <button
+        className="mx-auto mt-4 block border border-[#a18c65] bg-transparent px-4 py-[0.56rem] text-[0.87rem] tracking-[0.08em] text-[#e0c993]"
+        type="button"
+        onClick={reset}
+      >
         Restart signal
       </button>
     </section>
@@ -781,6 +180,16 @@ function TelescopeScene() {
   const [blur, setBlur] = useState(INITIAL_BLUR);
   const [knobReset, setKnobReset] = useState(0);
   const [morseReset, setMorseReset] = useState(0);
+
+  useEffect(() => {
+    const previousOverflowY = document.body.style.overflowY;
+    document.body.style.overflowY = "auto";
+
+    return () => {
+      document.body.style.overflowY = previousOverflowY;
+    };
+  }, []);
+
   const clear = blur === 0;
   const adjust = (amount) => (direction) =>
     setBlur((current) => current + direction * amount);
@@ -789,30 +198,34 @@ function TelescopeScene() {
     setKnobReset((key) => key + 1);
   };
   return (
-    <main className="m5-scene telescope-scene">
-      <header className="telescope-header">
-        <span>The Lighthouse Signal</span>
-        <p>Set the lens to zero.</p>
+    <main className="relative min-h-screen bg-[radial-gradient(ellipse_at_74%_8%,#243d5e_0,#101f34_33%,#06111d_78%)] px-5 pb-20 pt-8 font-serif text-[#f4e5ba]">
+      <header className="text-center uppercase tracking-[0.18em] text-[#e8c978]">
+        <span className="text-[0.83rem]">The Lighthouse Signal</span>
+        <p className="mb-[1.7rem] mt-2 text-[1.1rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
+          Set the lens to zero.
+        </p>
       </header>
-      <section className="telescope-console">
-        <div className={`lens ${clear ? "lens-clear lens-signal" : ""}`}>
+      <section className="mx-auto w-full max-w-[770px] border border-[#6f789066] bg-[linear-gradient(135deg,#182b3aee,#0c1722ee)] p-8 shadow-[0_22px_55px_#0008] max-[650px]:p-6 max-[650px]:px-4">
+        <div
+          className={`relative mx-auto aspect-square w-[min(63vw,330px)] overflow-hidden rounded-full border-[12px] border-[#26333d] shadow-[0_0_0_3px_#987a47,0_0_45px_#000_inset] ${clear ? "bg-[#102b40]" : ""}`}
+        >
           {clear ? (
             <StoneBeamView key={morseReset} />
           ) : (
-            <div className="lens-world">
-              <div className="lens-water" />
-              <div className="lens-lighthouse">
-                <i />
+            <div className="absolute -inset-[12%] scale-[1.1] bg-[radial-gradient(circle_at_62%_25%,#e7dda8_0_8%,transparent_9%),linear-gradient(#2d4c6b_0_48%,#102f41_49%)] blur-[10px] transition-[filter,transform] duration-[800ms] ease-in-out">
+              <div className="absolute bottom-0 h-[42%] w-full bg-[repeating-linear-gradient(176deg,#4a708244_0_3px,transparent_4px_16px)]" />
+              <div className="absolute bottom-[28%] left-[33%] h-[48%] w-8 bg-[#ded5b7] [clip-path:polygon(27%_0,73%_0,100%_100%,0_100%)]">
+                <i className="absolute -left-[15%] top-[-9%] h-[16%] w-[130%] bg-[#f1bf61]" />
               </div>
             </div>
           )}
-          <div className="lens-rim" />
-          <p className="blur-readout">
+          <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_28px_#000c]" />
+          <p className="absolute bottom-[0.2rem] left-1/2 m-0 -translate-x-1/2 rounded-full border border-[#e4c98277] bg-[#09131dbb] px-[0.65rem] py-1 font-mono text-[0.64rem] uppercase text-[#d7c28f]">
             Blur <strong>{blur}</strong>
           </p>
         </div>
-        <div className="knob-deck">
-          <div className="knob-control">
+        <div className="my-[1.7rem] mb-[1.3rem] flex justify-center gap-[3.6rem] max-[650px]:gap-7">
+          <div className="text-center text-[0.9rem] uppercase text-[#c7bb98]">
             <p>Knob I</p>
             <Knob
               key={`one-${knobReset}`}
@@ -820,9 +233,9 @@ function TelescopeScene() {
               onStep={adjust(KNOB_ONE_STEP)}
               disabled={clear}
             />
-            <span>± {KNOB_ONE_STEP}</span>
+            <span>+/- {KNOB_ONE_STEP}</span>
           </div>
-          <div className="knob-control">
+          <div className="text-center text-[0.9rem] uppercase text-[#c7bb98]">
             <p>Knob II</p>
             <Knob
               key={`two-${knobReset}`}
@@ -830,10 +243,14 @@ function TelescopeScene() {
               onStep={adjust(KNOB_TWO_STEP)}
               disabled={clear}
             />
-            <span>± {KNOB_TWO_STEP}</span>
+            <span>+/- {KNOB_TWO_STEP}</span>
           </div>
         </div>
-        <button className="reset-button" type="button" onClick={resetLens}>
+        <button
+          className="mx-auto mt-4 block border border-[#a18c65] bg-transparent px-4 py-[0.56rem] text-[0.87rem] tracking-[0.08em] text-[#e0c993]"
+          type="button"
+          onClick={resetLens}
+        >
           Reset lens
         </button>
         {clear && (
@@ -859,53 +276,57 @@ function LighthouseScene({ onNext }) {
   }, [instructionsOpen]);
 
   return (
-    <main className="m5-scene lighthouse-scene">
-      <div className="stars" />
-      <div className="moon" />
-      <div className="sea sea-back" />
-      <div className="lighthouse">
-        <i className="lighthouse-glow" />
-        <i className="lantern-room" />
-        <i className="tower" />
-        <i className="lighthouse-rock" />
+    <main className="relative isolate min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_74%_8%,#243d5e_0,#101f34_33%,#06111d_78%)] font-serif text-[#f4e5ba] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[43%] after:bg-[linear-gradient(180deg,transparent,#020b13aa_75%)]">
+      <div className="absolute inset-0 bg-[radial-gradient(#d6cfad_1px,transparent_1.5px),radial-gradient(#fff5d3_1px,transparent_1.5px)] [background-size:81px_70px,127px_113px] opacity-[0.55]" />
+      <div className="absolute right-[14%] top-[10%] aspect-square w-36 rounded-full bg-[#f7e9bb] shadow-[0_0_60px_18px_#e6c67a55]" />
+      <div className="absolute -left-[5%] bottom-[18%] z-[1] h-[32%] w-[110%] bg-[#0a2639] bg-[repeating-linear-gradient(175deg,transparent_0_10px,#6f93a522_12px_14px,transparent_17px)]" />
+      <div className="absolute bottom-[20%] left-[48%] z-[2] h-[27rem] w-40 origin-bottom -translate-x-1/2 scale-[1.08] max-[650px]:left-[55%] max-[650px]:scale-[0.78]">
+        <i className="absolute -left-[22rem] top-[2.6rem] z-[-1] h-16 w-[26rem] -skew-y-[7deg] bg-[linear-gradient(90deg,transparent,#ffd46744_58%,#ffe69f88)] blur-[3px]" />
+        <i className="absolute left-[2.1rem] top-[2.2rem] h-[3.8rem] w-[5.8rem] border-[5px] border-[#18212a] bg-[repeating-linear-gradient(90deg,#fbdc7e_0_12px,#302b25_13px_17px)] shadow-[0_0_30px_#f5bf5188]" />
+        <i className="absolute bottom-0 left-[2.9rem] h-[22rem] w-[4.15rem] bg-[linear-gradient(90deg,#263342,#ddd0ad_48%,#756d64)] [clip-path:polygon(20%_0,80%_0,100%_100%,0_100%)]" />
+        <i className="absolute -bottom-4 left-0 h-[4.2rem] w-40 rounded-[48%_42%_18%_15%] bg-[#14202b] shadow-[inset_12px_8px_0_#26313b]" />
       </div>
-      <div className="character character-one" />
-      <div className="character character-two" />
-      <div className="sea sea-front" />
-      <div className="intro-actions">
+      <div className="absolute bottom-[20%] left-[34%] z-[4] h-[4.7rem] w-[1.8rem] scale-[1.05] rounded-[42%_42%_16%_16%] bg-[linear-gradient(90deg,#03080d,#111d26_55%,#02070b)] [clip-path:polygon(25%_15%,75%_15%,90%_42%,100%_100%,0_100%,10%_42%)] max-[650px]:left-[22%]" />
+      <div className="absolute bottom-[20%] right-[31%] z-[4] h-[4.7rem] w-[1.8rem] scale-[0.89] rounded-[42%_42%_16%_16%] bg-[linear-gradient(90deg,#03080d,#111d26_55%,#02070b)] [clip-path:polygon(25%_15%,75%_15%,90%_42%,100%_100%,0_100%,10%_42%)] max-[650px]:right-[17%]" />
+      <div className="absolute -bottom-[2%] -left-[5%] z-[3] h-1/4 w-[110%] bg-[#061a2a] bg-[repeating-linear-gradient(175deg,transparent_0_10px,#6f93a522_12px_14px,transparent_17px)]" />
+      <div className="absolute bottom-8 left-1/2 z-[6] flex -translate-x-1/2 items-center gap-[0.7rem] max-[650px]:bottom-5 max-[650px]:w-[calc(100%-2rem)] max-[650px]:justify-center">
         <button
-          className="instructions-button"
+          className="border border-[#e8c672] bg-[#1a2c3caa] px-[1.1rem] py-3 font-bold text-[#f3ddb0] shadow-[0_8px_28px_#0008] max-[650px]:text-[0.88rem]"
           type="button"
           onClick={() => setInstructionsOpen(true)}
         >
           Instructions
         </button>
-        <button className="next-button" type="button" onClick={onNext}>
-          Start Game <span>→</span>
+        <button
+          className="border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.2rem] text-[#2d2118] shadow-[0_8px_28px_#0008] max-[650px]:px-[1.1rem] max-[650px]:py-3 max-[650px]:text-[0.88rem]"
+          type="button"
+          onClick={onNext}
+        >
+          Start Game <span>&rarr;</span>
         </button>
       </div>
       {instructionsOpen && (
         <div
-          className="instructions-modal"
+          className="fixed inset-0 z-20 grid place-items-center bg-[#040b12bb] p-4 backdrop-blur-[5px]"
           role="presentation"
           onMouseDown={() => setInstructionsOpen(false)}
         >
           <section
-            className="instructions-dialog"
+            className="relative max-h-[min(88vh,680px)] w-full max-w-[620px] overflow-auto border border-[#c99b50] bg-[radial-gradient(ellipse_at_top,#263d50,#101d2a_75%)] p-8 text-[#f1dfb5] shadow-[0_20px_70px_#000,inset_0_0_30px_#162d3f] max-[650px]:px-5"
             role="dialog"
             aria-modal="true"
             aria-labelledby="m5-instructions-title"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <button
-              className="instructions-close"
+              className="absolute right-3 top-2 border-0 bg-transparent text-[1.8rem] text-[#e3c684]"
               type="button"
               onClick={() => setInstructionsOpen(false)}
               aria-label="Close instructions"
             >
-              ×
+              &times;
             </button>
-            <p className="eyebrow">The Lighthouse Signal</p>
+            <p className="text-[#e3c684]">The Lighthouse Signal</p>
             <h2 id="m5-instructions-title">How to read the night</h2>
             <p>
               A distant lighthouse is sending a message through the dark. Tune
@@ -943,7 +364,6 @@ export default function M5() {
   const [scene, setScene] = useState("lighthouse");
   return (
     <>
-      <style>{styles}</style>
       {scene === "lighthouse" ? (
         <LighthouseScene onNext={() => setScene("telescope")} />
       ) : (
