@@ -3,9 +3,8 @@ import M1b from './minigames/M1b.jsx'
 import M3 from './minigames/M3.jsx'
 import M4c from './minigames/M4c.jsx'
 import M5 from './minigames/M5.jsx'
-import VishnuSanctuaryPage from './minigames/VishnuSanctuaryPage.jsx'
 import WhirlpoolGame from './minigames/WhirlpoolGame.jsx'
-
+import M4A from './minigames/M4A.jsx'
 import Home from './pages/Home.jsx'
 import ContactUs from './pages/contactus.jsx'
 import Rules from './pages/Rules.jsx'
@@ -22,8 +21,10 @@ function App() {
   if (path === '/sanctuary') return <VishnuSanctuaryPage />
   if (path === '/whirlpool') return <WhirlpoolGame />
 
-  if (path === '/rules') return <Rules />
-  if (path === '/contact') return <ContactUs />
+  if (selectedGameUpper === 'M1A') return <M1A />
+  if (selectedGameUpper === 'M5') return <M5 />
+  if (selectedGameUpper === 'M4A') return <M4A />
+  if (selectedGameLower === 'whirlpool') return <WhirlpoolGame />
 
   return <Home />
 }

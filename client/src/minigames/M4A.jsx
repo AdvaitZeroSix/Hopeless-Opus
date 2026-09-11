@@ -25,7 +25,7 @@ const expectedHands = { 'palm-1': 'weapon-chakra', 'palm-2': 'weapon-lotus', 'pa
 const initialPostures = { 'palm-1': 'neutral', 'palm-2': 'neutral', 'palm-3': 'neutral', 'palm-4': 'neutral' }
 const getWeapon = (id) => weapons.find((weapon) => weapon.id === id)
 
-export default function VishnuSanctuaryPage() {
+export default function M4A() {
   const [inspectedId, setInspectedId] = useState(null); const [acquiredIds, setAcquiredIds] = useState([]); const [selected, setSelected] = useState(null)
   const [postures, setPostures] = useState(initialPostures); const [placements, setPlacements] = useState({}); const [placementOrder, setPlacementOrder] = useState([])
   const [score, setScore] = useState(0); const [lives, setLives] = useState(5); const [revealUsed, setRevealUsed] = useState(false); const [feedback, setFeedback] = useState(null); const [result, setResult] = useState(null)
