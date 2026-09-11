@@ -1,0 +1,35 @@
+# Minigames
+
+> One doc per minigame. Each covers a brief description, the controls, the full
+> working principle (state, timers, win/lose, scoring), and a reference to the
+> source file.
+> New minigame? Copy [`../../../docs/DOC-TEMPLATE.md`](../../../docs/DOC-TEMPLATE.md),
+> add a doc here, and add a row below — see
+> [`../../AGENTS.md`](../../AGENTS.md) → **Documenting a New Game or Feature**.
+
+---
+
+## Index
+
+| ID | Title | Source | `?game=` | Doc |
+|---|---|---|---|---|
+| M1A | The Locked Volume | [`M1A.jsx`](../../src/minigames/M1A.jsx) | `M1A` | [M1A-locked-volume.md](./M1A-locked-volume.md) |
+| M1b | Restricted Archive | [`M1b.jsx`](../../src/minigames/M1b.jsx) | *(not wired)* | [M1b-restricted-archive.md](./M1b-restricted-archive.md) |
+| M4c | Temple Shape Grid | [`M4c.jsx`](../../src/minigames/M4c.jsx) | *(not wired)* | [M4c-temple-shape-grid.md](./M4c-temple-shape-grid.md) |
+| M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
+| — | The Drowned Bloom (Whirlpool) | [`WhirlpoolGame.jsx`](../../src/minigames/WhirlpoolGame.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
+| — | Vishnu Sanctuary | [`VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx) | `sanctuary` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+
+IDs like `M1A` / `M4c` are working names, not final registry IDs. The registry
+(`src/minigames/index.js`) does not exist yet — see
+[`../client-overview.md`](../client-overview.md).
+
+## Design plans
+
+Longer-form design docs — a full intended design, ahead of (or beyond) what is
+built:
+
+- [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
+  — full design for the Vishnu sanctuary puzzle. `VishnuSanctuaryPage.jsx` is the
+  frontend-only prototype of that plan; [`vishnu-sanctuary.md`](./vishnu-sanctuary.md)
+  documents the prototype as built.
