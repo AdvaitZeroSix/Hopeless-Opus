@@ -1,3 +1,5 @@
+import React from 'react'
+import GameSlide from './components/GameSlide.jsx'
 import M1A from './minigames/M1A.jsx'
 import M1b from './minigames/M1b.jsx'
 import M3 from './minigames/M3.jsx'
@@ -11,20 +13,25 @@ import Rules from './pages/Rules.jsx'
 
 function App() {
   const path = window.location.pathname.toLowerCase()
+  const selectedGameRaw = new URLSearchParams(window.location.search).get('game')
+  const selectedGameUpper = selectedGameRaw?.toUpperCase()
+  const selectedGameLower = selectedGameRaw?.toLowerCase()
 
-  if (path === '/m1a') return <M1A />
-  if (path === '/m1b') return <M1b />
-  if (path === '/m3') return <M3 />
-  if (path === '/m4c') return <M4c />
-  if (path === '/m5') return <M5 />
+  // Visual Novel Play Route
+  if (path === '/play') return <GameSlide />
 
-  if (path === '/sanctuary') return <VishnuSanctuaryPage />
-  if (path === '/whirlpool') return <WhirlpoolGame />
+  // Minigame preview routes (both path & query param)
+  if (path === '/m1a' || selectedGameUpper === 'M1A') return <M1A />
+  if (path === '/m1b' || selectedGameUpper === 'M1B') return <M1b />
+  if (path === '/m3' || selectedGameUpper === 'M3') return <M3 />
+  if (path === '/m4a' || path === '/sanctuary' || selectedGameUpper === 'M4A') return <M4A />
+  if (path === '/m4c' || selectedGameUpper === 'M4C') return <M4c />
+  if (path === '/m5' || selectedGameUpper === 'M5') return <M5 />
+  if (path === '/whirlpool' || selectedGameLower === 'whirlpool') return <WhirlpoolGame />
 
-  if (selectedGameUpper === 'M1A') return <M1A />
-  if (selectedGameUpper === 'M5') return <M5 />
-  if (selectedGameUpper === 'M4A') return <M4A />
-  if (selectedGameLower === 'whirlpool') return <WhirlpoolGame />
+  // Static pages
+  if (path === '/rules') return <Rules />
+  if (path === '/contact') return <ContactUs />
 
   return <Home />
 }

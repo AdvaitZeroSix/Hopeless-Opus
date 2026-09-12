@@ -1,12 +1,12 @@
-import mongoose from "mongoose"
-const {Schema} = mongoose
-
+import mongoose from "mongoose";
+const { Schema } = mongoose;
 
 const StorySchema = new Schema({
   storyID: {
     type: String,
     required: true,
     unique: true,
+    index: true,
   },
 
   text: {
@@ -14,12 +14,19 @@ const StorySchema = new Schema({
     required: true,
   },
 
+  characters: {
+    type: [String],
+    default: [],
+  },
+
   backgroundImg: {
     type: String,
+    default: "",
   },
 
   backgroundMusic: {
     type: String,
+    default: "",
   },
 
   nextID: {
@@ -29,11 +36,12 @@ const StorySchema = new Schema({
 
   levelEnd: {
     type: Boolean,
-    required: true,
+    default: false,
   },
 
   choice: {
     type: [String],
+    default: [],
   },
 });
 

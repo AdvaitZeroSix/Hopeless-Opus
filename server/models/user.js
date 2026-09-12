@@ -78,6 +78,16 @@ const UserSchema = new Schema({
     default: "0001",
   },
 
+  points: {
+    type: Number,
+    default: 0,
+  },
+
+  inventory: {
+    type: Object,
+    default: {},
+  },
+
   globalStartTime: {
     type: Number,
     default: null,

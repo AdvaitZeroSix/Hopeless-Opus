@@ -1,0 +1,87 @@
+[
+  {
+    "storyID": "0001",
+    "text": [
+      "Welcome to the Hopeless Opus facility. The air is cold and the fluorescent lights hum quietly above.",
+      "SYSTEM: Biometric scan complete. Welcome, Operative. You have entered Sector 7.",
+      "Ahead of you lies a heavy blast door leading toward the central research chamber."
+    ],
+    "characters": [null, "System", "Operative"],
+    "backgroundImg": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1200",
+    "backgroundMusic": "ambient_droning.mp3",
+    "nextID": ["0002"],
+    "levelEnd": false,
+    "choice": []
+  },
+  {
+    "storyID": "0002",
+    "text": [
+      "You step into the junction room. Two distinct pathways present themselves.",
+      "To your left is the bio-chemical laboratory with shattered specimen vials on the floor.",
+      "To your right is a glowing security terminal pulsing with encrypted telemetry data.",
+      "What course of action will your team take?"
+    ],
+    "characters": [null, null, "Operative", null],
+    "backgroundImg": "https://images.unsplash.com/photo-1507499739999-097706ad8914?q=80&w=1200",
+    "backgroundMusic": "tension_theme.mp3",
+    "nextID": ["0003_lab", "M1"],
+    "levelEnd": false,
+    "choice": ["Explore Lab", "Inspect Terminal"]
+  },
+  {
+    "storyID": "0003_lab",
+    "text": [
+      "You proceed into the bio-chemical laboratory.",
+      "Rows of shattered glass and containment tanks line the dark perimeter.",
+      "Amidst the debris, you discover an operational emergency console linked to the security grid.",
+      "You interface with the console to bypass the security lockdown."
+    ],
+    "characters": [null, "Operative", null, "System"],
+    "backgroundImg": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1200",
+    "backgroundMusic": "eerie_laboratory.mp3",
+    "nextID": ["M1"],
+    "levelEnd": false,
+    "choice": []
+  },
+  {
+    "storyID": "M1",
+    "text": [
+      "SECURITY PROTOCOL ACTIVATED: Unauthorized terminal access detected.",
+      "An encrypted bypass sequence is required to unlock Sector 8."
+    ],
+    "characters": ["Terminal Defense", null],
+    "backgroundImg": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1200",
+    "backgroundMusic": "puzzle_theme.mp3",
+    "nextID": ["0004_win", "0004_fail"],
+    "levelEnd": true,
+    "choice": []
+  },
+  {
+    "storyID": "0004_win",
+    "text": [
+      "SYSTEM OVERRIDE SUCCESSFUL. Blast doors unsealed.",
+      "OPERATIVE: The firewall collapsed! We have full clearance into the central archive.",
+      "A bright glow illuminates the gateway to Sector 8. Your mission continues."
+    ],
+    "characters": ["System", "Operative", null],
+    "backgroundImg": "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200",
+    "backgroundMusic": "victory_fanfare.mp3",
+    "nextID": ["0001"],
+    "levelEnd": true,
+    "choice": []
+  },
+  {
+    "storyID": "0004_fail",
+    "text": [
+      "TERMINAL LOCKOUT INITIATED. Neural feedback surge detected.",
+      "OPERATIVE: The security countermeasures tripped! The blast door is deadlocked.",
+      "Emergency sirens blare as you retreat back to the decontamination airlock."
+    ],
+    "characters": ["System", "Operative", null],
+    "backgroundImg": "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?q=80&w=1200",
+    "backgroundMusic": "failure_theme.mp3",
+    "nextID": ["0001"],
+    "levelEnd": true,
+    "choice": []
+  }
+]
