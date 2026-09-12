@@ -1,87 +1,4108 @@
 [
   {
-    "storyID": "0001",
+    "storyID": "01a",
     "text": [
-      "Welcome to the Hopeless Opus facility. The air is cold and the fluorescent lights hum quietly above.",
-      "SYSTEM: Biometric scan complete. Welcome, Operative. You have entered Sector 7.",
-      "Ahead of you lies a heavy blast door leading toward the central research chamber."
+      "Where moonlight bleeds through weathered stone,",
+      "And hollow halls guard the circle unknown,",
+      "Where silent bells refuse to chime,",
+      "And shadows linger out of time.",
+      "A withered lotus guards the night,",
+      "Its broken petals shun the light.",
+      "Beneath its roots, forgotten lies",
+      "What history buried from mortal eyes.",
+      "Two voices call, yet one is heard,",
+      "Two paths converge without a word.",
+      "And if the sleeping silence breaks,",
+      "Pray you are not the ones it wakes."
     ],
-    "characters": [null, "System", "Operative"],
-    "backgroundImg": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1200",
-    "backgroundMusic": "ambient_droning.mp3",
-    "nextID": ["0002"],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "01b"
+    ],
     "levelEnd": false,
-    "choice": []
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
   },
   {
-    "storyID": "0002",
+    "storyID": "01b",
     "text": [
-      "You step into the junction room. Two distinct pathways present themselves.",
-      "To your left is the bio-chemical laboratory with shattered specimen vials on the floor.",
-      "To your right is a glowing security terminal pulsing with encrypted telemetry data.",
-      "What course of action will your team take?"
+      "Late night. The library is nearly empty, rows of tables sit vacant except for one, buried under notes, textbooks, and two cups of coffee gone cold."
     ],
-    "characters": [null, null, "Operative", null],
-    "backgroundImg": "https://images.unsplash.com/photo-1507499739999-097706ad8914?q=80&w=1200",
-    "backgroundMusic": "tension_theme.mp3",
-    "nextID": ["0003_lab", "M1"],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0201"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "0201",
+    "text": [
+      "PLAYER 1: (rubbing eyes) We've been staring at this question for twenty minutes.",
+      "PLAYER 2: (deadpan) Correction, you've been staring. I've just been pretending to understand it.",
+      "(Player 1 checks the time on their phone.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0202"
+    ],
     "levelEnd": false,
-    "choice": ["Explore Lab", "Inspect Terminal"]
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
   },
   {
-    "storyID": "0003_lab",
+    "storyID": "0202",
     "text": [
-      "You proceed into the bio-chemical laboratory.",
-      "Rows of shattered glass and containment tanks line the dark perimeter.",
-      "Amidst the debris, you discover an operational emergency console linked to the security grid.",
-      "You interface with the console to bypass the security lockdown."
+      "PLAYER 1: 10:10. We're still here at 10:10.",
+      "PLAYER 2: Apparently the library's become our natural habitat at this point."
     ],
-    "characters": [null, "Operative", null, "System"],
-    "backgroundImg": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1200",
-    "backgroundMusic": "eerie_laboratory.mp3",
-    "nextID": ["M1"],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0203"
+    ],
     "levelEnd": false,
-    "choice": []
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
   },
   {
-    "storyID": "M1",
+    "storyID": "0203",
     "text": [
-      "SECURITY PROTOCOL ACTIVATED: Unauthorized terminal access detected.",
-      "An encrypted bypass sequence is required to unlock Sector 8."
+      "(Player 1 pushes back from the table, stretching.)",
+      "PLAYER 1: I need a break. Not from studying — from pretending to study.",
+      "(Player 1's gaze drifts across the empty library, and slowly upward toward the floor above.)"
     ],
-    "characters": ["Terminal Defense", null],
-    "backgroundImg": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1200",
-    "backgroundMusic": "puzzle_theme.mp3",
-    "nextID": ["0004_win", "0004_fail"],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0301"
+    ],
     "levelEnd": true,
-    "choice": []
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null
+    ]
   },
   {
-    "storyID": "0004_win",
+    "storyID": "0301",
     "text": [
-      "SYSTEM OVERRIDE SUCCESSFUL. Blast doors unsealed.",
-      "OPERATIVE: The firewall collapsed! We have full clearance into the central archive.",
-      "A bright glow illuminates the gateway to Sector 8. Your mission continues."
+      "PLAYER 1: Hey... have you ever noticed that? Up there, top floor there's a whole section behind that railing. I've never seen anyone go there.",
+      "(They spot a small sign at the entrance above: RESTRICTED SECTION.)"
     ],
-    "characters": ["System", "Operative", null],
-    "backgroundImg": "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200",
-    "backgroundMusic": "victory_fanfare.mp3",
-    "nextID": ["0001"],
-    "levelEnd": true,
-    "choice": []
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0302"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null
+    ]
   },
   {
-    "storyID": "0004_fail",
+    "storyID": "0302",
     "text": [
-      "TERMINAL LOCKOUT INITIATED. Neural feedback surge detected.",
-      "OPERATIVE: The security countermeasures tripped! The blast door is deadlocked.",
-      "Emergency sirens blare as you retreat back to the decontamination airlock."
+      "PLAYER 2: (smirking) Well, well. You know what they say about restricted sections... But still, why would a library keep an entire section nobody uses?"
     ],
-    "characters": ["System", "Operative", null],
-    "backgroundImg": "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?q=80&w=1200",
-    "backgroundMusic": "failure_theme.mp3",
-    "nextID": ["0001"],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0303"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0303",
+    "text": [
+      "PLAYER 1 : But then why is it restricted?",
+      "(A pause. Player 2's smirk fades into something more thoughtful.)",
+      "PLAYER 2: ...Now I'm curious too."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "04"
+    ],
     "levelEnd": true,
-    "choice": []
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "04",
+    "text": [
+      "They approach the librarian's desk, tucked into a quiet corner of the library where the light seems dimmer than everywhere else. The Librarian sits hunched over an old, weathered ledger, his fingers tracing lines of faded ink, utterly absorbed — the kind of stillness that makes you feel like you're interrupting something milleniums old."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0501"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "0501",
+    "text": [
+      "PLAYER 1: Excuse me, the restricted section upstairs, is it always closed?",
+      "LIBRARIAN: Yes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0502"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "0502",
+    "text": [
+      "PLAYER 2: Why?",
+      "LIBRARIAN: (not looking up) Because it is restricted."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0503"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "0503",
+    "text": [
+      "PLAYER 1: Right, but why is it restricted?",
+      "(The Librarian finally looks up from the ledger, closing it slowly, his gaze settling on them with an unreadable expression — somewhere between amusement and warning.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0504"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "0504",
+    "text": [
+      "LIBRARIAN: You seem remarkably interested in a door you've been told not to open.",
+      "PLAYER 2: (shrugging) We're just curious."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0601"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0601",
+    "text": [
+      "(The Librarian's tone stays even, unreadable, as he studies them for a moment longer before answering — the kind of pause that makes his words feel heavier than they should.)",
+      "LIBRARIAN: Curiosity is usually how people find things they were better off not finding. There are books up there. Very old ones. Whether they're interesting depends entirely on what you find interesting"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0602"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "0602",
+    "text": [
+      "PLAYER 2: Can we see them?",
+      "LIBRARIAN: No. Because the section is restricted."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0603"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "0603",
+    "text": [
+      "(He returns to his ledger, the conversation apparently over as far as he's concerned.)",
+      "PLAYER 2: That's it?",
+      "LIBRARIAN: That's all I have to say."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0604"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "0604",
+    "text": [
+      "(The Librarian pauses, not looking up, a faint weight settling into his voice.)",
+      "LIBRARIAN: Perhaps. Or perhaps you're simply asking the wrong questions.",
+      "(He looks back down at his ledger, and doesn't lift his eyes again.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0701"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian",
+      null
+    ]
+  },
+  {
+    "storyID": "0701",
+    "text": [
+      "(They walk away from the desk, glancing back once before the Librarian disappears behind a row of shelves.)",
+      "PLAYER 2: Okay, that was weird. He definitely knows something and doesn't want us to know it, which, naturally, makes me want to know it even more. I didn't say I was innocent.",
+      "PLAYER 1: So we're going upstairs?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0702"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "0702",
+    "text": [
+      "(pic of staircase)",
+      "PLAYER 2: (smirking) We're considering it. There's a difference — one gets us expelled, the other gets us expelled with confidence."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0703"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0703",
+    "text": [
+      "PLAYER 1: I'll take confidence. So how do we get through? Front door's locked.",
+      "PLAYER 2: There's a back corridor. I pay attention, especially since you started getting us into trouble."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0801"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0801",
+    "text": [
+      "PLAYER 1 :",
+      "So we're going upstairs ?",
+      "PLAYER 2: Eventually. The front door's locked, and I'm guessing the librarian won't exactly invite us in."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0802"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0802",
+    "text": [
+      "PLAYER 1: So we have to find another way.",
+      "PLAYER 2: Back corridor, or we take the key. Your call."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "09a",
+      "0901c"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Take the key",
+      "Back corridor"
+    ],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "09a",
+    "text": [
+      "They watch the Librarian from behind a bookshelf, his desk visible through a gap in the stacks the ledger open, a small brass key resting untouched beside it, catching the low light."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1001a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "1001a",
+    "text": [
+      "PLAYER 1: (nodding toward the desk) There. The key. We ‘borrow’ it.",
+      "pic of librarian’s desk",
+      "PLAYER 2: Without permission? That’s just stealing!"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1002a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1002a",
+    "text": [
+      "PLAYER 1: Temporarily. Are you in?",
+      "(Player 2 hesitates, eyes flicking between the key and the Librarian.)",
+      "PLAYER 2: If this goes badly, I was never here. And if we get caught?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1003a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1003a",
+    "text": [
+      "PLAYER 1: We run.",
+      "PLAYER 2: (dry) Excellent. We've really thought this through."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1101a",
+      "1101b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Borrow key (success)",
+      "Spotted by Librarian"
+    ],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1101a",
+    "text": [
+      "(Player 1 palms the key, slipping it into their pocket with practiced ease.)",
+      "PLAYER 1: Got it, that was suspiciously easy, actually. Don't say that out loud, though, because something always goes wrong right after you say it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1102a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1102a",
+    "text": [
+      "pic of the key",
+      "(A faint metallic sound echoes from upstairs, cutting them off. They both freeze.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1103a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "1103a",
+    "text": [
+      "PLAYER 2: (barely a whisper) Tell me you heard that too... maybe we should just leave.",
+      "PLAYER 1: (eyes fixed on the staircase) Or maybe we finally found something worth staying for."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1101b",
+    "text": [
+      "(The attempt unravels fast, a shifted shadow, a creak of floorboards, and the Librarian's head lifts sharply toward them.)",
+      "PLAYER 2: Abort, abort, abort!! he's looking directly at us!",
+      "PLAYER 1: (wincing) Okay, yeah, now he definitely saw us. Run back, into the corridor!"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1102b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1102b",
+    "text": [
+      "(They bolt, ducking into the corridor as footsteps echo behind them.)",
+      "PLAYER 2: So much for your perfect plan.",
+      "PLAYER 1: We've still got another way in the backdoor. And if that doesn't work, we improvise."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1103b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1103b",
+    "text": [
+      "PLAYER 2: (unimpressed) That's just your word for panic, isn't it?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "12b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "12b",
+    "text": [
+      "They watch the Librarian from behind a bookshelf, his desk visible through a gap in the stacks the ledger open, a small brass key resting untouched beside it, catching the low light."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1301b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "1301b",
+    "text": [
+      "PLAYER 2: This is the backdoor? It looks like a corridor designed specifically for murder.",
+      "PLAYER 1: Stop being dramatic."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1302b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1302b",
+    "text": [
+      "PLAYER 2: We're in a dark passage behind a restricted library at late night!",
+      "PLAYER 1: (pausing) ...Okay, maybe a little dramatic. There's the door, ..finally."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1303b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1303b",
+    "text": [
+      "(Player 1 tries the handle. It doesn't budge.)",
+      "PLAYER 2: It's locked. So what's the plan now?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1304b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1304b",
+    "text": [
+      "PLAYER 1: Same as before, solve the problem.",
+      "PLAYER 2: (deadpan) That's just improvising with confidence."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1401b",
+      "1401c"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Backdoor unlocks",
+      "Backdoor jammed"
+    ],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1401b",
+    "text": [
+      "(The lock clicks. Then another, sharper this time.)",
+      "PLAYER 1: Wait... listen.",
+      "(The door gives way, swinging open on its own weight.)",
+      "PLAYER 2: It opened. We're actually in, after all that."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1402b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1402b",
+    "text": [
+      "PLAYER 1: We're getting good at this.",
+      "PLAYER 2: Don't say that, I have a survival instinct, unlike some people.",
+      "(The door slowly opens further, darkness waiting beyond it.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "1401c",
+    "text": [
+      "(They push against the passage, but the way ahead refuses to give, jammed, or something else entirely.)",
+      "PLAYER 2: It's not moving. I am trying.",
+      "PLAYER 1: Try harder."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1402c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1402c",
+    "text": [
+      "PLAYER 2: (strained) That's your solution to everything... and no, it's not working.",
+      "(A faint sound echoes from somewhere behind them. They both go still.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1403c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "1403c",
+    "text": [
+      "PLAYER 2: Tell me that was just the building.",
+      "PLAYER 1: (low) Buildings don't usually make footsteps. Stay close, I don't think we're alone.",
+      "(Silence stretches between them.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1404c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "1404c",
+    "text": [
+      "PLAYER 2: Then what do we do?",
+      "PLAYER 1: I have no clue."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "15c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "15c",
+    "text": [
+      "The overhead lights flicker once, twice, then stabilize into a dim, uneven glow. At the far end of the passage, where only shadow existed moments ago, a figure now stands — utterly motionless, its outline blurred at the edges as if the darkness itself hadn't fully let go of it. Neither player remembers it arriving."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1601c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "1601c",
+    "text": [
+      "PLAYER 2: (barely a whisper) ...Who is that?",
+      "PLAYER 1: I don't know. It wasn't there before.",
+      "(The figure begins to move, not walking so much as gliding toward the door, its steps making no sound against the stone floor. The lock gives a single sharp click, and the door swings open on its own, the figure never quite touching it, as though the mere act of its presence were enough.)",
+      "============================="
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1602c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "1602c",
+    "text": [
+      "PLAYER 2: What is it doing?",
+      "(Player 2 calls out sharply. The figure pauses, turns its head just enough to suggest awareness, no more, and then simply isn't there anymore. No footsteps retreating, no fading silhouette. Just absence, sudden and complete.)",
+      "(The two of them stand frozen, staring at the open doorway and the darkness waiting beyond it.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1603c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "1603c",
+    "text": [
+      "PLAYER 1: (quiet) We're still going in.",
+      "PLAYER 2: ...Yeah."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0901c",
+    "text": [
+      "(They slip away from the desk, moving toward a narrow corridor at the edge of the library, half-hidden behind a row of retired card catalogs.)",
+      "pic of secret passage",
+      "PLAYER 1: There's another way in, around the back. I'm not sure, but it's worth a shot.",
+      "PLAYER 2: As opposed to just stealing the key?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "0902c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "0902c",
+    "text": [
+      "PLAYER 1: Exactly. So we're choosing trespassing over theft.",
+      "PLAYER 2: (flat) Sounds so much better when you put it that way."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1001d",
+      "1001e"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Backdoor unlocked",
+      "Backdoor locked"
+    ],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1001d",
+    "text": [
+      "The lock gives way with a soft click, almost too easily.)",
+      "PLAYER 1: It's open... don't get comfortable, though. Something about this place feels wrong.",
+      "PLAYER 2: We've been here for five minutes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1002d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1002d",
+    "text": [
+      "PLAYER 1: (quietly) Exactly.",
+      "PLAYER 2: You're starting to scare me."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1003d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1003d",
+    "text": [
+      "PLAYER 1: Good. Maybe fear will stop you from touching anything.",
+      "PLAYER 2: (smirking despite herself) No promises."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1001e",
+    "text": [
+      "(They struggle with the door, rattling the handle, testing every angle nothing gives.)",
+      "PLAYER 2: It's locked. I've tried everything.",
+      "PLAYER 1: Not everything, the key."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1002e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1002e",
+    "text": [
+      "PLAYER 2: (pausing) The key that's sitting on the Librarian's desk? So your brilliant alternative plan has failed.",
+      "PLAYER 1: Temporarily."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1003e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1003e",
+    "text": [
+      "PLAYER 2: (dry) That's becoming your favourite word.",
+      "PLAYER 1: Come on, now we're stealing the key."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1101e"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1101e",
+    "text": [
+      "PLAYER 2: I can't believe we're doing this again.",
+      "PLAYER 1: Differently this time, we're going to succeed."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1102e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1102e",
+    "text": [
+      "PLAYER 2: That's not a method... and if it doesn't work?",
+      "PLAYER 1: Don't worry about that. Ready?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1103e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1103e",
+    "text": [
+      "PLAYER 2: No."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1201e",
+      "1201f"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Key stolen successfully",
+      "Failed both routes"
+    ],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1201e",
+    "text": [
+      "PLAYER 1: Got it.",
+      "PLAYER 2: Maybe we're actually getting better."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1202e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1202e",
+    "text": [
+      "PLAYER 1: Or the universe just decided to stop fighting us.",
+      "PLAYER 2: Don't trust the universe. Let's just get upstairs before our luck changes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1201f",
+    "text": [
+      "(The attempt collapses entirely, both routes exhausted, the corridor pressing in silent and unyielding.)",
+      "PLAYER 2: No... we've failed both ways. So what's left?",
+      "(A long silence stretches between them, broken only by Player 1's sudden stillness , eyes fixed on something down the corridor.)",
+      "PLAYER 1: Someone's standing there.",
+      "(At the far end, barely visible against the dark, a figure stands motionless, the same presence from before, unmistakable even in shadow.)",
+      "PLAYER 2: That's the same.",
+      "PLAYER 1: Don't move. I don't think it wants us to.",
+      "(The figure drifts toward the door, and with a single soft click, it opens, no hand touching it, no explanation offered. By the time either of them thinks to speak, the figure is simply gone.)",
+      "PLAYER 2: Whoever that was...",
+      "PLAYER 1: (quiet) ...wanted us inside."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "17"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 1",
+      null,
+      "Player 2",
+      "Player 1",
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "17",
+    "text": [
+      "(They step further into the restricted section, leaving the entrance behind. The door slowly swings shut, cutting off the noise of the library.)",
+      "PLAYER 1: “Well... we're here.”",
+      "PLAYER 2: “Yeah. Now let's figure out what we just got ourselves into.”",
+      "(They look around the endless rows of old shelves, their footsteps echoing through the room.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1801"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "1801",
+    "text": [
+      "PLAYER 1: ...Okay. This is not what I expected.",
+      "PLAYER 2: Neither did I.",
+      "(They look around, rows of shelves stretch further than they should.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1802"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "1802",
+    "text": [
+      "PLAYER 1: How old do you think this place is? Look at those shelves... those aren't modern.",
+      "PLAYER 2: No, they're not. So what exactly did we just walk into?",
+      "PLAYER 1: (quietly) I think... a part of the library that time forgot."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "19"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "19",
+    "text": [
+      "They walk slowly between the shelves, the air thick and still — heavy with the particular silence of a room untouched by time, though not by care. Strangely, the floor beneath them is spotless, free of the dust that coats everything else in sight."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2001"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2001",
+    "text": [
+      "PLAYER 2: There's no dust on the floor... but look at everything else. These books look ancient.",
+      "PLAYER 1: Some of them probably are."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2002"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2002",
+    "text": [
+      "PLAYER 2: How does a collection like this just... exist inside a university library?",
+      "PLAYER 1: Maybe that's why it's restricted.",
+      "(Player 2 lifts an old manuscript from the shelf, turning it over, studying the brittle pages.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2003"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2003",
+    "text": [
+      "PLAYER 2: I can't even recognize the script.",
+      "PLAYER 1: Neither can I."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2101",
+    "text": [
+      "PLAYER 1: We should split up, cover more ground.",
+      "PLAYER 2: Absolutely not. Five minutes ago a mysterious stranger opened a locked door for us and vanished into thin air, we stick together."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2102"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2102",
+    "text": [
+      "PLAYER 1: (shrugging) Fair point. So if something jumps out at us....",
+      "PLAYER 2: We run. Together. That's the plan.",
+      "(They continue searching the shelves in silence for a moment.)",
+      "PLAYER 2: (stopping suddenly) Wait... this shelf."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2201"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2201",
+    "text": [
+      "PLAYER 2: Everything here's coated in dust... except this one.",
+      "PLAYER 1: (reaching for it) So either someone's touched it recently, or something moved it.",
+      "(Player 1 pulls it out carefully — the binding is falling apart at the edges.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2202"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2202",
+    "text": [
+      "PLAYER 2: Careful with that thing. What does the cover say?",
+      "PLAYER 1: I can't even make out the title... wait. There's an emblem here.",
+      "(A faded royal insignia is pressed into the leather.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2203"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2203",
+    "text": [
+      "PLAYER 1: (studying it) That's a royal insignia... the script, the style — I think this is Vijayanagara.",
+      "PLAYER 2: You're telling me we're holding a book from the Vijayanagara period. In MIT Manipal. In a room nobody's supposed to enter.",
+      "(A long pause between them.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2204"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2204",
+    "text": [
+      "PLAYER 2: Open it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2301"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2301",
+    "text": [
+      "(Player 1 opens the book. Dense, unfamiliar writing covers every visible page.)",
+      "PLAYER 1: There's writing everywhere.",
+      "(Before Player 2 can respond, the pages begin fluttering violently, as if caught in a wind that isn't there.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2302"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2302",
+    "text": [
+      "PLAYER 2: Close it! Drop it!",
+      "PLAYER 1: I can't — I can't do either!",
+      "(The pages tear free from the spine entirely, spiraling around them in a chaotic storm of paper.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2303"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2303",
+    "text": [
+      "PLAYER 2: Grab the pages, there are hundreds of them!",
+      "PLAYER 1: Just get whatever you can!",
+      "(The book splits apart in Player 1's hands with a sound like breaking bone. Player 2 shouts their name. Then, just as suddenly, the pages fall still — drifting to the floor or settling into their hands.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2304"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2304",
+    "text": [
+      "(Both players stand frozen, each clutching fragments of the manuscript.)",
+      "PLAYER 1: Are you okay?",
+      "PLAYER 2: (shaken) I think so... but I don't know what just happened.",
+      "(Player 2 looks down at the fragments in their hands.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2305"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2305",
+    "text": [
+      "PLAYER 2: I think the book just... broke itself apart."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2401"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2401",
+    "text": [
+      "(They lay the fragments out, comparing edges under the dim light.)",
+      "PLAYER 1: These aren't random pages — look at the edges. They fit together.",
+      "PLAYER 2: And there's writing across the gaps... it's a poem. A fragmented one."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2402"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2402",
+    "text": [
+      "PLAYER 1: So the book literally throws itself apart and leaves us a puzzle.",
+      "PLAYER 2: (dry) That's becoming a very strange evening. Let's put it back together — and maybe don't touch anything else that looks ancient, cursed, magical."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2401a",
+      "2401b"
+    ],
+    "levelEnd": false,
+    "choice": [
+      "Puzzle solved",
+      "Puzzle failed"
+    ],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2401a",
+    "text": [
+      "(The final piece clicks into place, completing the poem's shape across the fragments.)",
+      "PLAYER 1: There — that's it. We did it.",
+      "(Before either can react, the scattered pages begin to lift off the floor on their own, drifting back toward the broken spine.)",
+      "PLAYER 2: Wait— they're going back."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2402a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2402a",
+    "text": [
+      "PLAYER 1: Don't touch it.",
+      "PLAYER 2: (stepping back) Wasn't planning to.",
+      "(The pages settle into place one by one, and the book closes itself with a soft, final sound — whole again, as if it had never split at all.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2403a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2403a",
+    "text": [
+      "PLAYER 1: It's whole again... and the poem?",
+      "PLAYER 2: Still there. I think it wants us to read it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2701"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2401b",
+    "text": [
+      "(The final pieces refuse to align, edges slipping no matter how they're turned.)",
+      "PLAYER 2: It's not working — I've tried that piece again already.",
+      "PLAYER 1: Wait—",
+      "(Before they can finish, a blinding flash of white light floods the room, swallowing everything for a disorienting instant. Both players cry out, shielding their eyes, and then — silence. The light fades as suddenly as it came, leaving the room dimmer than before, as though something had been drained from it.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2402b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2402b",
+    "text": [
+      "PLAYER 2: (shaky) ...Are you okay? Where's the book?",
+      "(The fragments lie scattered across the floor, exactly where they fell — untouched, unfinished.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2403b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2403b",
+    "text": [
+      "PLAYER 1: (quiet) We failed."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2501b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2501b",
+    "text": [
+      "(A shadow appears at the edge of the room — the same presence as before, drawn from the dark like it had been waiting for this exact moment.)",
+      "PLAYER 1: Don't move.",
+      "PLAYER 2: (frozen) Wasn't planning to."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2502b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2502b",
+    "text": [
+      "(The figure kneels beside the scattered fragments and begins arranging them, its movements precise, unhesitating — as though it already knew the shape of the poem before it was ever broken.)",
+      "PLAYER 2: How does it know which piece goes where? It's solving it.",
+      "PLAYER 1: (low) I don't know.",
+      "(The final piece clicks into place. The figure rises — and before either player can react, it's simply gone, vanished the way it always does.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2503b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2503b",
+    "text": [
+      "PLAYER 1: Gone. Again.",
+      "PLAYER 2: Whoever that is... they're helping us."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2504b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2504b",
+    "text": [
+      "PLAYER 1: (uneasy) I'm not sure that's supposed to make me feel better."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "26b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "26b",
+    "text": [
+      "(The restored book lies before them, whole and undisturbed, as though the chaos moments ago had never touched it.)",
+      "PLAYER 1: Whatever that thing was, it wanted the book restored — and it knew exactly how to do it, down to the last piece. Which means it knew what was written inside before we ever did. Maybe it even wrote it.",
+      "PLAYER 2: (sharp) Don't say things like that. I'm trying very hard not to panic right now, and you're not helping.",
+      "(Player 1 reaches for the cover, hesitating just above it.)",
+      "PLAYER 1: (quietly) Ready?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2701"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2701",
+    "text": [
+      "(The book lies open, the poem visible on the page. As they turn it, something metallic slips out and lands on the table with a soft clink.)",
+      "PLAYER 2: Whoa — what is that?",
+      "(Player 1 picks it up, turning it over in their hand — it catches the light, revealing a shape neither of them expected.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2702"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2702",
+    "text": [
+      "PLAYER 1: It's some kind of bookmark, I think... but it's brass, not paper, and it's shaped like a lotus petal. Why would anyone make a bookmark shaped like that? That's not exactly practical.",
+      "PLAYER 2: Maybe it's not a bookmark at all.",
+      "(Player 1 turns it toward the light, and there — etched into the brass — is the same symbol from the manuscript.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2703"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2703",
+    "text": [
+      "PLAYER 1: Look, there's an engraving on it. That's the same symbol from the book.",
+      "PLAYER 2: (quiet) So this wasn't just marking a page."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2704"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2704",
+    "text": [
+      "PLAYER 1: No. The book didn't just tell us something, it left us something."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2801"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2801",
+    "text": [
+      "PLAYER 1: So this is where the poem brought us. Hasta Shilpa.",
+      "PLAYER 2: I've been here before, but I've never noticed how strange this place feels. It's like someone took pieces of another century and dropped them into Manipal."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2802"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2802",
+    "text": [
+      "PLAYER 1: That's probably why we're here. Remember what the manuscript said — \"where stone remembers hands of old.\"",
+      "PLAYER 2: And the lotus. It keeps appearing everywhere."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2803"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2803",
+    "text": [
+      "PLAYER 1: Look at that carving.",
+      "PLAYER 2: Same pattern as the bookmark."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2804"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2804",
+    "text": [
+      "PLAYER 1: So we're definitely on the right trail.",
+      "PLAYER 2: Which means there's another clue waiting for us."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "29"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "29",
+    "text": [
+      "PLAYER 2: Okay, before we start running around this entire place looking for lotus carvings, maybe we should actually figure out what there is to see here. There has to be more than just these old buildings, right?",
+      "PLAYER 1: Yeah. The clue brought us here for a reason, but I don't think we're supposed to just stare at every wall until one of them starts talking to us.",
+      "PLAYER 2: Knowing our luck, that's probably exactly what will happen.",
+      "They step inside the shop."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2901"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2901",
+    "text": [
+      "PLAYER 1: “Excuse me. We're here for the first time. What would you say is worth exploring around here? We've noticed a few lotus designs, and we're trying to figure out where they come from.”",
+      "SHOPKEEPER: “There's plenty to see. You can visit the paintings gallery, the museums with old artefacts, or explore the historical structures around the village.”",
+      "He points towards a path leading further inside."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2902"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Shopkeeper",
+      null
+    ]
+  },
+  {
+    "storyID": "2902",
+    "text": [
+      "SHOPKEEPER: “But if you're interested in history, don't miss the Kamal Mahal. It was brought here from Kukanoor and dates back to the Vijayanagara period. You'll find lotus motifs in its carvings too.”",
+      "PLAYER 2: “Lotus motifs... that's exactly what we've been looking for. So there's a chance the motifs could show up there?”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2903"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Shopkeeper",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2903",
+    "text": [
+      "SHOPKEEPER: “It's possible. You'll have to look closely.”",
+      "PLAYER 1: “Alright. So paintings, artifacts, historical structures... or we go straight to Kamal Mahal.”",
+      "The two look at each other."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3001"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Shopkeeper",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "3001",
+    "text": [
+      "(As they step outside the shop, a local photographer approaches them with a small instant camera.)",
+      "PHOTOGRAPHER: “First time here? Want a picture?”",
+      "PLAYER 2: “Why not? We've come this far.”",
+      "(They stand together as the photographer takes a Polaroid. A moment later, the photograph develops in their hands.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3002"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Photographer",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3002",
+    "text": [
+      "PLAYER 1: “Okay, that's actually pretty nice.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3003"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3003",
+    "text": [
+      "PLAYER 2: “Two copies?”",
+      "PLAYER 1: “Two copies.”",
+      "(They buy both photographs, each keeping one.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "31"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "31",
+    "text": [
+      "Maybe the artwork holds a clue.",
+      "Look for the lotus symbol among the exhibits.",
+      "Search the older buildings for another trace.",
+      "→ Go Directly to Kamal Mahal",
+      "The Vijayanagara connection might be exactly what they're looking for."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "32a",
+      "32b",
+      "32c",
+      "32d"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Explore the Paintings Gallery",
+      "Explore the Museum / Artefacts",
+      "Explore the Historical Structures",
+      "Go Directly to Kamal Mahal"
+    ],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "32a",
+    "text": [
+      "(They follow the signs towards the paintings gallery. The walls are lined with traditional paintings from different regions, each carrying its own style and history.)",
+      "PLAYER 2: “If we're looking for the lotus, this feels like a good place to start. Symbols tend to show up in paintings for a reason.”",
+      "PLAYER 1: “Then let's see if we can find ours.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "33"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "32b",
+    "text": [
+      "(They head towards the museum, where glass cases display old artefacts, sculptures, tools and objects from different periods of Karnataka's history.)",
+      "PLAYER 1: “Maybe the lotus isn't just a symbol. It could be connected to an actual object.”",
+      "PLAYER 2: “Guess we start looking.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "33"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "32c",
+    "text": [
+      "(They take the path towards the historical structures, surrounded by old wooden buildings and stonework preserved from different parts of Karnataka.)",
+      "PLAYER 2: “If the symbol came from somewhere old, these structures might be our best shot.”",
+      "PLAYER 1: “Alright. Eyes open.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "33"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "32d",
+    "text": [
+      "They decide to skip the other sections and head straight towards Kamal Mahal.",
+      "PLAYER 2: “Why waste time? Kamal Mahal is our strongest lead.”",
+      "PLAYER 1: “Agreed. Let's go.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "33"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "33",
+    "text": [
+      "After exploring their chosen section of Hasta Shilpa, the two decide to check out kamal mahal and follow the signs towards Kamal Mahal. The path opens up ahead, revealing the structure in the distance.",
+      "PLAYER 1: “Alright, I think we've seen enough. Kamal Mahal is this way.”",
+      "PLAYER 2: “Finally. Let's see what all this praise around it is about.”",
+      "They walk towards Kamal Mahal."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3401"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3401",
+    "text": [
+      "They approach Kamal Mahal.",
+      "PLAYER 2: Kamal Mahal.",
+      "PLAYER 1: \"Kamal.\" Lotus."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3402"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3402",
+    "text": [
+      "PLAYER 2: At this point, the lotus is basically our tour guide.",
+      "PLAYER 1: Look at the entrance. Same motif again."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3403"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3403",
+    "text": [
+      "PLAYER 2: So the bookmark wasn't just something we found in that book.",
+      "PLAYER 1: No. It was meant to bring us here."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3404"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3404",
+    "text": [
+      "PLAYER 2: Then let's see what else it was meant to show us."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "36"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "36",
+    "text": [
+      "Inside Kamal Mahal, they discover a strange chessboard.",
+      "PLAYER 1: Is that a chessboard?",
+      "PLAYER 2: Sort of. Black rooks, a black bishop... and a white swan?",
+      "PLAYER 1: And a lotus on the other side. Looks like that's where the swan is meant to go.",
+      "PLAYER 2: So it's chess, but not quite.",
+      "PLAYER 1: Guess we'll find out what the rules are."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3701a",
+      "4001b",
+      "3701c"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Solve chessboard puzzle",
+      "Partial fail / lotus petal falls",
+      "Floor collapses into lake"
+    ],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      "Player 1",
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3701a",
+    "text": [
+      "PLAYER 2: HAH! We win.",
+      "A deep rumble comes from beneath them."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3702a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3702a",
+    "text": [
+      "PLAYER 1: Uh… I don't think that was supposed to happen. Please tell me we didn't just trigger another trap.",
+      "PLAYER 2: Relax. Look at the floor. Something's opening.",
+      "A section of the floor slides away, revealing a dark stone staircase."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3703a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3703a",
+    "text": [
+      "PLAYER 1: There's a staircase underneath the palace. That's… definitely not something I want to casually walk into.",
+      "PLAYER 2: Which is exactly why we're going down it. Come on, you can't solve a secret puzzle and then chicken out at the secret passage."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3801a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3801a",
+    "text": [
+      "They slowly descend into the darkness.",
+      "PLAYER 1: These walls look ancient. I don't think this passage was built with Kamal Mahal. It might have been here long before the palace.",
+      "PLAYER 2: Yeah, and look at these carvings. They're worn down, but someone clearly wanted this path remembered."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3802a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3802a",
+    "text": [
+      "PLAYER 1: Or hidden. Either way, we're getting pretty far from the safety of the palace.",
+      "PLAYER 2: And we're getting closer to whatever they were hiding. Keep moving."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3901a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3901a",
+    "text": [
+      "They follow the overgrown path. A massive ancient temple appears through the trees.",
+      "PLAYER 1: Oh… that's a temple. How has something that big been hidden out here all this time?",
+      "PLAYER 2: Probably because whoever built it wanted it hidden. Look above the entrance, there's a lotus carved into the stone."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3902a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3902a",
+    "text": [
+      "PLAYER 1: The same symbol we saw back in Kamal Mahal. So the puzzle was actually pointing us here.",
+      "PLAYER 2: Which means there's a reason this place was worth hiding. Let's find out what it is."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4001a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4001a",
+    "text": [
+      "The final arrangement clicks into place and the lotus in Vishnu’s hand slowly opens.",
+      "PLAYER 2: It worked! Look, the lotus is opening.",
+      "PLAYER 1: Wait something fell from it.",
+      "They pick up the petal."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4002a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "4002a",
+    "text": [
+      "PLAYER 2: Another petal. We're getting closer.",
+      "The stone beneath the statue shifts, and a tablet rises from the floor.",
+      "PLAYER 1: There's something else. A tablet… read it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4003a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4003a",
+    "text": [
+      "PLAYER 2: “Where the keeper's eye turns toward the sea, follow the light that never sleeps.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4004a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4004a",
+    "text": [
+      "PLAYER 1: A lighthouse. Kapu Beach Lighthouse. I reckon we are to go there next?",
+      "PLAYER 2: Absolutely."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4001b",
+    "text": [
+      "The final attempt fails. A deep rumble shakes the temple as cracks spread across the walls.",
+      "PLAYER 1: Wait the temple, it's collapsing! We need to get out of here quick!!",
+      "PLAYER 2: The lotus! Look at the petals!",
+      "The lotus breaks and a petal falls. Player 2 grabs it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4002b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "4002b",
+    "text": [
+      "PLAYER 2: Got it! Keep moving!",
+      "A stone tablet rises beneath the statue.",
+      "PLAYER 1: The tablet's still here… there's something written on it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4003b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4003b",
+    "text": [
+      "PLAYER 2: “Where the keeper's eye turns toward the sea, follow the light that never sleeps.”",
+      "PLAYER 1: Kapu Beach Lighthouse. Now let's get out of here."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3701c",
+    "text": [
+      "The chessboard mechanism fails. The floor cracks beneath them.",
+      "PLAYER 2: Uh... that's not supposed to happen.",
+      "PLAYER 1: Move!"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3702c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3702c",
+    "text": [
+      "PLAYER 2: Where?!",
+      "PLAYER 1: Anywhere that's not collapsing!",
+      "(The floor gives way.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3703c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "3703c",
+    "text": [
+      "PLAYER 2: Grab my hand!",
+      "(They fall.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3704c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3704c",
+    "text": [
+      "PLAYER 2: I swear, if we survive this—",
+      "PLAYER 1: We'll complain about it later!",
+      "SPLASHHHHH"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3801c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "3801c",
+    "text": [
+      "They surface in the lake.",
+      "PLAYER 2: Please tell me we're not in Manipal Lake.",
+      "PLAYER 1: We're in Manipal Lake."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3802c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3802c",
+    "text": [
+      "PLAYER 1: Wait. Look beneath the surface.",
+      "A faint glow can be seen deep underwater.",
+      "PLAYER 2: There's definitely something down there."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3803c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3803c",
+    "text": [
+      "PLAYER 1: And judging by our luck, that's probably where we're supposed to go.",
+      "PLAYER 2: Then let's get this over with."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3901c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3901c",
+    "text": [
+      "The players pull themselves out of the water, catching their breath. Player 2 examines the petal while Player 1 looks over the engraving they recovered.",
+      "PLAYER 2: So… another lotus petal, and an engraving that says “…where bells remember.”",
+      "PLAYER 1: A temple. Probably an old one, if we're meant to find it through something like this."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3902c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3902c",
+    "text": [
+      "PLAYER 2: And the petal came from the same place as the clue. I think we're collecting more than just pieces of a lotus.",
+      "PLAYER 1: Whatever we're collecting, it keeps leading us somewhere new."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3903c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3903c",
+    "text": [
+      "PLAYER 2: Then let's find this temple. Hopefully this time we're allowed to stay dry.",
+      "After 5 attempts, temple starts crumbling down, to escape players need to sacrifice a fixed amount of their points, the lotus shatters, they pick it up, the stone tablet clue to the next place comes up anyways, they read that and escape.",
+      "For each wrong submission, do something like :",
+      "Three of the four hands accept their weapons. One remains still."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4001c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "4001c",
+    "text": [
+      "The mechanism activates.",
+      "PLAYER 1: There. Another petal.",
+      "PLAYER 2: That's two.",
+      "PLAYER 1:"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4002c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4002c",
+    "text": [
+      "And we've got another message.",
+      "PLAYER 2: Read it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4003c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4003c",
+    "text": [
+      "PLAYER 1: \"Where the sea meets the sky, the keeper's eye turns forever.\"",
+      "PLAYER 2: Lighthouse."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4004c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4004c",
+    "text": [
+      "PLAYER 1: Kapu Beach.",
+      "PLAYER 2: So after all that..."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4005c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4005c",
+    "text": [
+      "PLAYER 1: We're heading exactly where the other path leads.",
+      "PLAYER 2: Good. At least the story has a sense of direction."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4101",
+    "text": [
+      "(The Kapu lighthouse stands tall against the darkened sea, its silhouette cutting sharp against the night sky, waves crashing steadily somewhere below.)",
+      "PLAYER 2: There it is — the lighthouse. Library, manuscript, Hasta Shilpa, Kamal Mahal, a lake, a temple... and now this.",
+      "PLAYER 1: And now this."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4102"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4102",
+    "text": [
+      "PLAYER 2: Two petals in our hands, and somehow I feel like we're nowhere near the end.",
+      "PLAYER 1: We're not."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4103"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4103",
+    "text": [
+      "PLAYER 2: How do you know?",
+      "(The lighthouse beam sweeps slowly across them, casting long shadows before vanishing again.)",
+      "PLAYER 1: Because I don't think we're following the clues anymore — I think the clues are leading us somewhere."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4201"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4201",
+    "text": [
+      "The lighthouse beam flashes in a strange sequence.",
+      "PLAYER 2: That's not random.",
+      "PLAYER 1: The light is beaming in a sequence.. it might be sort some of message"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4202"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4202",
+    "text": [
+      "PLAYER 2: Can we decode it?",
+      "PLAYER 1: no other choice"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4301a",
+      "4301b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Decode Morse code",
+      "Clue taken by force"
+    ],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4301a",
+    "text": [
+      "PLAYER 1: Got it.",
+      "PLAYER 2: What does it say?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4302a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4302a",
+    "text": [
+      "PLAYER 1: “Where five paths meet, the scattered lotus becomes whole.”",
+      "PLAYER 2: Five paths..."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4303a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4303a",
+    "text": [
+      "PLAYER 1: Student Plaza.",
+      "PLAYER 2: And another petal. We're almost there."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4401a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4401a",
+    "text": [
+      "A violent tremor runs through the lighthouse.",
+      "The staircase suddenly cracks. Several steps break away and crash down into the darkness below.",
+      "Dust fills the air as another section of the railing snaps off.",
+      "PLAYER 1: “Okay... we're in serious trouble.”",
+      "PLAYER 2: “Yeah, I think we're officially out of time.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4402a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4402a",
+    "text": [
+      "Another tremor hits. The floor shakes beneath them, and cracks begin spreading across the walls.",
+      "PLAYER 1: “Great. The lighthouse is falling apart.”",
+      "PLAYER 2: “And we're still inside it.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "45a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "45a",
+    "text": [
+      "They rush towards the edge of the broken staircase, looking for another way down.",
+      "Through the dust, they spot a thick rope hanging from one side of the lighthouse.",
+      "Outside, an old ladder is still attached to the outer wall, stretching towards the ground.",
+      "PLAYER 1: “Rope or ladder?”",
+      "PLAYER 2: “Both look terrible.”",
+      "PLAYER 1: “Pick one.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "46aa",
+      "46ab"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Escape with Rope",
+      "Escape using Ladder"
+    ],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 1",
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "46aa",
+    "text": [
+      "PLAYER 1: “Hold on tight!”",
+      "PLAYER 2: “I'm trying!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "46ab"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "46ab",
+    "text": [
+      "They rush towards the ladder as the lighthouse shakes violently around them.",
+      "PLAYER 2: “Please don't break.”",
+      "PLAYER 1: “Don't say that!”",
+      "They begin climbing down."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4701a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "4701a",
+    "text": [
+      "They finally reach the ground and stumble a few steps away from the lighthouse. Both are breathing heavily, exhausted from the climb down.",
+      "For a few seconds, neither of them says anything.",
+      "PLAYER 1: “Huff... We... actually made it.”",
+      "PLAYER 2: “Huff... Yeah. We're okay.”",
+      "They look at each other, both slowly realizing they're finally out."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4702a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "4702a",
+    "text": [
+      "PLAYER 1: “I really thought we weren't getting out of there.”",
+      "PLAYER 2: “Me too... but we're both here. That's what matters.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4703a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4703a",
+    "text": [
+      "They share a tired laugh, catching their breath.",
+      "Then—",
+      "CRACK.",
+      "The ground beneath them violently shudders.",
+      "Cracks tear across the earth, spreading rapidly in every direction.",
+      "PLAYER 1: “Wait...”",
+      "PLAYER 2: “Oh no.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4704a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4704a",
+    "text": [
+      "The ground begins collapsing around them, pieces of earth breaking away and falling into the darkness below.",
+      "PLAYER 1: “Move! Now!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "48a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "48a",
+    "text": [
+      "The ground continues collapsing behind them as they run towards a more stable patch of land. Ahead, they spot two vehicles parked beside the path.",
+      "PLAYER 1: “There's something up ahead!”",
+      "PLAYER 2: “Vehicles. Maybe we can use one to get out of here!”",
+      "They rush towards them as the ground continues breaking apart behind them."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "49aa",
+      "49ab"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Escape using Old Car",
+      "Escape using Scooty"
+    ],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "49aa",
+    "text": [
+      "PLAYER 1: “An old car... looks like it hasn't moved in years.”",
+      "PLAYER 2: “Right now, I don't care. Get in!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5001a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "49ab",
+    "text": [
+      "PLAYER 2: “Is that... a scooty?”",
+      "PLAYER 1: “It's old63636363636363, but it'll do. Come on!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5001a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5001a",
+    "text": [
+      "They rush away from the collapsing ground, barely stopping to catch their breath. With the vehicles, they make their way back towards the campus gate as quickly as possible.",
+      "PLAYER 1: “Do you think we're actually getting out of this alive?”",
+      "PLAYER 2: “Honestly? I'm starting to have doubts.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5002a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5002a",
+    "text": [
+      "They finally reach the campus gate and slow down, both exhausted and still trying to process what just happened.",
+      "PLAYER 1: “We're alive. Somehow.”",
+      "PLAYER 2: “Let's not test our luck again.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5101",
+    "text": [
+      "They return to Student Plaza.",
+      "PLAYER 2: We're back.",
+      "PLAYER 1: And look."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5102"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5102",
+    "text": [
+      "(They place the petals together.)",
+      "PLAYER 2: They fit.",
+      "PLAYER 1: Five places. Five petals."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5103"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5103",
+    "text": [
+      "PLAYER 2: So this was the plan all along.",
+      "PLAYER 1: But what were they building?",
+      "(They notice the central fountain.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5104"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "5104",
+    "text": [
+      "PLAYER 2: Maybe we're about to find out."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5201"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5201",
+    "text": [
+      "The players arrange the petals.",
+      "PLAYER 1: One more.",
+      "PLAYER 2: There.",
+      "(The lotus locks together.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5202"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "5202",
+    "text": [
+      "PLAYER 1: It's complete.",
+      "PLAYER 2: And the bookmark fits in the centre."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5203"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5203",
+    "text": [
+      "PLAYER 1: Try it.",
+      "(The lotus begins to glow.)",
+      "PLAYER 2: That's definitely new."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5204"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5204",
+    "text": [
+      "PLAYER 1: The fountain's reacting.",
+      "PLAYER 2: So... we found the door?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5205"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5205",
+    "text": [
+      "PLAYER 1: I think we found the key."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5301"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5301",
+    "text": [
+      "The completed lotus projects a pattern under the moonlight.",
+      "PLAYER 2: It's projecting something.",
+      "PLAYER 1: A symbol."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5302"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5302",
+    "text": [
+      "PLAYER 2: No...",
+      "PLAYER 1: What?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5303"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5303",
+    "text": [
+      "PLAYER 2: It's a map.",
+      "PLAYER 1: To what?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5304"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5304",
+    "text": [
+      "The pattern aligns with the fountain.",
+      "PLAYER 2: Not what.",
+      "PLAYER 1: Then what?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5305"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "5305",
+    "text": [
+      "PLAYER 2: Where.",
+      "The fountain begins to tremble."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5401"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "5401",
+    "text": [
+      "(Without warning, the fountain goes completely still — not a ripple, not a drop, as though time itself had paused around the water.)",
+      "PLAYER 1: Why did the water stop?",
+      "PLAYER 2: I don't know."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5402"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5402",
+    "text": [
+      "(Then, impossibly, the water begins flowing upward, defying gravity in slow, deliberate streams that catch the moonlight.)",
+      "PLAYER 1: That's impossible.",
+      "PLAYER 2: (dry, exhausted) We've passed636363636363 impossible about six hours ago."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5403"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5403",
+    "text": [
+      "(The fountain erupts in a burst of soft, golden light, and at its center, a lotus begins to bloom — petal by petal, each movement deliberate, as if the flower itself were unlocking something.)",
+      "PLAYER 1: The lotus — it's opening something.",
+      "PLAYER 2: (breathless) Is that... a doorway?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5404"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "5404",
+    "text": [
+      "(They stare into the glowing fountain, where the light has begun to shift and part, revealing something beyond it — a space that shouldn't exist within a courtyard fountain, and yet undeniably does.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "55"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "55",
+    "text": [
+      "Portal(sp circle) opens",
+      "End of phase 1"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "4301b",
+    "text": [
+      "(The lighthouse suddenly flashes — not a beam this time, but something closer to an explosion of light, swallowing the beach, the sea, the two of them whole. For a moment there's nothing but white, no ground, no sound, no edges to the world at all.)",
+      "PLAYER 1: (voice muffled, distant) Can you hear me?",
+      "PLAYER 2: (faint, disoriented) Yeah... barely.",
+      "(The light recedes slowly, draining out of the air like water through a crack, and when their eyes adjust, the Shadow Figure is already there — standing closer than it ever has before, its form still edgeless, still unreadable, but somehow less alien now than it once was. Familiar, almost. That's the unsettling part.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4302b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "4302b",
+    "text": [
+      "PLAYER 1: (quiet, wary) You.",
+      "(Without a word, the figure kneels and sets down two things on the sand between them a brass petal, catching what little light remains, and a small folded note beside it. Then it simply waits, motionless, as if giving them time to understand before it leaves.)",
+      "PLAYER 1: (unfolding the note, reading aloud) \"Where five paths meet, the scattered lotus remains whole.\"",
+      "PLAYER 2: (realization dawning) Student Plaza."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4303b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4303b",
+    "text": [
+      "(The moment the words leave her mouth, the figure is gone, not fading, not stepping back into shadow, just absent, as though it had never been standing there at all.)",
+      "PLAYER 1: It helped us."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4401b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4401b",
+    "text": [
+      "PLAYER 1: “Ah! Damn—”",
+      "PLAYER 2: “Are you okay?”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4402b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4402b",
+    "text": [
+      "PLAYER 1: “Yeah... just a few cuts.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4403b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4403b",
+    "text": [
+      "They look up at the shattered light."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4404b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "4404b",
+    "text": [
+      "PLAYER 2: “Wait. It didn't solve the Morse code.”",
+      "PLAYER 1: “No. It just took the clue by force.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4501b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4501b",
+    "text": [
+      "PLAYER 1: “Why is that ship coming this way?”",
+      "A deafening crash echoes across the beach.",
+      "PLAYER 2: “Oh no...”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4502b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4502b",
+    "text": [
+      "Another ship emerges behind it, heading straight towards the rocks.",
+      "PLAYER 1: “The lighthouse is out.”",
+      "PLAYER 2: “They can't see the shore.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4503b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4503b",
+    "text": [
+      "One by one, ships begin veering towards the beach, their horns cutting through the night as the lighthouse remains completely dark.",
+      "PLAYER 1: “We need to get out of here!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4601b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4601b",
+    "text": [
+      "PLAYER 1: “The whole lighthouse is shaking!”",
+      "PLAYER 2: “Then let's get out before it comes down on us!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4602b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4602b",
+    "text": [
+      "The staircase groans beneath them. Several steps collapse, leaving only a broken path towards the ground.",
+      "They rush towards it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4701b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "4701b",
+    "text": [
+      "Outside, an old ladder is still attached to the lighthouse wall, leading towards the ground.",
+      "PLAYER 1: “Rope or ladder?”",
+      "PLAYER 2: “Neither looks very safe.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4702b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4702b",
+    "text": [
+      "PLAYER 1: “We don't have much of a choice.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "48ba",
+      "4801bb"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Escape with the Rope",
+      "Escape using the Ladder"
+    ],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "48ba",
+    "text": [
+      "PLAYER 1: “Hold on tight!”",
+      "PLAYER 2: “I'm trying!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4901b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4801bb",
+    "text": [
+      "PLAYER 2: “Please don't break.”",
+      "PLAYER 1: “Don't say that!”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4802bb"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "4802bb",
+    "text": [
+      "They begin climbing down."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4901b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "4901b",
+    "text": [
+      "They finally reach the ground and stumble a few steps away from the lighthouse. Both are breathing heavily, exhausted from the climb down.",
+      "For a few seconds, neither of them says anything."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4902b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "4902b",
+    "text": [
+      "PLAYER 1: “Huff... We... actually made it.”",
+      "PLAYER 2: “Huff... Yeah. We're okay.”",
+      "They exchange a tired smile."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4903b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "4903b",
+    "text": [
+      "PLAYER 1: “I really thought we weren't getting out of there.”",
+      "PLAYER 2: “Me too. Let's just get back to campus before anything else happens.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4904b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4904b",
+    "text": [
+      "They take one last look at the darkened lighthouse and the chaos along the beach before hurrying away."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4905b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "4905b",
+    "text": [
+      "PLAYER 1: “Student Plaza. Then we figure out what that Shadow wanted.”",
+      "PLAYER 2: “Deal. And preferably somewhere far away from lighthouses.”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4906b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "4906b",
+    "text": [
+      "They make their way towards Student Plaza, hoping the rest of the night will be considerably less eventful."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
   }
 ]

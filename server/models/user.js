@@ -75,7 +75,7 @@ const UserSchema = new Schema({
 
   currentStoryId: {
     type: String,
-    default: "0001",
+    default: "01a",
   },
 
   points: {

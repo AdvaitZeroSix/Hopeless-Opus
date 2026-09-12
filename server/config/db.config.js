@@ -13,20 +13,21 @@ const connectDB = async () => {
     const conn = await mongoose.connect(mongoUri);
     console.log(`[Database] MongoDB connected: ${conn.connection.host}`);
 
-    // Auto-seeding check
-    const storyCount = await Story.countDocuments();
-    if (storyCount === 0) {
-      console.log("[Database] Story collection is empty. Auto-seeding from storyreal.json...");
-      const storyPath = path.join(__dirname, "../story/storyreal.json");
-      if (fs.existsSync(storyPath)) {
-        const stories = JSON.parse(fs.readFileSync(storyPath, "utf-8"));
+    // Auto-seeding / sync check
+    const storyPath = path.join(__dirname, "../story/storyreal.json");
+    if (fs.existsSync(storyPath)) {
+      const stories = JSON.parse(fs.readFileSync(storyPath, "utf-8"));
+      const storyCount = await Story.countDocuments();
+      if (storyCount !== stories.length) {
+        console.log(`[Database] Syncing stories: DB has ${storyCount}, storyreal.json has ${stories.length}. Updating...`);
+        await Story.deleteMany({});
         await Story.insertMany(stories);
-        console.log(`[Database] Successfully seeded ${stories.length} story nodes!`);
+        console.log(`[Database] Successfully synced all ${stories.length} story nodes!`);
       } else {
-        console.warn(`[Database] Warning: Seed file not found at ${storyPath}`);
+        console.log(`[Database] Story collection in sync (${storyCount} nodes).`);
       }
     } else {
-      console.log(`[Database] Story collection already populated (${storyCount} nodes found).`);
+      console.warn(`[Database] Warning: Seed file not found at ${storyPath}`);
     }
   } catch (err) {
     console.error(`[Database] Connection error: ${err.message}`);

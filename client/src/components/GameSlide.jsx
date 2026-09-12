@@ -1,144 +1,182 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import axios from "axios";
-import { Volume2, VolumeX, FastForward, Play, ShieldAlert, Sparkles } from "lucide-react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import {
+  Volume2,
+  VolumeX,
+  FastForward,
+  Play,
+  BookOpen,
+  Compass,
+  RotateCcw,
+  User,
+} from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
-
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000/api";
+import STORY_NODES from "../story/storyreal.json";
 
 export default function GameSlide() {
-  const [story, setStory] = useState(null);
-  const [userState, setUserState] = useState({ points: 0, inventory: {} });
+  // Build fast O(1) lookup dictionary for all 211 story nodes
+  const storyMap = useMemo(() => {
+    const map = {};
+    if (Array.isArray(STORY_NODES)) {
+      STORY_NODES.forEach((node) => {
+        if (node && node.storyID) {
+          map[node.storyID] = node;
+        }
+      });
+    }
+    return map;
+  }, []);
+
+  // Initial node: 01a (or the first available node in the story data)
+  const initialNode = STORY_NODES?.[0] || null;
+
+  const [story, setStory] = useState(initialNode);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isLineComplete, setIsLineComplete] = useState(false);
   const [activeMinigame, setActiveMinigame] = useState(null);
   const [isMuted, setIsMuted] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
   const [bgTransition, setBgTransition] = useState(false);
+  const [jumpInput, setJumpInput] = useState("");
 
   const audioRef = useRef(null);
 
-  // Helper to obtain bearer auth token
-  const getAuthToken = () => {
-    return (
-      localStorage.getItem("token") ||
-      localStorage.getItem("accessToken") ||
-      sessionStorage.getItem("token") ||
-      ""
-    );
-  };
+  // Transition to a target story node
+  const goToNode = useCallback(
+    (targetId) => {
+      if (!targetId) return;
 
-  const getHeaders = () => {
-    const token = getAuthToken();
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
+      // If target node is a minigame (starts with "M"), launch minigame
+      if (targetId.startsWith("M")) {
+        setActiveMinigame(targetId);
+        return;
+      }
 
-  // Process a loaded story node
-  const processStoryNode = useCallback((node, state) => {
-    if (!node) return;
+      const nextNode = storyMap[targetId];
+      if (nextNode) {
+        setStory(nextNode);
+        setCurrentLineIndex(0);
+        setDisplayedText("");
+        setIsLineComplete(false);
+        setActiveMinigame(null);
 
-    if (state) setUserState(state);
-    setStory(node);
-    setCurrentLineIndex(0);
-    setDisplayedText("");
-    setIsLineComplete(false);
+        // Visual crossfade
+        setBgTransition(true);
+        setTimeout(() => setBgTransition(false), 250);
+      } else {
+        console.warn(`Story node "${targetId}" not found in story map.`);
+      }
+    },
+    [storyMap]
+  );
 
-    // If story ID starts with "M", trigger minigame immediately
-    if (node.storyID && node.storyID.startsWith("M")) {
-      setActiveMinigame(node.storyID);
-    } else {
-      setActiveMinigame(null);
+  // Parse current line for speaker, character identity, and clean dialogue
+  const currentLineData = useMemo(() => {
+    if (!story || !story.text || story.text.length === 0) {
+      return {
+        speaker: null,
+        dialogue: "",
+        isPlayer1: false,
+        isPlayer2: false,
+        isLibrarian: false,
+        isAction: false,
+      };
     }
 
-    // Trigger visual crossfade
-    setBgTransition(true);
-    setTimeout(() => setBgTransition(false), 300);
-  }, []);
+    const raw = story.text[currentLineIndex] || "";
+    const characterFromSchema = story.characters?.[currentLineIndex] || null;
 
-  // Fetch current story on mount
-  const fetchCurrentStory = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      setError("");
+    // Check for inline speaker format: "PLAYER 1: ...", "PLAYER 2: ...", "LIBRARIAN: ..."
+    const speakerMatch = raw.match(/^([A-Za-z0-9\s_]+):\s*(.*)$/s);
 
-      const res = await axios.get(`${API_BASE}/story/current/me`, {
-        headers: getHeaders(),
-        withCredentials: true,
-      });
+    let speakerName = null;
+    let dialogueText = raw.trim();
 
-      processStoryNode(res.data.story, res.data.userState);
-    } catch (err) {
-      console.error("Error loading current story:", err);
-      setError(
-        err.response?.data?.message ||
-          "Unable to load story node. Please ensure you are logged in."
-      );
-    } finally {
-      setIsLoading(false);
+    if (speakerMatch) {
+      speakerName = speakerMatch[1].trim();
+      dialogueText = speakerMatch[2].trim();
+    } else if (characterFromSchema) {
+      speakerName = characterFromSchema;
     }
-  }, [processStoryNode]);
 
-  useEffect(() => {
-    fetchCurrentStory();
-  }, [fetchCurrentStory]);
+    const upperSpeaker = (speakerName || "").toUpperCase();
+    const isPlayer1 = upperSpeaker.includes("PLAYER 1");
+    const isPlayer2 = upperSpeaker.includes("PLAYER 2");
+    const isLibrarian = upperSpeaker.includes("LIBRARIAN");
+    const isAction = dialogueText.startsWith("(") && dialogueText.endsWith(")");
+
+    return {
+      speaker: speakerName,
+      dialogue: dialogueText,
+      isPlayer1,
+      isPlayer2,
+      isLibrarian,
+      isAction,
+    };
+  }, [story, currentLineIndex]);
 
   // Typewriter effect driven by currentLineIndex
   useEffect(() => {
-    if (!story || !story.text || story.storyID.startsWith("M")) return;
+    if (!story || !story.text || story.storyID?.startsWith("M")) return;
 
-    const currentLine = story.text[currentLineIndex] || "";
+    const targetText = currentLineData.dialogue;
     setDisplayedText("");
     setIsLineComplete(false);
 
     let charIndex = 0;
+    const speed = targetText.length > 100 ? 12 : 18;
+
     const typingInterval = setInterval(() => {
       charIndex++;
-      setDisplayedText(currentLine.substring(0, charIndex));
+      setDisplayedText(targetText.substring(0, charIndex));
 
-      if (charIndex >= currentLine.length) {
+      if (charIndex >= targetText.length) {
         clearInterval(typingInterval);
         setIsLineComplete(true);
       }
-    }, 22);
+    }, speed);
 
     return () => clearInterval(typingInterval);
-  }, [story, currentLineIndex]);
+  }, [story, currentLineIndex, currentLineData]);
 
-  // Complete current line instantly (Skip)
+  // Complete current line instantly (Skip typewriter)
   const skipCurrentLine = useCallback(() => {
-    if (!story || !story.text) return;
-    const currentLine = story.text[currentLineIndex] || "";
-    setDisplayedText(currentLine);
+    if (!currentLineData.dialogue) return;
+    setDisplayedText(currentLineData.dialogue);
     setIsLineComplete(true);
-  }, [story, currentLineIndex]);
+  }, [currentLineData]);
 
-  // Advance dialogue or trigger regular slide completion
+  // Advance to next line or next node
   const advanceDialogue = useCallback(() => {
     if (!story || !story.text) return;
 
-    // If typewriter is still typing, finish the line instantly
+    // 1. If typewriter is still typing, finish line instantly
     if (!isLineComplete) {
       skipCurrentLine();
       return;
     }
 
-    // If there are more lines in this slide, advance line
+    // 2. If there are more lines in this node, advance line
     if (currentLineIndex < story.text.length - 1) {
       setCurrentLineIndex((prev) => prev + 1);
       return;
     }
 
-    // If all lines complete and there are NO choices, auto-advance via level-end
-    if (!story.choice || story.choice.length === 0) {
-      handleLevelEnd();
+    // 3. If on last line and there are choices, wait for choice selection
+    if (story.choice && story.choice.length > 0) {
+      return;
     }
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine]);
 
-  // Keyboard navigation
+    // 4. If on last line and NO choices, advance to nextID[0]
+    if (story.nextID && story.nextID.length > 0) {
+      goToNode(story.nextID[0]);
+    }
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, goToNode]);
+
+  // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (activeMinigame) return; // Don't intercept while playing minigame
+      if (activeMinigame) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       if (e.code === "Space" || e.code === "ArrowRight") {
         e.preventDefault();
         advanceDialogue();
@@ -149,76 +187,28 @@ export default function GameSlide() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [advanceDialogue, activeMinigame]);
 
-  // Handle choice button click
-  const handleChoiceClick = async (choiceIndex) => {
-    try {
-      setIsLoading(true);
-      const res = await axios.post(
-        `${API_BASE}/story/current/choice`,
-        {
-          storyId: story.storyID,
-          choiceIndex,
-        },
-        { headers: getHeaders(), withCredentials: true }
-      );
-
-      if (res.data.minigame) {
-        setActiveMinigame(res.data.minigame.id);
-        if (res.data.userState) setUserState(res.data.userState);
-      } else if (res.data.nextStory) {
-        processStoryNode(res.data.nextStory, res.data.userState);
-      }
-    } catch (err) {
-      console.error("Error making choice:", err);
-      setError(err.response?.data?.message || "Failed to submit choice.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Regular slide completion (linear nodes)
-  const handleLevelEnd = async () => {
-    try {
-      setIsLoading(true);
-      const res = await axios.post(
-        `${API_BASE}/story/level-end`,
-        { storyId: story.storyID },
-        { headers: getHeaders(), withCredentials: true }
-      );
-
-      if (res.data.nextStory) {
-        processStoryNode(res.data.nextStory, res.data.userState);
-      }
-    } catch (err) {
-      console.error("Error advancing slide:", err);
-      setError(err.response?.data?.message || "Failed to advance story.");
-    } finally {
-      setIsLoading(false);
+  // Handle choice button selection
+  const handleChoiceClick = (choiceIndex) => {
+    if (!story || !story.nextID) return;
+    const targetId = story.nextID[choiceIndex];
+    if (targetId) {
+      goToNode(targetId);
     }
   };
 
   // Minigame completion callback
-  const handleMinigameComplete = async (success) => {
-    try {
-      setIsLoading(true);
-      const res = await axios.post(
-        `${API_BASE}/story/level-end`,
-        {
-          storyId: activeMinigame,
-          success,
-        },
-        { headers: getHeaders(), withCredentials: true }
-      );
+  const handleMinigameComplete = (success) => {
+    if (!story || !story.nextID) return;
+    setActiveMinigame(null);
 
-      setActiveMinigame(null);
-      if (res.data.nextStory) {
-        processStoryNode(res.data.nextStory, res.data.userState);
-      }
-    } catch (err) {
-      console.error("Error completing minigame:", err);
-      setError(err.response?.data?.message || "Failed to report minigame result.");
-    } finally {
-      setIsLoading(false);
+    // Minigame branching: success -> nextID[0], fail -> nextID[1] || nextID[0]
+    const nextId =
+      success === true
+        ? story.nextID[0]
+        : story.nextID[1] || story.nextID[0];
+
+    if (nextId) {
+      goToNode(nextId);
     }
   };
 
@@ -229,18 +219,17 @@ export default function GameSlide() {
     }
   };
 
-  const speaker = story?.characters?.[currentLineIndex] || null;
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 0;
 
-  // Background fallback
+  // Background fallback (Frontend background designed by the web design team)
   const currentBg =
     story?.backgroundImg ||
     "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1200";
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
-      {/* Background Image with Crossfade */}
+      {/* Background Image with Crossfade (Web design team's layout preserved) */}
       <div
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ease-in-out ${
           bgTransition ? "opacity-30" : "opacity-100"
@@ -250,30 +239,63 @@ export default function GameSlide() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
       </div>
 
-      {/* Audio element */}
+      {/* Background Audio */}
       {story?.backgroundMusic && (
         <audio
           ref={audioRef}
-          src={`/audio/${story.backgroundMusic}`}
+          src={story.backgroundMusic}
           loop
           autoPlay
           muted={isMuted}
         />
       )}
 
-      {/* HUD Header */}
-      <header className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/80 to-transparent">
+      {/* Top Header Bar */}
+      <header className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
-          <span className="px-3 py-1 text-xs font-mono font-bold tracking-widest uppercase bg-cyan-950/80 border border-cyan-500/40 rounded-full text-cyan-400">
-            Node: {story?.storyID || "---"}
+          <BookOpen className="w-5 h-5 text-amber-400" />
+          <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
+            Hopeless Opus — The Locked Volume
+          </h1>
+          <span className="px-2 py-0.5 rounded bg-black/60 border border-white/10 text-[11px] font-mono text-gray-300">
+            Node: {story?.storyID || "01a"}
           </span>
-          <div className="flex items-center gap-2 text-xs font-mono text-gray-300">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>Score: {userState.points ?? 0}</span>
-          </div>
         </div>
 
+        {/* Quick Node Navigator / Controls */}
         <div className="flex items-center gap-3">
+          {/* Jump to any node ID */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (jumpInput.trim()) {
+                goToNode(jumpInput.trim());
+                setJumpInput("");
+              }
+            }}
+            className="flex items-center gap-1.5 bg-black/60 border border-white/20 rounded-lg px-2.5 py-1 text-xs"
+          >
+            <Compass className="w-3.5 h-3.5 text-amber-400" />
+            <input
+              type="text"
+              placeholder="Jump ID (e.g. 0201)..."
+              value={jumpInput}
+              onChange={(e) => setJumpInput(e.target.value)}
+              className="bg-transparent text-white placeholder-gray-400 text-xs w-32 outline-none font-mono"
+            />
+          </form>
+
+          {/* Reset to Start (01a) */}
+          <button
+            type="button"
+            onClick={() => goToNode("01a")}
+            className="p-2 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-amber-300 transition-all hover:scale-105"
+            title="Reset to Beginning (01a)"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </button>
+
+          {/* Audio Toggle */}
           <button
             type="button"
             onClick={toggleMute}
@@ -285,22 +307,7 @@ export default function GameSlide() {
         </div>
       </header>
 
-      {/* Error Banner */}
-      {error && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-5 py-3 rounded-xl bg-red-950/90 border border-red-500/60 text-red-200 text-sm shadow-2xl backdrop-blur-md">
-          <ShieldAlert className="w-5 h-5 text-red-400" />
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={fetchCurrentStory}
-            className="ml-3 px-3 py-1 bg-red-800/60 hover:bg-red-700/60 rounded text-xs font-bold"
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* Minigame Overlay or Dialogue Container */}
+      {/* Main Dialogue / Minigame Presentation Area */}
       <main className="relative z-20 flex flex-col justify-end w-full h-full p-6 md:p-12">
         {activeMinigame ? (
           <div className="flex items-center justify-center w-full h-full pb-10 animate-fade-in">
@@ -310,7 +317,7 @@ export default function GameSlide() {
             />
           </div>
         ) : (
-          <div className="w-full max-w-4xl mx-auto flex flex-col gap-4">
+          <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
             {/* Interactive Choices Grid */}
             {hasChoices && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2 animate-fade-in">
@@ -319,40 +326,152 @@ export default function GameSlide() {
                     key={idx}
                     type="button"
                     onClick={() => handleChoiceClick(idx)}
-                    disabled={isLoading}
-                    className="flex items-center justify-between px-6 py-4 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/90 border border-cyan-500/50 hover:border-cyan-300 text-cyan-200 font-semibold text-sm transition-all hover:scale-[1.02] shadow-[0_0_15px_rgba(6,182,212,0.15)] disabled:opacity-50"
+                    className="flex items-center justify-between px-6 py-4 rounded-xl bg-amber-950/85 hover:bg-amber-900 border border-amber-500/60 hover:border-amber-300 text-amber-200 font-serif font-semibold text-sm transition-all hover:scale-[1.02] shadow-[0_0_20px_rgba(245,158,11,0.25)]"
                   >
                     <span>{choiceText}</span>
-                    <Play className="w-4 h-4 text-cyan-400" />
+                    <Play className="w-4 h-4 text-amber-400" />
                   </button>
                 ))}
               </div>
             )}
 
+            {/* Character Stage: Left (Player 1) vs Right (Player 2) */}
+            <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
+              {/* LEFT CHARACTER: Player 1 */}
+              <div
+                className={`flex items-center gap-3 transition-all duration-300 ${
+                  currentLineData.isPlayer1
+                    ? "opacity-100 scale-105 translate-x-0"
+                    : "opacity-45 scale-95 -translate-x-1"
+                }`}
+              >
+                <div
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl ${
+                    currentLineData.isPlayer1
+                      ? "bg-amber-950/90 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+                      : "bg-gray-900/80 border-white/10"
+                  }`}
+                >
+                  <User
+                    className={`w-7 h-7 ${
+                      currentLineData.isPlayer1 ? "text-amber-300" : "text-gray-400"
+                    }`}
+                  />
+                  {currentLineData.isPlayer1 && (
+                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
+                  )}
+                </div>
+                <div className="flex flex-col">
+                  <span
+                    className={`font-mono text-xs uppercase font-bold tracking-wider ${
+                      currentLineData.isPlayer1 ? "text-amber-300" : "text-gray-400"
+                    }`}
+                  >
+                    Player 1
+                  </span>
+                  <span className="text-[10px] text-gray-400">Researcher</span>
+                </div>
+              </div>
+
+              {/* RIGHT CHARACTER: Player 2 */}
+              <div
+                className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
+                  currentLineData.isPlayer2
+                    ? "opacity-100 scale-105 translate-x-0"
+                    : "opacity-45 scale-95 translate-x-1"
+                }`}
+              >
+                <div
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl ${
+                    currentLineData.isPlayer2
+                      ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                      : "bg-gray-900/80 border-white/10"
+                  }`}
+                >
+                  <User
+                    className={`w-7 h-7 ${
+                      currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-400"
+                    }`}
+                  />
+                  {currentLineData.isPlayer2 && (
+                    <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
+                  )}
+                </div>
+                <div className="flex flex-col items-end">
+                  <span
+                    className={`font-mono text-xs uppercase font-bold tracking-wider ${
+                      currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-400"
+                    }`}
+                  >
+                    Player 2
+                  </span>
+                  <span className="text-[10px] text-gray-400">Strategist</span>
+                </div>
+              </div>
+            </div>
+
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className="group relative cursor-pointer rounded-2xl bg-gray-950/80 backdrop-blur-xl border border-white/10 p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.8)] transition-all hover:border-cyan-500/40"
+              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
+                currentLineData.isPlayer1
+                  ? "border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]"
+                  : currentLineData.isPlayer2
+                  ? "border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.15)]"
+                  : currentLineData.isLibrarian
+                  ? "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)]"
+                  : "border-white/15 hover:border-amber-500/30"
+              }`}
             >
-              {/* Speaker Badge */}
-              {speaker && (
-                <div className="absolute -top-4 left-6 px-4 py-1 rounded-lg bg-cyan-950 border border-cyan-500/60 text-cyan-300 text-xs font-mono font-bold tracking-wider uppercase shadow-md">
-                  {speaker}
+              {/* Speaker Tag on top */}
+              {currentLineData.speaker && (
+                <div
+                  className={`absolute -top-4 px-4 py-1 rounded-lg text-xs font-mono font-bold tracking-wider uppercase shadow-md border ${
+                    currentLineData.isPlayer1
+                      ? "left-8 bg-amber-950/95 border-amber-500 text-amber-300"
+                      : currentLineData.isPlayer2
+                      ? "right-8 bg-cyan-950/95 border-cyan-500 text-cyan-300"
+                      : currentLineData.isLibrarian
+                      ? "left-8 bg-rose-950/95 border-rose-500 text-rose-300"
+                      : "left-8 bg-gray-900 border-white/20 text-gray-200"
+                  }`}
+                >
+                  {currentLineData.speaker}
                 </div>
               )}
 
-              {/* Dialogue Text */}
-              <div className="min-h-[70px] text-base md:text-lg leading-relaxed text-gray-100 font-normal">
+              {/* Dialogue Text with Typewriter */}
+              <div
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
+                  currentLineData.isAction
+                    ? "italic text-amber-200/80"
+                    : currentLineData.isPlayer1
+                    ? "text-amber-50"
+                    : currentLineData.isPlayer2
+                    ? "text-cyan-50"
+                    : currentLineData.isLibrarian
+                    ? "text-rose-100"
+                    : "text-gray-200"
+                }`}
+              >
                 {displayedText}
                 {!isLineComplete && (
-                  <span className="inline-block w-2 h-4 ml-1 bg-cyan-400 animate-pulse" />
+                  <span
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
+                      currentLineData.isPlayer1
+                        ? "bg-amber-400"
+                        : currentLineData.isPlayer2
+                        ? "bg-cyan-400"
+                        : "bg-white"
+                    }`}
+                  />
                 )}
               </div>
 
               {/* Bottom Controls Bar */}
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/10 text-xs text-gray-400">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-gray-300">
+                  <span className="font-mono text-gray-400">
                     Line {currentLineIndex + 1} / {story?.text?.length || 1}
                   </span>
                   {!isLineComplete && (
@@ -362,7 +481,7 @@ export default function GameSlide() {
                         e.stopPropagation();
                         skipCurrentLine();
                       }}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-cyan-300 transition-all"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-amber-300 transition-all"
                     >
                       <FastForward className="w-3 h-3" />
                       <span>Skip</span>
@@ -370,7 +489,7 @@ export default function GameSlide() {
                   )}
                 </div>
 
-                <span className="flex items-center gap-1 font-mono text-[11px] text-cyan-400/80 group-hover:text-cyan-300">
+                <span className="flex items-center gap-1 font-mono text-[11px] text-amber-400/90 group-hover:text-amber-300">
                   {hasChoices
                     ? "Choose an option above ▲"
                     : isLineComplete

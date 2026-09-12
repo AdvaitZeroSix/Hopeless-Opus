@@ -3,12 +3,24 @@ import {
   getCurrentStory,
   makeChoice,
   updateUserStoryOnLevelEnd,
+  getAllStories,
+  getStartingStory,
+  getStoryNode,
+  advanceStoryNoAuth,
+  syncStoriesDirect,
 } from "../controllers/storyController.js";
 import { protect } from "../middlewares/protect.js";
 
 const router = express.Router();
 
-// All story routes require authentication
+// Public story preview & run routes (No authentication required)
+router.get("/all", getAllStories);
+router.get("/start", getStartingStory);
+router.get("/node/:storyID", getStoryNode);
+router.post("/advance", advanceStoryNoAuth);
+router.post("/sync", syncStoriesDirect);
+
+// Authenticated team story routes
 router.get("/current/me", protect, getCurrentStory);
 router.post("/current/choice", protect, makeChoice);
 router.post("/level-end", protect, updateUserStoryOnLevelEnd);

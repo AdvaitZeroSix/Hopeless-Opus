@@ -17,8 +17,8 @@ function App() {
   const selectedGameUpper = selectedGameRaw?.toUpperCase()
   const selectedGameLower = selectedGameRaw?.toLowerCase()
 
-  // Visual Novel Play Route
-  if (path === '/play') return <GameSlide />
+  // Visual Novel Play Route (Accessible via /play or /story)
+  if (path === '/play' || path === '/story') return <GameSlide />
 
   // Minigame preview routes (both path & query param)
   if (path === '/m1a' || selectedGameUpper === 'M1A') return <M1A />
