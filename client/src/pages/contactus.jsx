@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function ContactUs() {
   return (
     <div className="min-h-screen bg-[#1d1c1b] flex items-center justify-center p-10 font-serif">
