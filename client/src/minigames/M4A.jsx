@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronRight, CircleDot, Flower2, Hammer, RotateCcw, Shell, ScrollText, Sparkles, X } from 'lucide-react'
+import { ChevronRight, CircleDot, Flower2, Hammer, RotateCcw, Shell, ScrollText, Sparkles } from 'lucide-react'
 import statueAsset from '../assets/vishnu-sanctuary/Statue.png'
 import sanctuaryBackgroundAsset from '../assets/vishnu-sanctuary/Background.png'
 import bowImage from '../assets/vishnu-sanctuary/BowSculpt.png'
@@ -52,17 +52,9 @@ export default function M4A() {
     () => acquiredIds.filter((id) => !Object.values(placements).includes(id)),
     [acquiredIds, placements]
   )
-  const inspected = inspectedId ? getWeapon(inspectedId) : null
   const inspectedSculpture = inspectedId ? sculptures.find((sculpture) => sculpture.id === inspectedId) : null
   const canSubmit = acquiredIds.length === 4 && palms.every((palm) => placements[palm.id])
   const say = (text, tone) => setFeedback({ text, tone })
-
-  function acquire(id) {
-    if (acquiredIds.includes(id)) return
-    setAcquiredIds((items) => [...items, id])
-    setScore((value) => value + 10)
-    say(`+10 ${getWeapon(id).short} acquired`, 'gain')
-  }
 
   function cyclePalm(id) {
     setPostures((value) => ({
