@@ -51,7 +51,7 @@ const initialBoard = () =>
   )
 
 const regionKeyFor = (row, column) =>
-  `${Math.floor(row / 3)}-${Math.floor(column / 2)}`
+  `${Math.floor(row / 2)}-${Math.floor(column / 3)}`
 
 const regionValueCounts = SOLUTION.reduce((counts, row, rowIndex) => {
   row.forEach((value, columnIndex) => {
@@ -81,18 +81,18 @@ function collectConflicts(board) {
     )
   }
 
-  for (let startRow = 0; startRow < 6; startRow += 3) {
-    for (let startCol = 0; startCol < 6; startCol += 2) {
+  for (let startRow = 0; startRow < 6; startRow += 2) {
+    for (let startCol = 0; startCol < 6; startCol += 3) {
       const region = []
 
       for (
         let row = startRow;
-        row < startRow + 3;
+        row < startRow + 2;
         row += 1
       ) {
         for (
           let col = startCol;
-          col < startCol + 2;
+          col < startCol + 3;
           col += 1
         ) {
           region.push([row, col])
