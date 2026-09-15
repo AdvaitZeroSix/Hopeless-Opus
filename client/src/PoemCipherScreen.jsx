@@ -11,7 +11,28 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
-import './PoemCipherScreen.css'
+
+const GOOGLE_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap'
+const ASSETS = {
+  background: '/poem-minigame/background.png',
+  parchmentScene: '/poem-minigame/parchment-scene.png',
+  finalPoem: '/poem-minigame/final-poem.png',
+  lineScenes: Array.from({ length: 8 }, (_, index) => `/poem-minigame/line-${index + 1}.png`),
+}
+
+const styles = {
+  screen: "relative isolate h-svh min-h-svh w-full overflow-y-auto bg-[#090b0d] text-[#e9e1cd] font-['Manrope',sans-serif] [scrollbar-color:rgba(207,174,112,0.38)_transparent] [scrollbar-width:thin]",
+  grain: 'pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_76%_37%,rgba(255,198,111,0.12),transparent_32%),radial-gradient(circle_at_16%_82%,rgba(34,17,8,0.26),transparent_34%)]',
+  kicker: 'm-0 block text-[0.61rem] font-bold tracking-[0.22em] text-[#c59b5b] uppercase',
+  primaryButton: 'inline-flex min-w-[180px] cursor-pointer items-center justify-center gap-[0.65rem] rounded-full border border-[rgba(231,194,125,0.48)] bg-[linear-gradient(135deg,rgba(157,112,51,0.32),rgba(49,39,25,0.72))] px-5 py-[0.9rem] text-[0.73rem] font-bold tracking-[0.11em] text-[#f0e8d8] uppercase shadow-[0_15px_38px_rgba(0,0,0,0.27),inset_0_0_20px_rgba(237,196,119,0.05)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#efc980] hover:shadow-[0_19px_43px_rgba(0,0,0,0.34),0_0_22px_rgba(230,184,99,0.11)] [&_svg]:w-[17px]',
+  secondaryButton: 'inline-flex min-w-[155px] cursor-pointer items-center justify-center gap-[0.65rem] rounded-full border border-[rgba(231,194,125,0.48)] bg-[rgba(78,60,36,0.24)] px-4 py-[0.72rem] text-[0.63rem] font-bold tracking-[0.11em] text-[#f0e8d8] uppercase shadow-[0_15px_38px_rgba(0,0,0,0.27),inset_0_0_20px_rgba(237,196,119,0.05)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#efc980] hover:shadow-[0_19px_43px_rgba(0,0,0,0.34),0_0_22px_rgba(230,184,99,0.11)] [&_svg]:w-[17px]',
+  instructionList: 'm-0 list-none border-t border-[rgba(88,55,29,0.3)] p-0',
+  instructionItem: 'grid grid-cols-[2.25rem_1fr] gap-[0.85rem] border-b border-[rgba(88,55,29,0.18)] py-[0.76rem]',
+  instructionNumber: "font-['DM_Mono',monospace] text-[0.67rem] leading-[1.65] font-medium text-[#7a451d]",
+  instructionText: 'm-0 text-[0.75rem] leading-[1.6] text-[#4b3423]',
+  poemLine: 'grid min-h-[58px] items-center border border-[rgba(104,67,36,0.3)] bg-[rgba(239,208,158,0.9)] px-4 py-[0.8rem] shadow-[0_8px_24px_rgba(43,22,8,0.2)] backdrop-blur-sm transition-[opacity,transform,border-color,background] duration-200 max-[800px]:px-3 max-[800px]:py-[0.7rem]',
+  poemLineText: "m-0 font-['DM_Mono',monospace] text-[clamp(0.72rem,1.3vw,0.9rem)] leading-[1.5] font-medium text-[#4a3526] opacity-[var(--ink-opacity,1)] transition-opacity duration-200",
+}
 
 const GAME_DURATION_MS = 15 * 60 * 1000
 const INK_FADE_START_MS = 5 * 60 * 1000
@@ -80,6 +101,19 @@ const SENTENCES = [
   },
 ]
 
+function SceneBackdrop({ src, overlayClass = 'bg-[rgba(25,12,4,0.45)]' }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
+      <img
+        className="h-full w-full object-cover"
+        src={src}
+        alt=""
+      />
+      <div className={`absolute inset-0 ${overlayClass}`} />
+    </div>
+  )
+}
+
 function shuffle(values) {
   let result
   do {
@@ -118,11 +152,11 @@ function formatTime(milliseconds) {
 
 function InstructionsList() {
   return (
-    <ol className="verse-instruction-list">
+    <ol className={styles.instructionList}>
       {INSTRUCTIONS.map((instruction, index) => (
-        <li key={instruction}>
-          <span>{String(index + 1).padStart(2, '0')}</span>
-          <p>{instruction}</p>
+        <li className={styles.instructionItem} key={instruction}>
+          <span className={styles.instructionNumber}>{String(index + 1).padStart(2, '0')}</span>
+          <p className={styles.instructionText}>{instruction}</p>
         </li>
       ))}
     </ol>
@@ -131,14 +165,15 @@ function InstructionsList() {
 
 function InstructionsScreen({ onStart }) {
   return (
-    <section className="verse-screen verse-instructions-screen">
-      <div className="verse-grain" aria-hidden="true" />
-      <article className="verse-instructions-card">
-        <p className="verse-kicker">HOPELESS OPUS · THE BURIED VERSE</p>
-        <h1>Read before the ink wakes.</h1>
-        <p className="verse-intro">Restore an encrypted poem, then return its scattered lines to their rightful order.</p>
+    <section className={`${styles.screen} grid place-items-center p-[clamp(1rem,3vw,2.5rem)]`}>
+      <SceneBackdrop src={ASSETS.parchmentScene} overlayClass="bg-[rgba(38,18,6,0.08)]" />
+      <div className={styles.grain} aria-hidden="true" />
+      <article className="max-h-[calc(100svh_-_2rem)] w-[min(610px,100%)] overflow-y-auto border border-[rgba(113,70,34,0.28)] bg-[rgba(238,205,151,0.78)] p-[clamp(1.4rem,3vw,2.5rem)] text-[#3f291a] shadow-[0_28px_70px_rgba(35,17,5,0.35),inset_0_0_45px_rgba(112,67,29,0.08)] backdrop-blur-[2px] [scrollbar-width:thin] max-[470px]:max-h-[calc(100svh_-_1.2rem)] max-[470px]:px-[1.1rem] max-[470px]:py-[1.35rem]">
+        <p className={`${styles.kicker} text-[#7a451d]`}>HOPELESS OPUS · THE BURIED VERSE</p>
+        <h1 className="mt-[0.52rem] mb-0 max-w-[540px] font-['Cinzel',serif] text-[clamp(1.8rem,4vw,3.25rem)] leading-[1.04] font-medium tracking-[-0.035em] text-[#3b2719]">Read before the ink wakes.</h1>
+        <p className="mt-[0.75rem] mb-[1.2rem] max-w-[540px] text-[0.78rem] leading-[1.6] text-[#6b4b32]">Restore an encrypted poem, then return its scattered lines to their rightful order.</p>
         <InstructionsList />
-        <button type="button" className="verse-primary-button" onClick={onStart}>
+        <button type="button" className={`${styles.primaryButton} mt-[1.55rem]`} onClick={onStart}>
           Start game <ChevronRight aria-hidden="true" />
         </button>
       </article>
@@ -148,11 +183,14 @@ function InstructionsScreen({ onStart }) {
 
 function GlobalTimer({ remaining }) {
   return (
-    <div className={'verse-global-timer' + (remaining <= 60_000 ? ' danger' : '')} aria-label={formatTime(remaining) + ' remaining'}>
-      <Clock3 aria-hidden="true" />
+    <div
+      className={`fixed top-[1.15rem] left-1/2 z-50 flex min-w-[174px] -translate-x-1/2 items-center justify-center gap-[0.7rem] rounded-full border bg-[rgba(12,14,15,0.76)] px-4 py-[0.58rem] text-[#e9e1cd] shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_0_18px_rgba(219,179,104,0.04)] backdrop-blur-xl max-[470px]:top-[0.8rem] max-[470px]:min-w-[152px] max-[470px]:px-3 ${remaining <= 60_000 ? 'animate-pulse border-[rgba(217,82,73,0.7)] text-[#f09b92] shadow-[0_0_26px_rgba(209,60,53,0.18)] motion-reduce:animate-none' : 'border-[rgba(217,186,130,0.27)]'}`}
+      aria-label={formatTime(remaining) + ' remaining'}
+    >
+      <Clock3 className="w-[17px] text-[#c59b5b]" aria-hidden="true" />
       <div>
-        <span>GLOBAL TIME</span>
-        <strong>{formatTime(remaining)}</strong>
+        <span className="block text-[0.48rem] font-bold tracking-[0.18em] text-[#887f70]">GLOBAL TIME</span>
+        <strong className="block font-['DM_Mono',monospace] text-[1.15rem] leading-[1.1] font-medium tracking-[0.08em]">{formatTime(remaining)}</strong>
       </div>
     </div>
   )
@@ -160,10 +198,10 @@ function GlobalTimer({ remaining }) {
 
 function InfoPanel({ onClose }) {
   return (
-    <aside className="verse-info-panel">
-      <header>
+    <aside className="fixed top-[4.85rem] right-[clamp(1rem,3vw,2rem)] z-60 max-h-[min(73svh,575px)] w-[min(345px,calc(100vw_-_2rem))] overflow-y-auto border border-[rgba(92,56,28,0.35)] bg-[#e7c58d] bg-[url('/poem-minigame/cipher-parchment.png')] bg-[length:auto_180%] bg-center bg-no-repeat px-[1.05rem] pt-4 pb-[1.15rem] text-[#3f291a] shadow-[0_22px_65px_rgba(0,0,0,0.48)] [scrollbar-width:thin] max-[470px]:top-[4.4rem] max-[470px]:right-[0.75rem] max-[470px]:w-[calc(100vw_-_1.5rem)] [&_li]:grid-cols-[1.7rem_1fr] [&_li]:py-[0.58rem] [&_li_p]:text-[0.67rem]">
+      <header className="mb-[0.65rem] flex items-center justify-between text-[0.63rem] font-bold tracking-[0.18em] text-[#6d3e1d]">
         <span>HOW TO PLAY</span>
-        <button type="button" onClick={onClose} aria-label="Close instructions"><X aria-hidden="true" /></button>
+        <button className="grid h-[27px] w-[27px] cursor-pointer place-items-center border-0 bg-transparent p-0 text-[#54331e] [&_svg]:w-4" type="button" onClick={onClose} aria-label="Close instructions"><X aria-hidden="true" /></button>
       </header>
       <InstructionsList />
     </aside>
@@ -175,7 +213,7 @@ function GameChrome({ remaining, infoOpen, onToggleInfo }) {
     <>
       <button
         type="button"
-        className={'verse-info-button' + (infoOpen ? ' active' : '')}
+        className={`fixed top-[1.15rem] right-[clamp(1rem,3vw,2rem)] z-62 grid h-[46px] w-[46px] cursor-pointer place-items-center rounded-full border border-[rgba(217,186,130,0.28)] bg-[rgba(13,15,16,0.72)] text-[#d9cfbc] backdrop-blur-xl transition-[color,background,transform] duration-200 hover:scale-105 hover:bg-[rgba(97,72,36,0.46)] hover:text-[#efc980] max-[470px]:top-[0.8rem] max-[470px]:right-[0.75rem] [&_svg]:w-[19px] ${infoOpen ? 'scale-105 bg-[rgba(97,72,36,0.46)] text-[#efc980]' : ''}`}
         onClick={onToggleInfo}
         aria-label="Toggle complete instructions"
         aria-expanded={infoOpen}
@@ -192,14 +230,14 @@ function CipherText({ sentence, unlockedLetters }) {
   const unlocked = new Set(unlockedLetters)
 
   return (
-    <p className="cipher-text" aria-label="Encrypted sentence">
+    <p className="mb-[2.4rem] min-h-[5.2rem] text-center font-['DM_Mono',monospace] text-[clamp(1.35rem,2.8vw,2.35rem)] leading-[1.55] font-medium tracking-[0.055em] text-[#49301f] max-[800px]:text-[clamp(1.06rem,4.2vw,1.45rem)]" aria-label="Encrypted sentence">
       {sentence.split(' ').map((word, wordIndex) => (
-        <span className="cipher-word" key={wordIndex}>
+        <span className="mr-[0.48em] inline-block whitespace-nowrap last:mr-0" key={wordIndex}>
           {Array.from(word).map((glyph, glyphIndex) => {
             const letter = GLYPH_TO_LETTER[glyph]
             const isRevealed = letter && unlocked.has(letter)
             return (
-              <span className={isRevealed ? 'revealed-glyph' : ''} key={glyphIndex}>
+              <span className={isRevealed ? 'text-[#9a431f] [text-shadow:0_0_12px_rgba(151,70,31,0.22)] transition-all duration-300' : ''} key={glyphIndex}>
                 {isRevealed ? letter : glyph}
               </span>
             )
@@ -210,8 +248,70 @@ function CipherText({ sentence, unlockedLetters }) {
   )
 }
 
+function AnswerSlots({ expected, value, caretIndex, caretVisible, onMoveCaret }) {
+  const words = expected.split(' ')
+
+  return (
+    <div
+      className="flex min-h-[94px] cursor-text flex-wrap content-center justify-center gap-x-[0.9rem] gap-y-4 px-4 py-5 pr-[3.6rem] font-['DM_Mono',monospace] text-[clamp(0.82rem,1.3vw,1rem)] font-medium tracking-[0.025em] uppercase"
+      aria-hidden="true"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onMoveCaret(value.length)
+      }}
+    >
+      {words.map((word, wordIndex) => {
+        const startIndex = words
+          .slice(0, wordIndex)
+          .reduce((offset, precedingWord) => offset + precedingWord.length + 1, 0)
+
+        return (
+          <span className="relative inline-flex gap-[0.2rem] whitespace-nowrap" key={`${word}-${wordIndex}`}>
+            {Array.from(word).map((expectedCharacter, characterIndex) => {
+              const answerIndex = startIndex + characterIndex
+              const typedCharacter = value[answerIndex] || ''
+              const isCorrect = typedCharacter === expectedCharacter
+              const isCurrent = answerIndex === value.length
+              const slotColor = typedCharacter
+                ? isCorrect
+                  ? 'border-[#52724f] text-[#36543b]'
+                  : 'border-[#b24b3e] text-[#a1362d]'
+                : isCurrent
+                  ? 'border-[#9a431f] shadow-[0_2px_0_rgba(154,67,31,0.16)]'
+                  : 'border-[rgba(86,53,30,0.46)] text-[#3d291c]'
+
+              return (
+                <span
+                  className={`relative grid h-7 min-w-[1.05rem] place-items-center border-b-2 transition-[border-color,color,box-shadow] duration-150 ${slotColor}`}
+                  data-answer-index={answerIndex}
+                  key={answerIndex}
+                  onPointerDown={(event) => {
+                    event.preventDefault()
+                    const bounds = event.currentTarget.getBoundingClientRect()
+                    const clickedAfterCharacter = event.clientX > bounds.left + bounds.width / 2
+                    onMoveCaret(answerIndex + (clickedAfterCharacter ? 1 : 0))
+                  }}
+                >
+                  {typedCharacter}
+                  {caretVisible && caretIndex === answerIndex && (
+                    <span className="absolute top-[0.16rem] bottom-[0.16rem] -left-[0.08rem] w-px animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#5b2b18]" />
+                  )}
+                </span>
+              )
+            })}
+            {caretVisible && caretIndex === startIndex + word.length && (
+              <span className="absolute top-[0.16rem] right-[-0.12rem] bottom-[0.16rem] w-px animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#5b2b18]" />
+            )}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, onDecoded }) {
   const answerRef = useRef(null)
+  const [caretIndex, setCaretIndex] = useState(0)
+  const [answerFocused, setAnswerFocused] = useState(false)
   const sentenceId = session.cipherOrder[session.currentCipherIndex]
   const current = SENTENCES[sentenceId]
   const currentAnswer = session.answers[sentenceId]
@@ -228,6 +328,7 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) return
       event.preventDefault()
       navigate(event.key === 'ArrowRight' ? 1 : -1)
     }
@@ -238,10 +339,23 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
 
   useEffect(() => {
     answerRef.current?.focus()
+    const nextCaretIndex = answerRef.current?.value.length ?? 0
+    answerRef.current?.setSelectionRange(nextCaretIndex, nextCaretIndex)
+    setCaretIndex(nextCaretIndex)
+    setAnswerFocused(true)
   }, [session.currentCipherIndex])
+
+  const moveCaret = (nextIndex) => {
+    const clampedIndex = Math.max(0, Math.min(nextIndex, currentAnswer.length))
+    answerRef.current?.focus()
+    answerRef.current?.setSelectionRange(clampedIndex, clampedIndex)
+    setCaretIndex(clampedIndex)
+    setAnswerFocused(true)
+  }
 
   const handleAnswer = (event) => {
     const nextAnswer = event.target.value.toUpperCase().replace(/\n/g, '')
+    setCaretIndex(event.target.selectionStart ?? nextAnswer.length)
     const nextAnswers = session.answers.map((answer, index) => index === sentenceId ? nextAnswer : answer)
     const nextUnlocked = new Set(session.unlockedLetters)
     const nextSentenceUnlocks = session.sentenceUnlocks.map((letters) => [...letters])
@@ -267,63 +381,89 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
   }
 
   const answerState = currentAnswer.length === 0 ? 'empty' : currentIsCorrect ? 'correct' : 'incorrect'
+  const answerShellState = answerState === 'correct'
+    ? 'border-[rgba(52,117,70,0.72)] bg-[rgba(59,126,77,0.13)] shadow-[0_0_20px_rgba(59,126,77,0.1)]'
+    : answerState === 'incorrect'
+      ? 'border-[rgba(163,57,45,0.7)] bg-[rgba(139,47,37,0.1)] shadow-[inset_0_0_25px_rgba(139,47,37,0.06)]'
+      : 'border-[rgba(91,57,30,0.28)] bg-[rgba(80,45,20,0.08)]'
+  const answerStatusColor = answerState === 'correct'
+    ? 'text-[#6fbb8b]'
+    : answerState === 'incorrect'
+      ? 'text-[#bd6963]'
+      : 'text-[#72563f]'
 
   return (
-    <section className="verse-screen poem-cipher-screen">
-      <div className="verse-grain" aria-hidden="true" />
+    <section className={`${styles.screen} grid grid-cols-[minmax(230px,310px)_minmax(0,1fr)] overflow-hidden max-[800px]:block max-[800px]:h-svh max-[800px]:overflow-y-auto`}>
+      <SceneBackdrop src={ASSETS.lineScenes[sentenceId]} overlayClass="bg-[rgba(31,15,5,0.58)]" />
+      <div className={styles.grain} aria-hidden="true" />
       <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
 
-      <aside className="known-symbols-panel">
-        <div className="known-symbols-heading">
-          <KeyRound aria-hidden="true" />
-          <div><span>DECRYPTION KEY</span><h2>Known symbols</h2></div>
+      <aside className="relative flex min-h-svh flex-col border-r border-[rgba(92,56,28,0.35)] bg-[#e5c28b] bg-[url('/poem-minigame/cipher-parchment.png')] bg-[length:auto_115%] bg-center bg-no-repeat px-[clamp(1.2rem,2.5vw,2.1rem)] py-[clamp(1.5rem,3vw,2.8rem)] text-[#3f291a] shadow-[16px_0_60px_rgba(0,0,0,0.38)] max-[800px]:min-h-0 max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:bg-[length:auto_340%] max-[800px]:px-[1.2rem] max-[800px]:pt-20 max-[800px]:pb-4 max-[470px]:px-[0.7rem]">
+        <div className="flex items-center gap-[0.85rem] border-b border-[rgba(88,55,29,0.25)] pb-[1.35rem] max-[800px]:pb-[0.8rem] max-[470px]:px-2">
+          <KeyRound className="w-6 text-[#7a451d]" aria-hidden="true" />
+          <div><span className={`${styles.kicker} text-[#7a451d]`}>DECRYPTION KEY</span><h2 className="mt-[0.22rem] mb-0 font-['Cinzel',serif] text-[1.28rem] leading-[1.1] font-semibold text-[#3f291a]">Known symbols</h2></div>
         </div>
-        <div className="symbol-grid">
+        <div className="mt-[1.2rem] grid grid-cols-2 gap-x-4 gap-y-[0.35rem] max-[800px]:mt-[0.8rem] max-[800px]:grid-cols-7 max-[800px]:gap-[0.35rem] max-[470px]:grid-cols-[repeat(7,minmax(28px,1fr))]">
           {[...KNOWN_SYMBOLS, ...DISCOVERABLE_SYMBOLS.filter(([letter]) => session.unlockedLetters.includes(letter))].map(([letter, glyph]) => (
-            <div className={KNOWN_SYMBOLS.some(([knownLetter]) => knownLetter === letter) ? 'symbol-pair' : 'symbol-pair discovered'} key={letter}>
-              <span>{letter}</span><i aria-hidden="true" /><strong>{glyph}</strong>
+            <div
+              className={`grid min-h-8 grid-cols-[1.1rem_1fr_1.35rem] items-center text-[#67503d] transition-[color,transform] duration-200 max-[800px]:min-h-[2.65rem] max-[800px]:grid-cols-1 max-[800px]:justify-items-center max-[800px]:gap-[0.1rem] max-[800px]:border max-[800px]:border-[rgba(88,55,29,0.16)] max-[800px]:bg-[rgba(247,220,174,0.25)] max-[800px]:p-1 ${KNOWN_SYMBOLS.some(([knownLetter]) => knownLetter === letter) ? '' : 'translate-x-0.5 text-[#913f1e] max-[800px]:-translate-y-0.5 max-[800px]:translate-x-0'}`}
+              key={letter}
+            >
+              <span className="font-['DM_Mono',monospace] text-[0.7rem] font-medium">{letter}</span>
+              <i className="mx-2 border-t border-[rgba(88,55,29,0.24)] max-[800px]:hidden" aria-hidden="true" />
+              <strong className={`text-center font-['DM_Mono',monospace] text-base font-medium ${KNOWN_SYMBOLS.some(([knownLetter]) => knownLetter === letter) ? 'text-[#4d3625]' : 'text-[#913f1e] [text-shadow:0_0_12px_rgba(151,70,31,0.22)]'}`}>{glyph}</strong>
             </div>
           ))}
         </div>
-        <div className="discovery-meter">
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-[rgba(88,55,29,0.25)] pt-[1.1rem] text-[0.62rem] tracking-[0.12em] text-[#6a4b34] uppercase max-[800px]:hidden">
           <span>Symbols known</span>
-          <strong>{new Set([...KNOWN_SYMBOLS.map(([letter]) => letter), ...session.unlockedLetters]).size}<small>/26</small></strong>
+          <strong className="font-['DM_Mono',monospace] text-[1.55rem] leading-none font-medium text-[#7a451d]">{new Set([...KNOWN_SYMBOLS.map(([letter]) => letter), ...session.unlockedLetters]).size}<small className="text-[0.75rem] text-[#806b58]">/26</small></strong>
         </div>
       </aside>
 
-      <main className="cipher-stage">
-        <header className="cipher-stage-header">
-          <div><p className="verse-kicker">TRIAL I · DECIPHER</p><h1>Restore what time concealed.</h1></div>
-          <div className="sentence-count" aria-label={completedCount + ' of 8 sentences restored'}>
-            <strong>{String(session.currentCipherIndex + 1).padStart(2, '0')}</strong><span>/ 08</span>
+      <main className="m-auto w-[min(100%,1120px)] px-[clamp(1.4rem,6vw,6.5rem)] pt-[clamp(6.4rem,11vh,8rem)] pb-8 max-[800px]:px-4 max-[800px]:pt-[1.6rem] max-[800px]:pb-8">
+        <header className="mb-[clamp(1.5rem,4vh,3.1rem)] flex items-end justify-between gap-8 max-[800px]:mb-5 max-[800px]:items-start">
+          <div><p className={styles.kicker}>TRIAL I · DECIPHER</p><h1 className="mt-[0.45rem] mb-0 font-['Cinzel',serif] text-[clamp(1.8rem,3.8vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.035em] text-[#eee6d5] max-[800px]:max-w-[400px] max-[800px]:text-[clamp(1.65rem,7vw,2.5rem)]">Restore what time concealed.</h1></div>
+          <div className="shrink-0 font-['DM_Mono',monospace] text-[0.8rem] font-medium text-[#766f63]" aria-label={completedCount + ' of 8 sentences restored'}>
+            <strong className="text-[2.1rem] text-[#efc980] max-[800px]:text-[1.55rem]">{String(session.currentCipherIndex + 1).padStart(2, '0')}</strong><span>/ 08</span>
           </div>
         </header>
 
-        <div className="cipher-card">
-          <span className="card-corner top-left" aria-hidden="true" />
-          <span className="card-corner top-right" aria-hidden="true" />
+        <div className="relative flex min-h-[355px] flex-col justify-center border border-[rgba(105,65,31,0.38)] bg-[rgba(238,205,151,0.96)] p-[clamp(1.5rem,4vw,3.4rem)] text-[#3f291a] shadow-[0_30px_80px_rgba(28,13,4,0.42),inset_0_0_70px_rgba(117,69,29,0.07)] backdrop-blur-sm max-[800px]:min-h-[340px] max-[470px]:px-4 max-[470px]:py-[1.35rem]">
+          <span className="absolute top-[13px] left-[13px] h-8 w-8 border-t border-l border-[rgba(105,65,31,0.46)]" aria-hidden="true" />
+          <span className="absolute top-[13px] right-[13px] h-8 w-8 border-t border-r border-[rgba(105,65,31,0.46)]" aria-hidden="true" />
           <CipherText sentence={current.cipher} unlockedLetters={session.sentenceUnlocks[sentenceId]} />
-          <label className="answer-label" htmlFor="decoded-answer">
-            Your translation <span>{normalizedAnswer(currentAnswer).length}/{current.answer.length}</span>
+          <label className="mb-[0.55rem] flex justify-between text-[0.64rem] font-bold tracking-[0.16em] text-[#67462e] uppercase" htmlFor="decoded-answer">
+            Your translation <span className="font-['DM_Mono',monospace] tracking-[0.04em] text-[#816248]">{normalizedAnswer(currentAnswer).length}/{current.answer.length}</span>
           </label>
-          <div className={'answer-shell ' + answerState}>
+          <div className={`relative min-h-[96px] border transition-[border-color,box-shadow,background] duration-200 focus-within:border-[rgba(231,193,124,0.52)] focus-within:shadow-[0_0_0_3px_rgba(221,176,96,0.06)] ${answerShellState}`}>
+            <AnswerSlots
+              expected={current.answer}
+              value={currentAnswer}
+              caretIndex={caretIndex}
+              caretVisible={answerFocused}
+              onMoveCaret={moveCaret}
+            />
             <textarea
+              className="pointer-events-none absolute inset-0 z-10 block h-full w-full resize-none border-0 bg-transparent p-0 opacity-0 outline-0"
               ref={answerRef}
               id="decoded-answer"
               value={currentAnswer}
               onChange={handleAnswer}
+              onFocus={() => setAnswerFocused(true)}
+              onBlur={() => setAnswerFocused(false)}
+              onSelect={(event) => setCaretIndex(event.currentTarget.selectionStart)}
               rows="2"
               spellCheck="false"
               autoComplete="off"
               aria-invalid={answerState === 'incorrect'}
               aria-describedby="answer-status"
-              placeholder="Type the sentence exactly, including spaces and punctuation…"
             />
-            <span className="answer-mark" aria-hidden="true">
+            <span className={`pointer-events-none absolute top-1/2 right-4 z-20 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border font-['DM_Mono',monospace] text-base font-medium ${answerState === 'correct' ? 'border-[rgba(52,117,70,0.42)] text-[#347546]' : answerState === 'incorrect' ? 'border-[rgba(163,57,45,0.42)] text-[#a3392d]' : 'border-transparent'}`} aria-hidden="true">
               {answerState === 'correct' ? '✓' : answerState === 'incorrect' ? '×' : ''}
             </span>
           </div>
-          <p className={'answer-status ' + answerState} id="answer-status" aria-live="polite">
+          <p className={`mt-[0.55rem] mb-0 min-h-[1.2rem] text-[0.66rem] ${answerStatusColor}`} id="answer-status" aria-live="polite">
             {answerState === 'correct'
               ? 'Sentence restored.'
               : answerState === 'incorrect'
@@ -332,22 +472,22 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
           </p>
         </div>
 
-        <footer className="cipher-navigation">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Previous sentence"><ChevronLeft aria-hidden="true" /></button>
-          <div className="progress-track" aria-label={completedCount + ' of 8 sentences restored'}>
+        <footer className="mt-[1.65rem] grid grid-cols-[48px_minmax(180px,290px)_48px] items-center justify-center gap-4 max-[470px]:grid-cols-[42px_minmax(160px,1fr)_42px] max-[470px]:gap-[0.45rem]">
+          <button className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[rgba(213,187,139,0.28)] bg-[rgba(26,26,24,0.72)] text-[#d6cbb7] transition-[color,border-color,transform] duration-200 hover:scale-105 hover:border-[rgba(238,200,130,0.65)] hover:text-[#efc980] max-[470px]:h-[42px] max-[470px]:w-[42px] [&_svg]:w-5" type="button" onClick={() => navigate(-1)} aria-label="Previous sentence"><ChevronLeft aria-hidden="true" /></button>
+          <div className="flex justify-center gap-[0.65rem] max-[470px]:gap-[0.35rem]" aria-label={completedCount + ' of 8 sentences restored'}>
             {session.cipherOrder.map((id, index) => (
               <button
                 type="button"
                 key={id}
-                className={(index === session.currentCipherIndex ? 'current ' : '') + (normalizedAnswer(session.answers[id]) === SENTENCES[id].answer ? 'solved' : '')}
+                className={`h-1 cursor-pointer rounded-full border-0 p-0 transition-[width,background,box-shadow] duration-200 max-[470px]:w-[13px] ${index === session.currentCipherIndex ? 'w-[38px] bg-[#efc980] shadow-[0_0_10px_rgba(239,201,128,0.35)] max-[470px]:w-[23px]' : normalizedAnswer(session.answers[id]) === SENTENCES[id].answer ? 'w-[23px] bg-[#568166]' : 'w-[23px] bg-[#393936]'}`}
                 onClick={() => setSession((state) => ({ ...state, currentCipherIndex: index }))}
                 aria-label={'Go to encrypted sentence ' + (index + 1)}
               />
             ))}
           </div>
-          <button type="button" onClick={() => navigate(1)} aria-label="Next sentence"><ChevronRight aria-hidden="true" /></button>
+          <button className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[rgba(213,187,139,0.28)] bg-[rgba(26,26,24,0.72)] text-[#d6cbb7] transition-[color,border-color,transform] duration-200 hover:scale-105 hover:border-[rgba(238,200,130,0.65)] hover:text-[#efc980] max-[470px]:h-[42px] max-[470px]:w-[42px] [&_svg]:w-5" type="button" onClick={() => navigate(1)} aria-label="Next sentence"><ChevronRight aria-hidden="true" /></button>
         </footer>
-        <p className="keyboard-hint">Use ← → to move between inscriptions · navigation loops</p>
+        <p className="mt-[0.8rem] mb-0 text-center text-[0.61rem] tracking-[0.08em] text-[#5f5b54] uppercase max-[470px]:text-[0.52rem]">Use ← → to move between inscriptions · navigation loops</p>
       </main>
     </section>
   )
@@ -442,28 +582,29 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
   }
 
   return (
-    <section className="verse-screen order-screen" style={{ '--ink-opacity': inkOpacity }}>
-      <div className="verse-grain" aria-hidden="true" />
+    <section className={`${styles.screen} bg-[#2b1a0d]`} style={{ '--ink-opacity': inkOpacity }}>
+      <SceneBackdrop src={ASSETS.parchmentScene} overlayClass="bg-[rgba(38,18,6,0.07)]" />
+      <div className={styles.grain} aria-hidden="true" />
       <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
 
-      <main className="order-stage">
-        <header className="order-header">
-          <p className="verse-kicker">TRIAL II · REASSEMBLE</p>
-          <h1>Return the verse to memory.</h1>
-          <p>The first and final lines are anchored. Drag the six loose lines into their true order.</p>
+      <main className="mx-auto w-[min(690px,calc(100%_-_2rem))] pt-[6.1rem] pb-12 max-[800px]:w-[min(calc(100%_-_1.2rem),690px)] max-[800px]:pt-24">
+        <header className="mb-[1.65rem] text-center">
+          <p className={`${styles.kicker} text-[#7a451d]`}>TRIAL II · REASSEMBLE</p>
+          <h1 className="mt-[0.45rem] mb-[0.55rem] font-['Cinzel',serif] text-[clamp(1.8rem,4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.04em] text-[#3b2719]">Return the verse to memory.</h1>
+          <p className="mx-auto max-w-[580px] text-[0.76rem] leading-[1.6] text-[#6b4b32]">The first and final lines are anchored. Drag the six loose lines into their true order.</p>
         </header>
 
-        <ol ref={listRef} className={'poem-order-list ' + checkState}>
-          <li className="poem-line fixed-line">
-            <span className="fixed-number">1</span>
-            <p>{SENTENCES[0].answer}</p>
-            <span className="fixed-label">FIXED</span>
+        <ol ref={listRef} className={`m-0 grid list-none gap-[0.55rem] p-0 ${checkState === 'incorrect' ? 'animate-pulse motion-reduce:animate-none' : ''}`}>
+          <li className={`${styles.poemLine} grid-cols-[34px_1fr_auto] gap-[0.8rem] border-[rgba(111,67,30,0.42)] bg-[linear-gradient(90deg,rgba(214,166,100,0.94),rgba(242,213,164,0.94))] max-[800px]:grid-cols-[27px_1fr]`}>
+            <span className="font-['Cinzel',serif] text-[1.15rem] font-medium text-[#8c431f]">1</span>
+            <p className={styles.poemLineText}>{SENTENCES[0].answer}</p>
+            <span className="text-[0.53rem] font-bold tracking-[0.16em] text-[#78583d] max-[800px]:hidden">FIXED</span>
           </li>
 
           {displayOrder.map((id) => (
             <li
               key={id}
-              className={'poem-line movable-line' + (draggingId === id ? ' dragging' : '')}
+              className={`${styles.poemLine} grid-cols-[25px_1fr] gap-[0.65rem] touch-none cursor-grab select-none active:cursor-grabbing [&>svg]:w-[17px] [&>svg]:text-[#765437] ${draggingId === id ? 'border-dashed border-[rgba(128,74,32,0.58)] bg-[rgba(210,165,106,0.42)] opacity-[0.18]' : `hover:translate-x-[3px] hover:border-[rgba(126,72,30,0.56)] hover:bg-[rgba(247,220,174,0.97)] ${checkState === 'incorrect' ? 'border-[rgba(177,67,61,0.48)]' : ''}`}`}
               data-line-id={id}
               onPointerDown={(event) => {
                 if (event.button !== 0) return
@@ -492,20 +633,20 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
               aria-label={'Movable poem line: ' + SENTENCES[id].answer}
             >
               <GripVertical aria-hidden="true" />
-              <p>{SENTENCES[id].answer}</p>
+              <p className={styles.poemLineText}>{SENTENCES[id].answer}</p>
             </li>
           ))}
 
-          <li className="poem-line fixed-line">
-            <span className="fixed-number">8</span>
-            <p>{SENTENCES[7].answer}</p>
-            <span className="fixed-label">FIXED</span>
+          <li className={`${styles.poemLine} grid-cols-[34px_1fr_auto] gap-[0.8rem] border-[rgba(111,67,30,0.42)] bg-[linear-gradient(90deg,rgba(214,166,100,0.94),rgba(242,213,164,0.94))] max-[800px]:grid-cols-[27px_1fr]`}>
+            <span className="font-['Cinzel',serif] text-[1.15rem] font-medium text-[#8c431f]">8</span>
+            <p className={styles.poemLineText}>{SENTENCES[7].answer}</p>
+            <span className="text-[0.53rem] font-bold tracking-[0.16em] text-[#78583d] max-[800px]:hidden">FIXED</span>
           </li>
         </ol>
 
         {dragGhost && (
           <div
-            className="poem-line drag-ghost"
+            className={`${styles.poemLine} pointer-events-none fixed z-100 grid-cols-[25px_1fr] gap-[0.65rem] origin-center scale-[1.035] rotate-[var(--drag-tilt)] cursor-grabbing border-[rgba(126,72,30,0.7)] bg-[linear-gradient(100deg,rgba(249,221,173,0.98),rgba(218,171,110,0.98))] shadow-[0_25px_48px_rgba(39,19,6,0.52),0_0_28px_rgba(224,180,101,0.18)] will-change-[top,left,transform] [&>svg]:w-[17px] [&>svg]:text-[#8c431f]`}
             style={{
               left: dragGhost.left,
               top: dragGhost.top,
@@ -516,15 +657,15 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
             aria-hidden="true"
           >
             <GripVertical aria-hidden="true" />
-            <p>{SENTENCES[draggingId].answer}</p>
+            <p className={styles.poemLineText}>{SENTENCES[draggingId].answer}</p>
           </div>
         )}
 
-        <div className="order-actions">
-          <p className={checkState} aria-live="polite">
+        <div className="mt-[1.35rem] flex items-center justify-between gap-6 max-[800px]:flex-col max-[800px]:items-stretch max-[800px]:text-center">
+          <p className={`m-0 text-[0.68rem] leading-[1.5] ${checkState === 'incorrect' ? 'text-[#a4382c]' : 'text-[#6b4b32]'}`} aria-live="polite">
             {checkState === 'incorrect' ? 'The rhythm is broken. Rearrange the middle lines and try again.' : 'Read the poem from beginning to end before checking.'}
           </p>
-          <button type="button" className="verse-primary-button" onClick={checkOrder}>Check order</button>
+          <button type="button" className={`${styles.primaryButton} max-[800px]:self-center`} onClick={checkOrder}>Check order</button>
         </div>
       </main>
     </section>
@@ -533,18 +674,23 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
 
 function CompletionScreen({ onRestart }) {
   return (
-    <section className="verse-screen completion-screen">
-      <div className="verse-grain" aria-hidden="true" />
-      <div className="completion-halo" aria-hidden="true" />
-      <article className="completed-poem-card">
-        <Trophy aria-hidden="true" />
-        <p className="verse-kicker">THE VERSE REMEMBERS</p>
-        <h1>The Buried Verse</h1>
-        <div className="completed-poem">
+    <section className={`${styles.screen} grid place-items-center overflow-hidden bg-[#2b1a0d] text-center`}>
+      <SceneBackdrop src={ASSETS.finalPoem} overlayClass="bg-[rgba(36,17,5,0.04)]" />
+      <div className={styles.grain} aria-hidden="true" />
+      <article className="absolute inset-0">
+        <div className="absolute top-4 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[rgba(100,60,27,0.35)] bg-[rgba(238,205,151,0.9)] px-5 py-2 text-[#3f291a] shadow-[0_12px_32px_rgba(38,18,5,0.3)] backdrop-blur-sm">
+          <Trophy className="w-5 text-[#8c431f]" aria-hidden="true" />
+          <div className="text-left">
+            <p className="m-0 text-[0.52rem] font-bold tracking-[0.2em] text-[#8c431f] uppercase">Game completed</p>
+            <h1 className="m-0 font-['Cinzel',serif] text-base leading-tight font-semibold">The Buried Verse</h1>
+          </div>
+        </div>
+
+        <div className="sr-only">
           {SENTENCES.map((sentence) => <p key={sentence.answer}>{sentence.answer}</p>)}
         </div>
-        <p className="victory-line">The forgotten truth is whole again.</p>
-        <button type="button" className="verse-secondary-button" onClick={onRestart}>
+
+        <button type="button" className={`${styles.secondaryButton} absolute right-6 bottom-5 bg-[rgba(48,27,12,0.84)] max-[600px]:right-1/2 max-[600px]:translate-x-1/2`} onClick={onRestart}>
           <RotateCcw aria-hidden="true" /> Play again
         </button>
       </article>
@@ -554,14 +700,15 @@ function CompletionScreen({ onRestart }) {
 
 function GameOverScreen({ onRestart }) {
   return (
-    <section className="verse-screen gameover-screen">
-      <div className="verse-grain" aria-hidden="true" />
-      <article>
-        <Skull aria-hidden="true" />
-        <p className="verse-kicker">THE INK HAS DRIED</p>
-        <h1>Time has taken the verse.</h1>
-        <p>The fifteen minutes are over, but the poem can still be sought again.</p>
-        <button type="button" className="verse-primary-button" onClick={onRestart}>
+    <section className={`${styles.screen} grid place-items-center bg-[radial-gradient(circle_at_center,rgba(88,27,24,0.28),transparent_36%),#0d090a] p-8 text-center`}>
+      <SceneBackdrop src={ASSETS.background} overlayClass="bg-[rgba(42,10,8,0.68)]" />
+      <div className={styles.grain} aria-hidden="true" />
+      <article className="w-[min(670px,100%)] rounded-sm border border-[rgba(143,75,52,0.32)] bg-[rgba(24,10,8,0.68)] p-[clamp(1.5rem,4vw,3rem)] shadow-[0_28px_80px_rgba(0,0,0,0.45)] backdrop-blur-sm">
+        <Skull className="w-9 text-[#b45d58]" aria-hidden="true" />
+        <p className={`${styles.kicker} mt-[0.8rem] text-[#b96c65]`}>THE INK HAS DRIED</p>
+        <h1 className="mt-[0.55rem] mb-[0.8rem] font-['Cinzel',serif] text-[clamp(2.4rem,7vw,6rem)] leading-none font-medium tracking-[-0.045em]">Time has taken the verse.</h1>
+        <p className="mx-auto mt-0 mb-[1.8rem] text-[0.82rem] text-[#9e8e88]">The fifteen minutes are over, but the poem can still be sought again.</p>
+        <button type="button" className={styles.primaryButton} onClick={onRestart}>
           <RotateCcw aria-hidden="true" /> Restart game
         </button>
       </article>
@@ -611,11 +758,13 @@ function PoemCipherScreen() {
     setInfoOpen(false)
   }
 
-  if (session.screen === 'instructions') return <InstructionsScreen onStart={startGame} />
-  if (session.screen === 'gameover') return <GameOverScreen onRestart={restart} />
-  if (session.screen === 'complete') return <CompletionScreen onRestart={restart} />
+  let activeScreen
+
+  if (session.screen === 'instructions') activeScreen = <InstructionsScreen onStart={startGame} />
+  else if (session.screen === 'gameover') activeScreen = <GameOverScreen onRestart={restart} />
+  else if (session.screen === 'complete') activeScreen = <CompletionScreen onRestart={restart} />
   if (session.screen === 'order') {
-    return (
+    activeScreen = (
       <OrderScreen
         session={session}
         setSession={setSession}
@@ -626,16 +775,27 @@ function PoemCipherScreen() {
       />
     )
   }
+  if (!activeScreen) {
+    activeScreen = (
+      <CipherScreen
+        session={session}
+        setSession={setSession}
+        remaining={remaining}
+        infoOpen={infoOpen}
+        onToggleInfo={() => setInfoOpen((open) => !open)}
+        onDecoded={() => setInfoOpen(false)}
+      />
+    )
+  }
 
   return (
-    <CipherScreen
-      session={session}
-      setSession={setSession}
-      remaining={remaining}
-      infoOpen={infoOpen}
-      onToggleInfo={() => setInfoOpen((open) => !open)}
-      onDecoded={() => setInfoOpen(false)}
-    />
+    <>
+      <title>The Buried Verse | Hopeless Opus</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+      {activeScreen}
+    </>
   )
 }
 
