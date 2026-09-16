@@ -264,7 +264,7 @@ export default function KnightPuzzleGame() {
 
   return (
     <div 
-      className="flex flex-col items-center w-full min-h-screen relative bg-cover bg-center bg-no-repeat font-serif overflow-x-hidden"
+      className="flex flex-col items-center w-full min-h-screen relative bg-cover bg-center bg-no-repeat font-serif"
       style={{ backgroundImage: `url(${backgroundImage})` }}
     >
       {/* OVERRIDE DEFAULT VITE STYLES */}
@@ -276,6 +276,7 @@ export default function KnightPuzzleGame() {
             max-width: none !important;
             width: 100%;
             min-height: 100vh;
+            overflow: auto !important; 
           }
         `}
       </style>
