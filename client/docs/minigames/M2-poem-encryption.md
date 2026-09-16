@@ -8,7 +8,7 @@
 >
 > **References — files this doc documents or depends on:**
 > - Client source: [`client/src/minigames/M2.jsx`](../../src/minigames/M2.jsx)
-> - Artwork: `client/src/assets/images/`
+> - Artwork: `client/src/assets/M2/`
 > - Route integration: [`client/src/App.jsx`](../../src/App.jsx)
 >
 > **Change log:**
@@ -58,5 +58,5 @@ There is no client-computed score, currency, reward, or life system in this stan
 ## 3. Notes and gotchas
 
 - M2 currently stores session state only in React memory; it does not persist across refreshes.
-- The artwork is imported through Vite from `client/src/assets/images/`; no M2 images should remain under `client/public/`.
+- The artwork is imported through Vite from `client/src/assets/M2/`; no M2 images should remain under `client/public/`.
 - Sentence validation is position-sensitive so incorrectly placed letters do not unlock mappings.
