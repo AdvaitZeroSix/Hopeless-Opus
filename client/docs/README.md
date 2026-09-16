@@ -1,0 +1,30 @@
+# Client Documentation
+
+> Documentation for everything under `client/` — the React SPA, its minigames,
+> and its shared systems.
+> Conventions and working rules → [`../AGENTS.md`](../AGENTS.md).
+> New doc? Copy [`../../docs/DOC-TEMPLATE.md`](../../docs/DOC-TEMPLATE.md) and follow
+> the same front-matter / section structure as the rest of the project docs.
+
+---
+
+## What lives here
+
+| Doc | Covers |
+|---|---|
+| [`client-overview.md`](./client-overview.md) | The `client/` folder as it stands today — stack, structure, entry point, how a minigame is currently rendered, what is still scaffold |
+| [`minigames/`](./minigames/) | One doc per minigame: brief description, controls, full working principle, and a reference to the source file |
+
+## Rule: new game or feature ⇒ new doc
+
+Adding a minigame or a client feature is not finished until it is documented here.
+See [`../AGENTS.md`](../AGENTS.md) → **Documenting a New Game or Feature**. In short:
+
+- **New minigame** → add `minigames/<id>-<slug>.md` from the template, with a
+  brief description, the controls, the complete working principle (state model,
+  win/lose conditions, scoring, timers), and a `References` entry pointing at the
+  minigame's source file. Add a row to [`minigames/README.md`](./minigames/README.md).
+- **New feature** (auth flow, story renderer, leaderboard, shared hook, …) → add
+  `<feature>.md` from the template with the same depth, and link it from the table
+  above.
+- Update the doc in the **same PR** as the code change it describes.
