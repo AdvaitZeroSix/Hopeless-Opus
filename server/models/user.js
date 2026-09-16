@@ -70,12 +70,23 @@ const UserSchema = new Schema({
 
   role: {
     type: String,
+    enum: ["user", "admin"],
     default: "user",
   },
 
   currentStoryId: {
     type: String,
-    default: "0001",
+    default: "01a",
+  },
+
+  points: {
+    type: Number,
+    default: 0,
+  },
+
+  inventory: {
+    type: Object,
+    default: {},
   },
 
   globalStartTime: {
