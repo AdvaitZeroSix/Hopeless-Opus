@@ -1,0 +1,105 @@
+import mongoose from "mongoose";
+
+const { Schema } = mongoose;
+
+const UserSchema = new Schema({
+  teamId: {
+    type: String,
+    required: true,
+    unique: true,
+  },
+
+  teamLeader: {
+    delegateId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    registrationNumber: {
+      type: String,
+      required: true,
+    },
+    phone: {
+      type: String,
+      required: true,
+    },
+    institute: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+  },
+
+  player2: {
+    delegateId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    name: {
+      type: String,
+    },
+    registrationNumber: {
+      type: String,
+    },
+    phone: {
+      type: String,
+    },
+    institute: {
+      type: String,
+    },
+    email: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+  },
+
+  password: {
+    type: String,
+    required: true,
+  },
+
+  role: {
+    type: String,
+    enum: ["user", "admin"],
+    default: "user",
+  },
+
+  currentStoryId: {
+    type: String,
+    default: "01a",
+  },
+
+  points: {
+    type: Number,
+    default: 0,
+  },
+
+  inventory: {
+    type: Object,
+    default: {},
+  },
+
+  globalStartTime: {
+    type: Number,
+    default: null,
+  },
+
+  sessionId: {
+    type: String,
+    default: "",
+  },
+});
+
+
+const User = mongoose.model("User", UserSchema);
+export default User;

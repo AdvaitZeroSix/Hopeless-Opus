@@ -1,8 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
 @import 'tailwindcss';
+
+html {
+  background: #020c14;
+}
 
 html,
 body,
 #root {
+  min-width: 320px;
   min-height: 100%;
   margin: 0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply m-0 min-h-screen w-full;
+  }
+
+  body {
+    @apply overflow-x-hidden overflow-y-auto;
+  }
+
+  #root {
+    @apply max-w-none border-0;
+  }
+}
+
+button,
+canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid #d9fff7;
+  outline-offset: 3px;
 }
