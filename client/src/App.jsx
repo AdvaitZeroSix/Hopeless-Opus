@@ -1,3 +1,4 @@
+import GameSlide from "./components/GameSlide.jsx";
 import M1A from "./minigames/M1A.jsx";
 import M1b from "./minigames/M1b.jsx";
 import M3 from "./minigames/M3.jsx";
@@ -16,6 +17,9 @@ import Profile from "./pages/Profile.jsx";
 
 function App() {
   const path = window.location.pathname.toLowerCase();
+
+  // Public visual novel story route (zero auth dependency)
+  if (path === "/play" || path === "/story") return <GameSlide />;
 
   if (path === "/m1a") return <M1A />;
   if (path === "/m1b") return <M1b />;
