@@ -5,6 +5,7 @@ import M4c from "./minigames/M4c.jsx";
 import M5 from "./minigames/M5.jsx";
 import WhirlpoolGame from "./minigames/WhirlpoolGame.jsx";
 import M4A from "./minigames/M4A.jsx";
+import M9f from "./minigames/M9f.jsx";
 import Home from "./pages/Home.jsx";
 import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
@@ -20,6 +21,7 @@ function App() {
   if (path === "/m4c") return <M4c />;
   if (path === "/m5") return <M5 />;
   if (path === "/m4a") return <M4A />;
+  if (path === "/m9f") return <M9f />;
   if (path === "/sanctuary") return <M4A />;
 
   if (path === "/rules") return <Rules />;
