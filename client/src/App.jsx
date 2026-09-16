@@ -9,6 +9,7 @@ import Home from "./pages/Home.jsx";
 import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
 
 function App() {
   const path = window.location.pathname.toLowerCase();
@@ -25,6 +26,12 @@ function App() {
   if (path === "/contact") return <ContactUs />;
   if (path === "/leaderboard") return <Leaderboard />;
   if (path === "/whirlpool") return <WhirlpoolGame />;
+  if (path === "/login" || path === "/signin") {
+    return <AuthPage initialMode="login" />;
+  }
+  if (path === "/signup" || path === "/register") {
+    return <AuthPage initialMode="signup" />;
+  }
 
   return <Home />;
 }
