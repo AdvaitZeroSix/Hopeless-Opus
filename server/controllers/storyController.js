@@ -20,6 +20,14 @@ const getLocalStoryJson = () => {
   return [];
 };
 
+// Look up a story node in Mongo, falling back to the local seed file if it
+// hasn't been synced yet (see POST /api/story/sync).
+const findStoryNode = async (storyID) => {
+  const story = await Story.findOne({ storyID });
+  if (story) return story;
+  return getLocalStoryJson().find((s) => s.storyID === storyID) || null;
+};
+
 /**
  * GET /api/story/current/me
  * Look up user, return their current story node and userState
@@ -33,11 +41,7 @@ export const getCurrentStory = async (req, res) => {
     }
 
     const currentStoryId = user.currentStoryId || "01a";
-    let story = await Story.findOne({ storyID: currentStoryId });
-    if (!story) {
-      const local = getLocalStoryJson().find((s) => s.storyID === currentStoryId);
-      if (local) story = local;
-    }
+    const story = await findStoryNode(currentStoryId);
     if (!story) {
       return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
     }
@@ -72,7 +76,7 @@ export const makeChoice = async (req, res) => {
       return res.status(400).json({ message: "storyId is required" });
     }
 
-    const story = await Story.findOne({ storyID: storyId });
+    const story = await findStoryNode(storyId);
     if (!story) {
       return res.status(404).json({ message: `Story node '${storyId}' not found` });
     }
@@ -105,7 +109,7 @@ export const makeChoice = async (req, res) => {
       });
     }
 
-    const nextStory = await Story.findOne({ storyID: targetStoryId });
+    const nextStory = await findStoryNode(targetStoryId);
     if (!nextStory) {
       return res.status(404).json({ message: `Target story node '${targetStoryId}' not found` });
     }
@@ -138,7 +142,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(400).json({ message: "storyId is required" });
     }
 
-    const story = await Story.findOne({ storyID: storyId });
+    const story = await findStoryNode(storyId);
     if (!story) {
       return res.status(404).json({ message: `Story node '${storyId}' not found` });
     }
@@ -162,7 +166,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
     user.currentStoryId = nextStoryId;
     await user.save();
 
-    const nextStory = await Story.findOne({ storyID: nextStoryId });
+    const nextStory = await findStoryNode(nextStoryId);
     if (!nextStory) {
       return res.status(404).json({ message: `Next story node '${nextStoryId}' not found` });
     }

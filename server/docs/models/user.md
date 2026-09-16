@@ -37,7 +37,7 @@ option is set, so there are no `createdAt` / `updatedAt` fields.
 | `player2` | subdocument | no | — | — | See 2.2 — all fields optional |
 | `password` | String | yes | — | — | **bcrypt hash** (cost 10), never plaintext — see 3.1 |
 | `role` | String | no | — | `"user"` | Access level — see 3.2 |
-| `currentStoryId` | String | no | — | `"0001"` | FK → `Story.storyID`; the team's current node. **Server-only** |
+| `currentStoryId` | String | no | — | `"01a"` | FK → `Story.storyID`; the team's current node. **Server-only** |
 | `globalStartTime` | Number | no | — | `null` | Epoch ms when the team's run began; drives the global countdown. **Server-only** |
 | `sessionId` | String | no | — | `""` | Opaque current-session marker (single active session per team) |
 

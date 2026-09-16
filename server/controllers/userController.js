@@ -387,9 +387,6 @@ async function logout(req, res) {
 async function getAllUsers(req, res) {
     try {
         const users = await User.find().select("-password");
-        if (!users || users.length === 0) {
-            return res.status(404).json({ message: "No users found" });
-        }
         return res.status(200).json(users);
     } catch (err) {
         console.error(err);
@@ -425,18 +422,14 @@ async function updateUser(req, res) {
 
         // Allow-list only: score/security fields (points, inventory, role,
         // currentStoryId, globalStartTime, sessionId, teamId) are server-authoritative
-        // and must never be written from a request body.
-        const ALLOWED_UPDATE_FIELDS = ["teamLeader", "player2", "password"];
+        // and must never be written from a request body. Password changes go
+        // through POST /change-password, which verifies the current password.
+        const ALLOWED_UPDATE_FIELDS = ["teamLeader", "player2"];
         const updates = {};
         for (const key of ALLOWED_UPDATE_FIELDS) {
             if (req.body[key] !== undefined) {
                 updates[key] = req.body[key];
             }
-        }
-
-        // If a password update is requested, hash it using password.js
-        if (updates.password) {
-            updates.password = await hashPassword(updates.password);
         }
 
         const updatedUser = await User.findByIdAndUpdate(req.params.id, updates, {
