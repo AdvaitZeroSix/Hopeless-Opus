@@ -1,3 +1,5 @@
+import logoImage from '../assets/HO logo Background Removed.png'
+
 function Navbar() {
   return (
     <nav
@@ -6,14 +8,15 @@ function Navbar() {
     >
       {/* Logo */}
       <a
-        className="relative block h-[52px] w-[58px] shrink-0 text-[45px] font-bold leading-[43px] text-[#bc7d25] no-underline [text-shadow:2px_2px_0_#2b1607,_0_0_6px_#f4ba4b66] max-[780px]:h-[47px] max-[780px]:w-[46px] max-[780px]:text-[40px] max-[780px]:leading-10"
+        className="relative block h-[52px] w-[58px] shrink-0 overflow-hidden rounded-[6px] no-underline max-[780px]:h-[47px] max-[780px]:w-[46px]"
         href="/"
         aria-label="Hopeless Opus home"
       >
-        <span className="relative z-[1]">H</span>
-        <i className="absolute left-[26px] top-[5px] text-[37px] not-italic text-[#8b5618] [transform:rotate(-21deg)] max-[780px]:left-[23px] max-[780px]:text-[32px]">
-          O
-        </i>
+        <img
+          src={logoImage}
+          alt="Hopeless Opus logo"
+          className="h-full w-full object-contain"
+        />
       </a>
 
       <div className="flex w-[min(47vw,600px)] items-center justify-between gap-[clamp(5px,0.8vw,13px)] whitespace-nowrap max-[780px]:gap-[7px] max-[780px]:overflow-hidden">
