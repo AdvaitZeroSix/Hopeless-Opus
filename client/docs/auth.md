@@ -9,10 +9,10 @@
 > **References — files this doc documents or depends on:**
 > - Route table: `client/src/App.jsx`
 > - Authentication page: `client/src/pages/AuthPage.jsx`
-> - Page styles: `client/src/pages/AuthPage.css`
 > - Related docs: [Client overview](./client-overview.md)
 >
 > **Change log:**
+> - 2026-09-16 Sasha Makam — moved authentication styling into Tailwind classes in `AuthPage.jsx`
 > - 2026-09-16 Sasha Makam — added the login, signup, and password-recovery interface
 
 ---
@@ -23,6 +23,9 @@ The authentication pages provide a responsive, accessible frontend for signing
 in, creating an account, and recovering a forgotten password. The visual system
 uses the project's warm brown and gold palette, serif headings, and a centered
 card that adapts to desktop and mobile screens.
+
+All authentication-specific styling lives in static Tailwind utility classes in
+`AuthPage.jsx`; the feature does not use a separate stylesheet.
 
 This version is a frontend demonstration. It validates form input and displays
 success states, but it does not create accounts, authenticate users, send email,
