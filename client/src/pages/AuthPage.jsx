@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, Eye, EyeOff, KeyRound, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, KeyRound, LockKeyhole, Mail, UserRound } from 'lucide-react'
 
 const pageClassName = [
   'relative isolate grid min-h-svh place-items-center overflow-x-hidden overflow-y-auto px-5 py-[42px]',
@@ -64,7 +64,6 @@ function AuthPage({ initialMode = 'login' }) {
   const [form, setForm] = useState(initialForm)
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
-  const [isComplete, setIsComplete] = useState(false)
 
   const isSignup = mode === 'signup'
   const isForgotEmail = mode === 'forgot-email'
@@ -101,7 +100,6 @@ function AuthPage({ initialMode = 'login' }) {
     setMode(nextMode)
     setForm(initialForm)
     setMessage('')
-    setIsComplete(false)
     setShowPassword(false)
   }
 
@@ -148,36 +146,7 @@ function AuthPage({ initialMode = 'login' }) {
     }
 
     setMessage('')
-    setIsComplete(true)
-  }
-
-  if (isComplete) {
-    return (
-      <main className={pageClassName}>
-        <div className={`${ambientLightClassName} -top-[180px] -left-[100px]`} />
-        <div className={`${ambientLightClassName} -right-[100px] -bottom-[220px]`} />
-
-        <section
-          className={`${cardClassName} px-[clamp(28px,7vw,72px)] py-16 text-center max-[520px]:mt-[15vh] max-[520px]:rounded-2xl max-[520px]:px-6 max-[520px]:py-12`}
-          aria-live="polite"
-        >
-          <div className="mx-auto mb-[25px] grid size-[66px] place-items-center rounded-full border border-[rgba(224,187,128,0.7)] bg-[rgba(215,172,92,0.1)] text-[#d6ab5c] shadow-[0_0_36px_rgba(215,172,92,0.12)] [&_svg]:size-[30px]">
-            <Check aria-hidden="true" />
-          </div>
-          <p className={eyebrowClassName}>Hopeless Opus</p>
-          <h1 className={headingClassName}>{isSignup ? 'Signed up!' : 'Logged in!'}</h1>
-          <p className="mx-auto mt-[13px] mb-[29px] leading-[1.6] text-[#c9ad89]">
-            {isSignup
-              ? `Welcome, ${form.name}. Your account is ready.`
-              : `Welcome back. You are logged in as ${form.email}.`}
-          </p>
-          <button className={primaryButtonClassName} type="button" onClick={() => changeMode(mode)}>
-            <ArrowLeft size={17} aria-hidden="true" />
-            Back to {isSignup ? 'sign up' : 'login'}
-          </button>
-        </section>
-      </main>
-    )
+    window.location.href = '/'
   }
 
   return (
