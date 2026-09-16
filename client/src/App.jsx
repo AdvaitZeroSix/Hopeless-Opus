@@ -6,8 +6,10 @@ import M5 from "./minigames/M5.jsx";
 import WhirlpoolGame from "./minigames/WhirlpoolGame.jsx";
 import M4A from "./minigames/M4A.jsx";
 import Home from "./pages/Home.jsx";
+import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
+import Leaderboard from "./pages/Leaderboard.jsx";
 
 function App() {
   const path = window.location.pathname.toLowerCase();
@@ -21,7 +23,9 @@ function App() {
   if (path === "/sanctuary") return <M4A />;
 
   if (path === "/rules") return <Rules />;
+  if (path === "/about") return <AboutUs />;
   if (path === "/contact") return <ContactUs />;
+  if (path === "/leaderboard") return <Leaderboard />;
   if (path === "/whirlpool") return <WhirlpoolGame />;
 
   return <Home />;
