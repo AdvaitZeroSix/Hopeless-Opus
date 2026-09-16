@@ -24,17 +24,27 @@ export default function ContactUs() {
 
         {/* Title */}
         <div className="flex justify-center">
-          <div
+          <div className="relative flex h-[112px] w-[360px] items-center justify-center px-[20px]">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 z-10 w-[28px] rounded-[45%] bg-[linear-gradient(90deg,#5a260b,#9d5920_13%,#d49a4d_45%,#8b4718_78%,#482007)] shadow-[inset_3px_0_3px_rgba(42,15,3,0.65),inset_-3px_0_4px_rgba(54,20,4,0.65),0_3px_4px_rgba(0,0,0,0.45)] before:absolute before:-top-1 before:left-1/2 before:h-[7px] before:w-[22px] before:-translate-x-1/2 before:rounded-full before:bg-[#64300c] before:shadow-[0_103px_0_#64300c]"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 right-0 z-10 w-[28px] rounded-[45%] bg-[linear-gradient(90deg,#482007,#8b4718_22%,#d49a4d_55%,#9d5920_87%,#5a260b)] shadow-[inset_3px_0_4px_rgba(54,20,4,0.65),inset_-3px_0_3px_rgba(42,15,3,0.65),0_3px_4px_rgba(0,0,0,0.45)] before:absolute before:-top-1 before:left-1/2 before:h-[7px] before:w-[22px] before:-translate-x-1/2 before:rounded-full before:bg-[#64300c] before:shadow-[0_103px_0_#64300c]"
+            />
+            <div
             className="
-              w-[315px] h-[112px]
+              h-[104px] w-full
               flex items-center justify-center
               bg-[linear-gradient(90deg,#c18a45,#f2d78f_8%,#f8e4a5_50%,#f2d78f_92%,#c18a45)]
               text-[42px] font-bold tracking-[-1px] text-[#090806]
               shadow-[0_5px_10px_rgba(0,0,0,0.5)]
-              [clip-path:polygon(4%_0,96%_0,98%_5%,97%_95%,94%_100%,6%_100%,3%_96%,4%_5%)]
+              [clip-path:polygon(1%_2%,4%_0,8%_2%,13%_0,18%_2%,24%_0,30%_2%,38%_0,46%_2%,54%_0,62%_2%,70%_0,78%_2%,86%_0,94%_2%,99%_0,98%_98%,94%_100%,88%_98%,80%_100%,72%_98%,64%_100%,56%_98%,48%_100%,40%_98%,32%_100%,24%_98%,16%_100%,8%_98%,2%_100%)]
             "
           >
             CONTACT US
+          </div>
           </div>
         </div>
 
@@ -125,22 +135,32 @@ export default function ContactUs() {
 
               {/* Send */}
               <div className="flex justify-center mt-[7px]">
-                <button
-                  type="button"
-                  className="
-                    h-[40px] w-[128px]
+                <div className="relative flex h-[50px] w-[140px] items-center justify-center px-[10px]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 z-10 w-[13px] rounded-[45%] bg-[linear-gradient(90deg,#5a260b,#c8893d_50%,#6a2d0d)] shadow-[inset_2px_0_2px_rgba(42,15,3,0.6),0_2px_3px_rgba(0,0,0,0.4)] before:absolute before:-top-[2px] before:left-1/2 before:h-[4px] before:w-[11px] before:-translate-x-1/2 before:rounded-full before:bg-[#64300c] before:shadow-[0_46px_0_#64300c]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-0 right-0 z-10 w-[13px] rounded-[45%] bg-[linear-gradient(90deg,#6a2d0d,#c8893d_50%,#5a260b)] shadow-[inset_-2px_0_2px_rgba(42,15,3,0.6),0_2px_3px_rgba(0,0,0,0.4)] before:absolute before:-top-[2px] before:left-1/2 before:h-[4px] before:w-[11px] before:-translate-x-1/2 before:rounded-full before:bg-[#64300c] before:shadow-[0_46px_0_#64300c]"
+                  />
+                  <button
+                    type="button"
+                    className="
+                    h-[43px] w-full
                     cursor-pointer
                     border-none
                     bg-[linear-gradient(90deg,#b87836,#f2d58b_10%,#f7e3a2_50%,#f2d58b_90%,#b87836)]
                     text-[17px] font-bold text-[#33200e]
                     shadow-[0_3px_5px_rgba(0,0,0,0.4)]
-                    [clip-path:polygon(5%_0,95%_0,100%_12%,97%_90%,93%_100%,7%_100%,3%_90%,0_12%)]
+                    [clip-path:polygon(2%_2%,10%_0,18%_2%,28%_0,38%_2%,48%_0,58%_2%,68%_0,78%_2%,88%_0,98%_2%,98%_98%,88%_100%,78%_98%,68%_100%,58%_98%,48%_100%,38%_98%,28%_100%,18%_98%,8%_100%,2%_98%)]
                     transition duration-200
                     hover:brightness-110
-                  "
-                >
-                  SEND
-                </button>
+                    "
+                  >
+                    SEND
+                  </button>
+                </div>
               </div>
 
             </div>
