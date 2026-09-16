@@ -17,7 +17,6 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
 // Mount auth and story routes
 app.use("/api/users", userRoutes);
-app.use("/api/auth", userRoutes);
 app.use("/api/story", storyRoutes);
 
 const PORT = process.env.PORT || 5000;

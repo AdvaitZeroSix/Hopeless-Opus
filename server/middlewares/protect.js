@@ -2,7 +2,10 @@ import "dotenv/config";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "hopeless_opus_jwt_secret";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is required");
+}
 
 export const protect = async (req, res, next) => {
   try {
@@ -27,6 +30,21 @@ export const protect = async (req, res, next) => {
   } catch (error) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
+};
+
+export const restrictTo = (...roles) => (req, res, next) => {
+  if (!roles.includes(req.user?.role)) {
+    return res.status(403).json({ message: "You do not have permission to perform this action" });
+  }
+  next();
+};
+
+// Allows access if the authenticated user owns the resource (:id param) or is an admin
+export const selfOrAdmin = (req, res, next) => {
+  if (req.user?.role === "admin" || String(req.user?._id) === String(req.params.id)) {
+    return next();
+  }
+  return res.status(403).json({ message: "You do not have permission to perform this action" });
 };
 
 export default protect;

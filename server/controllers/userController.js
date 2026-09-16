@@ -3,13 +3,17 @@ import User from "../models/user.js";
 import jwt from "jsonwebtoken";
 import { hashPassword, comparePassword } from "../utils/password.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "hopeless_opus_jwt_secret";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+    throw new Error("JWT_SECRET environment variable is required");
+}
+const isProduction = process.env.NODE_ENV === "production";
 const generateSessionId = () => `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 10)}`;
 
 // ---------------- Register User (Team) ----------------
 async function registerUser(req, res) {
     try {
-        let { teamId, teamLeader, player2, password, role } = req.body || {};
+        let { teamId, teamLeader, player2, password } = req.body || {};
 
         // Support case variations from different forms
         teamId = teamId || req.body?.TeamID;
@@ -136,7 +140,6 @@ async function registerUser(req, res) {
             teamId: cleanTeamId,
             teamLeader: normalizedLeader,
             password: hashedPassword,
-            role: role || "user",
         };
 
         if (finalPlayer2) {
@@ -169,7 +172,7 @@ async function registerUser(req, res) {
         // 10. Send HTTP-only cookie & return sanitized response
         res.cookie("refreshtoken", refreshtoken, {
             httpOnly: true,
-            secure: true,
+            secure: isProduction,
             sameSite: "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
@@ -233,7 +236,7 @@ async function loginUser(req, res) {
 
         res.cookie("refreshtoken", refreshtoken, {
             httpOnly: true,
-            secure: true,
+            secure: isProduction,
             sameSite: "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
@@ -337,7 +340,7 @@ async function refreshtoken(req, res) {
 
         res.cookie("refreshtoken", newRefreshToken, {
             httpOnly: true,
-            secure: true,
+            secure: isProduction,
             sameSite: "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000,
         });
@@ -361,7 +364,7 @@ async function logout(req, res) {
 
         res.clearCookie("refreshtoken", {
             httpOnly: true,
-            secure: true,
+            secure: isProduction,
             sameSite: "strict",
         });
 

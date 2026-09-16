@@ -9,7 +9,7 @@ import {
   advanceStoryNoAuth,
   syncStoriesDirect,
 } from "../controllers/storyController.js";
-import { protect } from "../middlewares/protect.js";
+import { protect, restrictTo } from "../middlewares/protect.js";
 
 const router = express.Router();
 
@@ -18,7 +18,7 @@ router.get("/all", getAllStories);
 router.get("/start", getStartingStory);
 router.get("/node/:storyID", getStoryNode);
 router.post("/advance", advanceStoryNoAuth);
-router.post("/sync", syncStoriesDirect);
+router.post("/sync", protect, restrictTo("admin"), syncStoriesDirect);
 
 // Authenticated team story routes
 router.get("/current/me", protect, getCurrentStory);

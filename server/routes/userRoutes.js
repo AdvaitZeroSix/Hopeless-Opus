@@ -11,7 +11,7 @@ import {
   updateUser,
   deleteUser,
 } from "../controllers/userController.js";
-import { protect } from "../middlewares/protect.js";
+import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
 
 const router = express.Router();
 
@@ -25,10 +25,10 @@ router.post("/logout", logout);
 router.get("/me", protect, getme);
 router.post("/change-password", protect, changePassword);
 
-// Management routes
-router.get("/", protect, getAllUsers);
-router.get("/:id", protect, getUserById);
-router.put("/:id", protect, updateUser);
-router.delete("/:id", protect, deleteUser);
+// Management routes (admin-only, except viewing/editing your own team)
+router.get("/", protect, restrictTo("admin"), getAllUsers);
+router.get("/:id", protect, selfOrAdmin, getUserById);
+router.put("/:id", protect, selfOrAdmin, updateUser);
+router.delete("/:id", protect, restrictTo("admin"), deleteUser);
 
 export default router;
