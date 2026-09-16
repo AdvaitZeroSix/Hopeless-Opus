@@ -11,12 +11,14 @@ import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
+import M2 from "./minigames/M2.jsx";
 
 function App() {
   const path = window.location.pathname.toLowerCase();
 
   if (path === "/m1a") return <M1A />;
   if (path === "/m1b") return <M1b />;
+  if (path === "/m2" || path === "/poem") return <M2 />;
   if (path === "/m3") return <M3 />;
   if (path === "/m4c") return <M4c />;
   if (path === "/m5") return <M5 />;
