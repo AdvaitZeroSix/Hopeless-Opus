@@ -3,9 +3,10 @@ import M1b from "./minigames/M1b.jsx";
 import M3 from "./minigames/M3.jsx";
 import M4c from "./minigames/M4c.jsx";
 import M5 from "./minigames/M5.jsx";
-import WhirlpoolGame from "./minigames/WhirlpoolGame.jsx";
+import M4B from "./minigames/M4B.jsx";
 import M4A from "./minigames/M4A.jsx";
 import Home from "./pages/Home.jsx";
+import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
@@ -20,12 +21,11 @@ function App() {
   if (path === "/m4c") return <M4c />;
   if (path === "/m5") return <M5 />;
   if (path === "/m4a") return <M4A />;
-  if (path === "/sanctuary") return <M4A />;
-
   if (path === "/rules") return <Rules />;
+  if (path === "/about") return <AboutUs />;
   if (path === "/contact") return <ContactUs />;
   if (path === "/leaderboard") return <Leaderboard />;
-  if (path === "/whirlpool") return <WhirlpoolGame />;
+  if (path === "/whirlpool") return <M4B />;
   if (path === "/login" || path === "/signin") {
     return <AuthPage initialMode="login" />;
   }
