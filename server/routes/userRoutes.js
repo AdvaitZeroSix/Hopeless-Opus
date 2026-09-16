@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import {
   registerUser,
   loginUser,
@@ -15,9 +16,18 @@ import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
 
 const router = express.Router();
 
+// Throttle brute-force/credential-stuffing attempts against auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts, please try again later" },
+});
+
 // Public auth routes
-router.post("/register", registerUser);
-router.post("/login", loginUser);
+router.post("/register", authLimiter, registerUser);
+router.post("/login", authLimiter, loginUser);
 router.post("/refresh", refreshtoken);
 router.post("/logout", logout);
 

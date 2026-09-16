@@ -151,20 +151,21 @@ async function registerUser(req, res) {
             return res.status(400).json({ message: "Failed to create user" });
         }
 
-        // 8. Generate refresh token & session ID (stored directly on user)
-        const refreshtoken = jwt.sign(
-            { userId: user._id },
-            JWT_SECRET,
-            { expiresIn: "7d" }
-        );
-
+        // 8. Generate session ID (stored directly on user)
         const sessionId = generateSessionId();
         user.sessionId = sessionId;
         await user.save();
 
-        // 9. Generate access token
+        // 9. Generate refresh & access tokens, tagged by type + sessionId so
+        // logout (which clears sessionId) actually revokes both.
+        const refreshtoken = jwt.sign(
+            { userId: user._id, sessionId, type: "refresh" },
+            JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId: user.sessionId },
+            { userId: user._id, sessionId, type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
@@ -187,7 +188,7 @@ async function registerUser(req, res) {
         });
     } catch (err) {
         console.error("Registration error:", err);
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -218,18 +219,18 @@ async function loginUser(req, res) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
 
-        const refreshtoken = jwt.sign(
-            { userId: user._id },
-            JWT_SECRET,
-            { expiresIn: "7d" }
-        );
-
         const sessionId = generateSessionId();
         user.sessionId = sessionId;
         await user.save();
 
+        const refreshtoken = jwt.sign(
+            { userId: user._id, sessionId, type: "refresh" },
+            JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId: user.sessionId },
+            { userId: user._id, sessionId, type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
@@ -251,7 +252,7 @@ async function loginUser(req, res) {
         });
     } catch (err) {
         console.error("Login error:", err);
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -285,7 +286,8 @@ async function changePassword(req, res) {
 
         return res.status(200).json({ message: "Password updated successfully" });
     } catch (err) {
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -299,11 +301,14 @@ async function getme(req, res) {
         }
 
         const decoded = jwt.verify(token, JWT_SECRET);
+        if (decoded.type !== "access") {
+            return res.status(401).json({ message: "Invalid or expired token" });
+        }
 
         const user = await User.findById(decoded.userId).select("-password");
 
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        if (!user || decoded.sessionId !== user.sessionId) {
+            return res.status(401).json({ message: "Invalid or expired token" });
         }
 
         return res.status(200).json({ user });
@@ -321,19 +326,23 @@ async function refreshtoken(req, res) {
         }
 
         const decoded = jwt.verify(token, JWT_SECRET);
+        if (decoded.type !== "refresh") {
+            return res.status(401).json({ message: "Invalid or expired token" });
+        }
+
         const user = await User.findById(decoded.userId).select("-password");
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        if (!user || decoded.sessionId !== user.sessionId) {
+            return res.status(401).json({ message: "Invalid or expired token" });
         }
 
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId: user.sessionId },
+            { userId: user._id, sessionId: user.sessionId, type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
 
         const newRefreshToken = jwt.sign(
-            { userId: user._id },
+            { userId: user._id, sessionId: user.sessionId, type: "refresh" },
             JWT_SECRET,
             { expiresIn: "7d" }
         );
@@ -383,7 +392,8 @@ async function getAllUsers(req, res) {
         }
         return res.status(200).json(users);
     } catch (err) {
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -401,7 +411,8 @@ async function getUserById(req, res) {
 
         return res.status(200).json(user);
     } catch (err) {
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -412,12 +423,16 @@ async function updateUser(req, res) {
             return res.status(400).json({ message: "User ID is required" });
         }
 
-        // Disallow client overriding authoritative game/security fields directly
-        const updates = { ...req.body };
-        delete updates.role;
-        delete updates.currentStoryId;
-        delete updates.globalStartTime;
-        delete updates.sessionId;
+        // Allow-list only: score/security fields (points, inventory, role,
+        // currentStoryId, globalStartTime, sessionId, teamId) are server-authoritative
+        // and must never be written from a request body.
+        const ALLOWED_UPDATE_FIELDS = ["teamLeader", "player2", "password"];
+        const updates = {};
+        for (const key of ALLOWED_UPDATE_FIELDS) {
+            if (req.body[key] !== undefined) {
+                updates[key] = req.body[key];
+            }
+        }
 
         // If a password update is requested, hash it using password.js
         if (updates.password) {
@@ -435,7 +450,8 @@ async function updateUser(req, res) {
 
         return res.status(200).json(updatedUser);
     } catch (err) {
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 
@@ -453,7 +469,8 @@ async function deleteUser(req, res) {
 
         return res.status(200).json({ message: "User deleted successfully" });
     } catch (err) {
-        return res.status(500).json({ message: err.message || "Internal server error" });
+        console.error(err);
+        return res.status(500).json({ message: "Internal server error" });
     }
 }
 

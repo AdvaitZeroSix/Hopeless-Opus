@@ -50,7 +50,8 @@ export const getCurrentStory = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -115,7 +116,8 @@ export const makeChoice = async (req, res) => {
       userState,
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -173,7 +175,8 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       },
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -192,7 +195,8 @@ export const getAllStories = async (req, res) => {
       stories,
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -213,7 +217,8 @@ export const getStartingStory = async (req, res) => {
     }
     return res.status(200).json({ story });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -233,7 +238,8 @@ export const getStoryNode = async (req, res) => {
     }
     return res.status(200).json({ story });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -298,7 +304,8 @@ export const advanceStoryNoAuth = async (req, res) => {
       minigame: null,
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -322,6 +329,7 @@ export const syncStoriesDirect = async (req, res) => {
       count,
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message || "Internal server error" });
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };

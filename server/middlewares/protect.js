@@ -20,9 +20,13 @@ export const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded.type !== "access") {
+      return res.status(401).json({ message: "Invalid or expired token" });
+    }
+
     const user = await User.findById(decoded.userId).select("-password");
-    if (!user) {
-      return res.status(401).json({ message: "User not found" });
+    if (!user || decoded.sessionId !== user.sessionId) {
+      return res.status(401).json({ message: "Invalid or expired token" });
     }
 
     req.user = user;
