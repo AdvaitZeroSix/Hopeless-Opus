@@ -10,6 +10,7 @@ import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
 import M2 from "./minigames/M2.jsx";
 
 function App() {
@@ -27,6 +28,12 @@ function App() {
   if (path === "/contact") return <ContactUs />;
   if (path === "/leaderboard") return <Leaderboard />;
   if (path === "/whirlpool") return <M4B />;
+  if (path === "/login" || path === "/signin") {
+    return <AuthPage initialMode="login" />;
+  }
+  if (path === "/signup" || path === "/register") {
+    return <AuthPage initialMode="signup" />;
+  }
 
   return <Home />;
 }
