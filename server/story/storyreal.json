@@ -492,8 +492,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1101a",
-      "1101b"
+      "MG1A",
+      "MG1C"
     ],
     "levelEnd": true,
     "choice": [
@@ -694,8 +694,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1401b",
-      "1401c"
+      "MG1B"
     ],
     "levelEnd": true,
     "choice": [
@@ -932,8 +931,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1001d",
-      "1001e"
+      "MG1B"
     ],
     "levelEnd": true,
     "choice": [
@@ -1560,8 +1558,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2401a",
-      "2401b"
+      "MG2"
     ],
     "levelEnd": false,
     "choice": [
@@ -2292,9 +2289,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3701a",
-      "4001b",
-      "3701c"
+      "MG3"
     ],
     "levelEnd": true,
     "choice": [
@@ -2434,7 +2429,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4001a"
+      "MG4A"
     ],
     "levelEnd": true,
     "choice": [],
@@ -2706,7 +2701,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3901c"
+      "MG4B"
     ],
     "levelEnd": true,
     "choice": [],
@@ -2764,7 +2759,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4001c"
+      "MG4C"
     ],
     "levelEnd": true,
     "choice": [],
@@ -2956,8 +2951,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4301a",
-      "4301b"
+      "MG5"
     ],
     "levelEnd": true,
     "choice": [
@@ -3395,7 +3389,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "5201"
+      "MG6"
     ],
     "levelEnd": true,
     "choice": [],
@@ -3489,7 +3483,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "5301"
+      "MG7"
     ],
     "levelEnd": true,
     "choice": [],
