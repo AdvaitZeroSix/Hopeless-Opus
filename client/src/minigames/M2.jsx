@@ -11,13 +11,26 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
+import backgroundImage from '../assets/images/background.png'
+import cipherParchmentImage from '../assets/images/cipher-parchment.png'
+import finalPoemImage from '../assets/images/final-poem.png'
+import line1Image from '../assets/images/line-1.png'
+import line2Image from '../assets/images/line-2.png'
+import line3Image from '../assets/images/line-3.png'
+import line4Image from '../assets/images/line-4.png'
+import line5Image from '../assets/images/line-5.png'
+import line6Image from '../assets/images/line-6.png'
+import line7Image from '../assets/images/line-7.png'
+import line8Image from '../assets/images/line-8.png'
+import parchmentSceneImage from '../assets/images/parchment-scene.png'
 
 const GOOGLE_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap'
 const ASSETS = {
-  background: '/poem-minigame/background.png',
-  parchmentScene: '/poem-minigame/parchment-scene.png',
-  finalPoem: '/poem-minigame/final-poem.png',
-  lineScenes: Array.from({ length: 8 }, (_, index) => `/poem-minigame/line-${index + 1}.png`),
+  background: backgroundImage,
+  cipherParchment: cipherParchmentImage,
+  parchmentScene: parchmentSceneImage,
+  finalPoem: finalPoemImage,
+  lineScenes: [line1Image, line2Image, line3Image, line4Image, line5Image, line6Image, line7Image, line8Image],
 }
 
 const styles = {
@@ -198,7 +211,10 @@ function GlobalTimer({ remaining }) {
 
 function InfoPanel({ onClose }) {
   return (
-    <aside className="fixed top-[4.85rem] right-[clamp(1rem,3vw,2rem)] z-60 max-h-[min(73svh,575px)] w-[min(345px,calc(100vw_-_2rem))] overflow-y-auto border border-[rgba(92,56,28,0.35)] bg-[#e7c58d] bg-[url('/poem-minigame/cipher-parchment.png')] bg-[length:auto_180%] bg-center bg-no-repeat px-[1.05rem] pt-4 pb-[1.15rem] text-[#3f291a] shadow-[0_22px_65px_rgba(0,0,0,0.48)] [scrollbar-width:thin] max-[470px]:top-[4.4rem] max-[470px]:right-[0.75rem] max-[470px]:w-[calc(100vw_-_1.5rem)] [&_li]:grid-cols-[1.7rem_1fr] [&_li]:py-[0.58rem] [&_li_p]:text-[0.67rem]">
+    <aside
+      className="fixed top-[4.85rem] right-[clamp(1rem,3vw,2rem)] z-60 max-h-[min(73svh,575px)] w-[min(345px,calc(100vw_-_2rem))] overflow-y-auto border border-[rgba(92,56,28,0.35)] bg-[#e7c58d] bg-[length:auto_180%] bg-center bg-no-repeat px-[1.05rem] pt-4 pb-[1.15rem] text-[#3f291a] shadow-[0_22px_65px_rgba(0,0,0,0.48)] [scrollbar-width:thin] max-[470px]:top-[4.4rem] max-[470px]:right-[0.75rem] max-[470px]:w-[calc(100vw_-_1.5rem)] [&_li]:grid-cols-[1.7rem_1fr] [&_li]:py-[0.58rem] [&_li_p]:text-[0.67rem]"
+      style={{ backgroundImage: `url(${ASSETS.cipherParchment})` }}
+    >
       <header className="mb-[0.65rem] flex items-center justify-between text-[0.63rem] font-bold tracking-[0.18em] text-[#6d3e1d]">
         <span>HOW TO PLAY</span>
         <button className="grid h-[27px] w-[27px] cursor-pointer place-items-center border-0 bg-transparent p-0 text-[#54331e] [&_svg]:w-4" type="button" onClick={onClose} aria-label="Close instructions"><X aria-hidden="true" /></button>
@@ -398,7 +414,10 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
       <div className={styles.grain} aria-hidden="true" />
       <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
 
-      <aside className="relative flex min-h-svh flex-col border-r border-[rgba(92,56,28,0.35)] bg-[#e5c28b] bg-[url('/poem-minigame/cipher-parchment.png')] bg-[length:auto_115%] bg-center bg-no-repeat px-[clamp(1.2rem,2.5vw,2.1rem)] py-[clamp(1.5rem,3vw,2.8rem)] text-[#3f291a] shadow-[16px_0_60px_rgba(0,0,0,0.38)] max-[800px]:min-h-0 max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:bg-[length:auto_340%] max-[800px]:px-[1.2rem] max-[800px]:pt-20 max-[800px]:pb-4 max-[470px]:px-[0.7rem]">
+      <aside
+        className="relative flex min-h-svh flex-col border-r border-[rgba(92,56,28,0.35)] bg-[#e5c28b] bg-[length:auto_115%] bg-center bg-no-repeat px-[clamp(1.2rem,2.5vw,2.1rem)] py-[clamp(1.5rem,3vw,2.8rem)] text-[#3f291a] shadow-[16px_0_60px_rgba(0,0,0,0.38)] max-[800px]:min-h-0 max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:bg-[length:auto_340%] max-[800px]:px-[1.2rem] max-[800px]:pt-20 max-[800px]:pb-4 max-[470px]:px-[0.7rem]"
+        style={{ backgroundImage: `url(${ASSETS.cipherParchment})` }}
+      >
         <div className="flex items-center gap-[0.85rem] border-b border-[rgba(88,55,29,0.25)] pb-[1.35rem] max-[800px]:pb-[0.8rem] max-[470px]:px-2">
           <KeyRound className="w-6 text-[#7a451d]" aria-hidden="true" />
           <div><span className={`${styles.kicker} text-[#7a451d]`}>DECRYPTION KEY</span><h2 className="mt-[0.22rem] mb-0 font-['Cinzel',serif] text-[1.28rem] leading-[1.1] font-semibold text-[#3f291a]">Known symbols</h2></div>
@@ -716,7 +735,7 @@ function GameOverScreen({ onRestart }) {
   )
 }
 
-function PoemCipherScreen() {
+function M2() {
   const [session, setSession] = useState(emptySession)
   const [remaining, setRemaining] = useState(GAME_DURATION_MS)
   const [infoOpen, setInfoOpen] = useState(false)
@@ -799,4 +818,4 @@ function PoemCipherScreen() {
   )
 }
 
-export default PoemCipherScreen
+export default M2
