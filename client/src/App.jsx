@@ -12,6 +12,7 @@ import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import M2 from "./minigames/M2.jsx";
+import Profile from "./pages/Profile.jsx";
 
 function App() {
   const path = window.location.pathname.toLowerCase();
@@ -28,6 +29,7 @@ function App() {
   if (path === "/contact") return <ContactUs />;
   if (path === "/leaderboard") return <Leaderboard />;
   if (path === "/whirlpool") return <M4B />;
+  if (path === "/profile") return <Profile/>;
   if (path === "/login" || path === "/signin") {
     return <AuthPage initialMode="login" />;
   }
