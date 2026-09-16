@@ -17,10 +17,10 @@ const weapons = [
 ]
 
 const sculptures = [
-  { id: 'weapon-bow', title: 'Bow', subtitle: 'Bow of the warrior', image: bowImage, position: 'left-[7%] top-[10%]' },
-  { id: 'weapon-sword', title: 'Sword', subtitle: 'Sword of the hero', image: swordImage, position: 'right-[7%] top-[10%]' },
-  { id: 'weapon-spear', title: 'Spear', subtitle: 'Spear of the hunter', image: spearImage, position: 'bottom-[16%] left-[7%]' },
-  { id: 'weapon-shield', title: 'Shield', subtitle: 'Shield of the guardian', image: shieldImage, position: 'bottom-[16%] right-[7%]' },
+  { id: 'weapon-bow', title: 'Bow', subtitle: 'Bow of the warrior', image: bowImage, position: 'left-[5%] top-[26%]' },
+  { id: 'weapon-sword', title: 'Sword', subtitle: 'Sword of the hero', image: swordImage, position: 'right-[5%] top-[26%]' },
+  { id: 'weapon-spear', title: 'Spear', subtitle: 'Spear of the hunter', image: spearImage, position: 'left-[5%] top-[58%]' },
+  { id: 'weapon-shield', title: 'Shield', subtitle: 'Shield of the guardian', image: shieldImage, position: 'right-[5%] top-[58%]' },
 ]
 
 const palms = [
@@ -98,6 +98,14 @@ export default function M4A() {
       return next
     })
     setPlacementOrder((value) => value.filter((id) => id !== removed))
+  }
+
+  function acquire(id) {
+    if (!id || acquiredIds.includes(id)) return
+    setAcquiredIds((value) => [...value, id])
+    setScore((value) => value + 10)
+    say('+10 Relic acquired', 'gain')
+    setInspectedId(null)
   }
 
   function reveal() {
@@ -194,9 +202,9 @@ export default function M4A() {
                 type="button"
                 onClick={() => setInspectedId(item.id)}
                 aria-label={`Inspect ${item.title} sculpture`}
-                className={`absolute z-10 flex w-24 flex-col items-center gap-1 border border-[#b68d53]/60 bg-[#21180f]/90 px-3 py-2 text-center shadow-lg transition hover:-translate-y-1 hover:border-[#f0d890] ${item.position} ${acquired ? 'opacity-45 saturate-0' : ''} ${revealUsed && !acquired ? 'ring-2 ring-white ring-offset-4 ring-offset-[#2b2118]' : ''}`}
+                className={`absolute z-10 flex w-auto min-w-20 flex-col items-center gap-0.5 whitespace-nowrap border border-[#b68d53]/60 bg-[#21180f]/85 px-2 py-1 text-center shadow-lg backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:border-[#f0d890] ${item.position} ${acquired ? 'opacity-45 saturate-0' : ''} ${revealUsed && !acquired ? 'ring-2 ring-white ring-offset-2 ring-offset-[#2b2118]' : ''}`}
               >
-                <span className="font-serif text-xs uppercase tracking-widest text-[#dfc891]">Inspect</span>
+                <span className="font-serif text-[11px] uppercase tracking-[.2em] text-[#dfc891]">Inspect · {item.title}</span>
               </button>
             )
           })}
@@ -254,12 +262,18 @@ export default function M4A() {
             })}
           </div>
 
-          <div className="absolute bottom-5 left-1/2 z-10 flex w-64 -translate-x-1/2 items-center gap-3 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-left text-[#d7c298] shadow-lg">
-            <ScrollText size={18} />
-            <span>
-              <b className="block font-serif text-xs">Offering order</b>
-              <small className="text-[10px] text-[#998c76]">Wheel · bloom · breath · strength</small>
-            </span>
+          <div className="absolute bottom-40 left-1/2 z-10 w-[min(92vw,24rem)] -translate-x-1/2 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-center text-[#d7c298] shadow-lg backdrop-blur-sm">
+            <p className="flex items-center justify-center gap-2 font-serif text-[11px] uppercase tracking-[.18em] text-[#dfc891]">
+              <ScrollText size={14} /> Pedestal verse — order clue
+            </p>
+            <p className="mt-1 font-serif text-xs italic leading-relaxed text-[#e8dcc4]">
+              First the string is drawn, then the edge is bared,
+              <br />
+              the point flies true, till the guard has dared.
+            </p>
+            <p className="mt-1 text-[10px] uppercase tracking-widest text-[#998c76]">
+              Placeholder · Bow → Sword → Spear → Shield
+            </p>
           </div>
 
           {feedback && (
@@ -324,18 +338,52 @@ export default function M4A() {
           <RotateCcw size={14} /> Restart
         </button>
 
-        {inspectedSculpture && (
+        {inspectedSculpture && (() => {
+          const weapon = getWeapon(inspectedSculpture.id)
+          const acquired = acquiredIds.includes(inspectedSculpture.id)
+          return (
           <div
-            className="fixed inset-0 z-30 grid place-items-center bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 z-30 grid place-items-center bg-black/65 p-4 backdrop-blur-sm"
             onClick={() => setInspectedId(null)}
           >
-            <img
-              src={inspectedSculpture.image}
-              alt={inspectedSculpture.title}
-              className="h-[70vh] w-[70vw] object-contain"
-            />
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${inspectedSculpture.title} inspection`}
+              className="w-full max-w-lg overflow-hidden border border-[#d6ae67]/70 bg-[linear-gradient(145deg,#2b2118,#14100c)] shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <img
+                src={inspectedSculpture.image}
+                alt={inspectedSculpture.title}
+                className="h-[38vh] w-full bg-black/40 object-contain"
+              />
+              <div className="p-5 text-left">
+                <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">{inspectedSculpture.subtitle}</p>
+                <h2 className="mt-1 font-serif text-2xl text-[#f5df9e]">{inspectedSculpture.title}</h2>
+                <p className="mt-2 text-sm text-[#c9b895]">{weapon?.reference}</p>
+                <div className="mt-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={acquired}
+                    onClick={() => acquire(inspectedSculpture.id)}
+                    className="flex-1 border border-[#d6ae67] bg-[#d6ae67]/15 px-4 py-2 font-serif text-xs uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {acquired ? 'In inventory' : 'Claim to inventory · +10'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInspectedId(null)}
+                    className="border border-[#67543a] px-4 py-2 text-xs uppercase tracking-widest text-[#aa9a7d] hover:border-[#f0d890]"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
-        )}
+          )
+        })()}
 
 
 
