@@ -10,8 +10,8 @@
 > Three lives, 15-minute global timer.
 >
 > **References — files this doc documents or depends on:**
-> - Minigame: [`client/src/minigames/WhirlpoolGame.jsx`](../../src/minigames/WhirlpoolGame.jsx)
-> - Styles: [`client/src/minigames/WhirlpoolGame.css`](../../src/minigames/WhirlpoolGame.css)
+> - Minigame: [`client/src/minigames/M4B.jsx`](../../src/minigames/M4B.jsx)
+> - Styles: [`client/src/minigames/M4B.css`](../../src/minigames/M4B.css)
 > - Background asset: `client/src/assets/ocean-whirlpool.png`
 > - Rendered via: `client/src/App.jsx` — the **default** when `?game=` is absent or unrecognised
 >
@@ -22,7 +22,7 @@
 
 ## 1. Overview
 
-Default export `WhirlpoolGame`. Styles in the co-located `WhirlpoolGame.css`;
+Default export `M4B`. Styles in the co-located `M4B.css`;
 uses `lucide-react` icons (`Heart`, `Info`, `Waves`). The puzzle grid is drawn on
 a `<canvas>`, not the DOM.
 
@@ -79,7 +79,7 @@ properties `--blur` and `--woozy` on the puzzle shell, so as the round timer
 drops the puzzle becomes blurrier and sways more. `LocalTimer` also shifts colour
 green → yellow → red at 10 s and 5 s.
 
-### 2.5 State summary (`WhirlpoolGame`)
+### 2.5 State summary (`M4B`)
 
 | State / ref | Purpose |
 |---|---|

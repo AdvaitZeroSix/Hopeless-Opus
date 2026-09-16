@@ -587,7 +587,7 @@ function TransitionLayer({ type }) {
   )
 }
 
-function WhirlpoolGame() {
+function M4B() {
   const [screen, setScreen] = useState('instructions')
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
@@ -752,4 +752,4 @@ function WhirlpoolGame() {
   )
 }
 
-export default WhirlpoolGame
+export default M4B
