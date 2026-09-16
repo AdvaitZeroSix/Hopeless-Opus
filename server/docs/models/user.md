@@ -97,8 +97,9 @@ compare against these exact string values.
 and `inventory` are **never** accepted from a request body. `PUT
 /api/users/:id` takes an explicit allow-list (`teamLeader`, `player2`) plus
 `selfOrAdmin`; password changes go through `POST /change-password`, which
-verifies the current password. Story advancement writes `currentStoryId`,
-`points`, and `inventory` server-side after verifying the move.
+verifies the current password. Story advancement writes `currentStoryId`
+server-side after verifying the move; `points`/`inventory` are not yet
+written anywhere — no controller sets them (see 3.4).
 
 ### 3.4 Divergence from the plan
 

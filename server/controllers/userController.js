@@ -431,10 +431,32 @@ async function updateUser(req, res) {
         for (const key of ALLOWED_UPDATE_FIELDS) {
             if (req.body[key] && typeof req.body[key] === "object") {
                 for (const [field, value] of Object.entries(req.body[key])) {
-                    if (value !== undefined) {
-                        updates[`${key}.${field}`] = value;
-                    }
+                    if (value === undefined) continue;
+                    // Match registerUser's normalization so login lookups keep matching
+                    const normalized = (field === "email")
+                        ? String(value).trim().toLowerCase()
+                        : String(value).trim();
+                    updates[`${key}.${field}`] = normalized;
                 }
+            }
+        }
+
+        // Cross-team uniqueness check (registerUser enforces this on create;
+        // an edit must not be allowed to collide with another team's email/delegateId
+        // even across the teamLeader/player2 field boundary).
+        const conflictConditions = [];
+        if (updates["teamLeader.email"]) conflictConditions.push({ "teamLeader.email": updates["teamLeader.email"] }, { "player2.email": updates["teamLeader.email"] });
+        if (updates["teamLeader.delegateId"]) conflictConditions.push({ "teamLeader.delegateId": updates["teamLeader.delegateId"] }, { "player2.delegateId": updates["teamLeader.delegateId"] });
+        if (updates["player2.email"]) conflictConditions.push({ "teamLeader.email": updates["player2.email"] }, { "player2.email": updates["player2.email"] });
+        if (updates["player2.delegateId"]) conflictConditions.push({ "teamLeader.delegateId": updates["player2.delegateId"] }, { "player2.delegateId": updates["player2.delegateId"] });
+
+        if (conflictConditions.length > 0) {
+            const conflict = await User.findOne({
+                _id: { $ne: req.params.id },
+                $or: conflictConditions,
+            });
+            if (conflict) {
+                return res.status(400).json({ message: "Email or Delegate ID is already registered to another team" });
             }
         }
 
