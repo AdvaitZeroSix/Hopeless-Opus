@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
-import STORY_NODES from "../story/storyreal.json";
+import STORY_NODES from "../../../server/story/storyreal.json";
 
 // Narrative resolution map for minigames between dialogues
 const MINIGAME_RESOLUTION_MAP = {
