@@ -424,15 +424,21 @@ async function updateUser(req, res) {
         // currentStoryId, globalStartTime, sessionId, teamId) are server-authoritative
         // and must never be written from a request body. Password changes go
         // through POST /change-password, which verifies the current password.
+        // Use dot-notation $set so a partial teamLeader/player2 patch merges
+        // into the existing subdocument instead of replacing it wholesale.
         const ALLOWED_UPDATE_FIELDS = ["teamLeader", "player2"];
         const updates = {};
         for (const key of ALLOWED_UPDATE_FIELDS) {
-            if (req.body[key] !== undefined) {
-                updates[key] = req.body[key];
+            if (req.body[key] && typeof req.body[key] === "object") {
+                for (const [field, value] of Object.entries(req.body[key])) {
+                    if (value !== undefined) {
+                        updates[`${key}.${field}`] = value;
+                    }
+                }
             }
         }
 
-        const updatedUser = await User.findByIdAndUpdate(req.params.id, updates, {
+        const updatedUser = await User.findByIdAndUpdate(req.params.id, { $set: updates }, {
             new: true,
             runValidators: true,
         }).select("-password");
