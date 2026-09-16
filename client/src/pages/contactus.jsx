@@ -1,6 +1,29 @@
+import backgroundVideo from '../assets/home-page-bg.mp4'
+import Navbar from '../components/Navbar.jsx'
+
 export default function ContactUs() {
   return (
-    <div className="min-h-screen bg-[#1d1c1b] flex items-center justify-center p-10 font-serif">
+    <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#17100b] font-serif">
+      <video
+        className="absolute inset-0 z-[-3] h-full w-full object-cover object-center"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+      >
+        <source src={backgroundVideo} type="video/mp4" />
+      </video>
+      <div
+        className="pointer-events-none absolute inset-0 z-[-2] h-full w-full bg-[linear-gradient(90deg,rgba(17,9,5,0.56)_0%,rgba(28,15,7,0.11)_48%,rgba(14,8,4,0.38)_100%),linear-gradient(0deg,rgba(19,10,5,0.28),transparent_38%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-[2px] z-[-1] border border-[#bb8736]/[0.78] shadow-[inset_0_0_0_3px_rgba(38,19,8,0.48),inset_0_0_0_4px_rgba(205,153,67,0.35)]"
+        aria-hidden="true"
+      />
+      <Navbar />
+      <div className="flex items-center justify-center p-10">
       <div className="relative w-full max-w-[825px] min-h-[680px] bg-[#321d0b] px-[22px] pb-[70px]">
 
         {/* Home Button */}
@@ -166,6 +189,7 @@ export default function ContactUs() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
