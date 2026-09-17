@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
 import STORY_NODES from "../../../server/story/storyreal.json";
+import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 
 // Narrative resolution map for minigames between dialogues
 const MINIGAME_RESOLUTION_MAP = {
@@ -174,6 +175,7 @@ export default function GameSlide() {
     const isPlayer1 = upperSpeaker.includes("PLAYER 1");
     const isPlayer2 = upperSpeaker.includes("PLAYER 2");
     const isLibrarian = upperSpeaker.includes("LIBRARIAN");
+    const isShopkeeper = upperSpeaker.includes("SHOPKEEPER");
     const isAction = dialogueText.startsWith("(") && dialogueText.endsWith(")");
 
     return {
@@ -182,6 +184,7 @@ export default function GameSlide() {
       isPlayer1,
       isPlayer2,
       isLibrarian,
+      isShopkeeper,
       isAction,
     };
   }, [story, currentLineIndex]);
@@ -344,22 +347,37 @@ export default function GameSlide() {
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 0;
 
-  // Background fallback
-  const currentBg =
+  // Background and cutscene video resolver from storyAssetMap
+  const currentMedia =
     story?.backgroundImg ||
-    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1200";
+    STORY_ASSET_MAP[story?.storyID] ||
+    "/story/Library.png";
+
+  const isVideo = currentMedia.toLowerCase().endsWith(".mp4");
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
-      {/* Background Image with Crossfade */}
-      <div
-        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ease-in-out ${
-          bgTransition ? "opacity-30" : "opacity-100"
-        }`}
-        style={{ backgroundImage: `url(${currentBg})` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
-      </div>
+      {/* Background Image or Cutscene Video */}
+      {isVideo ? (
+        <video
+          key={currentMedia}
+          src={currentMedia}
+          autoPlay
+          loop
+          muted={isMuted}
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      ) : (
+        <div
+          className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ease-in-out ${
+            bgTransition ? "opacity-30" : "opacity-100"
+          }`}
+          style={{ backgroundImage: `url(${currentMedia})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
+        </div>
+      )}
 
       {/* Background Audio */}
       {story?.backgroundMusic && (
@@ -459,41 +477,67 @@ export default function GameSlide() {
               </div>
             )}
 
-            {/* Character Stage: Left (Player 1) vs Right (Player 2) */}
+            {/* Character Stage: Left (Player 1 / Librarian / Shopkeeper) vs Right (Player 2) */}
             <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
-              {/* LEFT CHARACTER: Player 1 */}
+              {/* LEFT CHARACTER: Player 1 / Librarian / Shopkeeper */}
               <div
                 className={`flex items-center gap-3 transition-all duration-300 ${
-                  currentLineData.isPlayer1
+                  currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper
                     ? "opacity-100 scale-105 translate-x-0"
                     : "opacity-45 scale-95 -translate-x-1"
                 }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl ${
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${
                     currentLineData.isPlayer1
-                      ? "bg-amber-950/90 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+                      ? "bg-amber-950/90 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)]"
+                      : currentLineData.isLibrarian
+                      ? "bg-rose-950/90 border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)]"
+                      : currentLineData.isShopkeeper
+                      ? "bg-emerald-950/90 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]"
                       : "bg-gray-900/80 border-white/10"
                   }`}
                 >
-                  <User
-                    className={`w-7 h-7 ${
-                      currentLineData.isPlayer1 ? "text-amber-300" : "text-gray-400"
-                    }`}
+                  <img
+                    src={
+                      currentLineData.isLibrarian
+                        ? "/characters/librarian.png"
+                        : currentLineData.isShopkeeper
+                        ? "/characters/shopkeeper.png"
+                        : "/characters/player1.jpeg"
+                    }
+                    alt={currentLineData.speaker || "Player 1"}
+                    className="w-full h-full object-cover"
                   />
-                  {currentLineData.isPlayer1 && (
+                  {(currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper) && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
                   )}
                 </div>
                 <div className="flex flex-col">
                   <span
                     className={`font-mono text-xs uppercase font-bold tracking-wider ${
-                      currentLineData.isPlayer1 ? "text-amber-300" : "text-gray-400"
+                      currentLineData.isLibrarian
+                        ? "text-rose-300"
+                        : currentLineData.isShopkeeper
+                        ? "text-emerald-300"
+                        : currentLineData.isPlayer1
+                        ? "text-amber-300"
+                        : "text-gray-400"
                     }`}
                   >
-                    Player 1
+                    {currentLineData.isLibrarian
+                      ? "Librarian"
+                      : currentLineData.isShopkeeper
+                      ? "Shopkeeper"
+                      : "Player 1"}
                   </span>
-                  <span className="text-[10px] text-gray-400">Researcher</span>
+                  <span className="text-[10px] text-gray-400">
+                    {currentLineData.isLibrarian
+                      ? "Archive Keeper"
+                      : currentLineData.isShopkeeper
+                      ? "Merchant"
+                      : "Researcher"}
+                  </span>
                 </div>
               </div>
 
@@ -506,16 +550,16 @@ export default function GameSlide() {
                 }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl ${
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${
                     currentLineData.isPlayer2
-                      ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                      ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)]"
                       : "bg-gray-900/80 border-white/10"
                   }`}
                 >
-                  <User
-                    className={`w-7 h-7 ${
-                      currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-400"
-                    }`}
+                  <img
+                    src="/characters/player2.png"
+                    alt="Player 2"
+                    className="w-full h-full object-cover"
                   />
                   {currentLineData.isPlayer2 && (
                     <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
