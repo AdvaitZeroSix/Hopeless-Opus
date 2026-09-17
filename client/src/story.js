@@ -5,7 +5,9 @@
 // to the public routes and keep the checkpoint in localStorage.
 // ponytail: localStorage fallback goes away once AuthPage issues a real JWT.
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+// Empty = same origin: the Vite dev proxy forwards /api to the server. Set
+// VITE_API_URL when the client is served from a different origin than the API.
+const API = import.meta.env.VITE_API_URL || ''
 
 /** `MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
 export const isMinigame = (storyId) => /^MG/i.test(storyId || '')
