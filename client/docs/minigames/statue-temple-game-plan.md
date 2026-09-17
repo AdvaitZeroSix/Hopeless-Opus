@@ -26,6 +26,7 @@
 > - 2026-09-07 Hopeless Opus team — Defined the Vishnu sanctuary setting, inscription clues, weapon placement, Reveal action, and Kapu progression.
 > - 2026-09-10 sparrow7559 — Moved from `docs/` to `client/docs/minigames/`; fixed relative links.
 > - 2026-09-17 Hopeless Opus team — Noted M4A prototype divergences (relic set, no mudras/score/lives, 90s timer); game assets moved to `client/src/assets/M4A/`.
+> - 2026-09-17 Hopeless Opus team — M4A now wins on bow → spear → shield → sword, with a `The Sacred Rite` start overlay and fullscreen win art; see the as-built doc for details.
 
 ---
 

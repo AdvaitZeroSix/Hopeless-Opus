@@ -34,7 +34,7 @@ const palms = [
   ['palm-4', 'Lower right palm', 'bottom-[45%] right-[15%]'],
 ].map(([id, label, position]) => ({ id, label, position }))
 
-const order = ['weapon-bow', 'weapon-sword', 'weapon-spear', 'weapon-shield']
+const order = ['weapon-bow', 'weapon-spear', 'weapon-shield', 'weapon-sword']
 const TIME_LIMIT = 90
 const poemStanzas = [
   [
@@ -67,18 +67,19 @@ export default function M4A({ onComplete }) {
   const [result, setResult] = useState(null)
   const [poemPage, setPoemPage] = useState(0)
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
+  const [started, setStarted] = useState(false)
   useMinigameOutcome(result ? result === 'success' : null, onComplete)
 
-  // 1.5-minute countdown: time out ends the game
+  // 1.5-minute countdown: runs only after Start, time out ends the game
   useEffect(() => {
-    if (result) return undefined
+    if (!started || result) return undefined
     if (timeLeft <= 0) {
       const timer = setTimeout(() => setResult('timeout'), 0)
       return () => clearTimeout(timer)
     }
     const timer = setTimeout(() => setTimeLeft((value) => value - 1), 1000)
     return () => clearTimeout(timer)
-  }, [timeLeft, result])
+  }, [timeLeft, result, started])
 
   // Auto-dismiss toasts: start fading after 2s, remove after 2.5s
   useEffect(() => {
@@ -164,16 +165,23 @@ export default function M4A({ onComplete }) {
     setResult(null)
     setPoemPage(0)
     setTimeLeft(TIME_LIMIT)
+    setStarted(true)
   }
 
   return (
     <main className="h-screen overflow-hidden bg-[#0e0d0c] font-sans text-[#e8dcc4] selection:bg-[#d6ae67]/40">
-      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum">
+      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={!started}>
         <img className="absolute inset-0 h-full w-full object-cover" src={sanctuaryBackgroundAsset} alt="" aria-hidden="true" />
         <div className="absolute inset-0 bg-[#100b06]/35 shadow-[inset_0_0_120px_rgba(0,0,0,.72)]" />
 
         <section className="relative min-h-0 flex-1 overflow-hidden">
           <div className="absolute left-1/2 top-5 z-20 flex -translate-x-1/2 items-center gap-4 border border-[#dfbf7b]/55 bg-[#0a0704]/90 px-4 py-2 text-sm shadow-xl">
+            <span aria-hidden="true" className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[conic-gradient(from_210deg,#8b5a2b,#f2d78f,#8b5a2b,#5d3a15,#8b5a2b)] shadow-[0_2px_6px_rgba(0,0,0,.6)]">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[radial-gradient(circle_at_50%_35%,#2b1d12,#0d0805)] shadow-[inset_0_0_0_1px_rgba(242,215,143,.35)]">
+                <span className="mt-1.5 font-serif text-[11px] font-bold leading-none text-[#f2d38b]">N</span>
+              </span>
+              <span className="absolute left-1/2 top-[2px] h-0 w-0 -translate-x-1/2 border-x-[5px] border-b-[8px] border-x-transparent border-b-[#e8b65c] drop-shadow-[0_1px_1px_rgba(0,0,0,.7)]" />
+            </span>
             <span>
               Time{' '}
               <b className={`font-serif text-xl tracking-wider ${timeLeft <= 15 ? 'text-[#e99a82]' : 'text-[#f2d38b]'}`}>
@@ -397,8 +405,8 @@ export default function M4A({ onComplete }) {
               alt="Sanctum restored — the idol holds all four relics"
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/40" aria-hidden="true" />
-            <section className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-xl p-8 pb-10 text-center">
+            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-transparent" aria-hidden="true" />
+            <section className="absolute inset-x-0 top-0 mx-auto w-full max-w-xl p-8 pt-10 text-center">
               <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Sanctum restored</p>
               <h2 className="mt-2 font-serif text-4xl text-[#f5df9e] [text-shadow:2px_3px_6px_rgba(0,0,0,.8)]">Game completed</h2>
               <p className="mx-auto mt-3 max-w-md text-[#e8dcc4] [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
@@ -432,6 +440,39 @@ export default function M4A({ onComplete }) {
           </div>
         ) : null}
       </section>
+
+      {!started && (
+        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">
+          <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
+            <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Vishnu Sanctuary</p>
+            <h2 className="mt-2 font-serif text-3xl text-[#f5df9e]">The Sacred Rite</h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#c9b895]">
+              The sanctuary has fallen silent, but its final ritual remains unfinished.
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[#c9b895]">
+              Four relics await their rightful places.
+            </p>
+            <div className="mt-4 space-y-3 text-left text-sm leading-relaxed text-[#c9b895]">
+              <p><b className="text-[#f2d38b]">Observe the carvings.</b><br />The walls bear the memory of the God and the relics he once carried.</p>
+              <p><b className="text-[#f2d38b]">Read the verses.</b><br />The words beneath the statue conceal the order of the rite.</p>
+              <p><b className="text-[#f2d38b]">Restore what was lost.</b><br />Place each relic upon the hand ordained by the ancient verses.</p>
+              <p><b className="text-[#f2d38b]">Complete the offering.</b><br />When the rite is restored, awaken the sanctuary.</p>
+            </div>
+            <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-[#e99a82]">Beware.</p>
+            <p className="mt-1 text-sm leading-relaxed text-[#c9b895]">
+              The temple is crumbling.
+              You have 90 seconds before its secrets are buried forever.
+            </p>
+            <button
+              type="button"
+              className="mt-6 border border-[#d6ae67] bg-[#d6ae67]/15 px-6 py-2 font-serif text-sm uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25"
+              onClick={() => setStarted(true)}
+            >
+              Start
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   )
 }
