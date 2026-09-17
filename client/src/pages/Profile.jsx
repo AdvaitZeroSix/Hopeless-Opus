@@ -1,28 +1,34 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import Navbar from '../components/Navbar';
+import { logout } from '../lib/api';
 
 // Make sure your image import is here!
 import hoLogo from '../assets/ho_logo.png'; 
 
-export default function Profile({ setUser }) {
-  const [profileData, setProfileData] = useState({
-    teamId: "USERNAME",
-    teamLeader: {
-      name: "Name Name",
-      email: "player@example.com",
-      registrationNumber: "REG-2510900XXXXX",
-      phone: "+91 9999999999"
-    },
-    points: 12847
-  });
+export default function Profile() {
+  const [profileData, setProfileData] = useState(null);
   
   const [rank, setRank] = useState(10);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-  };
+useEffect(() => {
+  try {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setProfileData(JSON.parse(storedUser));
+    } else {
+      window.location.href = '/login';
+    }
+  } catch (error) {
+    console.error('Failed to load user:', error);
+    window.location.href = '/login';
+  }
+  }, []);
+
+  async function handleLogout() {
+    await logout();
+    window.location.href = '/';
+  }
+
 
   const concaveMask = {
     WebkitMaskImage: `
@@ -75,6 +81,13 @@ export default function Profile({ setUser }) {
               
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
               <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
+              {/* Logout Button - Top Right */}
+              <button
+                onClick={handleLogout}
+                className="absolute top-4 right-4 px-6 py-3 bg-[#331F11] text-[#f3ebdc] text-lg font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg"
+              >
+                Logout
+              </button>
 
               <div className="text-center md:text-left md:w-1/2 mt-2">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#331F11] uppercase font-['Cinzel'] tracking-wider">
