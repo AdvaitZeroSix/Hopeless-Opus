@@ -23,6 +23,9 @@
 >   timer, pedestal-verse pager, assets moved to `client/src/assets/M4A/`.
 > - 2026-09-17 Hopeless Opus team — removed the Reveal button/system; renamed
 >   game assets folder to uppercase `client/src/assets/M4A/`.
+> - 2026-09-17 Hopeless Opus team — inventory and placed relics render the
+>   `bow/sword/spear/shield.png` portraits as circular medallions instead of
+>   lucide icons; drag-and-drop now moves real item art.
 
 ---
 
@@ -43,7 +46,7 @@ server verification, no persisted score or progress.
 
 | Data | Contents |
 |---|---|
-| `weapons` | 4 — `weapon-bow`, `weapon-sword`, `weapon-spear`, `weapon-shield`, each with an icon and a one-line mythological `reference` |
+| `weapons` | 4 — `weapon-bow`, `weapon-sword`, `weapon-spear`, `weapon-shield`, each with a `bow/sword/spear/shield.png` item portrait, an icon-free medallion render, and a one-line mythological `reference` |
 | `sculptures` | 4 wall plates, each linked to one `weaponId` and a position class (tuned manually in the `sculptures` array, `M4A.jsx:19`) |
 | `palms` | 4 static idol drop targets — `palm-1`..`palm-4` with position classes. No postures; every palm looks the same |
 | `expectedHands` | correct relic per palm: p1→bow, p2→sword, p3→spear, p4→shield |

@@ -1,19 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
-import { ChevronLeft, ChevronRight, CircleDot, Flower2, Hammer, Shell, ScrollText } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
 import statueAsset from '../assets/M4A/Statue.png'
 import sanctuaryBackgroundAsset from '../assets/M4A/Background.png'
 import bowImage from '../assets/M4A/BowSculpt.png'
 import swordImage from '../assets/M4A/Swordsculpt.png'
 import spearImage from '../assets/M4A/SpearSculpt.png'
 import shieldImage from '../assets/M4A/ShieldSculpt.png'
+import bowItemImage from '../assets/M4A/bow.png'
+import swordItemImage from '../assets/M4A/sword.png'
+import spearItemImage from '../assets/M4A/spear.png'
+import shieldItemImage from '../assets/M4A/shield.png'
 import winningImage from '../assets/M4A/Winning.png'
 
 const weapons = [
-  { id: 'weapon-bow', name: 'Bow', short: 'Bow', icon: CircleDot, reference: 'Bow of the warrior.' },
-  { id: 'weapon-sword', name: 'Sword', short: 'Sword', icon: Flower2, reference: 'Sword of the hero.' },
-  { id: 'weapon-spear', name: 'Spear', short: 'Spear', icon: Shell, reference: 'Spear of the hunter.' },
-  { id: 'weapon-shield', name: 'Shield', short: 'Shield', icon: Hammer, reference: 'Shield of the guardian.' },
+  { id: 'weapon-bow', name: 'Bow', short: 'Bow', image: bowItemImage, reference: 'Bow of the warrior.' },
+  { id: 'weapon-sword', name: 'Sword', short: 'Sword', image: swordItemImage, reference: 'Sword of the hero.' },
+  { id: 'weapon-spear', name: 'Spear', short: 'Spear', image: spearItemImage, reference: 'Spear of the hunter.' },
+  { id: 'weapon-shield', name: 'Shield', short: 'Shield', image: shieldItemImage, reference: 'Shield of the guardian.' },
 ]
 
 const sculptures = [
@@ -208,7 +212,6 @@ export default function M4A({ onComplete }) {
 
             {palms.map((palm) => {
               const weapon = getWeapon(placements[palm.id])
-              const Icon = weapon?.icon
 
               return (
                 <div
@@ -238,9 +241,9 @@ export default function M4A({ onComplete }) {
                       type="button"
                       onClick={() => remove(palm.id)}
                       aria-label={`Remove ${weapon.name} from ${palm.label}`}
-                      className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#f5d783] bg-[#342115] text-[#fff0af]"
+                      className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full border border-[#f5d783] bg-[#342115] text-[#fff0af]"
                     >
-                      <Icon size={22} />
+                      <img src={weapon.image} alt={weapon.name} draggable={false} className="h-full w-full object-cover" />
                     </button>
                   )}
                 </div>
@@ -298,7 +301,6 @@ export default function M4A({ onComplete }) {
         >
           <div className="grid grid-cols-4 gap-2">
             {Array.from({ length: 4 }, (_, index) => acquiredIds[index] ? getWeapon(acquiredIds[index]) : null).map((weapon, index) => {
-              const Icon = weapon?.icon
               const placed = weapon && !available.includes(weapon.id)
 
               return (
@@ -317,9 +319,12 @@ export default function M4A({ onComplete }) {
                   className={`grid h-20 w-20 place-items-center border-2 ${weapon ? 'border-[#dfbf7b] text-[#dfc891]' : 'border-[#67543a]'} ${placed ? 'opacity-40' : ''} ${selected === weapon?.id ? 'bg-[#d6ae67]/25 ring-1 ring-[#f2d38b]' : 'bg-[#080604]/80 hover:bg-[#d6ae67]/10'}`}
                 >
                   {weapon && (
-                    <span className="grid h-12 w-12 place-items-center rounded-full border border-current">
-                      <Icon size={32} />
-                    </span>
+                    <img
+                      src={weapon.image}
+                      alt={weapon.name}
+                      draggable={false}
+                      className="h-14 w-14 rounded-full border border-current object-cover"
+                    />
                   )}
                 </button>
               )
@@ -385,30 +390,32 @@ export default function M4A({ onComplete }) {
 
 
 
-        {result && (
+        {result === 'success' ? (
+          <div className="fixed inset-0 z-40" role="alert">
+            <img
+              src={winningImage}
+              alt="Sanctum restored — the idol holds all four relics"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/40" aria-hidden="true" />
+            <section className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-xl p-8 pb-10 text-center">
+              <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Sanctum restored</p>
+              <h2 className="mt-2 font-serif text-4xl text-[#f5df9e] [text-shadow:2px_3px_6px_rgba(0,0,0,.8)]">Game completed</h2>
+              <p className="mx-auto mt-3 max-w-md text-[#e8dcc4] [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
+                The four sacred relics are restored. You have won the blessing of the sanctuary.
+              </p>
+              <button
+                type="button"
+                className="mt-6 border border-[#d6ae67] bg-[#0a0704]/80 px-6 py-2 text-sm text-[#f2d38b]"
+                onClick={() => setResult(null)}
+              >
+                Continue
+              </button>
+            </section>
+          </div>
+        ) : result ? (
           <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-5 backdrop-blur-sm" role="alert">
             <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
-              {result === 'success' ? (
-                <>
-                  <img
-                    src={winningImage}
-                    alt="Sanctum restored — the idol holds all four relics"
-                    className="max-h-64 w-full rounded border border-[#d6ae67] object-cover"
-                  />
-                  <p className="mt-5 text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Sanctum restored</p>
-                  <h2 className="mt-2 font-serif text-3xl text-[#f5df9e]">Game completed</h2>
-                  <p className="mt-3 text-[#c9b895]">
-                    The four sacred relics are restored. You have won the blessing of the sanctuary.
-                  </p>
-                  <button
-                    type="button"
-                    className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
-                    onClick={() => setResult(null)}
-                  >
-                    Continue
-                  </button>
-                </>
-              ) : (
                 <>
                   <span className="text-xl text-[#c87b66]">×</span>
                   <h2 className="mt-2 font-serif text-2xl">Time ran out.</h2>
@@ -421,10 +428,9 @@ export default function M4A({ onComplete }) {
                     Restart
                   </button>
                 </>
-              )}
             </section>
           </div>
-        )}
+        ) : null}
       </section>
     </main>
   )
