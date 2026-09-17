@@ -176,6 +176,13 @@ function AuthPage({ initialMode = 'login' }) {
       return
     }
 
+    if (!isSignup) {
+      // ponytail: no backend wired yet, so login just persists what was typed;
+      // swap for a real API call once client/src/lib/api.js exists
+      localStorage.setItem('token', 'demo-token')
+      localStorage.setItem('user', JSON.stringify({ name: form.name, email: form.email }))
+    }
+
     setMessage('')
     setIsComplete(true)
   }

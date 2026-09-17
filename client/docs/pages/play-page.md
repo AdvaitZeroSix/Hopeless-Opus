@@ -1,0 +1,128 @@
+# Play Page — Visual Novel & Minigame Hand-off
+
+> **Author**: sparrow7559
+> **Date modified**: 2026-09-17
+> **Status**: Implemented
+> **Classification**: client page reference
+> **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
+>
+> **References — files this doc documents or depends on:**
+> - Route: [`../../src/App.jsx`](../../src/App.jsx)
+> - Page: [`../../src/components/GameSlide.jsx`](../../src/components/GameSlide.jsx)
+> - Minigame mount: [`../../src/components/MinigameLoader.jsx`](../../src/components/MinigameLoader.jsx)
+> - Progress/API helpers: [`../../src/story.js`](../../src/story.js)
+> - Minigame registry: [`../../src/minigames/registry.js`](../../src/minigames/registry.js)
+> - Minigame outcome hook: [`../../src/useMinigameOutcome.js`](../../src/useMinigameOutcome.js)
+> - Play button: [`../../src/components/Navbar.jsx`](../../src/components/Navbar.jsx)
+> - Story graph: [`../../../server/story/storyreal.json`](../../../server/story/storyreal.json)
+> - Graph self-check: [`../../../server/story/check-story.mjs`](../../../server/story/check-story.mjs)
+> - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
+>
+> **Change log:**
+> - 2026-09-17 sparrow7559 — created the story page, the navbar Play button, and the `MG*` minigame hand-off.
+> - 2026-09-17 sparrow7559 — minigames now mount inside the story page and report
+>   through an `onComplete(success)` prop, replacing the redirect + `localStorage`
+>   hand-off; `App.jsx` resolves direct-play routes from the same registry.
+> - 2026-09-17 sparrow7559 — merged with PR #51's `GameSlide`: `/play` keeps its
+>   typewriter/speaker UI but now loads and advances through the API instead of a
+>   bundled copy of `storyreal.json` and a client-side branch map; `/story` and
+>   `Story.jsx` removed. Play button routes to `/play` when logged in, `/login`
+>   otherwise. Jump-to-node and reset removed; node badge and Pass/Fail bar are
+>   dev-build only.
+
+---
+
+## 1. Overview
+
+The navbar's **Play** button links to `/play` for a logged-in team and to
+`/login` otherwise; `App.jsx` also bounces a token-less visit to `/play` to
+`/login`. The page asks the server where the team left off, types the node out
+line by line, and advances through the graph via the API. Progress is the team's
+`User.currentStoryId` in Mongo, so closing the tab and coming back resumes the
+exact checkpoint — including a minigame the team was part-way into.
+
+The client never holds the story graph and never picks the next node: it sends a
+choice index or a minigame result, and the server maps it through `nextID`.
+
+## 2. Working principle
+
+1. **Resume.** `loadCurrentStory()` calls `GET /api/story/current/me`, which
+   returns the node named by `User.currentStoryId` (default `01a`).
+2. **Render.** `text` is typed out one line at a time. A line starting with
+   `SPEAKER:` sets the speaker tag and highlights Player 1 / Player 2 /
+   Librarian; a line wrapped in `( … )` renders as stage direction. Click, Space,
+   or → finishes the current line, then moves to the next.
+3. **Advance.** On the last line, a node whose `choice` has more than one entry
+   shows a button per branch; any other node advances on `nextID[0]`. Both post
+   `POST /api/story/current/choice` (`{ storyId, choiceIndex }`), and the server
+   saves the new `currentStoryId`. Input is ignored while a request is in flight.
+4. **Minigame hand-off.** When the server's answer is an `MG*` node, the page
+   swaps the dialogue for `<MinigameLoader>`, which mounts that node's game inside
+   a `<Suspense>` (see §3). Nothing navigates, so no state is lost.
+5. **Return.** When the game ends, `useMinigameOutcome(won, onComplete)` waits
+   ~3.5 s on the end screen, then calls `onComplete(success)`. That posts
+   `POST /api/story/level-end` (`{ storyId, success }`); the server picks
+   `nextID[0]` on a win and `nextID[1] || nextID[0]` on a loss, saves it, and the
+   page types out the branch the result earned.
+
+### 2.1 Unauthenticated fallback
+
+`AuthPage` still issues a placeholder token, so every authenticated call is
+wrapped in a fallback to the public routes (`GET /api/story/node/:storyID`,
+`POST /api/story/advance`) with the checkpoint kept in `localStorage.storyId`.
+The fallback exists only until a real JWT is issued — it is marked
+`ponytail:` in `src/story.js`.
+
+## 3. Minigame nodes
+
+`MG*` nodes are hand-offs, not scenes: they carry no narrative text, and their
+`nextID` is `[winBranch, loseBranch]`. The node that leads into one points at it
+with a single `nextID` and no `choice` — the game decides the branch, not the
+player. `MINIGAMES` in [`src/minigames/registry.js`](../../src/minigames/registry.js) is
+the single source of truth: it maps each node to its lazily-loaded component and
+to the route the game can be opened at on its own for testing. `App.jsx` resolves
+those routes from the same table, so the games are code-split out of the main
+bundle instead of eagerly imported.
+
+| Node | Component / direct route | Win → | Lose → |
+|---|---|---|---|
+| `MG1A` | `/m1a` | `1101a` | `1101b` |
+| `MG1B` | `/m1b` | `1401b` | `1401c` |
+| `MG1Bd` | `/m1b` | `1001d` | `1001e` |
+| `MG2` | `/m2` | `2401a` | `2401b` |
+| `MG3` | `/m3` | `3701a` | `3701c` |
+| `MG4A` | `/m4a` | `4001a` | `4001b` |
+| `MG4B` | `/whirlpool` | `3901c` | `3901c` |
+| `MG4C` | `/m4c` | `4001c` | `4001c` |
+| `MG5` | `/m5` | `4301a` | `4301b` |
+| `MG6` | `/m6` | `5201` | `5201` |
+| `MG7` | — (no game yet) | `5301` | `5301` |
+
+`MG1B` and `MG1Bd` are the same game reached from two places in the story; they
+exist as separate nodes because the corridor resolves into different scenes
+depending on whether the team tried the key first.
+
+A node with no component (`MG7`) is skipped: the page advances straight through
+it.
+
+### 3.1 Dev-build only
+
+`import.meta.env.DEV` gates two testing aids so a production build can't use
+them to skip puzzles: the **Node** badge in the header, and the **Pass Challenge
+/ Fail Branch** bar over a mounted game. Jump-to-node and reset-to-`01a` were
+removed outright — the server owns progress, so there is nothing for them to
+move.
+
+Opened directly at its route a game gets no `onComplete`, so `useMinigameOutcome`
+does nothing and the end screen simply stays up — the story is never touched.
+
+Two games (`M1b`, `M4c`) already had an `onComplete` callback of their own that
+fires with a payload on a solve; those were renamed `onSolved` so
+`onComplete(success)` means one thing everywhere.
+
+## 4. Verifying the graph
+
+`node server/story/check-story.mjs` asserts that every `nextID` resolves, that
+every node is reachable from `01a`, that each `MG*` node is in the client registry and
+at most a win/lose pair, and that a node leading into a minigame points at
+exactly one. Run it after editing `storyreal.json` or the registry.
