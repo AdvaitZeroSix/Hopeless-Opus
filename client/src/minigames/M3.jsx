@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import rookImg from "../assets/M3/M3_rook.png";
 import bishopImg from "../assets/M3/M3_bishop.png";
@@ -23,7 +24,7 @@ const PATHS = {
   B: [[4, 6], [3, 5], [0, 2], [2, 0], [6, 4]]
 };
 
-export default function KnightPuzzleGame() {
+export default function KnightPuzzleGame({ onComplete }) {
   // GAME STATE
   const [knight, setKnight] = useState([0, 0]);
   const [turn, setTurn] = useState(0);
@@ -37,6 +38,7 @@ export default function KnightPuzzleGame() {
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
   const [isKnightSelected, setIsKnightSelected] = useState(false);
+  useMinigameOutcome(gameWon ? true : gameOver ? false : null, onComplete);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
   

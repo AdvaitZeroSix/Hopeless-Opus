@@ -1,144 +1,85 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Volume2,
   VolumeX,
   FastForward,
   Play,
   BookOpen,
-  Compass,
-  RotateCcw,
   User,
-  Sparkles,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
-import STORY_NODES from "../../../server/story/storyreal.json";
+import { minigameFor } from "../minigames/registry.js";
+import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
 
-// Narrative resolution map for minigames between dialogues
-const MINIGAME_RESOLUTION_MAP = {
-  MG1A: { win: "1101a", fail: "1101b" },
-  M1A: { win: "1101a", fail: "1101b" },
-  MG1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1b: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  MG1C: { direct: "1101b" },
-  MG2: { win: "2401a", fail: "2401b" },
-  M2: { win: "2401a", fail: "2401b" },
-  MG3: { win: "3701a", fail: "3701c" },
-  M3: { win: "3701a", fail: "3701c" },
-  MG4A: { win: "4001a", fail: "4001b" },
-  M4A: { win: "4001a", fail: "4001b" },
-  MG4B: { win: "3901c", fail: "3901c" },
-  M4B: { win: "3901c", fail: "3901c" },
-  MG4C: { win: "4001c", fail: "4001c" },
-  M4C: { win: "4001c", fail: "4001c" },
-  M4c: { win: "4001c", fail: "4001c" },
-  MG5: { win: "4301a", fail: "4301b" },
-  M5: { win: "4301a", fail: "4301b" },
-  MG6: { win: "5201", fail: "5201" },
-  M6: { win: "5201", fail: "5201" },
-  MG7: { win: "5301", fail: "5301" },
-  M7: { win: "5301", fail: "5301" },
-  WHIRLPOOL: { win: "3901c", fail: "3901c" },
-  Whirlpool: { win: "3901c", fail: "3901c" },
-};
-
+/**
+ * The /play visual novel.
+ *
+ * The server owns progress: the page opens on the team's saved node
+ * (`User.currentStoryId`) and every advance goes through the API, which maps the
+ * choice or minigame result through `nextID` and saves it. The client never
+ * picks the next node or holds the story graph.
+ */
 export default function GameSlide() {
-  // Build fast O(1) lookup dictionary for all story nodes
-  const storyMap = useMemo(() => {
-    const map = {};
-    if (Array.isArray(STORY_NODES)) {
-      STORY_NODES.forEach((node) => {
-        if (node && node.storyID) {
-          map[node.storyID] = node;
-        }
-      });
-    }
-    return map;
-  }, []);
-
-  // Initial starting node: 01a (prologue poem)
-  const initialNode = STORY_NODES?.[0] || null;
-
-  const [story, setStory] = useState(initialNode);
+  const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
   const [isLineComplete, setIsLineComplete] = useState(false);
   const [activeMinigame, setActiveMinigame] = useState(null);
-  const [lastStoryNodeId, setLastStoryNodeId] = useState("01a");
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
-  const [jumpInput, setJumpInput] = useState("");
 
   const audioRef = useRef(null);
 
-  // Transition to a target story node or launch minigame between dialogues
-  const goToNode = useCallback(
-    (targetId) => {
-      if (!targetId) return;
-      const trimmed = targetId.trim();
-      const upper = trimmed.toUpperCase();
-
-      // Special handling for MG1C (Spotted by Librarian -> direct jump to 1101b)
-      if (upper === "MG1C") {
-        goToNode("1101b");
+  // Show a node the server returned. An MG* node is a hand-off: mount its game
+  // instead. One with no game built yet (MG7) is walked straight through.
+  const show = useCallback(async (next) => {
+    let current = next;
+    while (current && isMinigame(current.storyID)) {
+      if (minigameFor(current.storyID)?.Component) {
+        setActiveMinigame(current.storyID);
         return;
       }
+      current = (await advanceStory(current.storyID, { success: true })).story;
+    }
 
-      // If target node is a minigame protocol (starts with "MG", "M", "WHIRLPOOL", etc.)
-      const isMinigameTarget =
-        upper.startsWith("MG") ||
-        upper.startsWith("M1") ||
-        upper.startsWith("M2") ||
-        upper.startsWith("M3") ||
-        upper.startsWith("M4") ||
-        upper.startsWith("M5") ||
-        upper.startsWith("M6") ||
-        upper.startsWith("M7") ||
-        upper === "WHIRLPOOL" ||
-        upper === "SANCTUARY";
+    setActiveMinigame(null);
+    setStory(current || null);
+    setCurrentLineIndex(0);
+    setDisplayedText("");
+    setIsLineComplete(false);
 
-      if (isMinigameTarget) {
-        // Save which node triggered this minigame
-        if (story?.storyID) {
-          setLastStoryNodeId(story.storyID);
-        }
-        // Launch minigame immediately BEFORE dialogue comes
-        setActiveMinigame(trimmed);
-        return;
-      }
+    // Visual crossfade
+    setBgTransition(true);
+    setTimeout(() => setBgTransition(false), 250);
+  }, []);
 
-      const nextNode = storyMap[trimmed] || storyMap[targetId];
-      if (nextNode) {
-        setStory(nextNode);
-        setLastStoryNodeId(nextNode.storyID);
-        setCurrentLineIndex(0);
-        setDisplayedText("");
-        setIsLineComplete(false);
-        setActiveMinigame(null);
+  // Resume where the team left off.
+  useEffect(() => {
+    loadCurrentStory()
+      .then(show)
+      .catch((err) => setError(err.message))
+      .finally(() => setBusy(false));
+  }, [show]);
 
-        // Visual crossfade
-        setBgTransition(true);
-        setTimeout(() => setBgTransition(false), 250);
-      } else {
-        console.warn(`Story node "${targetId}" not found in story map.`);
+  // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
+  // minigame node. The server decides where that leads.
+  const advance = useCallback(
+    async (fromId, options) => {
+      if (busy) return;
+      setBusy(true);
+      setError("");
+      try {
+        const result = await advanceStory(fromId, options);
+        await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setBusy(false);
       }
     },
-    [storyMap, story]
+    [busy, show]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
@@ -233,37 +174,14 @@ export default function GameSlide() {
       return;
     }
 
-    // 3. If next target is a minigame and no multiple branching paths, launch minigame directly
-    if (story.nextID && story.nextID.length === 1) {
-      const nextTarget = (story.nextID[0] || "").toUpperCase();
-      const isNextMinigame =
-        nextTarget.startsWith("MG") ||
-        nextTarget.startsWith("M1") ||
-        nextTarget.startsWith("M2") ||
-        nextTarget.startsWith("M3") ||
-        nextTarget.startsWith("M4") ||
-        nextTarget.startsWith("M5") ||
-        nextTarget.startsWith("M6") ||
-        nextTarget.startsWith("M7") ||
-        nextTarget === "WHIRLPOOL" ||
-        nextTarget === "SANCTUARY";
-
-      if (isNextMinigame) {
-        goToNode(story.nextID[0]);
-        return;
-      }
-    }
-
-    // 4. If on last line and there are choices, wait for choice selection
-    if (story.choice && story.choice.length > 0) {
+    // 3. On the last line of a branching node, wait for a choice
+    if (story.choice && story.choice.length > 1) {
       return;
     }
 
-    // 5. If on last line and NO choices, advance to nextID[0]
-    if (story.nextID && story.nextID.length > 0) {
-      goToNode(story.nextID[0]);
-    }
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, goToNode, activeMinigame]);
+    // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
+    advance(story.storyID, { choiceIndex: 0 });
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -282,57 +200,15 @@ export default function GameSlide() {
 
   // Handle choice button selection
   const handleChoiceClick = (choiceIndex) => {
-    if (!story || !story.nextID) return;
-    const targetId = story.nextID[choiceIndex] || story.nextID[0];
-    if (targetId) {
-      goToNode(targetId);
-    }
+    if (!story) return;
+    advance(story.storyID, { choiceIndex });
   };
 
-  // Minigame completion callback: branches to the appropriate next dialogue node
-  const handleMinigameComplete = (success) => {
-    const minigameKey = activeMinigame;
-    setActiveMinigame(null);
-
-    // 1. Check custom narrative resolution map
-    const mapping = MINIGAME_RESOLUTION_MAP[minigameKey] || MINIGAME_RESOLUTION_MAP[minigameKey?.toUpperCase()];
-    if (mapping) {
-      if (mapping.direct) {
-        goToNode(mapping.direct);
-        return;
-      }
-      if (typeof mapping.resolve === "function") {
-        const nextTarget = mapping.resolve(lastStoryNodeId, success);
-        if (nextTarget) {
-          goToNode(nextTarget);
-          return;
-        }
-      }
-      if (mapping.win && mapping.fail) {
-        const nextTarget = success ? mapping.win : mapping.fail;
-        goToNode(nextTarget);
-        return;
-      }
-    }
-
-    // 2. Default branching: win -> nextID[0], fail -> nextID[1] || nextID[0]
-    if (story && story.nextID && story.nextID.length > 0) {
-      const nextId =
-        success === true
-          ? story.nextID[0]
-          : story.nextID[1] || story.nextID[0];
-
-      if (nextId) {
-        goToNode(nextId);
-        return;
-      }
-    }
-
-    // 3. Fallback: reset dialogue state for current node
-    setCurrentLineIndex(0);
-    setDisplayedText("");
-    setIsLineComplete(false);
-  };
+  // Minigame finished: the server picks the win or lose branch of the MG* node
+  const handleMinigameComplete = useCallback(
+    (success) => advance(activeMinigame, { success }),
+    [advance, activeMinigame]
+  );
 
   const toggleMute = () => {
     if (audioRef.current) {
@@ -342,7 +218,7 @@ export default function GameSlide() {
   };
 
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
-  const hasChoices = isLastLine && story?.choice && story.choice.length > 0;
+  const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
 
   // Background fallback
   const currentBg =
@@ -379,44 +255,17 @@ export default function GameSlide() {
           <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
             Hopeless Opus — Visual Novel
           </h1>
-          <span className="px-2 py-0.5 rounded bg-black/60 border border-white/10 text-[11px] font-mono text-gray-300">
-            Node: {story?.storyID || "01a"}
-          </span>
+          {/* Node ID is a spoiler-free debugging aid; dev builds only */}
+          {import.meta.env.DEV && story && (
+            <span className="px-2 py-0.5 rounded bg-black/60 border border-white/10 text-[11px] font-mono text-gray-300">
+              Node: {story.storyID}
+            </span>
+          )}
         </div>
 
-        {/* Quick Node Navigator / Controls */}
+        {/* Jump-to-node and reset were removed: progress is saved on the server,
+            so the client can't move the team to an arbitrary node. */}
         <div className="flex items-center gap-3">
-          {/* Jump to any node ID */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (jumpInput.trim()) {
-                goToNode(jumpInput.trim());
-                setJumpInput("");
-              }
-            }}
-            className="flex items-center gap-1.5 bg-black/60 border border-white/20 rounded-lg px-2.5 py-1 text-xs"
-          >
-            <Compass className="w-3.5 h-3.5 text-amber-400" />
-            <input
-              type="text"
-              placeholder="Jump ID (e.g. 1003a, 2402)..."
-              value={jumpInput}
-              onChange={(e) => setJumpInput(e.target.value)}
-              className="bg-transparent text-white placeholder-gray-400 text-xs w-36 outline-none font-mono"
-            />
-          </form>
-
-          {/* Reset to Start (01a) */}
-          <button
-            type="button"
-            onClick={() => goToNode("01a")}
-            className="p-2 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-amber-300 transition-all hover:scale-105"
-            title="Reset to Beginning (01a)"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-
           {/* Audio Toggle */}
           <button
             type="button"
@@ -439,9 +288,18 @@ export default function GameSlide() {
               onComplete={handleMinigameComplete}
             />
           </div>
+        ) : !story ? (
+          <div className="w-full max-w-5xl mx-auto mb-[20vh] text-center font-serif text-lg text-amber-200">
+            {error || (busy ? "Opening the ledger…" : "The end — for now.")}
+          </div>
         ) : (
           /* Standard Dialogue Presentation */
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
+            {error && (
+              <p className="rounded-lg border border-rose-500/50 bg-rose-950/80 px-4 py-2 text-sm text-rose-200">
+                {error}
+              </p>
+            )}
             {/* Interactive Choices Grid */}
             {hasChoices && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2 animate-fade-in">

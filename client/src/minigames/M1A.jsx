@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { createPortal } from "react-dom";
 
 import book1 from "../assets/M1A/book1.png";
@@ -338,13 +339,14 @@ function BookScene({
   );
 }
 
-export default function M1A() {
+export default function M1A({ onComplete }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
   const [timeRemaining, setTimeRemaining] = useState(
     GAME_DURATION_SECONDS,
   );
   const [gameStatus, setGameStatus] = useState("playing");
+  useMinigameOutcome(gameStatus === "playing" ? null : gameStatus === "won", onComplete);
 
   const [hintsUnlocked, setHintsUnlocked] = useState(() =>
     Object.fromEntries(

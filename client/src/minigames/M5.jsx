@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";
@@ -120,9 +121,10 @@ function StoneBeamView() {
   );
 }
 
-function MorseInputForm({ onReset }) {
+function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
+  useMinigameOutcome(result === "idle" ? null : result === "success", onComplete);
   const confirm = (event) => {
     event.preventDefault();
     setResult(
@@ -175,7 +177,7 @@ function MorseInputForm({ onReset }) {
   );
 }
 
-function TelescopeScene() {
+function TelescopeScene({ onComplete }) {
   // Lens state stays separate from the Morse state so resetting one does not replay the other.
   const [blur, setBlur] = useState(INITIAL_BLUR);
   const [knobReset, setKnobReset] = useState(0);
@@ -254,7 +256,7 @@ function TelescopeScene() {
           Reset lens
         </button>
         {clear && (
-          <MorseInputForm onReset={() => setMorseReset((key) => key + 1)} />
+          <MorseInputForm onReset={() => setMorseReset((key) => key + 1)} onComplete={onComplete} />
         )}
       </section>
     </main>
@@ -359,7 +361,7 @@ function LighthouseScene({ onNext }) {
   );
 }
 
-export default function M5() {
+export default function M5({ onComplete }) {
   // The intro is intentionally local state; restarting the app returns to the lighthouse.
   const [scene, setScene] = useState("lighthouse");
   return (
@@ -367,7 +369,7 @@ export default function M5() {
       {scene === "lighthouse" ? (
         <LighthouseScene onNext={() => setScene("telescope")} />
       ) : (
-        <TelescopeScene />
+        <TelescopeScene onComplete={onComplete} />
       )}
     </>
   );

@@ -492,14 +492,10 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG1A",
-      "MG1C"
+      "MG1A"
     ],
     "levelEnd": true,
-    "choice": [
-      "Borrow key (success)",
-      "Spotted by Librarian"
-    ],
+    "choice": [],
     "characters": [
       "Player 1",
       "Player 2"
@@ -697,10 +693,7 @@
       "MG1B"
     ],
     "levelEnd": true,
-    "choice": [
-      "Backdoor unlocks",
-      "Backdoor jammed"
-    ],
+    "choice": [],
     "characters": [
       "Player 1",
       "Player 2"
@@ -931,13 +924,10 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG1B"
+      "MG1Bd"
     ],
     "levelEnd": true,
-    "choice": [
-      "Backdoor unlocked",
-      "Backdoor locked"
-    ],
+    "choice": [],
     "characters": [
       "Player 1",
       "Player 2"
@@ -1560,11 +1550,8 @@
     "nextID": [
       "MG2"
     ],
-    "levelEnd": false,
-    "choice": [
-      "Puzzle solved",
-      "Puzzle failed"
-    ],
+    "levelEnd": true,
+    "choice": [],
     "characters": [
       "Player 1",
       "Player 2"
@@ -2292,11 +2279,7 @@
       "MG3"
     ],
     "levelEnd": true,
-    "choice": [
-      "Solve chessboard puzzle",
-      "Partial fail / lotus petal falls",
-      "Floor collapses into lake"
-    ],
+    "choice": [],
     "characters": [
       null,
       "Player 1",
@@ -2954,10 +2937,7 @@
       "MG5"
     ],
     "levelEnd": true,
-    "choice": [
-      "Decode Morse code",
-      "Clue taken by force"
-    ],
+    "choice": [],
     "characters": [
       "Player 2",
       "Player 1"
@@ -4092,6 +4072,189 @@
     "backgroundMusic": null,
     "nextID": [
       "5101"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG1A",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1101a",
+      "1101b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG1B",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1401b",
+      "1401c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG1Bd",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1001d",
+      "1001e"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG2",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2401a",
+      "2401b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG3",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3701a",
+      "3701c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG4A",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4001a",
+      "4001b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG4B",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3901c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG4C",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4001c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG5",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "4301a",
+      "4301b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG6",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5201"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG7",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "5301"
     ],
     "levelEnd": true,
     "choice": [],
