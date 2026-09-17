@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
 import pregameImage from '../assets/whirlpool/pregame.png'
 import gameBackgroundImage from '../assets/whirlpool/gamebg.png'
@@ -587,8 +588,9 @@ function TransitionLayer({ type }) {
   )
 }
 
-function WhirlpoolGame() {
+function M4B({ onComplete }) {
   const [screen, setScreen] = useState('instructions')
+  useMinigameOutcome(screen === 'win' ? true : screen === 'gameover' ? false : null, onComplete)
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
@@ -752,4 +754,4 @@ function WhirlpoolGame() {
   )
 }
 
-export default WhirlpoolGame
+export default M4B

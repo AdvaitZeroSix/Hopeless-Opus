@@ -51,14 +51,14 @@ client/
     index.css                # global styles (Vite starter leftovers)
     assets/                  # images used by minigames
       hero.png, react.svg, vite.svg
-      ocean-whirlpool.png              # WhirlpoolGame background
+      ocean-whirlpool.png              # M4B background
       vishnu-sanctuary/*.png           # VishnuSanctuaryPage statue + backdrop
     minigames/               # one component (or component set) per minigame
       M1A.jsx
       M1b.jsx
       M4c.jsx
       M5.jsx
-      WhirlpoolGame.jsx  +  WhirlpoolGame.css
+      M4B.jsx  +  M4B.css
       VishnuSanctuaryPage.jsx
     pages/                   # empty (.gitkeep)
 ```
@@ -80,7 +80,7 @@ client/
 | `M1A` | `M1A` | [`minigames/M1A.jsx`](../src/minigames/M1A.jsx) |
 | `M5` | `M5` | [`minigames/M5.jsx`](../src/minigames/M5.jsx) |
 | `sanctuary` | `VishnuSanctuaryPage` | [`minigames/VishnuSanctuaryPage.jsx`](../src/minigames/VishnuSanctuaryPage.jsx) |
-| anything else / none | `WhirlpoolGame` (default) | [`minigames/WhirlpoolGame.jsx`](../src/minigames/WhirlpoolGame.jsx) |
+| anything else / none | `M4B` (default) | [`minigames/M4B.jsx`](../src/minigames/M4B.jsx) |
 
 `M1b.jsx` and `M4c.jsx` are implemented but **not wired into `App.jsx`** — they
 are imported directly during development.
@@ -97,7 +97,7 @@ shared chrome lands:
 - **Self-contained.** Each file owns its markup, state, and styles. Styles are
   either an inline `<style>{css}</style>` block scoped by a game-specific class
   prefix (`M1A`, `oneb-`, `m4c-`, `m5-`), or a co-located `.css` file
-  (`WhirlpoolGame.css`), or Tailwind utility classes (`VishnuSanctuaryPage`).
+  (`M4B.css`), or Tailwind utility classes (`VishnuSanctuaryPage`).
 - **Local state only.** Timers, lives, score, and puzzle state live in
   `useState`/`useRef` inside the component. Nothing is persisted, nothing is sent
   to a server.
