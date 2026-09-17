@@ -13,6 +13,7 @@ const TITLE_MAP = {
   MG4C: "Temple Shape Grid",
   MG5: "The Lighthouse Signal",
   MG6: "Sequence Lock",
+  MG7: "Labyrinth of Lights",
 };
 
 /**

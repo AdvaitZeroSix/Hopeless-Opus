@@ -23,6 +23,7 @@
 > - 2026-09-17 sparrow7559 — minigames now mount inside the story page and report
 >   through an `onComplete(success)` prop, replacing the redirect + `localStorage`
 >   hand-off; `App.jsx` resolves direct-play routes from the same registry.
+> - 2026-09-17 sparrow7559 — wired `M7` (PR #52) to `MG7` at `/m7`.
 > - 2026-09-17 sparrow7559 — merged with PR #51's `GameSlide`: `/play` keeps its
 >   typewriter/speaker UI but now loads and advances through the API instead of a
 >   bundled copy of `storyreal.json` and a client-side branch map; `/story` and
@@ -96,14 +97,18 @@ bundle instead of eagerly imported.
 | `MG4C` | `/m4c` | `4001c` | `4001c` |
 | `MG5` | `/m5` | `4301a` | `4301b` |
 | `MG6` | `/m6` | `5201` | `5201` |
-| `MG7` | — (no game yet) | `5301` | `5301` |
+| `MG7` | `/m7` | `5301` | `5301` |
 
 `MG1B` and `MG1Bd` are the same game reached from two places in the story; they
 exist as separate nodes because the corridor resolves into different scenes
 depending on whether the team tried the key first.
 
-A node with no component (`MG7`) is skipped: the page advances straight through
-it.
+A node with a null component is skipped: the page advances straight through it.
+Every `MG*` node currently has a game.
+
+`MG6`, `MG4B`, `MG4C` and `MG7` have a single outcome, so win and lose lead to
+the same node. `M7` (Labyrinth of Lights) has no lose state at all — it reports a
+win once all eight rays connect.
 
 ### 3.1 Dev-build only
 
