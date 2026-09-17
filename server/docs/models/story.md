@@ -14,6 +14,8 @@
 >
 > **Change log:**
 > - 2026-09-09 sparrow7559 — first version, documents `storySchema.js` as written.
+> - 2026-09-17 sparrow7559 — documents the `MG*` minigame nodes now present in
+>   `storyreal.json`, the terminal node `55`, and `check-story.mjs`.
 
 ---
 
@@ -45,8 +47,18 @@ validates the chosen edge, and writes the next `storyID` back to the team.
 - **The client never picks the next `storyID` directly.** It sends the chosen
   index/label; the server maps it through `nextID` and writes
   `User.currentStoryId`. A request body must never set `currentStoryId`.
-- **No terminal-node marker** beyond an empty `nextID`. Decide whether the graph
-  ends with `nextID: []` or a sentinel node, and document it here.
+- **The graph ends with `nextID: []`.** `55` is the only such node; every other
+  node must lead somewhere.
+- **`MG*` nodes are minigame hand-offs, not scenes.** `nextID` is
+  `[winBranch, loseBranch]` (one entry when the game has a single outcome), and
+  `POST /api/story/level-end` picks between them on `success`. Their `text` is a
+  placeholder — the client mounts the game instead of rendering them. The node
+  leading into one has a single `nextID` and no `choice`: the game decides the
+  branch, not the player. Node-to-game mapping lives in
+  `client/src/minigames/registry.js` — see
+  [`client/docs/pages/play-page.md`](../../../client/docs/pages/play-page.md).
+- **`node server/story/check-story.mjs`** validates all of the above against
+  `storyreal.json`; run it after editing the graph.
 - `text`, `backgroundImg`, `backgroundMusic` are content — expected to come from
   `server/story/*.json` via the seed script, not hand-inserted in prod.
 - No index on `nextID`; graph traversal is by `storyID` lookups (which are

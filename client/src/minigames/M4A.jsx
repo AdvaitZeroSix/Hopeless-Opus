@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { ChevronLeft, ChevronRight, CircleDot, Flower2, Hammer, Shell, ScrollText } from 'lucide-react'
 import statueAsset from '../assets/M4A/Statue.png'
 import sanctuaryBackgroundAsset from '../assets/M4A/Background.png'
@@ -52,7 +53,7 @@ const poemStanzas = [
 const expectedHands = { 'palm-1': 'weapon-bow', 'palm-2': 'weapon-sword', 'palm-3': 'weapon-spear', 'palm-4': 'weapon-shield' }
 const getWeapon = (id) => weapons.find((weapon) => weapon.id === id)
 
-export default function M4A() {
+export default function M4A({ onComplete }) {
   const [inspectedId, setInspectedId] = useState(null)
   const [acquiredIds, setAcquiredIds] = useState([])
   const [selected, setSelected] = useState(null)
@@ -62,6 +63,7 @@ export default function M4A() {
   const [result, setResult] = useState(null)
   const [poemPage, setPoemPage] = useState(0)
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
+  useMinigameOutcome(result ? result === 'success' : null, onComplete)
 
   // 1.5-minute countdown: time out ends the game
   useEffect(() => {
