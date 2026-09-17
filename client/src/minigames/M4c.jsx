@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 const SUDOKU_GRID_IMAGE = new URL('../assets/M4c/MG_4C_grid.png', import.meta.url).href
 const SUDOKU_BACKGROUND_IMAGE = new URL('../assets/M4c/MG_4C_5(bg).png', import.meta.url).href
 const HALLWAY_IMAGE = new URL('../assets/M4c/MG_4C_1.png', import.meta.url).href
+const WIN_IMAGE = new URL('../assets/M4c/MG_4C_win_final.png', import.meta.url).href
 const FAIL_VIDEO = new URL('../assets/M4c/MG_4C_fail_ani.mp4', import.meta.url).href
 
 const EMPTY = 'EMPTY'
@@ -165,6 +166,7 @@ function Shape({
   value,
   small = false,
   glowing = false,
+  dim = false,
 }) {
   if (value === EMPTY) return null
 
@@ -182,6 +184,7 @@ function Shape({
         glowing
           ? 'drop-shadow-[0_0_10px_rgba(255,226,132,0.95)]'
           : 'drop-shadow-[0_1px_#f6dcaa55]',
+        dim && !glowing ? 'opacity-55' : '',
       ].join(' ')}
     />
   )
@@ -193,6 +196,7 @@ function Hallway({
   visible,
   exiting,
   onContinue,
+  image,
 }) {
   return (
     <div
@@ -207,7 +211,7 @@ function Hallway({
       ].join(' ')}
     >
       <img
-        src={HALLWAY_IMAGE}
+        src={image}
         alt="Ancient temple hallway"
         className={[
           'absolute inset-0 h-full w-full object-cover',
@@ -580,6 +584,11 @@ function M4c({
           hallwayMode === 'exit'
         }
         onContinue={continueFromHallway}
+        image={
+          complete
+            ? WIN_IMAGE
+            : HALLWAY_IMAGE
+        }
       />
 
       
@@ -721,6 +730,9 @@ function M4c({
                           }
                           glowing={
                             lit
+                          }
+                          dim={
+                            fixed
                           }
                         />
                       </button>

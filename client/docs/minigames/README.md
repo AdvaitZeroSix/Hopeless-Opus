@@ -15,9 +15,10 @@
 |---|---|---|---|---|
 | M1A | The Locked Volume | [`M1A.jsx`](../../src/minigames/M1A.jsx) | `M1A` | [M1A-locked-volume.md](./M1A-locked-volume.md) |
 | M1b | Restricted Archive | [`M1b.jsx`](../../src/minigames/M1b.jsx) | *(not wired)* | [M1b-restricted-archive.md](./M1b-restricted-archive.md) |
+| M2 | The Buried Verse | [`M2.jsx`](../../src/minigames/M2.jsx) | `/m2` and `/poem` | [M2-poem-encryption.md](./M2-poem-encryption.md) |
 | M4c | Temple Shape Grid | [`M4c.jsx`](../../src/minigames/M4c.jsx) | *(not wired)* | [M4c-temple-shape-grid.md](./M4c-temple-shape-grid.md) |
 | M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
-| — | The Drowned Bloom (Whirlpool) | [`WhirlpoolGame.jsx`](../../src/minigames/WhirlpoolGame.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
+| M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
 | — | Vishnu Sanctuary | [`VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx) | `sanctuary` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 
 IDs like `M1A` / `M4c` are working names, not final registry IDs. The registry
