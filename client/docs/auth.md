@@ -1,7 +1,7 @@
 # Authentication Pages — Feature Guide
 
 > **Author**: Sasha Makam ([sashamakam](https://github.com/sashamakam))
-> **Date modified**: 2026-09-16
+> **Date modified**: 2026-09-17
 > **Status**: Implemented
 > **Classification**: client feature guide
 > **Summary**: Documents the responsive login, signup, and password-recovery interface.
@@ -12,6 +12,7 @@
 > - Related docs: [Client overview](./client-overview.md)
 >
 > **Change log:**
+> - 2026-09-17 Sasha Makam — redesigned registration as a two-player team profile form
 > - 2026-09-16 Sasha Makam — moved authentication styling into Tailwind classes in `AuthPage.jsx`
 > - 2026-09-16 Sasha Makam — added the login, signup, and password-recovery interface
 
@@ -43,9 +44,14 @@ accessible.
 
 ### Signup
 
-`/signup` and `/register` open the signup state. Full name, email, password, and
-password confirmation are required. Passwords must contain at least six
-characters and match before the page displays `Signed up!`.
+`/signup` and `/register` open the registration state. The form collects a team
+ID; the team leader's name, email, phone, registration number, institute, and
+delegate ID; the second player's corresponding details; and the team's password
+and password confirmation. Required fields use native browser validation, and
+the passwords must match before the page displays `Signed up!`.
+
+The login page links to `/register` using the label **Register here**. The
+registration page links back to `/login` using **Sign in**.
 
 ### Password recovery
 
@@ -63,7 +69,7 @@ pre-filled and a visible success message.
 ## 3. State, validation, and limitations
 
 - `mode` selects login, signup, email entry, OTP verification, or password reset.
-- A single controlled `form` object stores name, email, OTP, and password values.
+- A single controlled `form` object stores team, participant, OTP, and password values.
 - Native browser validation enforces email format, required fields, minimum
   password length, and an exactly six-digit OTP.
 - React validation rejects mismatched password and confirmation values.

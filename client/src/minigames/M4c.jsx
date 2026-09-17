@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 const SUDOKU_GRID_IMAGE = new URL('../assets/M4c/MG_4C_grid.png', import.meta.url).href
 const SUDOKU_BACKGROUND_IMAGE = new URL('../assets/M4c/MG_4C_5(bg).png', import.meta.url).href
@@ -243,6 +244,7 @@ function Hallway({
 
 function M4c({
   globalTimer = null,
+  onSolved,
   onComplete,
 }) {
   const [board, setBoard] = useState(initialBoard)
@@ -276,6 +278,8 @@ function M4c({
     complete && pathRevealed
 
   const gameLost = lives === 0 || timeUp
+
+  useMinigameOutcome(complete ? true : gameLost ? false : null, onComplete)
 
   useEffect(() => {
     if (!showPath) {
@@ -478,7 +482,7 @@ function M4c({
 
   const continueFromHallway = () => {
     setHallwayMode('exit')
-    onComplete?.({ board })
+    onSolved?.({ board })
   }
 
   const hint = () => {

@@ -1,62 +1,89 @@
 import { useState } from 'react'
-import { ArrowLeft, Eye, EyeOff, KeyRound, LockKeyhole, Mail, UserRound } from 'lucide-react'
-
-const pageClassName = [
-  'relative isolate grid min-h-svh place-items-center overflow-x-hidden overflow-y-auto px-5 py-[42px]',
-  "font-sans text-[#f4dfc2] [background:radial-gradient(circle_at_50%_20%,rgba(117,74,36,0.22),transparent_36%),linear-gradient(145deg,#100701,#1b0d04_45%,#261205)]",
-  "before:pointer-events-none before:fixed before:inset-0 before:-z-20 before:opacity-[0.18] before:content-['']",
-  'before:[background-image:radial-gradient(circle_at_center,rgba(255,255,255,0.35)_0_0.6px,transparent_0.8px)] before:[background-size:4px_4px]',
-  'max-[520px]:items-start max-[520px]:px-3 max-[520px]:py-[18px]',
-  'motion-reduce:[&_*]:scroll-auto motion-reduce:[&_*]:transition-none',
-].join(' ')
-
-const ambientLightClassName =
-  'pointer-events-none fixed -z-10 size-[420px] rounded-full bg-[#e09b45] opacity-[0.11] blur-[100px]'
-
-const cardClassName = [
-  'w-full max-w-[620px] border border-[rgba(224,187,128,0.5)] bg-[rgba(59,40,25,0.94)]',
-  'rounded-[22px] shadow-[0_30px_90px_rgba(0,0,0,0.43),inset_0_1px_rgba(255,255,255,0.035)] backdrop-blur-[18px]',
-].join(' ')
-
-const eyebrowClassName =
-  'mb-2.5 text-[0.67rem] font-semibold tracking-[0.24em] text-[#d6ab5c] uppercase'
-
-const headingClassName =
-  "m-0 font-['Cinzel',Georgia,serif] text-[clamp(1.65rem,5vw,2.2rem)] leading-[1.15] tracking-[0.025em] text-[#f4dfc2] uppercase"
-
-const fieldClassName =
-  "grid gap-2 font-[Georgia,'Times_New_Roman',serif] text-[0.94rem] font-semibold text-[#e8d1b2]"
-
-const inputWrapClassName = [
-  'flex min-h-12 items-center gap-2.5 rounded-lg border border-[rgba(244,218,177,0.12)] bg-[rgba(111,86,65,0.46)] px-3.5',
-  'text-[rgba(244,223,194,0.62)] transition-[border-color,box-shadow,background] duration-150',
-  'focus-within:border-[rgba(222,176,99,0.74)] focus-within:bg-[rgba(115,87,63,0.58)] focus-within:shadow-[0_0_0_3px_rgba(211,164,89,0.1)]',
-].join(' ')
-
-const inputClassName = [
-  'min-w-0 flex-1 border-0 bg-transparent text-[0.88rem] leading-none font-normal text-[#fff2df] outline-none',
-  'placeholder:text-[rgba(226,204,174,0.5)]',
-  'autofill:[-webkit-text-fill-color:#fff2df] autofill:shadow-[inset_0_0_0_1000px_#59432f]',
-].join(' ')
-
-const textButtonClassName =
-  'cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-[#d6ab5c] hover:text-[#efca7f] hover:underline hover:underline-offset-[3px]'
-
-const primaryButtonClassName = [
-  "inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent bg-[#f5d8b2] px-[18px]",
-  "font-['Cinzel',Georgia,serif] text-[0.89rem] leading-none font-bold tracking-[0.045em] text-[#372012] shadow-[0_8px_22px_rgba(19,8,2,0.22)]",
-  'transition-[transform,background,box-shadow] duration-150 hover:-translate-y-px hover:bg-[#ffe6c6] hover:shadow-[0_10px_28px_rgba(19,8,2,0.32)] active:translate-y-0',
-].join(' ')
-
-const pageSwitchClassName =
-  "mt-[27px] flex flex-wrap items-center justify-center gap-[7px] border-t border-[rgba(221,187,137,0.28)] pt-6 font-[Georgia,'Times_New_Roman',serif] text-[0.95rem] text-[#c9ad89]"
+import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react'
 
 const initialForm = {
+  teamId: '',
   name: '',
   email: '',
+  phone: '',
+  registrationNumber: '',
+  institute: '',
+  delegateId: '',
+  playerTwoName: '',
+  playerTwoEmail: '',
+  playerTwoPhone: '',
+  playerTwoRegistrationNumber: '',
+  playerTwoInstitute: '',
+  playerTwoDelegateId: '',
   otp: '',
   password: '',
   confirmPassword: '',
+}
+
+const pageClassName = [
+  'min-h-svh overflow-y-auto bg-[#170b04] px-4 py-8 text-[#f4dfc2]',
+  "font-[Georgia,'Times_New_Roman',serif] max-sm:px-3 max-sm:py-3",
+  'motion-reduce:[&_*]:scroll-auto motion-reduce:[&_*]:transition-none',
+].join(' ')
+
+const inputClassName = [
+  'min-h-11 w-full rounded-[7px] border border-transparent bg-[#533d2e] px-3.5 py-2.5',
+  'font-sans text-[0.86rem] font-normal text-[#fff3df] outline-none placeholder:text-[#a98f7c]',
+  'transition-[border-color,background,box-shadow] duration-150',
+  'focus:border-[#cda566] focus:bg-[#5b4332] focus:shadow-[0_0_0_3px_rgba(205,165,102,0.12)]',
+  'autofill:[-webkit-text-fill-color:#fff3df] autofill:shadow-[inset_0_0_0_1000px_#533d2e]',
+].join(' ')
+
+const primaryButtonClassName = [
+  "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] border-0 bg-[#f6d8b1] px-5",
+  "font-['Cinzel',Georgia,serif] text-[0.85rem] font-bold text-[#351d10]",
+  'transition-[background,transform,box-shadow] duration-150 hover:-translate-y-px hover:bg-[#ffe5c3] hover:shadow-[0_9px_24px_rgba(14,6,2,0.28)] active:translate-y-0',
+].join(' ')
+
+const textLinkClassName =
+  'font-sans text-[0.82rem] font-semibold text-[#d7a95d] underline-offset-4 hover:text-[#f0ca83] hover:underline'
+
+function AuthInput({
+  label,
+  name,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  autoComplete,
+  required = false,
+  showRequired = required,
+  inputMode,
+  pattern,
+  maxLength,
+  title,
+  trailing,
+}) {
+  return (
+    <label className="grid gap-1.5 text-[0.75rem] font-semibold text-[#e9cfad]">
+      <span>
+        {label}
+        {showRequired && <span aria-hidden="true">*</span>}
+      </span>
+      <span className="relative block">
+        <input
+          className={`${inputClassName} ${trailing ? 'pr-11' : ''}`}
+          name={name}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          type={type}
+          autoComplete={autoComplete}
+          required={required}
+          inputMode={inputMode}
+          pattern={pattern}
+          maxLength={maxLength}
+          title={title}
+        />
+        {trailing}
+      </span>
+    </label>
+  )
 }
 
 function AuthPage({ initialMode = 'login' }) {
@@ -64,6 +91,7 @@ function AuthPage({ initialMode = 'login' }) {
   const [form, setForm] = useState(initialForm)
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
+  const [isComplete, setIsComplete] = useState(false)
 
   const isSignup = mode === 'signup'
   const isForgotEmail = mode === 'forgot-email'
@@ -71,8 +99,9 @@ function AuthPage({ initialMode = 'login' }) {
   const isForgotPassword = mode === 'forgot-password'
   const isForgotFlow = isForgotEmail || isForgotOtp || isForgotPassword
   const needsPasswordConfirmation = isSignup || isForgotPassword
+
   const authTitle = isSignup
-    ? 'Create an account'
+    ? 'Register'
     : isForgotEmail
       ? 'Forgot password'
       : isForgotOtp
@@ -80,8 +109,9 @@ function AuthPage({ initialMode = 'login' }) {
         : isForgotPassword
           ? 'Reset password'
           : 'Welcome back'
+
   const authSubtitle = isSignup
-    ? 'Begin your journey into the unknown'
+    ? 'Join the adventure and create your gaming profile'
     : isForgotEmail
       ? 'Enter your email to receive a verification code'
       : isForgotOtp
@@ -100,6 +130,7 @@ function AuthPage({ initialMode = 'login' }) {
     setMode(nextMode)
     setForm(initialForm)
     setMessage('')
+    setIsComplete(false)
     setShowPassword(false)
   }
 
@@ -153,149 +184,299 @@ function AuthPage({ initialMode = 'login' }) {
     }
 
     setMessage('')
-    window.location.href = '/'
+    setIsComplete(true)
+  }
+
+  const passwordToggle = (
+    <button
+      className="absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center border-0 bg-transparent text-[#bca38d] hover:text-[#f4dfc2]"
+      type="button"
+      aria-label={showPassword ? 'Hide password' : 'Show password'}
+      onClick={() => setShowPassword((visible) => !visible)}
+    >
+      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+    </button>
+  )
+
+  if (isComplete) {
+    return (
+      <main className={`${pageClassName} grid place-items-center`}>
+        <section
+          className="w-full max-w-[650px] bg-[#351d0f] px-[clamp(28px,7vw,72px)] py-16 text-center shadow-[0_24px_80px_rgba(0,0,0,0.32)]"
+          aria-live="polite"
+        >
+          <div className="mx-auto mb-6 grid size-16 place-items-center rounded-full border border-[#cfa96d] bg-[rgba(207,169,109,0.1)] text-[#d7aa61]">
+            <Check size={30} aria-hidden="true" />
+          </div>
+          <h1 className="font-['Cinzel',Georgia,serif] text-[clamp(1.8rem,5vw,2.4rem)] font-bold uppercase">
+            {isSignup ? 'Signed up!' : 'Logged in!'}
+          </h1>
+          <p className="mx-auto mt-3 mb-8 max-w-md text-[#c8aa89]">
+            {isSignup
+              ? `Welcome, ${form.name}. Your team registration is ready.`
+              : `Welcome back. You are logged in as ${form.email}.`}
+          </p>
+          <button className={primaryButtonClassName} type="button" onClick={() => changeMode(mode)}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to {isSignup ? 'registration' : 'login'}
+          </button>
+        </section>
+      </main>
+    )
   }
 
   return (
-    <main className={pageClassName}>
-      <div className={`${ambientLightClassName} -top-[180px] -left-[100px]`} />
-      <div className={`${ambientLightClassName} -right-[100px] -bottom-[220px]`} />
-
+    <main className={`${pageClassName} ${isSignup ? '' : 'grid place-items-center'}`}>
       <section
-        className={`${cardClassName} px-[clamp(28px,6vw,64px)] pt-[42px] pb-9 max-[520px]:rounded-2xl max-[520px]:px-5 max-[520px]:pt-[30px] max-[520px]:pb-[26px]`}
+        className={`mx-auto w-full bg-[#351d0f] shadow-[0_24px_80px_rgba(0,0,0,0.3)] ${
+          isSignup
+            ? 'max-w-[1060px] px-[clamp(22px,5vw,64px)] py-8 sm:py-10'
+            : 'max-w-[650px] px-[clamp(24px,6vw,58px)] py-10'
+        }`}
         aria-labelledby="auth-title"
       >
-        <div
-          className="mx-auto mb-[18px] grid size-[42px] rotate-45 place-items-center border border-[rgba(224,187,128,0.58)] text-[#d6ab5c] max-[520px]:mb-[15px]"
-          aria-hidden="true"
-        >
-          <span className="-rotate-45 font-['Cinzel',Georgia,serif] text-[18px] leading-none font-bold">H</span>
-        </div>
+        <header className={`${isSignup ? 'mb-7' : 'mb-8'} text-center`}>
+          <h1
+            className="font-['Cinzel',Georgia,serif] text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-bold text-[#f4dfc2] uppercase"
+            id="auth-title"
+          >
+            {authTitle}
+          </h1>
+          <p className="mt-2 text-[0.92rem] text-[#c9ad8c]">{authSubtitle}</p>
+        </header>
 
-        <div className="mb-[30px] text-center max-[520px]:mb-[25px]">
-          <p className={eyebrowClassName}>Hopeless Opus</p>
-          <h1 className={headingClassName} id="auth-title">{authTitle}</h1>
-          <p className="mt-[9px] font-[Georgia,'Times_New_Roman',serif] text-[1.02rem] text-[#c9ad89]">{authSubtitle}</p>
-        </div>
-
-        <form className="grid gap-[19px]" onSubmit={handleSubmit}>
+        <form className={isSignup ? 'grid gap-5' : 'grid gap-[19px]'} onSubmit={handleSubmit}>
           {isSignup && (
-            <label className={fieldClassName}>
-              <span>Full name</span>
-              <span className={inputWrapClassName}>
-                <UserRound size={17} aria-hidden="true" />
-                <input
-                  className={inputClassName}
+            <>
+              <AuthInput
+                label="Team ID"
+                name="teamId"
+                value={form.teamId}
+                onChange={updateField}
+                placeholder="Enter your Team ID"
+                autoComplete="off"
+                required
+              />
+
+              <section className="grid gap-4" aria-labelledby="team-leader-heading">
+                <h2
+                  className="font-['Cinzel',Georgia,serif] text-[1.1rem] font-bold text-[#e8c9a3]"
+                  id="team-leader-heading"
+                >
+                  Team Leader Details
+                </h2>
+                <AuthInput
+                  label="Name"
                   name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Enter your full name"
                   value={form.name}
                   onChange={updateField}
+                  placeholder="Enter your full name"
+                  autoComplete="name"
                   required
                 />
-              </span>
-            </label>
-          )}
-
-          {!isForgotOtp && !isForgotPassword && (
-            <label className={fieldClassName}>
-              <span>Email address</span>
-              <span className={inputWrapClassName}>
-                <Mail size={17} aria-hidden="true" />
-                <input
-                  className={inputClassName}
+                <AuthInput
+                  label="Email"
                   name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Enter your email"
                   value={form.email}
                   onChange={updateField}
+                  placeholder="Enter your email address"
+                  type="email"
+                  autoComplete="email"
                   required
                 />
-              </span>
-            </label>
+                <AuthInput
+                  label="Phone"
+                  name="phone"
+                  value={form.phone}
+                  onChange={updateField}
+                  placeholder="Enter your phone number"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  required
+                />
+                <AuthInput
+                  label="Registration Number"
+                  name="registrationNumber"
+                  value={form.registrationNumber}
+                  onChange={updateField}
+                  placeholder="Enter your registration number"
+                  autoComplete="off"
+                  required
+                />
+                <AuthInput
+                  label="Institute"
+                  name="institute"
+                  value={form.institute}
+                  onChange={updateField}
+                  placeholder="Enter your institute"
+                  autoComplete="organization"
+                  required
+                />
+                <AuthInput
+                  label="Delegate ID"
+                  name="delegateId"
+                  value={form.delegateId}
+                  onChange={updateField}
+                  placeholder="Enter your delegate ID"
+                  autoComplete="off"
+                  required
+                />
+              </section>
+
+              <section className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2" aria-label="Player two and password details">
+                <AuthInput
+                  label="Name"
+                  name="playerTwoName"
+                  value={form.playerTwoName}
+                  onChange={updateField}
+                  placeholder="Enter player 2's full name"
+                  autoComplete="off"
+                  required
+                />
+                <AuthInput
+                  label="Email"
+                  name="playerTwoEmail"
+                  value={form.playerTwoEmail}
+                  onChange={updateField}
+                  placeholder="Enter player 2's email"
+                  type="email"
+                  autoComplete="off"
+                  required
+                />
+                <AuthInput
+                  label="Phone"
+                  name="playerTwoPhone"
+                  value={form.playerTwoPhone}
+                  onChange={updateField}
+                  placeholder="Enter player 2's phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  showRequired={false}
+                />
+                <AuthInput
+                  label="Registration Number"
+                  name="playerTwoRegistrationNumber"
+                  value={form.playerTwoRegistrationNumber}
+                  onChange={updateField}
+                  placeholder="Enter player 2's registration number"
+                  autoComplete="off"
+                  required
+                />
+                <AuthInput
+                  label="Institute"
+                  name="playerTwoInstitute"
+                  value={form.playerTwoInstitute}
+                  onChange={updateField}
+                  placeholder="Enter institute name"
+                  autoComplete="off"
+                  showRequired={false}
+                />
+                <AuthInput
+                  label="Delegate ID"
+                  name="playerTwoDelegateId"
+                  value={form.playerTwoDelegateId}
+                  onChange={updateField}
+                  placeholder="Enter delegate ID"
+                  autoComplete="off"
+                  showRequired={false}
+                />
+                <AuthInput
+                  label="Password"
+                  name="password"
+                  value={form.password}
+                  onChange={updateField}
+                  placeholder="Enter a strong password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  showRequired={false}
+                  trailing={passwordToggle}
+                />
+                <AuthInput
+                  label="Confirm Password"
+                  name="confirmPassword"
+                  value={form.confirmPassword}
+                  onChange={updateField}
+                  placeholder="Confirm your password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  showRequired={false}
+                />
+              </section>
+            </>
+          )}
+
+          {!isSignup && !isForgotOtp && !isForgotPassword && (
+            <AuthInput
+              label="Email Address"
+              name="email"
+              value={form.email}
+              onChange={updateField}
+              placeholder="Enter your email"
+              type="email"
+              autoComplete="email"
+              required
+              showRequired={false}
+            />
           )}
 
           {isForgotOtp && (
-            <label className={fieldClassName}>
-              <span>Email verification code</span>
-              <span className={inputWrapClassName}>
-                <KeyRound size={17} aria-hidden="true" />
-                <input
-                  className={inputClassName}
-                  name="otp"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="Enter the 6-digit OTP"
-                  value={form.otp}
-                  onChange={updateField}
-                  pattern="[0-9]{6}"
-                  maxLength="6"
-                  title="Enter the six-digit OTP sent to your email"
-                  required
-                />
-              </span>
-            </label>
+            <AuthInput
+              label="Email Verification Code"
+              name="otp"
+              value={form.otp}
+              onChange={updateField}
+              placeholder="Enter the 6-digit OTP"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength="6"
+              title="Enter the six-digit OTP sent to your email"
+              required
+              showRequired={false}
+            />
           )}
 
-          {!isForgotEmail && !isForgotOtp && (
-            <label className={fieldClassName}>
-              <span>{isForgotPassword ? 'New password' : 'Password'}</span>
-              <span className={inputWrapClassName}>
-                <LockKeyhole size={17} aria-hidden="true" />
-                <input
-                  className={inputClassName}
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={needsPasswordConfirmation ? 'new-password' : 'current-password'}
-                  placeholder={isForgotPassword ? 'Enter a new password' : 'Enter your password'}
-                  value={form.password}
-                  onChange={updateField}
-                  minLength="6"
-                  required
-                />
-                <button
-                  className="grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-[rgba(244,223,194,0.65)]"
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword((visible) => !visible)}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </span>
-            </label>
+          {!isSignup && !isForgotEmail && !isForgotOtp && (
+            <AuthInput
+              label={isForgotPassword ? 'New Password' : 'Password'}
+              name="password"
+              value={form.password}
+              onChange={updateField}
+              placeholder={isForgotPassword ? 'Enter a new password' : 'Enter your password'}
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={isForgotPassword ? 'new-password' : 'current-password'}
+              required
+              showRequired={false}
+              trailing={passwordToggle}
+            />
           )}
 
-          {needsPasswordConfirmation && (
-            <label className={fieldClassName}>
-              <span>Confirm password</span>
-              <span className={inputWrapClassName}>
-                <LockKeyhole size={17} aria-hidden="true" />
-                <input
-                  className={inputClassName}
-                  name="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Enter your password again"
-                  value={form.confirmPassword}
-                  onChange={updateField}
-                  minLength="6"
-                  required
-                />
-              </span>
-            </label>
+          {isForgotPassword && (
+            <AuthInput
+              label="Confirm Password"
+              name="confirmPassword"
+              value={form.confirmPassword}
+              onChange={updateField}
+              placeholder="Enter your password again"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              showRequired={false}
+            />
           )}
 
           {mode === 'login' && (
-            <div className="-mt-0.5 flex items-center justify-between gap-4 text-[0.82rem] max-[520px]:flex-col max-[520px]:items-start max-[520px]:gap-3">
-              <label className="flex cursor-pointer items-center gap-2 text-[#c9ad89]">
-                <input className="m-0 size-[15px] accent-[#d6ab5c]" type="checkbox" />
+            <div className="-mt-0.5 flex items-center justify-between gap-4 font-sans text-[0.8rem] max-sm:flex-col max-sm:items-start max-sm:gap-3">
+              <label className="flex cursor-pointer items-center gap-2 text-[#c6a986]">
+                <input className="m-0 size-[15px] accent-[#d7a95d]" type="checkbox" />
                 <span>Remember me</span>
               </label>
               <button
-                className={textButtonClassName}
+                className="cursor-pointer border-0 bg-transparent p-0 text-[#d7a95d] hover:text-[#f0ca83] hover:underline hover:underline-offset-4"
                 type="button"
                 onClick={() => changeMode('forgot-email')}
               >
@@ -306,7 +487,7 @@ function AuthPage({ initialMode = 'login' }) {
 
           {message && (
             <p
-              className="-mt-[3px] border-l-2 border-[#d6ab5c] bg-[rgba(29,15,6,0.35)] px-2.5 py-[7px] text-[0.81rem] text-[#edd5b4]"
+              className="border-l-2 border-[#d7aa61] bg-[rgba(19,9,3,0.34)] px-3 py-2 font-sans text-[0.8rem] text-[#efd4b0]"
               role="alert"
             >
               {message}
@@ -315,7 +496,7 @@ function AuthPage({ initialMode = 'login' }) {
 
           <button className={primaryButtonClassName} type="submit">
             {isSignup
-              ? 'Create account'
+              ? 'Register'
               : isForgotEmail
                 ? 'Send OTP'
                 : isForgotOtp
@@ -327,9 +508,9 @@ function AuthPage({ initialMode = 'login' }) {
         </form>
 
         {isForgotFlow ? (
-          <div className={pageSwitchClassName}>
+          <div className="mt-6 flex justify-center border-t border-[rgba(231,198,151,0.18)] pt-5">
             <button
-              className="inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent p-0 font-[inherit] text-[#d6ab5c] hover:text-[#efca7f]"
+              className="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-[0.88rem] text-[#d7a95d] hover:text-[#f0ca83]"
               type="button"
               onClick={
                 isForgotPassword
@@ -339,17 +520,17 @@ function AuthPage({ initialMode = 'login' }) {
                     : () => changeMode('login')
               }
             >
-              <ArrowLeft size={16} aria-hidden="true" />
+              <ArrowLeft size={15} aria-hidden="true" />
               {isForgotPassword ? 'Back to OTP' : isForgotOtp ? 'Change email' : 'Back to login'}
             </button>
           </div>
         ) : (
-          <div className={pageSwitchClassName}>
-            <span>{isSignup ? 'Already have an account?' : "Don't have an account?"}</span>
-            <button className={textButtonClassName} type="button" onClick={() => changeMode(isSignup ? 'login' : 'signup')}>
-              {isSignup ? 'Sign in' : 'Sign up here'}
-            </button>
-          </div>
+          <p className="mt-4 text-center text-[0.84rem] text-[#c5a782]">
+            {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <a className={textLinkClassName} href={isSignup ? '/login' : '/register'}>
+              {isSignup ? 'Sign in' : 'Register here'}
+            </a>
+          </p>
         )}
       </section>
     </main>
