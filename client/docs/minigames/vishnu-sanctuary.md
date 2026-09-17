@@ -1,37 +1,41 @@
-# Vishnu Sanctuary
+# Vishnu Sanctuary (M4A — as built)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-09
-> **Status**: Implemented (frontend prototype of the statue-temple design plan)
+> **Date modified**: 2026-09-17
+> **Status**: Implemented (frontend prototype; diverged from the statue-temple
+> design plan — place-only rules, no mudras/score/lives, 90-second timer)
 > **Classification**: minigame reference
-> **Summary**: A temple-sanctum combination puzzle. The player inspects four
-> inscriptions to acquire four divine weapons, sets each of the idol's four palms
-> to the right mudra, places each weapon on its matching palm in the clue-defined
-> order, and submits. Score + 5 lives + a one-time Reveal hint.
+> **Summary**: A temple-sanctum placement puzzle. The player observes four
+> sculptures to claim four relics, places each relic on the correct palm in the
+> verse-defined order, and submits before the 1.5-minute timer runs out.
 >
 > **References — files this doc documents or depends on:**
-> - Minigame: [`client/src/minigames/VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx)
-> - Assets: `client/src/assets/vishnu-sanctuary/` (statue + background)
+> - Minigame: [`client/src/minigames/M4A.jsx`](../../src/minigames/M4A.jsx)
+> - Assets: `client/src/assets/M4A/` (statue, background, four sculpture plates)
 > - Design plan: [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
-> - Rendered via: `client/src/App.jsx` (`?game=sanctuary`)
+> - Rendered via: `client/src/App.jsx` (`/m4a`)
 >
 > **Change log:**
-> - 2026-09-09 sparrow7559 — first version. Documents the prototype; the
->   full intended design (temple gates, pedestal clue object, falling-petal
->   reward, server verification) is in `./statue-temple-game-plan.md`.
+> - 2026-09-09 sparrow7559 — first version. Documented the chakra/lotus/conch/mace
+>   prototype with mudras, score, and lives.
+> - 2026-09-17 Hopeless Opus team — rewrote to match M4A as built:
+>   bow/sword/spear/shield relic set, mudra/score/lives systems removed, 90s
+>   timer, pedestal-verse pager, assets moved to `client/src/assets/M4A/`.
+> - 2026-09-17 Hopeless Opus team — removed the Reveal button/system; renamed
+>   game assets folder to uppercase `client/src/assets/M4A/`.
 
 ---
 
 ## 1. Overview
 
-Default export `VishnuSanctuaryPage`. Tailwind utility classes (no `<style>`
-block); `lucide-react` icons. A single full-screen scene: a four-armed Vishnu
-statue centred over a temple background, four inscription tablets in the corners,
-a weapon inventory bar, and a score/lives HUD.
+Default export `M4A`. Tailwind utility classes (no `<style>` block);
+`lucide-react` icons. A single full-screen scene: a four-armed statue centred
+over a temple background, four `Observe` buttons on the wall sculptures, a
+pedestal-verse clue box, a weapon inventory bar, a submit button, and a
+timer HUD.
 
-This is the frontend-only prototype called for in
-[`./statue-temple-game-plan.md`](./statue-temple-game-plan.md) §7 —
-local score and lives, no backend.
+This is a frontend-only prototype. There is no backend: no session, no
+server verification, no persisted score or progress.
 
 ## 2. Working principle
 
@@ -39,79 +43,74 @@ local score and lives, no backend.
 
 | Data | Contents |
 |---|---|
-| `weapons` | 4 — `weapon-chakra`, `weapon-lotus`, `weapon-conch`, `weapon-mace`, each with a `posture`, an icon, and a one-line mythological `reference` |
-| `inscriptions` | 4 corner tablets, each linked to one `weaponId` and a position class |
-| `palms` | 4 idol hands — `palm-1`..`palm-4` with position classes |
-| `cycle` | `['neutral', 'lotus', 'conch', 'mace', 'chakra']` — the posture cycle for a palm |
-| `expectedHands` | correct weapon per palm: p1→chakra, p2→lotus, p3→conch, p4→mace |
-| `order` | correct **placement order**: chakra, lotus, conch, mace |
+| `weapons` | 4 — `weapon-bow`, `weapon-sword`, `weapon-spear`, `weapon-shield`, each with an icon and a one-line mythological `reference` |
+| `sculptures` | 4 wall plates, each linked to one `weaponId` and a position class (tuned manually in the `sculptures` array, `M4A.jsx:19`) |
+| `palms` | 4 static idol drop targets — `palm-1`..`palm-4` with position classes. No postures; every palm looks the same |
+| `expectedHands` | correct relic per palm: p1→bow, p2→sword, p3→spear, p4→shield |
+| `order` | correct **placement order**: bow, sword, spear, shield |
+| `poemStanzas` | 4 stanzas × 2 lines — the pedestal verse |
+| `TIME_LIMIT` | `90` (seconds) |
 
-### 2.2 State (local, in `VishnuSanctuaryPage`)
+### 2.2 State (local, in `M4A`)
 
 | State | Purpose |
 |---|---|
-| `inspectedId` | which inscription's inspection dialog is open |
-| `acquiredIds` | weapon IDs collected into the inventory |
-| `selected` | weapon currently picked up (tap-to-place / drag source) |
-| `postures` | `{ palmId: postureId }` — current mudra of each palm |
+| `inspectedId` | which sculpture's Observe dialog is open |
+| `acquiredIds` | relic IDs claimed into the inventory |
+| `selected` | relic currently picked up (tap-to-place / drag source) |
 | `placements` | `{ palmId: weaponId }` — what is on each palm |
 | `placementOrder` | ordered list of weapon IDs as they were placed (for order check) |
-| `score` | starts at 0 |
-| `lives` | starts at 5 |
-| `revealUsed` | the Reveal hint is one-time |
-| `feedback` | transient `{ text, tone }` toast |
-| `result` | `null` \| `'success'` \| `'collapsed'` |
+| `feedback` | transient `{ text, tone, fading }` toast |
+| `result` | `null` \| `'success'` \| `'timeout'` |
+| `poemPage` | verse pager index, `0`..`3` |
+| `timeLeft` | seconds remaining on the countdown |
 
-### 2.3 Actions and scoring
+### 2.3 Actions
 
-| Action | Effect | Score |
-|---|---|---|
-| Inspect an inscription → **Acquire relic** | adds the weapon to the inventory (once per weapon) | **+10** |
-| Click a palm | cycles its posture through `cycle` | 0 |
-| Place a weapon on a palm (drag or select-then-tap) whose posture **≠** the weapon's `posture` | rejected, weapon stays | **−3** |
-| Place a weapon on a palm with the matching posture | placed; updates `placements` + `placementOrder` | 0 |
-| Remove a placed weapon | frees the palm and the inventory slot | 0 |
-| **Reveal −15** | halos the un-acquired inscriptions; needs score ≥ 15; once only; disabled after all 4 acquired | **−15** |
-| **Test the offering** (submit) | see below | see below |
+| Action | Effect |
+|---|---|
+| `Observe` → **Claim to inventory** | adds the relic to the inventory (once per relic); reopening shows `In inventory` |
+| Place a relic on a palm (drag or select-then-tap) | placed freely on any palm; replacing and removing are allowed before submit |
+| Verse pager (`◀` `▶`) | steps through the 4 stanzas, 2 lines at a time, with a `1 / 4` indicator |
+| **Test the offering** (submit, bottom-right) | see below |
+
+There is no score and there are no lives. Toasts (`Relic acquired`,
+`Wrong offering`) fade out starting at 2s and are removed at
+2.5s.
 
 ### 2.4 Submit
 
-Enabled only when all 4 weapons are acquired and every palm has a weapon
-(`canSubmit`). On submit, `correct` is true when **all** of:
+Enabled only when all 4 relics are claimed and every palm holds a relic
+(`canSubmit`). On submit, `correct` is true when **both**:
 
-- each palm's posture matches its placed weapon's `posture`, **and**
 - each palm holds `expectedHands[palm]`, **and**
-- `placementOrder` equals `order` (chakra → lotus → conch → mace).
+- `placementOrder` equals `order` (bow → sword → spear → shield).
 
 - **correct** → `result = 'success'` — "Sanctum restored / Game completed".
-- **incorrect** → −10 score, lose one life, feedback toast. At 0 lives →
-  `result = 'collapsed'` ("The sanctum collapses"), submission blocked.
+- **incorrect** → `Wrong offering` toast; the player may rearrange and retry
+  freely until the timer ends.
 
-`reset()` (Restart button) returns every piece of state to its initial value.
+`reset()` (Restart button in the timeout modal) returns every piece of state
+to its initial value, including the timer and verse page.
 
-### 2.5 Postures ↔ weapons
+### 2.5 Timer
 
-| Weapon | Required posture |
-|---|---|
-| Sudarshan Chakra | `chakra` |
-| Lotus | `lotus` |
-| Conch | `conch` |
-| Mace | `mace` |
-
-Posture colour-codes the palm border (`colors` map). The neutral posture accepts
-nothing.
+A 90-second countdown runs from mount, shown top-center (`m:ss`, turning red
+at ≤ 15s). It halts on any end state. On expiry `result = 'timeout'`
+("Time ran out"), and the modal's Restart resets the game.
 
 ## 3. Notes / gotchas
 
-- Score and lives are **local presentation state only**. The design plan
-  (`statue-temple-game-plan.md` §4.2) requires the final version to submit a
-  full solution payload and let the server judge it — this prototype does not.
-- The prototype skips several planned elements: the temple-gate instructions
-  screen, the separate pedestal clue object that teaches `order`, and the
-  falling-lotus-petal reward transition. The correct order is currently only
-  discoverable from the "Offering order" hint strip ("Wheel · bloom · breath ·
-  strength").
+- This build intentionally diverges from the design plan
+  (`statue-temple-game-plan.md`): no mudra/posture cycle, no score, no lives,
+  a bow/sword/spear/shield relic set instead of chakra/lotus/conch/mace, and
+  a countdown timer instead of collapse-after-5-submissions.
+- Verse-vs-order mismatch (unresolved): the poem stanzas read
+  bow → spear → shield → sword, but the win `order` is
+  bow → sword → spear → shield. Players following the poem literally will
+  fail submission until the verse and order are reconciled.
 - Drag-and-drop uses a custom MIME type `application/x-vishnu-weapon`; touch
-  users get select-then-tap via the `selected` state.
-- The whole component is a single ~55-line JSX return with dense Tailwind — read
-  it alongside this doc.
+  users get select-then-tap via the `selected` state. The dashed overlay on a
+  palm is the keyboard/touch place target.
+- `client/src/assets/M4A/` also contains `LotusPart.jpeg` and `Winning.png`,
+  which are currently unused by `M4A.jsx`.

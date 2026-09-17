@@ -1,10 +1,15 @@
 # Temple Statue Puzzle — Game Plan
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-09-10
+> **Date modified**: 2026-09-17
 > **Status**: Planned
 > **Classification**: Minigame design and implementation plan
 > **Summary**: Design for the opening Vishnu sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
+>
+> **Prototype note (2026-09-17)**: the as-built `M4A` prototype documented in
+> [`./vishnu-sanctuary.md`](./vishnu-sanctuary.md) diverges from this plan —
+> bow/sword/spear/shield relic set, no mudra postures, no score/lives, and a
+> 90-second timer. This plan is kept as the original design reference.
 >
 > **References — files this plan will depend on when implemented:**
 > - Client registry: `client/src/minigames/index.js`
@@ -20,6 +25,7 @@
 > - 2026-09-07 Hopeless Opus team — Replaced the earlier tile-puzzle idea with the temple statue and inscription-weapon puzzle.
 > - 2026-09-07 Hopeless Opus team — Defined the Vishnu sanctuary setting, inscription clues, weapon placement, Reveal action, and Kapu progression.
 > - 2026-09-10 sparrow7559 — Moved from `docs/` to `client/docs/minigames/`; fixed relative links.
+> - 2026-09-17 Hopeless Opus team — Noted M4A prototype divergences (relic set, no mudras/score/lives, 90s timer); game assets moved to `client/src/assets/M4A/`.
 
 ---
 
