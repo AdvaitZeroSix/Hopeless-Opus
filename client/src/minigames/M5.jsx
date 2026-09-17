@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import lensBlurry from "../assets/M5/lens-blurry.png";
 import lensClear from "../assets/M5/lens-clear.png";
@@ -247,7 +248,7 @@ function StoneBeamView() {
   );
 }
 
-function MorseInputForm({ onReset }) {
+function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
 
@@ -639,7 +640,7 @@ export default function M5() {
           }
         />
       ) : (
-        <TelescopeScene />
+        <TelescopeScene onComplete={onComplete} />
       )}
     </>
   );
