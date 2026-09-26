@@ -1,30 +1,50 @@
-import M1A from "./minigames/M1A.jsx";
-import M1b from "./minigames/M1b.jsx";
-import M3 from "./minigames/M3.jsx";
-import M4c from "./minigames/M4c.jsx";
-import M5 from "./minigames/M5.jsx";
-import M4B from "./minigames/M4B.jsx";
-import M4A from "./minigames/M4A.jsx";
+import { Suspense } from "react";
+import GameSlide from "./components/GameSlide.jsx";
+import { componentForRoute } from "./minigames/registry.js";
 import Home from "./pages/Home.jsx";
 import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
+import Profile from "./pages/Profile.jsx";
+
+// There is no router: the path is fixed for the lifetime of the page, so both
+// lookups resolve once at module load.
+const path = window.location.pathname.toLowerCase();
+
+// Minigames normally play inside /play; these routes open one on its own for
+// testing. Without an onComplete they simply stop on their end screen.
+const Minigame = componentForRoute(path === "/poem" ? "/m2" : path);
 
 function App() {
-  const path = window.location.pathname.toLowerCase();
+  if (Minigame) {
+    return (
+      <Suspense fallback={null}>
+        <Minigame />
+      </Suspense>
+    );
+  }
 
-  if (path === "/m1a") return <M1A />;
-  if (path === "/m1b") return <M1b />;
-  if (path === "/m3") return <M3 />;
-  if (path === "/m4c") return <M4c />;
-  if (path === "/m5") return <M5 />;
-  if (path === "/m4a") return <M4A />;
+  // The story needs a team to save progress against.
+  if (path === "/play") {
+    if (!localStorage.getItem("token")) {
+      window.location.replace("/login");
+      return null;
+    }
+    return <GameSlide />;
+  }
   if (path === "/rules") return <Rules />;
   if (path === "/about") return <AboutUs />;
   if (path === "/contact") return <ContactUs />;
   if (path === "/leaderboard") return <Leaderboard />;
-  if (path === "/whirlpool") return <M4B />;
+  if (path === "/profile") return <Profile />;
+  if (path === "/login" || path === "/signin") {
+    return <AuthPage initialMode="login" />;
+  }
+  if (path === "/signup" || path === "/register") {
+    return <AuthPage initialMode="signup" />;
+  }
 
   return <Home />;
 }

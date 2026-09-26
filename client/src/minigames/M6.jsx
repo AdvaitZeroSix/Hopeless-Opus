@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 /*
 =========================================================
@@ -114,13 +115,14 @@ const FRAGMENTS = [
   },
 ];
 
-function App() {
+function App({ onComplete }) {
   // =====================================================
   // SCREEN
   // landing -> game -> win
   // =====================================================
 
   const [screen, setScreen] = useState("landing");
+  useMinigameOutcome(screen === "win" ? true : null, onComplete);
 
   // =====================================================
   // GAME STATE

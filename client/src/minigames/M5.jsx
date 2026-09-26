@@ -247,10 +247,9 @@ function StoneBeamView() {
   );
 }
 
-function MorseInputForm({ onReset }) {
+function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
-
   const confirm = (event) => {
     event.preventDefault();
 
@@ -639,7 +638,7 @@ export default function M5() {
           }
         />
       ) : (
-        <TelescopeScene />
+        <TelescopeScene onComplete={onComplete} />
       )}
     </>
   );
