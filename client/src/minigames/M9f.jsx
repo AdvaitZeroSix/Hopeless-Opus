@@ -268,36 +268,17 @@ export default function M9f({ onComplete }) {
     }
   };
 
-  const completedCount = Object.values(status).filter(Boolean).length;
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
 
   return (
     <main className="flex h-screen flex-col overflow-hidden bg-[#1d130b] px-4 py-3 font-serif text-[#f0e2c4] md:px-6">
-      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-3">
-          <h1 className="m-0 text-xl font-bold tracking-[0.12em] text-[#f5dfae]">THE MISSING RELIC</h1>
-          <p className="m-0 text-xs uppercase tracking-[0.2em] text-[#c9a15e]">
-            {completedCount} / 4
-            {accusationUnlocked && !solved && <span className="ml-2 text-[#f5dfae]">Accusation open</span>}
-            {solved && <span className="ml-2 text-[#b8d89a]">Solved</span>}
-          </p>
-        </header>
-
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-2 flex shrink-0 items-center gap-2 rounded-md border border-[#6b4c2a] bg-[#2b1c10] px-3 py-1.5"
-        >
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Guard</span>
-          <p className="m-0 text-sm leading-snug text-[#eed9ab]">{guard}</p>
-        </div>
-
-        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[360px_1fr]">
+      <div className="mx-auto flex min-h-0 w-full max-w-[90rem] flex-1 flex-col">
+        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[420px_1fr]">
           {/* ------------------------- Evidence tray ------------------------- */}
           <section aria-label="Evidence tray" className="flex min-h-0 flex-col rounded-md border border-[#6b4c2a] bg-[#241708] p-4">
-            <h2 className="m-0 text-lg text-[#f0d49a]">Evidence Tray</h2>
+            <h2 className="m-0 text-xl text-[#f0d49a]">Evidence Tray</h2>
 
-            <p className="mb-1 mt-2 text-xs leading-relaxed text-[#a9854f]">
+            <p className="mb-1 mt-2 text-sm leading-relaxed text-[#a9854f]">
               Drag a card onto a board slot, or tap a card then tap a slot.
               Tap a placed card to return it.
             </p>
@@ -313,14 +294,14 @@ export default function M9f({ onComplete }) {
             {(() => {
               const suspect = SUSPECTS[suspectIdx];
               return (
-                <article key={suspect.id} className="rounded border border-[#8a6a3d] bg-[#e5d3a9] p-3 text-[#241708]">
-                  <p className="m-0 text-sm font-bold">
+                <article key={suspect.id} className="rounded border border-[#8a6a3d] bg-[#e5d3a9] p-4 text-[#241708]">
+                  <p className="m-0 text-base font-bold">
                     {suspect.name} <span className="font-normal text-[#6b4c2a]">· {suspect.role}</span>
                   </p>
-                  <blockquote className="m-1.5 border-l-2 border-[#8a6a3d] pl-2 text-xs italic leading-relaxed">
+                  <blockquote className="m-1.5 border-l-2 border-[#8a6a3d] pl-2 text-sm italic leading-relaxed">
                     {suspect.statement}
                   </blockquote>
-                  <p className="m-0 text-xs">Claims: {suspect.claimedLocation}</p>
+                  <p className="m-0 text-sm">Claims: {suspect.claimedLocation}</p>
                 </article>
               );
             })()}
@@ -341,7 +322,7 @@ export default function M9f({ onComplete }) {
               {(() => {
                 const { key } = EVIDENCE_CATS[activeCat];
                 return (
-                  <div key={key} className="mt-2 space-y-2">
+                  <div key={key} className="mt-2 space-y-1.5">
                     {activeCards.map((card) => (
                       <TrayCard
                         key={card.id}
@@ -373,7 +354,7 @@ export default function M9f({ onComplete }) {
             <div className="relative mx-auto w-fit rotate-[-1.2deg] bg-[#efe0bd] px-8 py-1.5 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
               <Tape className="-left-5 -top-2 rotate-[-35deg]" />
               <Tape className="-right-5 -top-2 rotate-[35deg]" />
-              <h2 className="m-0 text-center text-xl font-bold tracking-[0.18em]">INVESTIGATION BOARD</h2>
+              <h2 className="m-0 text-center text-2xl font-bold tracking-[0.18em]">INVESTIGATION BOARD</h2>
             </div>
 
             <BoardSection
@@ -530,6 +511,19 @@ export default function M9f({ onComplete }) {
           </section>
         </div>
       </div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed bottom-4 right-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] items-start gap-3 rounded-xl border border-[#6b4c2a] bg-[#2b1c10]/95 p-4 shadow-[0_12px_32px_rgba(0,0,0,.65)] backdrop-blur-sm"
+      >
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#8a6a3d] bg-[#33220f] text-base font-bold text-[#e3c684]">
+          G
+        </span>
+        <div className="min-w-0">
+          <p className="m-0 text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Guard</p>
+          <p className="m-0 mt-1 text-base leading-snug text-[#eed9ab]">{guard}</p>
+        </div>
+      </div>
     </main>
   );
 }
@@ -559,14 +553,14 @@ function TrayCard({ card, selected, onSelect }) {
       }}
       onClick={() => onSelect(card.id)}
       aria-pressed={selected}
-      className={`block w-full cursor-grab rounded border p-2.5 text-left transition hover:brightness-110 active:cursor-grabbing ${
+      className={`block w-full cursor-grab rounded border p-2 text-left transition hover:brightness-110 active:cursor-grabbing ${
         selected
           ? "border-[#f5dfae] bg-[#e8cf96] text-[#241708] shadow-[0_0_0_2px_#f5dfae]"
           : "border-[#8a6a3d] bg-[#d9c48f] text-[#241708]"
       }`}
     >
-      <span className="block text-sm font-bold">{card.title}</span>
-      <span className="block text-xs leading-relaxed">{card.body}</span>
+      <span className="block text-sm font-bold leading-snug">{card.title}</span>
+      <span className="block text-xs leading-snug">{card.body}</span>
     </button>
   );
 }
@@ -603,12 +597,12 @@ function BoardSection({ index, title, complete, locked, reveal, children }) {
   return (
     <section
       aria-label={`Section ${index}: ${title}`}
-      className={`relative mt-5 rounded-[2px] border p-3 pt-4 shadow-[0_5px_12px_rgba(0,0,0,0.45)] ${SECTION_TILTS[index] ?? ""} ${complete ? "border-[#4b7a3d] bg-[#e9ecd2]" : "border-[#4b3b27] bg-[#efe0bd]"}`}
+      className={`relative mt-5 rounded-[2px] border p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45)] ${SECTION_TILTS[index] ?? ""} ${complete ? "border-[#4b7a3d] bg-[#e9ecd2]" : "border-[#4b3b27] bg-[#efe0bd]"}`}
     >
       <Tape className="-top-2.5 left-6 rotate-[-6deg]" />
       <Pin className="-top-1.5 right-8" />
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="m-0 font-mono text-base font-bold tracking-[0.1em]">
+        <h3 className="m-0 font-mono text-lg font-bold tracking-[0.1em]">
           {index}. {title.toUpperCase()}
         </h3>
         {complete ? (
@@ -665,7 +659,7 @@ function Slot({ label, cardId, locked, tilt, onDropCard, onClick, onReturn }) {
           else onClick();
         }
       }}
-      className={`relative min-h-[84px] rounded-[2px] border p-2 pt-3 shadow-[0_3px_7px_rgba(0,0,0,0.4)] transition ${tilt ?? ""} ${
+      className={`relative min-h-[112px] rounded-[2px] border p-3 pt-4 shadow-[0_3px_7px_rgba(0,0,0,0.4)] transition ${tilt ?? ""} ${
         locked
           ? "cursor-not-allowed border-[#a08c64] bg-[#dccfae] opacity-60"
           : card
@@ -674,14 +668,14 @@ function Slot({ label, cardId, locked, tilt, onDropCard, onClick, onReturn }) {
       }`}
     >
       {!locked && <Pin className="-top-1.5 left-1/2 -translate-x-1/2" />}
-      <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#8a6a3d]">{label}</span>
+      <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#8a6a3d]">{label}</span>
       {card ? (
         <>
-          <span className="block text-sm font-bold text-[#241708]">{card.title}</span>
-          <span className="block text-xs leading-snug text-[#5a4426]">{card.body}</span>
+          <span className="mt-0.5 block text-base font-bold text-[#241708]">{card.title}</span>
+          <span className="block text-sm leading-snug text-[#5a4426]">{card.body}</span>
         </>
       ) : (
-        <span className="block text-xs italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>
+        <span className="block text-sm italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>
       )}
     </div>
   );

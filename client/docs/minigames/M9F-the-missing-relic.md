@@ -109,7 +109,10 @@ If the player makes an incorrect placement, they can continue trying until the c
 
 # 5. Screen Layout
 
-The prototype should use a two-part layout.
+The prototype uses a two-part layout with no top title header: the evidence
+tray and investigation board fill the screen, and Guard feedback appears as
+a popup card pinned to the bottom-right (overlaying nothing interactive —
+the board scrolls beneath it).
 
 ## Left Side — Evidence Tray
 
@@ -862,6 +865,10 @@ Requirements:
 
 * Clear distinction between evidence tray and investigation board.
 * Cards should be visually recognizable.
+* Evidence cards, suspect cards, and board slots are the visual focus and are
+  sized large; both columns scroll internally so everything stays reachable.
+* Guard feedback appears as a bottom-right popup overlay with live-region
+  semantics, never as a top bar.
 * Dragging should feel responsive.
 * Drop zones should be obvious.
 * Correct placements should be visually acknowledged.
