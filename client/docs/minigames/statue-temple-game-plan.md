@@ -1,7 +1,7 @@
 # Temple Statue Puzzle — Game Plan
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-09-17
+> **Date modified**: 2026-10-03
 > **Status**: Planned
 > **Classification**: Minigame design and implementation plan
 > **Summary**: Design for the opening Vishnu sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
@@ -11,12 +11,14 @@
 > bow/sword/spear/shield relic set, no mudra postures, no score/lives, and a
 > 90-second timer. This plan is kept as the original design reference.
 >
+> **Prototype note (2026-10-03)**: the as-built timer is now 120 seconds
+> (2 minutes). Earlier 90-second mentions above and in the 2026-09-17 log
+> lines describe the prototype as it was then.
+>
 > **References — files this plan will depend on when implemented:**
-> - Client registry: `client/src/minigames/index.js`
-> - Client game: `client/src/minigames/M##/`
-> - Client session hook: `client/src/hooks/useMinigameSession.js`
-> - Server session routes: `server/routes/sessionRoutes.js`
-> - Server session service: `server/services/sessionService.js`
+> - Client registry: `client/src/minigames/registry.js`
+> - Client game (as built): `client/src/minigames/M4A.jsx`
+> - Client outcome hook: `client/src/useMinigameOutcome.js`
 > - Story content: `server/story/`
 > - Prototype-as-built: [`./vishnu-sanctuary.md`](./vishnu-sanctuary.md)
 > - Related docs: [API reference](../../../docs/api.md), [setup and development plan](../../../docs/SETUP-AND-PLAN.md)
@@ -27,6 +29,7 @@
 > - 2026-09-10 sparrow7559 — Moved from `docs/` to `client/docs/minigames/`; fixed relative links.
 > - 2026-09-17 Hopeless Opus team — Noted M4A prototype divergences (relic set, no mudras/score/lives, 90s timer); game assets moved to `client/src/assets/M4A/`.
 > - 2026-09-17 Hopeless Opus team — M4A now wins on bow → spear → shield → sword, with a `The Sacred Rite` start overlay and fullscreen win art; see the as-built doc for details.
+> - 2026-10-03 AdvaitZeroSix — corrected the References block to files that exist (`registry.js`, `M4A.jsx`, `useMinigameOutcome.js`); noted the as-built timer is now 120s.
 
 ---
 

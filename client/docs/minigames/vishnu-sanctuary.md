@@ -42,6 +42,10 @@
 >   timer HUD gains an `i` button that reopens the instructions mid-game as
 >   Resume (timer keeps running, shown live inside the overlay); Escape
 >   resumes too.
+> - 2026-10-03 AdvaitZeroSix — win-screen Continue completes immediately in
+>   the story flow instead of clearing `result` (which cancelled the delayed
+>   success callback); inspection and result overlays moved to `<main>` level
+>   so the game layer goes `inert` behind any open modal.
 
 ---
 
@@ -65,7 +69,7 @@ server verification, no persisted score or progress.
 | Data | Contents |
 |---|---|
 | `weapons` | 4 — `weapon-bow`, `weapon-sword`, `weapon-spear`, `weapon-shield`, each with a `bow/sword/spear/shield.png` item portrait, an icon-free medallion render, and a one-line mythological `reference` |
-| `sculptures` | 4 wall plates, each linked to one `weaponId` and a position class (tuned manually in the `sculptures` array, `M4A.jsx:19`) |
+| `sculptures` | 4 wall plates, each linked to one `weaponId` and a position class (tuned manually in the `sculptures` array, `M4A.jsx:23`) |
 | `palms` | 4 static idol drop targets — `palm-1`..`palm-4` with position classes. No postures; every palm looks the same |
 | `expectedHands` | correct relic per palm: p1 (upper left)→bow, p2 (upper right)→sword, p3 (lower left)→spear, p4 (lower right)→shield |
 | `order` | correct **placement order**: bow, spear, shield, sword |
@@ -145,6 +149,9 @@ swallowed on narrow screens.
   lower-left, shield lower-right, sword upper-right), so players can solve
   the puzzle from the verse alone with the legend (north above ·
   dawn=east/right side · dusk=west/left side).
+- Inspection, result, and help overlays render at `<main>` level (outside
+  the game layer), and the game layer goes `inert` whenever one is open, so
+  keyboard focus cannot slip behind a modal.
 - Drag-and-drop uses a custom MIME type `application/x-vishnu-weapon`; touch
   users get select-then-tap via the `selected` state. The dashed overlay on a
   palm is the keyboard/touch place target.

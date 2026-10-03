@@ -193,7 +193,7 @@ export default function M4A({ onComplete }) {
 
   return (
     <main className="h-screen overflow-hidden bg-[#0e0d0c] font-sans text-[#e8dcc4] selection:bg-[#d6ae67]/40">
-      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={started ? undefined : true}>
+      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={!started || inspectedId || showHelp || result ? true : undefined}>
         <img className="absolute inset-0 h-full w-full object-cover" src={sanctuaryBackgroundAsset} alt="" aria-hidden="true" />
         <div className="absolute inset-0 bg-[#100b06]/35 shadow-[inset_0_0_120px_rgba(0,0,0,.72)]" />
 
@@ -384,89 +384,98 @@ export default function M4A({ onComplete }) {
           Test the offering <ChevronRight size={19} />
         </button>
 
-        {inspectedSculpture && (() => {
-          const acquired = acquiredIds.includes(inspectedSculpture.id)
-          return (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={acquired ? `${inspectedSculpture.title}, already in inventory` : `Claim ${inspectedSculpture.title}`}
-            className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/65 p-4 backdrop-blur-md"
-            onClick={() => setInspectedId(null)}
-          >
-            <div className="flex flex-col items-center">
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  if (acquired) {
-                    setInspectedId(null)
-                    return
-                  }
-                  acquire(inspectedSculpture.id)
-                }}
-                aria-label={acquired ? `${inspectedSculpture.title} already in inventory — click to close` : `Claim ${inspectedSculpture.title} — click the photo to claim`}
-                className={`block cursor-pointer bg-transparent p-0 transition hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#f0d890] ${acquired ? 'opacity-60 saturate-50' : ''}`}
-              >
-                <img
-                  src={inspectedSculpture.image}
-                  alt={inspectedSculpture.title}
-                  draggable={false}
-                  className="max-h-[70vh] max-w-[90vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,.8)]"
-                />
-              </button>
-              <p className="mt-3 text-center text-xs uppercase tracking-[.24em] text-[#e8dcc4]/90 [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
-                {acquired ? 'In inventory ✓' : `Click the ${inspectedSculpture.title} to claim`}
-              </p>
-            </div>
-          </div>
-          )
-        })()}
 
 
-
-        {result === 'success' ? (
-          <div className="fixed inset-0 z-40" role="alert">
-            <img
-              src={winningImage}
-              alt="Sanctum restored — the idol holds all four relics"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-transparent" aria-hidden="true" />
-            <section className="absolute inset-x-0 top-0 mx-auto w-full max-w-xl p-8 pt-10 text-center">
-              <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Sanctum restored</p>
-              <h2 className="mt-2 font-serif text-4xl text-[#f5df9e] [text-shadow:2px_3px_6px_rgba(0,0,0,.8)]">Game completed</h2>
-              <p className="mx-auto mt-3 max-w-md text-[#e8dcc4] [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
-                The four sacred relics are restored. You have won the blessing of the sanctuary.
-              </p>
-              <button
-                type="button"
-                className="mt-6 border border-[#d6ae67] bg-[#0a0704]/80 px-6 py-2 text-sm text-[#f2d38b]"
-                onClick={() => setResult(null)}
-              >
-                Continue
-              </button>
-            </section>
-          </div>
-        ) : result ? (
-          <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-5 backdrop-blur-sm" role="alert">
-            <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
-                <>
-                  <span className="text-xl text-[#c87b66]">×</span>
-                  <h2 className="mt-2 font-serif text-2xl">Time ran out.</h2>
-                  <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
-                  <button
-                    type="button"
-                    className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
-                    onClick={reset}
-                  >
-                    Restart
-                  </button>
-                </>
-            </section>
-          </div>
-        ) : null}
       </section>
+
+      {/* Overlays live at main level so the game layer above can go inert behind them. */}
+      {inspectedSculpture && (() => {
+        const acquired = acquiredIds.includes(inspectedSculpture.id)
+        return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={acquired ? `${inspectedSculpture.title}, already in inventory` : `Claim ${inspectedSculpture.title}`}
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/65 p-4 backdrop-blur-md"
+          onClick={() => setInspectedId(null)}
+        >
+          <div className="flex flex-col items-center">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                if (acquired) {
+                  setInspectedId(null)
+                  return
+                }
+                acquire(inspectedSculpture.id)
+              }}
+              aria-label={acquired ? `${inspectedSculpture.title} already in inventory — click to close` : `Claim ${inspectedSculpture.title} — click the photo to claim`}
+              className={`block cursor-pointer bg-transparent p-0 transition hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#f0d890] ${acquired ? 'opacity-60 saturate-50' : ''}`}
+            >
+              <img
+                src={inspectedSculpture.image}
+                alt={inspectedSculpture.title}
+                draggable={false}
+                className="max-h-[70vh] max-w-[90vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,.8)]"
+              />
+            </button>
+            <p className="mt-3 text-center text-xs uppercase tracking-[.24em] text-[#e8dcc4]/90 [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
+              {acquired ? 'In inventory ✓' : `Click the ${inspectedSculpture.title} to claim`}
+            </p>
+          </div>
+        </div>
+        )
+      })()}
+
+      {result === 'success' ? (
+        <div className="fixed inset-0 z-40" role="alert">
+          <img
+            src={winningImage}
+            alt="Sanctum restored — the idol holds all four relics"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/10 to-transparent" aria-hidden="true" />
+          <section className="absolute inset-x-0 top-0 mx-auto w-full max-w-xl p-8 pt-10 text-center">
+            <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Sanctum restored</p>
+            <h2 className="mt-2 font-serif text-4xl text-[#f5df9e] [text-shadow:2px_3px_6px_rgba(0,0,0,.8)]">Game completed</h2>
+            <p className="mx-auto mt-3 max-w-md text-[#e8dcc4] [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
+              The four sacred relics are restored. You have won the blessing of the sanctuary.
+            </p>
+            <button
+              type="button"
+              className="mt-6 border border-[#d6ae67] bg-[#0a0704]/80 px-6 py-2 text-sm text-[#f2d38b]"
+              onClick={() => {
+                // In the story flow the win is reported by useMinigameOutcome
+                // after a short delay; clearing result first would cancel that
+                // callback, so complete immediately instead. Direct-play has
+                // no onComplete, so just dismiss the screen there.
+                if (onComplete) onComplete(true)
+                else setResult(null)
+              }}
+            >
+              Continue
+            </button>
+          </section>
+        </div>
+      ) : result ? (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-5 backdrop-blur-sm" role="alert">
+          <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
+              <>
+                <span className="text-xl text-[#c87b66]">×</span>
+                <h2 className="mt-2 font-serif text-2xl">Time ran out.</h2>
+                <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
+                <button
+                  type="button"
+                  className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
+                  onClick={reset}
+                >
+                  Restart
+                </button>
+              </>
+          </section>
+        </div>
+      ) : null}
 
       {(!started || showHelp) && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">
