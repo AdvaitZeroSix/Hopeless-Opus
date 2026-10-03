@@ -35,23 +35,23 @@ const palms = [
 ].map(([id, label, position]) => ({ id, label, position }))
 
 const order = ['weapon-bow', 'weapon-spear', 'weapon-shield', 'weapon-sword']
-const TIME_LIMIT = 90
+const TIME_LIMIT = 120
 const poemStanzas = [
   [
     'Where dusk bids farewell to the sun, beneath the northern heavens, let the bow be drawn,',
     'Its curved form shall rest where the last light lingers till night is born.',
   ],
   [
-    'Where dawn first crowns the sky, beneath the northern dome, let the spear arise,',
-    'Its solemn point shall greet the newborn sun as golden morning floods the skies.',
+    'Where dusk surrenders to the southern night, where western shadows fall below, let the spear arise,',
+    'Its solemn point shall keep the darkened earth where evening embers softly glow.',
   ],
   [
-    'Where the celestial flame awakens the earth, where southern roots lie deep below, let the shield be found,',
-    'A steadfast guardian of secrets that sleep beneath the sacred ground.',
+    'Where dawn first crowns the southern sky, where eastern light returns, let the shield be found,',
+    'A steadfast guardian of secrets that wake beneath the brightened ground.',
   ],
   [
-    'Where the sun sinks beyond the sky, where southern roots entwine below, let the sword be bound,',
-    'Its tempered edge shall guard the ancient secrets buried in the ground.',
+    'Where dawn ascends the northern dome, where eastern fires are crowned, let the sword be bound,',
+    'Its tempered edge shall guard the ancient heights where morning light is found.',
   ],
 ]
 const expectedHands = { 'palm-1': 'weapon-bow', 'palm-2': 'weapon-sword', 'palm-3': 'weapon-spear', 'palm-4': 'weapon-shield' }
@@ -68,9 +68,11 @@ export default function M4A({ onComplete }) {
   const [poemPage, setPoemPage] = useState(0)
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
   const [started, setStarted] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
   useMinigameOutcome(result ? result === 'success' : null, onComplete)
 
-  // 1.5-minute countdown: runs only after Start, time out ends the game
+  // 2-minute countdown: runs only after Start, time out ends the game.
+  // Opening the instructions never pauses it.
   useEffect(() => {
     if (!started || result) return undefined
     if (timeLeft <= 0) {
@@ -103,6 +105,16 @@ export default function M4A({ onComplete }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [inspectedId])
+
+  // Instructions overlay: Escape resumes (the timer never pauses)
+  useEffect(() => {
+    if (!showHelp) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setShowHelp(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showHelp])
 
   const available = useMemo(
     () => acquiredIds.filter((id) => !Object.values(placements).includes(id)),
@@ -176,6 +188,7 @@ export default function M4A({ onComplete }) {
     setPoemPage(0)
     setTimeLeft(TIME_LIMIT)
     setStarted(true)
+    setShowHelp(false)
   }
 
   return (
@@ -198,6 +211,15 @@ export default function M4A({ onComplete }) {
                 {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
               </b>
             </span>
+            <button
+              type="button"
+              onClick={() => setShowHelp(true)}
+              aria-label="Show instructions"
+              title="Instructions"
+              className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border border-[#dfbf7b]/70 font-serif text-sm italic text-[#f2d38b] hover:bg-[#d6ae67]/15"
+            >
+              i
+            </button>
           </div>
 
           <div className="absolute inset-x-[20%] top-0 h-44 bg-[#e3b665]/10 blur-3xl" />
@@ -271,7 +293,10 @@ export default function M4A({ onComplete }) {
 
           <div className="pointer-events-none absolute bottom-40 left-1/2 z-10 w-[min(94vw,46rem)] -translate-x-1/2 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-center text-[#d7c298] shadow-lg backdrop-blur-sm">
             <p className="flex items-center justify-center gap-2 font-serif text-[11px] uppercase tracking-[.18em] text-[#dfc891]">
-              <ScrollText size={14} /> Pedestal verse — order clue
+              <ScrollText size={14} /> Pedestal verse — order and resting-place clue
+            </p>
+            <p className="mt-0.5 text-[11px] uppercase tracking-widest text-[#dfc891]">
+              North above · dawn kindles the east, right side · dusk rests in the west, left side
             </p>
             <div className="mt-1 flex items-center gap-2">
               <button
@@ -443,11 +468,20 @@ export default function M4A({ onComplete }) {
         ) : null}
       </section>
 
-      {!started && (
+      {(!started || showHelp) && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">
           <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
             <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Vishnu Sanctuary</p>
             <h2 className="mt-2 font-serif text-3xl text-[#f5df9e]">The Sacred Rite</h2>
+            {started && (
+              <p className="mt-3 font-serif text-lg tracking-wider text-[#f2d38b]" aria-live="off">
+                Time left{' '}
+                <b className={timeLeft <= 15 ? 'text-[#e99a82]' : undefined}>
+                  {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
+                </b>{' '}
+                <span className="text-xs uppercase tracking-widest text-[#998c76]">— the sands keep falling</span>
+              </p>
+            )}
             <p className="mt-3 text-sm leading-relaxed text-[#c9b895]">
               The sanctuary has fallen silent, but its final ritual remains unfinished.
             </p>
@@ -456,21 +490,24 @@ export default function M4A({ onComplete }) {
             </p>
             <div className="mt-4 space-y-3 text-left text-sm leading-relaxed text-[#c9b895]">
               <p><b className="text-[#f2d38b]">Observe the carvings.</b><br />The walls bear the memory of the God and the relics he once carried.</p>
-              <p><b className="text-[#f2d38b]">Read the verses.</b><br />The words beneath the statue conceal the order of the rite.</p>
+              <p><b className="text-[#f2d38b]">Read the verses.</b><br />The words beneath the statue conceal the order of the rite and the resting place of each relic.</p>
               <p><b className="text-[#f2d38b]">Restore what was lost.</b><br />Place each relic upon the hand ordained by the ancient verses.</p>
               <p><b className="text-[#f2d38b]">Complete the offering.</b><br />When the rite is restored, awaken the sanctuary.</p>
             </div>
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-[#e99a82]">Beware.</p>
             <p className="mt-1 text-sm leading-relaxed text-[#c9b895]">
               The temple is crumbling.
-              You have 90 seconds before its secrets are buried forever.
+              You have 2 minutes before its secrets are buried forever.
             </p>
             <button
               type="button"
               className="mt-6 border border-[#d6ae67] bg-[#d6ae67]/15 px-6 py-2 font-serif text-sm uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25"
-              onClick={() => setStarted(true)}
+              onClick={() => {
+                setStarted(true)
+                setShowHelp(false)
+              }}
             >
-              Start
+              {started ? 'Resume' : 'Start'}
             </button>
           </section>
         </div>

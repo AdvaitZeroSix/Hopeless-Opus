@@ -3,11 +3,11 @@
 > **Author**: sparrow7559
 > **Date modified**: 2026-10-03
 > **Status**: Implemented (frontend prototype; diverged from the statue-temple
-> design plan — place-only rules, no mudras/score/lives, 90-second timer)
+> design plan — place-only rules, no mudras/score/lives, 2-minute timer)
 > **Classification**: minigame reference
 > **Summary**: A temple-sanctum placement puzzle. The player observes four
 > sculptures to claim four relics, places each relic on the correct palm in the
-> verse-defined order, and submits before the 1.5-minute timer runs out.
+> verse-defined order, and submits before the 2-minute timer runs out.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M4A.jsx`](../../src/minigames/M4A.jsx)
@@ -34,6 +34,14 @@
 >   blurred backdrop; clicking the photo itself claims the relic (no Claim
 >   button). Escape or backdrop click closes; claimed photos show dimmed with
 >   an `In inventory ✓` hint.
+> - 2026-10-03 AdvaitZeroSix — verses now encode the full solution: spear is
+>   southern/western, shield southern/eastern, sword northern/eastern (bow
+>   was already northern/western), plus an in-verse legend (north above ·
+>   dawn=east/right · dusk=west/left).
+> - 2026-10-03 AdvaitZeroSix — timer is 2 minutes (`TIME_LIMIT 120`); the
+>   timer HUD gains an `i` button that reopens the instructions mid-game as
+>   Resume (timer keeps running, shown live inside the overlay); Escape
+>   resumes too.
 
 ---
 
@@ -43,8 +51,9 @@ Default export `M4A`. Tailwind utility classes (no `<style>` block);
 `lucide-react` icons. A single full-screen scene: a four-armed statue centred
 over a temple background, four `Observe` buttons on the wall sculptures, a
 pedestal-verse clue box, a weapon inventory bar, a submit button, and a
-timer HUD with a decorative north compass. A start overlay (`The Sacred Rite`)
-gates play until the player presses Start.
+timer HUD with a decorative north compass plus an `i` button. A start
+overlay (`The Sacred Rite`) gates play until the player presses Start; the
+`i` button reopens the same briefing mid-game (Resume) without pausing.
 
 This is a frontend-only prototype. There is no backend: no session, no
 server verification, no persisted score or progress.
@@ -60,8 +69,8 @@ server verification, no persisted score or progress.
 | `palms` | 4 static idol drop targets — `palm-1`..`palm-4` with position classes. No postures; every palm looks the same |
 | `expectedHands` | correct relic per palm: p1 (upper left)→bow, p2 (upper right)→sword, p3 (lower left)→spear, p4 (lower right)→shield |
 | `order` | correct **placement order**: bow, spear, shield, sword |
-| `poemStanzas` | 4 stanzas × 2 lines — the pedestal verse |
-| `TIME_LIMIT` | `90` (seconds) |
+| `poemStanzas` | 4 stanzas × 2 lines — the pedestal verse. Stanza sequence is the placement order (bow → spear → shield → sword); each stanza's north/south + dawn-dusk/east-west anchors name its palm (north=upper, south=lower, dawn/east=right side, dusk/west=left side, per the verse legend) |
+| `TIME_LIMIT` | `120` (seconds, 2 minutes) |
 
 ### 2.2 State (local, in `M4A`)
 
@@ -85,6 +94,7 @@ server verification, no persisted score or progress.
 | `Observe` → click photo to claim | the wall photo appears frameless on a blurred backdrop; clicking the photo claims it into the inventory (once per relic). Claimed photos reopen dimmed with `In inventory ✓`; Escape or backdrop click closes |
 | Place a relic on a palm (drag or select-then-tap) | placed freely on any palm; replacing and removing are allowed before submit |
 | Verse pager (`◀` `▶`) | steps through the 4 stanzas, 2 lines at a time, with a `1 / 4` indicator |
+| Info (`i`) button beside the timer | reopens the briefing mid-game (Resume / Escape); the countdown never pauses and is shown live inside the overlay |
 | **Test the offering** (submit, bottom-right) | see below |
 
 There is no score and there are no lives. Toasts (`Relic acquired`,
@@ -111,10 +121,13 @@ to its initial value, including the timer and verse page.
 
 On load the game sits visible but blurred behind a start overlay (`The Sacred
 Rite` briefing) with a Start button (the game layer is `inert` until then,
-removed entirely after Start). The
-90-second countdown runs only after Start, shown top-center next to a
-decorative north compass (`m:ss`, turning red at ≤ 15s). It halts on any end
-state. On expiry `result = 'timeout'` ("Time ran out"), and the modal's
+removed entirely after Start). The same overlay doubles as the instructions
+popup: the `i` button beside the timer reopens it mid-game with a Resume
+button (Escape resumes too). The
+2-minute countdown runs only after Start, shown top-center next to a
+decorative north compass (`m:ss`, turning red at ≤ 15s), and it is also
+shown live inside the reopened instructions — opening them never pauses it.
+It halts on any end state. On expiry `result = 'timeout'` ("Time ran out"), and the modal's
 Restart jumps straight back into the game.
 Observe wall buttons render above the verse box (`z-20`); the verse box
 itself is pointer-through except its pager buttons, so wall clicks are never
@@ -126,9 +139,12 @@ swallowed on narrow screens.
   (`statue-temple-game-plan.md`): no mudra/posture cycle, no score, no lives,
   a bow/sword/spear/shield relic set instead of chakra/lotus/conch/mace, and
   a countdown timer instead of collapse-after-5-submissions.
-- Verse and order agree: the poem stanzas read bow → spear → shield → sword,
-  matching the win `order`, so players can solve the puzzle from the verse
-  alone.
+- Verse gives the full solution: the poem stanzas read bow → spear → shield
+  → sword, matching the win `order`, and each stanza's north/south +
+  dawn-dusk/east-west anchors match its palm (bow upper-left, spear
+  lower-left, shield lower-right, sword upper-right), so players can solve
+  the puzzle from the verse alone with the legend (north above ·
+  dawn=east/right side · dusk=west/left side).
 - Drag-and-drop uses a custom MIME type `application/x-vishnu-weapon`; touch
   users get select-then-tap via the `selected` state. The dashed overlay on a
   palm is the keyboard/touch place target.
