@@ -94,6 +94,16 @@ export default function M4A({ onComplete }) {
     return () => clearTimeout(clearTimer)
   }, [feedback])
 
+  // Inspection popup: Escape closes it (backdrop click does too)
+  useEffect(() => {
+    if (!inspectedId) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setInspectedId(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [inspectedId])
+
   const available = useMemo(
     () => acquiredIds.filter((id) => !Object.values(placements).includes(id)),
     [acquiredIds, placements]
@@ -170,7 +180,7 @@ export default function M4A({ onComplete }) {
 
   return (
     <main className="h-screen overflow-hidden bg-[#0e0d0c] font-sans text-[#e8dcc4] selection:bg-[#d6ae67]/40">
-      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={!started}>
+      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={started ? undefined : true}>
         <img className="absolute inset-0 h-full w-full object-cover" src={sanctuaryBackgroundAsset} alt="" aria-hidden="true" />
         <div className="absolute inset-0 bg-[#100b06]/35 shadow-[inset_0_0_120px_rgba(0,0,0,.72)]" />
 
@@ -202,7 +212,7 @@ export default function M4A({ onComplete }) {
                 type="button"
                 onClick={() => setInspectedId(item.id)}
                 aria-label={`Observe ${item.title} sculpture`}
-                className={`absolute z-10 flex w-auto min-w-20 flex-col items-center gap-0.5 whitespace-nowrap border border-[#b68d53]/60 bg-[#21180f]/85 px-2 py-1 text-center shadow-lg backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:border-[#f0d890] ${item.position} ${acquired ? 'opacity-45 saturate-0' : ''}`}
+                className={`absolute z-20 flex w-auto min-w-20 cursor-pointer flex-col items-center gap-0.5 whitespace-nowrap border border-[#b68d53]/60 bg-[#21180f]/85 px-2 py-1 text-center shadow-lg backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:border-[#f0d890] ${item.position} ${acquired ? 'opacity-45 saturate-0' : ''}`}
               >
                 <span className="font-serif text-[11px] uppercase tracking-[.2em] text-[#dfc891]">Observe</span>
               </button>
@@ -259,7 +269,7 @@ export default function M4A({ onComplete }) {
             })}
           </div>
 
-          <div className="absolute bottom-40 left-1/2 z-10 w-[min(94vw,46rem)] -translate-x-1/2 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-center text-[#d7c298] shadow-lg backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-40 left-1/2 z-10 w-[min(94vw,46rem)] -translate-x-1/2 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-center text-[#d7c298] shadow-lg backdrop-blur-sm">
             <p className="flex items-center justify-center gap-2 font-serif text-[11px] uppercase tracking-[.18em] text-[#dfc891]">
               <ScrollText size={14} /> Pedestal verse — order clue
             </p>
@@ -269,7 +279,7 @@ export default function M4A({ onComplete }) {
                 onClick={() => setPoemPage((page) => Math.max(0, page - 1))}
                 disabled={poemPage === 0}
                 aria-label="Previous verse lines"
-                className="grid h-7 w-7 shrink-0 place-items-center border border-[#dcb66c]/50 text-[#dfc891] hover:bg-[#d6ae67]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                className="pointer-events-auto grid h-7 w-7 shrink-0 place-items-center border border-[#dcb66c]/50 text-[#dfc891] hover:bg-[#d6ae67]/10 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -283,7 +293,7 @@ export default function M4A({ onComplete }) {
                 onClick={() => setPoemPage((page) => Math.min(poemStanzas.length - 1, page + 1))}
                 disabled={poemPage === poemStanzas.length - 1}
                 aria-label="Next verse lines"
-                className="grid h-7 w-7 shrink-0 place-items-center border border-[#dcb66c]/50 text-[#dfc891] hover:bg-[#d6ae67]/10 disabled:cursor-not-allowed disabled:opacity-30"
+                className="pointer-events-auto grid h-7 w-7 shrink-0 place-items-center border border-[#dcb66c]/50 text-[#dfc891] hover:bg-[#d6ae67]/10 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <ChevronRight size={16} />
               </button>
@@ -350,48 +360,40 @@ export default function M4A({ onComplete }) {
         </button>
 
         {inspectedSculpture && (() => {
-          const weapon = getWeapon(inspectedSculpture.id)
           const acquired = acquiredIds.includes(inspectedSculpture.id)
           return (
           <div
-            className="fixed inset-0 z-30 grid place-items-center bg-black/65 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={acquired ? `${inspectedSculpture.title}, already in inventory` : `Claim ${inspectedSculpture.title}`}
+            className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/65 p-4 backdrop-blur-md"
             onClick={() => setInspectedId(null)}
           >
-            <section
-              role="dialog"
-              aria-modal="true"
-              aria-label={`${inspectedSculpture.title} inspection`}
-              className="w-full max-w-lg overflow-hidden border border-[#d6ae67]/70 bg-[linear-gradient(145deg,#2b2118,#14100c)] shadow-2xl"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <img
-                src={inspectedSculpture.image}
-                alt={inspectedSculpture.title}
-                className="h-[38vh] w-full bg-black/40 object-contain"
-              />
-              <div className="p-5 text-left">
-                <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">{inspectedSculpture.subtitle}</p>
-                <h2 className="mt-1 font-serif text-2xl text-[#f5df9e]">{inspectedSculpture.title}</h2>
-                <p className="mt-2 text-sm text-[#c9b895]">{weapon?.reference}</p>
-                <div className="mt-4 flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={acquired}
-                    onClick={() => acquire(inspectedSculpture.id)}
-                    className="flex-1 border border-[#d6ae67] bg-[#d6ae67]/15 px-4 py-2 font-serif text-xs uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {acquired ? 'In inventory' : 'Claim to inventory'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInspectedId(null)}
-                    className="border border-[#67543a] px-4 py-2 text-xs uppercase tracking-widest text-[#aa9a7d] hover:border-[#f0d890]"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </section>
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (acquired) {
+                    setInspectedId(null)
+                    return
+                  }
+                  acquire(inspectedSculpture.id)
+                }}
+                aria-label={acquired ? `${inspectedSculpture.title} already in inventory — click to close` : `Claim ${inspectedSculpture.title} — click the photo to claim`}
+                className={`block cursor-pointer bg-transparent p-0 transition hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#f0d890] ${acquired ? 'opacity-60 saturate-50' : ''}`}
+              >
+                <img
+                  src={inspectedSculpture.image}
+                  alt={inspectedSculpture.title}
+                  draggable={false}
+                  className="max-h-[70vh] max-w-[90vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,.8)]"
+                />
+              </button>
+              <p className="mt-3 text-center text-xs uppercase tracking-[.24em] text-[#e8dcc4]/90 [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
+                {acquired ? 'In inventory ✓' : `Click the ${inspectedSculpture.title} to claim`}
+              </p>
+            </div>
           </div>
           )
         })()}

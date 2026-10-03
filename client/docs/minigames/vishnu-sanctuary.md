@@ -1,7 +1,7 @@
 # Vishnu Sanctuary (M4A — as built)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-17
+> **Date modified**: 2026-10-03
 > **Status**: Implemented (frontend prototype; diverged from the statue-temple
 > design plan — place-only rules, no mudras/score/lives, 90-second timer)
 > **Classification**: minigame reference
@@ -30,6 +30,10 @@
 >   (p1 bow, p2 sword, p3 spear, p4 shield); added `The Sacred Rite` start
 >   overlay gating the timer, fullscreen `Winning.png` win screen, and a north
 >   compass beside the timer.
+> - 2026-10-03 AdvaitZeroSix — Observe opens a frameless photo popup on a
+>   blurred backdrop; clicking the photo itself claims the relic (no Claim
+>   button). Escape or backdrop click closes; claimed photos show dimmed with
+>   an `In inventory ✓` hint.
 
 ---
 
@@ -78,7 +82,7 @@ server verification, no persisted score or progress.
 
 | Action | Effect |
 |---|---|
-| `Observe` → **Claim to inventory** | adds the relic to the inventory (once per relic); reopening shows `In inventory` |
+| `Observe` → click photo to claim | the wall photo appears frameless on a blurred backdrop; clicking the photo claims it into the inventory (once per relic). Claimed photos reopen dimmed with `In inventory ✓`; Escape or backdrop click closes |
 | Place a relic on a palm (drag or select-then-tap) | placed freely on any palm; replacing and removing are allowed before submit |
 | Verse pager (`◀` `▶`) | steps through the 4 stanzas, 2 lines at a time, with a `1 / 4` indicator |
 | **Test the offering** (submit, bottom-right) | see below |
@@ -106,11 +110,15 @@ to its initial value, including the timer and verse page.
 ### 2.5 Start screen and timer
 
 On load the game sits visible but blurred behind a start overlay (`The Sacred
-Rite` briefing) with a Start button (the game layer is `inert` until then). The
+Rite` briefing) with a Start button (the game layer is `inert` until then,
+removed entirely after Start). The
 90-second countdown runs only after Start, shown top-center next to a
 decorative north compass (`m:ss`, turning red at ≤ 15s). It halts on any end
 state. On expiry `result = 'timeout'` ("Time ran out"), and the modal's
 Restart jumps straight back into the game.
+Observe wall buttons render above the verse box (`z-20`); the verse box
+itself is pointer-through except its pager buttons, so wall clicks are never
+swallowed on narrow screens.
 
 ## 3. Notes / gotchas
 
@@ -127,5 +135,5 @@ Restart jumps straight back into the game.
 - When embedded in the `/play` story flow, `M4A` reports its outcome through
   the shared `useMinigameOutcome` hook (`success` → true, `timeout` → false);
   opened directly at `/m4a` the hook no-ops and the end screens just stay up.
-- `client/src/assets/M4A/` also contains `LotusPart.jpeg` and `Winning.png`,
-  which are currently unused by `M4A.jsx`.
+- `client/src/assets/M4A/` also contains `LotusPart.jpeg`, which is currently
+  unused by `M4A.jsx` (`Winning.png` is the fullscreen win art).
