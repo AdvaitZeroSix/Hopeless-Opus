@@ -107,7 +107,9 @@ function PrincipleCard({
       onPointerCancel={onPointerCancel}
     >
       <span
-        className={`absolute inset-0 rounded-[inherit] shadow-[0_0.8rem_1.5rem_#0008] [transform-style:preserve-3d] transition-[transform,filter] duration-300 group-hover:brightness-110 ${
+        className={`absolute inset-0 rounded-[inherit] shadow-[0_0.8rem_1.5rem_#0008] [transform-style:preserve-3d] transition-[transform,filter] duration-300 ${
+          inSelection ? "" : "group-hover:brightness-110"
+        } ${
           flipped
             ? "[transform:rotateY(180deg)]"
             : inSelection

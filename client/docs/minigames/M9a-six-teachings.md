@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-18
+> **Date modified**: 2026-10-03
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-03 sparrow7559 — kept revealed chosen cards face-up while hovered by removing the conflicting 3D hover filter.
 > - 2026-09-18 sparrow7559 — registered `/m9a` through the current lazy-loaded minigame registry.
 > - 2026-09-16 sparrow7559 — moved styling into JSX Tailwind utilities and made card reveals persistent.
 > - 2026-09-16 sparrow7559 — first version.
@@ -38,7 +39,7 @@ play at `/m9a` but is not attached to a story node yet.
 - **Tap/click fallback:** tap/click a source card to place it immediately.
 - **Reveal:** after all three slots are filled, tap/click each selected card to
   flip it and read its teaching. A revealed card stays face-up for the rest of
-  that attempt.
+  that attempt, including while the pointer remains over it.
 - **Redo:** returns all selected cards to the source bank without consuming a
   life.
 - **Check:** becomes available only after all three selected cards have been
