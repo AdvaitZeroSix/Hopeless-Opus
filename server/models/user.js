@@ -98,6 +98,15 @@ const UserSchema = new Schema({
     type: String,
     default: "",
   },
+  resetPasswordToken: {
+    type: String,
+    default: null,
+  },
+
+  resetPasswordExpires: {
+    type: Date,
+    default: null,
+  },
 });
 
 

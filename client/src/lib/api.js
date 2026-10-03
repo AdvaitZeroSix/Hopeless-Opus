@@ -171,7 +171,7 @@ export async function logout() {
 export function isTokenExpired() {
   const token = getToken();
   if (!token) return true;
-  
+
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
     const expiresAt = payload.exp * 1000; // Convert to milliseconds
@@ -179,4 +179,30 @@ export function isTokenExpired() {
   } catch (error) {
     return true;
   }
+}
+
+// Forgot password — request reset email
+export async function forgotPassword(email) {
+  const response = await fetch(`${API_BASE}/users/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+  return handleResponse(response)
+}
+
+// Verify reset token is still valid
+export async function verifyResetToken(token) {
+  const response = await fetch(`${API_BASE}/users/verify-reset-token/${token}`)
+  return handleResponse(response)
+}
+
+// Reset password with valid token
+export async function resetPassword(token, newPassword) {
+  const response = await fetch(`${API_BASE}/users/reset-password/${token}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ newPassword }),
+  })
+  return handleResponse(response)
 }

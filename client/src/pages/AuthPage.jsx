@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react'
-import { register, login } from '../lib/api'
+import { register, login, forgotPassword } from '../lib/api'
 
 
 const initialForm = {
@@ -154,27 +154,17 @@ function AuthPage({ initialMode = 'login' }) {
     event.preventDefault()
 
     if (isForgotEmail) {
-      setMode('forgot-otp')
-      setMessage('')
-      return
-    }
-
-    if (isForgotOtp) {
-      setMode('forgot-password')
-      setMessage('')
+      try {
+        const data = await forgotPassword(form.email)
+        setMessage(data.message)
+      } catch (error) {
+        setMessage(error.message || 'Something went wrong. Please try again.')
+      }
       return
     }
 
     if (needsPasswordConfirmation && form.password !== form.confirmPassword) {
       setMessage('Your passwords do not match.')
-      return
-    }
-
-    if (isForgotPassword) {
-      setMode('login')
-      setForm({ ...initialForm, email: form.email })
-      setShowPassword(false)
-      setMessage('Password reset successfully. Log in with your new password.')
       return
     }
 
@@ -506,7 +496,7 @@ function AuthPage({ initialMode = 'login' }) {
             {isSignup
               ? 'Register'
               : isForgotEmail
-                ? 'Send OTP'
+                ? 'Send reset link'
                 : isForgotOtp
                   ? 'Verify OTP'
                   : isForgotPassword
