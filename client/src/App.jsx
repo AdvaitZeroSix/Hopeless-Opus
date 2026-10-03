@@ -12,6 +12,7 @@ import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import M2 from "./minigames/M2.jsx";
+import M12 from "./minigames/M12.jsx";
 import Profile from "./pages/Profile.jsx";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
   if (path === "/m4c") return <M4c />;
   if (path === "/m5") return <M5 />;
   if (path === "/m4a") return <M4A />;
+  if (path === "/m12") return <M12 />;
   if (path === "/rules") return <Rules />;
   if (path === "/about") return <AboutUs />;
   if (path === "/contact") return <ContactUs />;

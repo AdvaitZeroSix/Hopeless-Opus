@@ -1,4 +1,4 @@
-import backgroundVideo from '../assets/home-page-bg.mp4'
+import backgroundVideo from '../assets/homefinal.mp4'
 import Navbar from '../components/Navbar.jsx'
 import { useRef, useState } from 'react'
 
