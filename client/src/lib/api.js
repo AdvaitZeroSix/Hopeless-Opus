@@ -1,20 +1,20 @@
 // API client for authentication and protected routes
-const API_BASE = '/api';
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: '/api',
+  withCredentials: true, // sends cookies on every request
+  headers: { 'Content-Type': 'application/json' },
+})
 
 // Helper function to get token from localStorage
 function getToken() {
-  return localStorage.getItem('token');
+  return localStorage.getItem('token')
 }
 
-// Helper function to handle API responses
-async function handleResponse(response) {
-  const data = await response.json();
-  
-  if (!response.ok) {
-    throw new Error(data.message || 'Something went wrong');
-  }
-  
-  return data;
+// Helper to extract a readable message from an axios error
+function errorMessage(error) {
+  return error.response?.data?.message || error.message || 'Something went wrong'
 }
 
 // Register a new team
@@ -30,16 +30,16 @@ export async function register(formData) {
       institute: formData.institute,
       delegateId: formData.delegateId,
     },
-  };
+  }
 
   // Only add player2 if at least one field is filled
-  const hasPlayer2Data = 
+  const hasPlayer2Data =
     formData.playerTwoName ||
     formData.playerTwoEmail ||
     formData.playerTwoPhone ||
     formData.playerTwoRegistrationNumber ||
     formData.playerTwoInstitute ||
-    formData.playerTwoDelegateId;
+    formData.playerTwoDelegateId
 
   if (hasPlayer2Data) {
     payload.player2 = {
@@ -49,134 +49,130 @@ export async function register(formData) {
       registrationNumber: formData.playerTwoRegistrationNumber,
       institute: formData.playerTwoInstitute,
       delegateId: formData.playerTwoDelegateId,
-    };
+    }
   }
 
-  const response = await fetch(`${API_BASE}/users/register`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include', // Important: sends cookies
-    body: JSON.stringify(payload),
-  });
+  try {
+    const { data } = await api.post('/users/register', payload)
 
-  const data = await handleResponse(response);
-  
-  // Store token and user data
-  if (data.accessToken) {
-    localStorage.setItem('token', data.accessToken);
+    if (data.accessToken) localStorage.setItem('token', data.accessToken)
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
   }
-  if (data.user) {
-    localStorage.setItem('user', JSON.stringify(data.user));
-  }
-  
-  return data;
 }
 
 // Login with email/teamId and password
 export async function login(email, password) {
-  const response = await fetch(`${API_BASE}/users/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include', // Important: sends cookies
-    body: JSON.stringify({ email, password }),
-  });
+  try {
+    const { data } = await api.post('/users/login', { email, password })
 
-  const data = await handleResponse(response);
-  
-  // Store token and user data
-  if (data.accessToken) {
-    localStorage.setItem('token', data.accessToken);
+    if (data.accessToken) localStorage.setItem('token', data.accessToken)
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
   }
-  if (data.user) {
-    localStorage.setItem('user', JSON.stringify(data.user));
-  }
-  
-  return data;
 }
 
 // Get current user info
 export async function getMe() {
-  const token = getToken();
-  
-  if (!token) {
-    throw new Error('No authentication token found');
-  }
+  const token = getToken()
 
-  const response = await fetch(`${API_BASE}/users/me`, {
-    method: 'GET',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include',
-  });
+  if (!token) throw new Error('No authentication token found')
 
-  const data = await handleResponse(response);
-  
-  // Update stored user data
-  if (data.user) {
-    localStorage.setItem('user', JSON.stringify(data.user));
+  try {
+    const { data } = await api.get('/users/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
   }
-  
-  return data;
 }
 
 // Refresh access token
 export async function refreshToken() {
-  const response = await fetch(`${API_BASE}/users/refresh`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    credentials: 'include', // Important: sends the refreshtoken cookie
-  });
+  try {
+    const { data } = await api.post('/users/refresh')
 
-  const data = await handleResponse(response);
-  
-  // Store new token and user data
-  if (data.accessToken) {
-    localStorage.setItem('token', data.accessToken);
+    if (data.accessToken) localStorage.setItem('token', data.accessToken)
+    if (data.user) localStorage.setItem('user', JSON.stringify(data.user))
+
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
   }
-  if (data.user) {
-    localStorage.setItem('user', JSON.stringify(data.user));
-  }
-  
-  return data;
 }
 
 // Logout
 export async function logout() {
   try {
-    await fetch(`${API_BASE}/users/logout`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-    });
+    await api.post('/users/logout')
   } catch (error) {
-    console.error('Logout error:', error);
+    console.error('Logout error:', error)
   } finally {
     // Always clear local storage even if API call fails
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
   }
 }
 
 // Helper to check if token is likely expired (client-side only)
 export function isTokenExpired() {
+<<<<<<< HEAD
   const token = getToken();
   if (!token) return true;
   
+=======
+  const token = getToken()
+  if (!token) return true
+
+>>>>>>> b86ee21 (Change Fetch method to Axios in frontend)
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const expiresAt = payload.exp * 1000; // Convert to milliseconds
-    return Date.now() >= expiresAt;
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    const expiresAt = payload.exp * 1000 // Convert to milliseconds
+    return Date.now() >= expiresAt
   } catch (error) {
-    return true;
+    return true
   }
 }
+<<<<<<< HEAD
+=======
+
+// Forgot password — request reset email
+export async function forgotPassword(email) {
+  try {
+    const { data } = await api.post('/users/forgot-password', { email })
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
+  }
+}
+
+// Verify reset token is still valid
+export async function verifyResetToken(token) {
+  try {
+    const { data } = await api.get(`/users/verify-reset-token/${token}`)
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
+  }
+}
+
+// Reset password with valid token
+export async function resetPassword(token, newPassword) {
+  try {
+    const { data } = await api.post(`/users/reset-password/${token}`, { newPassword })
+    return data
+  } catch (error) {
+    throw new Error(errorMessage(error))
+  }
+}
+>>>>>>> b86ee21 (Change Fetch method to Axios in frontend)
