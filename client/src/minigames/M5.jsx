@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import lensBlurry from "../assets/M5/lens-blurry.png";
 import lensClear from "../assets/M5/lens-clear.png";
@@ -190,7 +191,9 @@ function StoneBeamView() {
   return (
     <div
       className={`relative h-full w-full overflow-hidden rounded-full transition-[filter] duration-150 ${
-        isLit ? "brightness-110" : "brightness-75"
+        isLit
+          ? "brightness-110"
+          : "brightness-75"
       }`}
     >
       {/* Sea / night image */}
@@ -204,7 +207,9 @@ function StoneBeamView() {
       {/* Lighthouse beam coming from ABOVE, shifted right to land on the stone */}
       <div
         className={`pointer-events-none absolute left-[26%] top-[-18%] h-[125%] w-[68%] rotate-[15deg] origin-top transition-opacity duration-100 ${
-          isLit ? "opacity-55" : "opacity-0"
+          isLit
+            ? "opacity-55"
+            : "opacity-0"
         }`}
         style={{
           clipPath:
@@ -218,7 +223,9 @@ function StoneBeamView() {
       {/* Brighter center of beam */}
       <div
         className={`pointer-events-none absolute left-[41%] top-[-12%] h-[118%] w-[38%] rotate-[15deg] origin-top transition-opacity duration-100 ${
-          isLit ? "opacity-60" : "opacity-0"
+          isLit
+            ? "opacity-60"
+            : "opacity-0"
         }`}
         style={{
           clipPath:
@@ -250,14 +257,20 @@ function StoneBeamView() {
 function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
+
   const confirm = (event) => {
     event.preventDefault();
 
+    const success =
+      answer.trim().toUpperCase() === MORSE_WORD;
+
     setResult(
-      answer.trim().toUpperCase() === MORSE_WORD
+      success
         ? "success"
         : "failure",
     );
+
+    onComplete?.(success);
   };
 
   const reset = () => {
@@ -321,16 +334,23 @@ function MorseInputForm({ onReset, onComplete }) {
     </section>
   );
 }
-function TelescopeScene() {
-  const [blur, setBlur] = useState(INITIAL_BLUR);
-  const [knobReset, setKnobReset] = useState(0);
-  const [morseReset, setMorseReset] = useState(0);
+
+function TelescopeScene({ onComplete }) {
+  const [blur, setBlur] =
+    useState(INITIAL_BLUR);
+
+  const [knobReset, setKnobReset] =
+    useState(0);
+
+  const [morseReset, setMorseReset] =
+    useState(0);
 
   const clear = blur === 0;
 
   const adjust = (amount) => (direction) =>
     setBlur(
-      (current) => current + direction * amount,
+      (current) =>
+        current + direction * amount,
     );
 
   const resetLens = () => {
@@ -340,12 +360,12 @@ function TelescopeScene() {
 
   const blurRadiusPx = Math.min(
     MAX_BLUR_PX,
-    (Math.abs(blur) / INITIAL_BLUR) * MAX_BLUR_PX,
+    (Math.abs(blur) / INITIAL_BLUR) *
+      MAX_BLUR_PX,
   );
 
   return (
     <main className="relative flex h-screen w-full flex-col items-center overflow-hidden px-5 py-3 font-serif text-[#f4e5ba]">
-      
       {/* Game background */}
       <img
         src={gameBg}
@@ -353,9 +373,6 @@ function TelescopeScene() {
         draggable={false}
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
       />
-
-      {/* Dark overlay so the game UI remains readable */}
-       
 
       {/* Header */}
       <header className="relative z-[3] shrink-0 text-center uppercase tracking-[0.18em] text-[#e8c978]">
@@ -370,11 +387,12 @@ function TelescopeScene() {
 
       {/* Game content */}
       <section className="relative z-[3] mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center justify-center">
-        
         {/* Lens */}
         <div className="relative aspect-square w-[300px] shrink-0 overflow-hidden rounded-full shadow-[0_12px_45px_#000b]">
           {clear ? (
-            <StoneBeamView key={morseReset} />
+            <StoneBeamView
+              key={morseReset}
+            />
           ) : (
             <img
               src={lensBlurry}
@@ -388,7 +406,8 @@ function TelescopeScene() {
           )}
 
           <p className="absolute bottom-[0.2rem] left-1/2 z-[2] m-0 -translate-x-1/2 rounded-full border border-[#e4c98277] bg-[#09131dbb] px-[0.6rem] py-[0.2rem] font-mono text-[0.6rem] uppercase text-[#d7c28f]">
-            Blur <strong>{blur}</strong>
+            Blur{" "}
+            <strong>{blur}</strong>
           </p>
         </div>
 
@@ -396,7 +415,6 @@ function TelescopeScene() {
         {!clear && (
           <>
             <div className="mt-5 flex items-start justify-center gap-8">
-              
               {/* Knob I = 7 */}
               <div className="text-center text-[0.78rem] uppercase text-[#f0ddb0]">
                 <p className="mb-1">
@@ -407,7 +425,9 @@ function TelescopeScene() {
                   key={`one-${knobReset}`}
                   value={KNOB_ONE_STEP}
                   image={knob10}
-                  onStep={adjust(KNOB_ONE_STEP)}
+                  onStep={adjust(
+                    KNOB_ONE_STEP,
+                  )}
                   disabled={clear}
                 />
               </div>
@@ -422,14 +442,16 @@ function TelescopeScene() {
                   key={`two-${knobReset}`}
                   value={KNOB_TWO_STEP}
                   image={knob3}
-                  onStep={adjust(KNOB_TWO_STEP)}
+                  onStep={adjust(
+                    KNOB_TWO_STEP,
+                  )}
                   disabled={clear}
                 />
               </div>
             </div>
 
             <button
-              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0008]"
+              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0006]"
               type="button"
               onClick={resetLens}
             >
@@ -443,8 +465,11 @@ function TelescopeScene() {
           <div className="mt-5 w-full">
             <MorseInputForm
               onReset={() =>
-                setMorseReset((key) => key + 1)
+                setMorseReset(
+                  (key) => key + 1,
+                )
               }
+              onComplete={onComplete}
             />
           </div>
         )}
@@ -625,7 +650,7 @@ function LighthouseScene({ onNext }) {
   );
 }
 
-export default function M5() {
+export default function M5({ onComplete }) {
   const [scene, setScene] =
     useState("lighthouse");
 
@@ -638,7 +663,9 @@ export default function M5() {
           }
         />
       ) : (
-        <TelescopeScene onComplete={onComplete} />
+        <TelescopeScene
+          onComplete={onComplete}
+        />
       )}
     </>
   );
