@@ -181,6 +181,9 @@ function AuthPage({ initialMode = 'login' }) {
       // swap for a real API call once client/src/lib/api.js exists
       localStorage.setItem('token', 'demo-token')
       localStorage.setItem('user', JSON.stringify({ name: form.name, email: form.email }))
+      // Full navigation: App.jsx picks the page from the path once, at load
+      window.location.replace('/')
+      return
     }
 
     setMessage('')
@@ -209,16 +212,14 @@ function AuthPage({ initialMode = 'login' }) {
             <Check size={30} aria-hidden="true" />
           </div>
           <h1 className="font-['Cinzel',Georgia,serif] text-[clamp(1.8rem,5vw,2.4rem)] font-bold uppercase">
-            {isSignup ? 'Signed up!' : 'Logged in!'}
+            Signed up!
           </h1>
           <p className="mx-auto mt-3 mb-8 max-w-md text-[#c8aa89]">
-            {isSignup
-              ? `Welcome, ${form.name}. Your team registration is ready.`
-              : `Welcome back. You are logged in as ${form.email}.`}
+            Welcome, {form.name}. Your team registration is ready.
           </p>
           <button className={primaryButtonClassName} type="button" onClick={() => changeMode(mode)}>
             <ArrowLeft size={16} aria-hidden="true" />
-            Back to {isSignup ? 'registration' : 'login'}
+            Back to registration
           </button>
         </section>
       </main>
