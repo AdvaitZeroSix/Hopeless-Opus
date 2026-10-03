@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import MG1B1 from '../assets/M1b/MG_1B_1 (1).png'
 import MG1B2 from '../assets/M1b/MG_1B_2 (1).png'
@@ -160,7 +161,7 @@ function Instructions({ onClose }) {
   )
 }
 
-function OneB({ globalTimer = null, onComplete }) {
+function OneB({ globalTimer = null, onSolved, onComplete }) {
   const [started, setStarted] = useState(false)
   const [seconds, setSeconds] = useState(GAME_SECONDS)
   const [lives, setLives] = useState(3)
@@ -168,6 +169,7 @@ function OneB({ globalTimer = null, onComplete }) {
   const [feedback, setFeedback] = useState(null)
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [complete, setComplete] = useState(false)
+  useMinigameOutcome(complete ? true : lives === 0 || seconds === 0 ? false : null, onComplete)
 
   const timeUp = started && seconds === 0
 
@@ -209,7 +211,7 @@ function OneB({ globalTimer = null, onComplete }) {
         setFeedback(null)
       } else if (stage === STAGES.length - 1) {
         setComplete(true)
-        onComplete?.({ stages: 3 })
+        onSolved?.({ stages: 3 })
       } else {
         const nextStage = stage + 1
         setStage(nextStage)
@@ -218,7 +220,7 @@ function OneB({ globalTimer = null, onComplete }) {
     }, feedback.type === 'wrong' ? 1150 : 750)
 
     return () => window.clearTimeout(timeout)
-  }, [feedback, stage, onComplete])
+  }, [feedback, stage, onSolved])
 
   useEffect(() => {
     if (!instructionsOpen) return undefined

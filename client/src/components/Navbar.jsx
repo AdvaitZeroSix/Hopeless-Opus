@@ -84,6 +84,19 @@ function Navbar() {
         >
           Leaderboard
         </a>
+
+        <b className="text-[9px] text-[#ae7125] [text-shadow:0_0_5px_#ffd47499] max-[780px]:hidden">
+          ✦
+        </b>
+
+        {/* PLAY */}
+        <a
+          className="border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-[14px] pb-[7px] pt-[6px] text-[clamp(12px,1.25vw,18px)] leading-none text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:brightness-[1.18] hover:-translate-y-px focus-visible:brightness-[1.18] focus-visible:-translate-y-px focus-visible:[outline:1px_solid_#e5ad4c] max-[780px]:px-2 max-[780px]:py-[6px] max-[780px]:text-[13px]"
+          href={user ? '/play' : '/login'}
+          aria-label={user ? 'Play — resume the story where you left off' : 'Play — log in to start the story'}
+        >
+          Play
+        </a>
       </div>
 
       {user ? (

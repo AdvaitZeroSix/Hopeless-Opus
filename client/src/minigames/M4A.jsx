@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { ChevronRight, CircleDot, Flower2, Hammer, RotateCcw, Shell, ScrollText, Sparkles, X } from 'lucide-react'
 import statueAsset from '../assets/vishnu-sanctuary/Gemini_Generated_Image_isw86visw86visw8.png'
 import sanctuaryBackgroundAsset from '../assets/vishnu-sanctuary/Gemini_Generated_Image_qfoqwzqfoqwzqfoq.png'
@@ -25,10 +26,11 @@ const expectedHands = { 'palm-1': 'weapon-chakra', 'palm-2': 'weapon-lotus', 'pa
 const initialPostures = { 'palm-1': 'neutral', 'palm-2': 'neutral', 'palm-3': 'neutral', 'palm-4': 'neutral' }
 const getWeapon = (id) => weapons.find((weapon) => weapon.id === id)
 
-export default function M4A() {
+export default function M4A({ onComplete }) {
   const [inspectedId, setInspectedId] = useState(null); const [acquiredIds, setAcquiredIds] = useState([]); const [selected, setSelected] = useState(null)
   const [postures, setPostures] = useState(initialPostures); const [placements, setPlacements] = useState({}); const [placementOrder, setPlacementOrder] = useState([])
   const [score, setScore] = useState(0); const [lives, setLives] = useState(5); const [revealUsed, setRevealUsed] = useState(false); const [feedback, setFeedback] = useState(null); const [result, setResult] = useState(null)
+  useMinigameOutcome(result ? result === 'success' : null, onComplete)
   const available = useMemo(() => acquiredIds.filter((id) => !Object.values(placements).includes(id)), [acquiredIds, placements])
   const inspected = getWeapon(inspectedId ? inscriptions.find((item) => item.id === inspectedId)?.weaponId : null)
   const canSubmit = acquiredIds.length === 4 && palms.every((palm) => placements[palm.id])

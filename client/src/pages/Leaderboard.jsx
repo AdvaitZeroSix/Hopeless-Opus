@@ -1,11 +1,11 @@
 // Leaderboard.jsx
 
 import Navbar from "../components/Navbar"
+import bgVideo from "../assets/home-page-bg.mp4"
 
 const STATS = [
   { label: "Total Players", value: "1,248" },
   { label: "Active Players", value: "317" },
-  { label: "Rank", value: "—" },
 ]
 
 const MOCK_TEAMS = [
@@ -29,8 +29,8 @@ function Medallion({ rank, avatar }) {
   const isGold = rank === 1
 
   const size = isGold
-    ? "h-[110px] w-[110px] md:h-[140px] md:w-[140px]"
-    : "h-[88px] w-[88px] md:h-[110px] md:w-[110px]"
+    ? "h-[105px] w-[105px] md:h-[135px] md:w-[135px]"
+    : "h-[84px] w-[84px] md:h-[105px] md:w-[105px]"
 
   const tone =
     rank === 1
@@ -49,30 +49,39 @@ function Medallion({ rank, avatar }) {
           }
 
   return (
-    <div
-      className={`relative ${size} shrink-0 rounded-full bg-gradient-to-br ${tone.outer} p-[3px] shadow-[0_6px_12px_rgba(0,0,0,0.6)]`}
-    >
-      <div className="h-full w-full rounded-full bg-[#1c100b] p-[3px] md:p-[4px]">
-        <div
-          className={`h-full w-full rounded-full border-[2px] border-dashed ${tone.inner} bg-[#140b07] p-[3px] md:p-[4px]`}
-        >
-          {avatar ? (
-            <img
-              src={avatar}
-              alt={`Rank ${rank} player`}
-              className="h-full w-full rounded-full object-cover"
-            />
-          ) : (
-            <div className="h-full w-full rounded-full bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_1px,transparent_1px,transparent_6px)] md:bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_2px,transparent_2px,transparent_8px)]" />
-          )}
+    <div className="flex flex-col items-center">
+
+      {/* MEDALLION */}
+      <div
+        className={`relative ${size} shrink-0 rounded-full bg-gradient-to-br ${tone.outer} p-[3px] shadow-[0_6px_12px_rgba(0,0,0,0.65)]`}
+      >
+        <div className="h-full w-full rounded-full bg-[#1c100b] p-[3px] md:p-[4px]">
+
+          <div
+            className={`h-full w-full rounded-full border-[2px] border-dashed ${tone.inner} bg-[#140b07] p-[3px] md:p-[4px]`}
+          >
+
+            {avatar ? (
+              <img
+                src={avatar}
+                alt={`Rank ${rank} player`}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <div className="h-full w-full rounded-full bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_1px,transparent_1px,transparent_6px)] md:bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_2px,transparent_2px,transparent_8px)]" />
+            )}
+
+          </div>
         </div>
       </div>
+
     </div>
   )
 }
 
 export default function Leaderboard({ teams = MOCK_TEAMS }) {
   const top3 = teams.slice(0, 3)
+  const restOfTeams = teams.slice(3)
 
   const displayTop3 = [
     { ...top3[1], rank: 2 },
@@ -81,28 +90,57 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
   ]
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#291704] font-sans selection:bg-amber-900/30">
+    <div className="relative h-screen w-full overflow-hidden font-sans">
 
-      {/* ================= NAVBAR ================= */}
-      <Navbar />
+      {/* =====================================================
+          BACKGROUND VIDEO
+      ====================================================== */}
+      <video
+        className="fixed inset-0 -z-20 h-full w-full object-cover"
+        src={bgVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
 
-      {/* ================= PAGE CONTENT ================= */}
-      <main className="h-[calc(100vh-63px)] w-full overflow-hidden px-4 py-6 md:px-6 md:py-8">
+      {/* DARK OVERLAY */}
+      <div className="fixed inset-0 -z-10 bg-[#291704]/75" />
+
+
+      {/* =====================================================
+          NAVBAR
+      ====================================================== */}
+      <div className="relative z-20">
+        <Navbar />
+      </div>
+
+
+      {/* =====================================================
+          MAIN CONTENT
+      ====================================================== */}
+      <main className="relative z-10 h-[calc(100vh-63px)] w-full overflow-hidden px-4 py-5 md:px-6 md:py-7">
 
         <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col">
 
-          {/* ================= STATS ================= */}
-          <div className="shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]">
 
+          {/* =================================================
+              STATS
+          ================================================= */}
+          <div className="shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]">
+
+            {/* OUTER BORDER */}
             <div
-              className="bg-[#a38768] p-[1.5px] md:p-[2px]"
+              className="bg-[#8c704b] p-[1.5px] md:p-[2px]"
               style={{
                 clipPath:
                   "polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)",
               }}
             >
+
+              {/* INNER PANEL */}
               <div
-                className="flex w-full bg-[#f0e9d9] py-4 md:py-5"
+                className="flex w-full bg-[#b29a76] py-4 md:py-5"
                 style={{
                   clipPath:
                     "polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px)",
@@ -111,59 +149,51 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
 
                 {/* TOTAL PLAYERS */}
                 <div className="flex flex-1 flex-col items-center justify-center">
-                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#7a5e42] md:mb-2 md:gap-2 md:text-xs">
-                    <span className="text-sm leading-none text-[#a38768] md:text-base">
+
+                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#4b3825] md:mb-2 md:gap-2 md:text-xs">
+
+                    <span className="text-sm leading-none text-[#d99a3d] md:text-base">
                       ⚜
                     </span>
 
                     <span>{STATS[0].label}</span>
+
                   </div>
 
-                  <p className="font-serif text-xl text-[#4a3525] md:text-3xl">
+                  <p className="font-serif text-xl text-[#2d1c0f] md:text-3xl">
                     {STATS[0].value}
                   </p>
+
                 </div>
 
+
                 {/* DIVIDER */}
-                <div className="relative w-[1px] bg-[#a38768]">
-                  <div className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#a38768]" />
-                  <div className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#a38768]" />
+                <div className="relative w-[1px] bg-[#8c704b]">
+
+                  <div className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#8c704b]" />
+
+                  <div className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#8c704b]" />
+
                 </div>
+
 
                 {/* ACTIVE PLAYERS */}
                 <div className="flex flex-1 flex-col items-center justify-center">
-                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#7a5e42] md:mb-2 md:gap-2 md:text-xs">
-                    <span className="text-sm leading-none text-[#a38768] md:text-base">
+
+                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#4b3825] md:mb-2 md:gap-2 md:text-xs">
+
+                    <span className="text-sm leading-none text-[#d99a3d] md:text-base">
                       ⚜
                     </span>
 
                     <span>{STATS[1].label}</span>
+
                   </div>
 
-                  <p className="font-serif text-xl text-[#4a3525] md:text-3xl">
+                  <p className="font-serif text-xl text-[#2d1c0f] md:text-3xl">
                     {STATS[1].value}
                   </p>
-                </div>
 
-                {/* DIVIDER */}
-                <div className="relative w-[1px] bg-[#a38768]">
-                  <div className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#a38768]" />
-                  <div className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#a38768]" />
-                </div>
-
-                {/* RANK */}
-                <div className="flex flex-1 flex-col items-center justify-center">
-                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#7a5e42] md:mb-2 md:gap-2 md:text-xs">
-                    <span className="text-sm leading-none text-[#a38768] md:text-base">
-                      ⚜
-                    </span>
-
-                    <span>{STATS[2].label}</span>
-                  </div>
-
-                  <p className="font-serif text-xl text-[#4a3525] md:text-3xl">
-                    {STATS[2].value}
-                  </p>
                 </div>
 
               </div>
@@ -171,35 +201,56 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
           </div>
 
 
-          {/* ================= TOP 3 MEDALLIONS ================= */}
-          <div className="flex shrink-0 items-center justify-center gap-6 py-8 md:gap-16 md:py-10">
+          {/* =================================================
+              TOP 3 MEDALLIONS
+          ================================================== */}
+          <div className="flex shrink-0 items-start justify-center gap-8 py-6 md:gap-20 md:py-8">
 
             {displayTop3.map((team) => (
-              <Medallion
+              <div
                 key={team.id}
-                rank={team.rank}
-                avatar={team.avatar}
-              />
+                className="flex flex-col items-center"
+              >
+
+                <Medallion
+                  rank={team.rank}
+                  avatar={team.avatar}
+                />
+
+                {/* TEAM NAME */}
+                <div
+                  className={`mt-2 text-center font-serif font-semibold uppercase tracking-wide text-[#e5d3ad] ${
+                    team.rank === 1
+                      ? "text-sm md:text-base"
+                      : "text-xs md:text-sm"
+                  }`}
+                >
+                  {team.name}
+                </div>
+
+              </div>
             ))}
 
           </div>
 
 
-          {/* ================= LEADERBOARD ================= */}
+          {/* =================================================
+              LEADERBOARD TABLE
+          ================================================== */}
           <div className="relative min-h-0 flex-1 drop-shadow-[0_12px_24px_rgba(0,0,0,0.7)]">
 
             {/* OUTER BORDER */}
             <div
-              className="h-full w-full bg-[#a38768] p-[1.5px] md:p-[2px]"
+              className="h-full w-full bg-[#8c704b] p-[1.5px] md:p-[2px]"
               style={{
                 clipPath:
                   "polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px)",
               }}
             >
 
-              {/* INNER CREAM PANEL */}
+              {/* INNER PANEL */}
               <div
-                className="flex h-full min-h-0 w-full flex-col bg-[#f0e9d9] px-6 pb-6 pt-8 md:px-16 md:pb-8 md:pt-10"
+                className="flex h-full min-h-0 w-full flex-col bg-[#b29a76] px-6 pb-5 pt-7 md:px-16 md:pb-7 md:pt-9"
                 style={{
                   clipPath:
                     "polygon(19px 0, calc(100% - 19px) 0, 100% 19px, 100% calc(100% - 19px), calc(100% - 19px) 100%, 19px 100%, 0 calc(100% - 19px), 0 19px)",
@@ -207,7 +258,7 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
               >
 
                 {/* TABLE HEADER */}
-                <div className="mb-2 flex shrink-0 items-center border-b-2 border-[#a38768] pb-3 font-serif text-[12px] tracking-widest text-[#5c4632] md:mb-3 md:pb-4 md:text-sm">
+                <div className="mb-1.5 flex shrink-0 items-center border-b-2 border-[#8c704b] pb-2.5 font-serif text-[12px] tracking-widest text-[#3f2b1b] md:mb-2 md:pb-3 md:text-sm">
 
                   <span className="w-16 text-left md:w-32">
                     RANK
@@ -224,16 +275,19 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
                 </div>
 
 
-                {/* ================= SCROLLABLE ROWS ================= */}
-                <div className="min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-color:#a38768_transparent] [scrollbar-width:thin] hover:[scrollbar-color:#7a5e42_transparent] md:pr-5">
+                {/* =================================================
+                    ONLY THIS SECTION SCROLLS
+                ================================================== */}
+                <div className="min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-color:#8c704b_transparent] [scrollbar-width:thin] hover:[scrollbar-color:#60482e_transparent] md:pr-5">
 
-                  {teams.map((team, index) => {
-                    const rank = index + 1
+                  {restOfTeams.map((team, index) => {
+
+                    const rank = index + 4
 
                     return (
                       <div
                         key={team.id}
-                        className="flex h-14 shrink-0 items-center border-b border-[#bfae9c] text-[#4a3525] md:h-16"
+                        className="flex h-14 shrink-0 items-center border-b border-[#9d835f] text-[#2d1c0f] md:h-16"
                       >
 
                         {/* RANK */}
@@ -241,10 +295,12 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
                           {rank}.
                         </span>
 
+
                         {/* TEAM */}
                         <span className="flex-1 truncate px-2 text-center font-sans text-[13px] font-semibold uppercase tracking-wide md:px-4 md:text-lg">
                           {team.name}
                         </span>
+
 
                         {/* SCORE */}
                         <span className="w-20 text-right font-serif text-[16px] md:w-32 md:text-xl">
@@ -261,25 +317,35 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
             </div>
 
 
-            {/* ================= TOP ORNAMENT ================= */}
+            {/* =================================================
+                TOP ORNAMENT
+            ================================================== */}
             <div className="absolute -top-[14px] left-1/2 flex -translate-x-1/2 items-center justify-center bg-[#291704] px-3 md:-top-[16px] md:px-4">
-              <span className="text-xl text-[#a38768] md:text-2xl">
+
+              <span className="text-xl text-[#d99a3d] md:text-2xl">
                 ⚜
               </span>
+
             </div>
 
 
-            {/* ================= BOTTOM ORNAMENT ================= */}
+            {/* =================================================
+                BOTTOM ORNAMENT
+            ================================================== */}
             <div className="absolute -bottom-[14px] left-1/2 flex -translate-x-1/2 items-center justify-center bg-[#291704] px-3 md:-bottom-[16px] md:px-4">
-              <span className="text-xl text-[#a38768] md:text-2xl">
+
+              <span className="text-xl text-[#d99a3d] md:text-2xl">
                 ⚜
               </span>
+
             </div>
 
           </div>
 
         </div>
+
       </main>
+
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import {
   ChevronLeft,
   ChevronRight,
@@ -735,10 +736,12 @@ function GameOverScreen({ onRestart }) {
   )
 }
 
-function M2() {
+function M2({ onComplete }) {
   const [session, setSession] = useState(emptySession)
   const [remaining, setRemaining] = useState(GAME_DURATION_MS)
   const [infoOpen, setInfoOpen] = useState(false)
+
+  useMinigameOutcome(session.screen === 'complete' ? true : session.screen === 'gameover' ? false : null, onComplete)
 
   useEffect(() => {
     if (!ACTIVE_SCREENS.has(session.screen) || !session.deadline) return undefined

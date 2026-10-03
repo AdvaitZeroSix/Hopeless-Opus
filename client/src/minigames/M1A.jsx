@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { createPortal } from "react-dom";
 
 import book1 from "../assets/M1A/book1.png";
@@ -118,11 +119,10 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
               <button
                 key={hint}
                 type="button"
-                className={`min-h-[94px] w-full rounded border border-[#87562c] p-4 text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] transition-[transform,background] duration-200 ${
-                  isUnlocked
-                    ? "cursor-default bg-[#e5cd98] text-left leading-[1.4] text-[#432b17] shadow-[inset_0_0_12px_#906c42]"
-                    : "cursor-pointer bg-[linear-gradient(120deg,#40201d,#6b3329)] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
-                }`}
+                className={`min-h-[94px] w-full rounded border border-[#87562c] p-4 text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] transition-[transform,background] duration-200 ${isUnlocked
+                  ? "cursor-default bg-[#e5cd98] text-left leading-[1.4] text-[#432b17] shadow-[inset_0_0_12px_#906c42]"
+                  : "cursor-pointer bg-[linear-gradient(120deg,#40201d,#6b3329)] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
+                  }`}
                 onClick={() =>
                   !isUnlocked && onUnlock(riddle.id, index)
                 }
@@ -167,8 +167,8 @@ function BookScene({
       current.map((symbol, index) =>
         index === slotIndex
           ? symbolCycle[
-              (symbolCycle.indexOf(symbol) + 1) % symbolCycle.length
-            ]
+          (symbolCycle.indexOf(symbol) + 1) % symbolCycle.length
+          ]
           : symbol,
       ),
     );
@@ -228,9 +228,8 @@ function BookScene({
                       handleSlotClick(index);
                     }
                   }}
-                  className={`book-slot ${
-                    disabled ? "" : "cursor-pointer"
-                  }`}
+                  className={`book-slot ${disabled ? "" : "cursor-pointer"
+                    }`}
                 >
                   <ellipse
                     cx={slot.cx}
@@ -338,13 +337,14 @@ function BookScene({
   );
 }
 
-export default function M1A() {
+export default function M1A({ onComplete }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
   const [timeRemaining, setTimeRemaining] = useState(
     GAME_DURATION_SECONDS,
   );
   const [gameStatus, setGameStatus] = useState("playing");
+  useMinigameOutcome(gameStatus === "playing" ? null : gameStatus === "won", onComplete);
 
   const [hintsUnlocked, setHintsUnlocked] = useState(() =>
     Object.fromEntries(
@@ -498,14 +498,7 @@ export default function M1A() {
         </div>
       </section>
 
-      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-4 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
-        <button
-          className="border border-[#856d4c] bg-[#171a1b] text-[#d5c198] transition-colors hover:bg-[#252a2d]"
-          type="button"
-        >
-          Skip puzzle
-        </button>
-
+      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
           className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
@@ -529,18 +522,16 @@ export default function M1A() {
       {gameStatus !== "playing" && (
         <div className="fixed inset-0 z-20 grid place-items-center bg-[#07090acc] backdrop-blur-[2px]">
           <section
-            className={`w-[min(92%,480px)] border p-8 text-center shadow-[0_0_60px_#000] ${
-              won
-                ? "border-[#c99b50]"
-                : "border-[#a75042]"
-            } bg-[radial-gradient(circle,#42271e,#1c1112)]`}
+            className={`w-[min(92%,480px)] border p-8 text-center shadow-[0_0_60px_#000] ${won
+              ? "border-[#c99b50]"
+              : "border-[#a75042]"
+              } bg-[radial-gradient(circle,#42271e,#1c1112)]`}
           >
             <span
-              className={`block text-[2.3rem] ${
-                won
-                  ? "text-[#e3c684]"
-                  : "text-[#d77361]"
-              }`}
+              className={`block text-[2.3rem] ${won
+                ? "text-[#e3c684]"
+                : "text-[#d77361]"
+                }`}
             >
               {won ? "✦" : "✕"}
             </span>
@@ -561,15 +552,25 @@ export default function M1A() {
                   : "The sequence is not the key"}
             </h2>
 
-            {!timedOut && (
-              <button
-                className="cursor-pointer border border-[#c99b50] bg-[#e3c684] px-4 py-[0.72rem] font-semibold text-[#2b1710] transition-colors hover:bg-[#f1dfae]"
-                type="button"
-                onClick={() => restart(won)}
-              >
-                {won ? "Seal it anew" : "Try again"}
-              </button>
-            )}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              {won ? (
+                <button
+                  className="w-full sm:w-auto cursor-pointer border border-[#c99b50] bg-[#e3c684] px-6 py-[0.72rem] font-semibold text-[#2b1710] transition-colors hover:bg-[#f1dfae] shadow-lg"
+                  type="button"
+                  onClick={() => onComplete?.(true)}
+                >
+                  Continue Story →
+                </button>
+              ) : (
+                <button
+                  className="w-full sm:w-auto cursor-pointer border border-[#a75042] bg-[#d77361] px-6 py-[0.72rem] font-semibold text-[#1c1112] transition-colors hover:bg-[#e48b7b] shadow-lg"
+                  type="button"
+                  onClick={() => onComplete?.(false)}
+                >
+                  Continue Story →
+                </button>
+              )}
+            </div>
           </section>
         </div>
       )}
