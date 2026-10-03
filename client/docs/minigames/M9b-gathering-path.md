@@ -1,7 +1,7 @@
 # M9b — The Gathering Path
 
 > **Author**: sashamakam
-> **Date modified**: 2026-09-18
+> **Date modified**: 2026-10-03
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A timed grid-rescue game in which the player gathers seven elders into a trailing chain and leads the full group to a final meeting place.
@@ -11,6 +11,7 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9b`)
 >
 > **Change log:**
+> - 2026-10-03 sashamakam — added three visible hearts, one-heart timeout penalties, and retries before final failure.
 > - 2026-09-18 sashamakam — reshaped the board into a branching maze with dead ends and reduced the timer to one minute.
 > - 2026-09-17 sashamakam — increased the obstacle density and changed the timer from five minutes to three minutes.
 > - 2026-09-17 sashamakam — created the local M9b frontend prototype.
@@ -21,7 +22,7 @@
 
 `M9b` is a React and Tailwind grid-navigation minigame inspired by a top-down rescue board. Eight characters are present: the player and seven waiting elders. The player must choose between branching corridors, recognize and backtrack from dead ends, collect every elder, and then reach the golden meeting place before a local one-minute countdown expires.
 
-All visual styling is expressed with Tailwind utility classes in `M9b.jsx`; the game has no separate CSS file and uses emoji placeholder avatars until final character artwork is supplied.
+All visual styling is expressed with Tailwind utility classes in `M9b.jsx`; the game has no separate CSS or CSV file and uses emoji placeholder avatars until final character artwork is supplied. Board data is declared directly in JSX.
 
 ## 2. Working principle
 
@@ -46,17 +47,20 @@ The component stores the player position, collected elder IDs in collection orde
 ### 2.4 Timer and outcomes
 
 - The timer is local component state and starts at `01:00` only after **Start Game** is pressed.
-- Reaching `00:00` produces the failure screen, even if some elders were collected.
+- A new game starts with three hearts displayed at the top right. Reaching `00:00` removes exactly one heart, even if some elders were collected.
+- With hearts remaining, **Try Again** resets the player, collected elders, trail, and timer for another one-minute attempt without restoring hearts. The countdown pauses on the retry screen.
+- Losing the third heart produces the final failure screen and allows continuing along the failure path.
 - The player wins only when all seven elders have been collected and the leading player enters the golden final square.
 - Entering the final square early does not end the game; the status message reports how many elders remain.
-- **Restart** immediately resets all board and timer state and starts a new attempt.
+- **Play Again** on a victory or final failure screen starts a new game with three hearts. There is no free restart during an active attempt.
 - **Continue** calls the supplied story `onComplete` callback when the game is mounted by the story. On the standalone `/m9b` route, it displays a temporary integration message instead.
 
 ### 2.5 State summary
 
 | State | Purpose |
 |---|---|
-| `status` | `ready`, `playing`, `won`, or `lost` |
+| `status` | `ready`, `playing`, `retry`, `won`, or `lost` |
+| `livesRemaining` | hearts left, from three to zero |
 | `playerPosition` | current grid coordinate of the leading player |
 | `collectedIds` | elder IDs in collection order |
 | `trailPositions` | current coordinate for each collected elder |

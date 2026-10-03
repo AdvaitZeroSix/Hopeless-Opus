@@ -7,6 +7,7 @@ import {
   Clock3,
   Flag,
   Footprints,
+  Heart,
   Play,
   RotateCcw,
   UsersRound,
@@ -15,6 +16,7 @@ import {
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7
 const GAME_DURATION_SECONDS = 60
+const MAX_LIVES = 3
 
 const START_POSITION = { x: 0, y: 0 }
 const FINAL_POSITION = { x: 9, y: 6 }
@@ -91,8 +93,9 @@ function MoveButton({ direction, icon: Icon, onMove }) {
   )
 }
 
-function ResultOverlay({ status, collectedCount, onRestart, onContinue, continueMessage }) {
+function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onContinue, continueMessage }) {
   const won = status === 'won'
+  const canRetry = status === 'retry'
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-emerald-950/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
@@ -101,15 +104,17 @@ function ResultOverlay({ status, collectedCount, onRestart, onContinue, continue
           {won ? '🎉' : '🌙'}
         </div>
         <p className="mt-5 text-xs font-black uppercase tracking-[0.3em] text-amber-300">
-          {won ? 'Everyone is safe' : 'Time has run out'}
+          {won ? 'Everyone is safe' : canRetry ? 'You lost a heart' : 'No hearts left'}
         </p>
         <h2 className="mt-2 text-3xl font-black text-white">
-          {won ? 'You brought them home!' : 'You could not gather everyone in time.'}
+          {won ? 'You brought them home!' : canRetry ? 'Take another path and try again.' : 'You could not gather everyone in time.'}
         </h2>
         <p className="mt-3 text-sm leading-6 text-emerald-100/75">
           {won
             ? 'All seven elders reached the meeting place together.'
-            : `${collectedCount} of 7 elders joined your group. The story will continue along the failure path.`}
+            : canRetry
+              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again with a fresh one-minute timer.`
+              : `${collectedCount} of 7 elders joined your group. The story will continue along the failure path.`}
         </p>
 
         {continueMessage && (
@@ -125,8 +130,9 @@ function ResultOverlay({ status, collectedCount, onRestart, onContinue, continue
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 font-bold text-white transition hover:bg-white/15"
           >
             <RotateCcw size={18} aria-hidden="true" />
-            Restart
+            {canRetry ? 'Try Again' : 'Play Again'}
           </button>
+          {!canRetry && (
           <button
             type="button"
             onClick={onContinue}
@@ -135,6 +141,7 @@ function ResultOverlay({ status, collectedCount, onRestart, onContinue, continue
             Continue
             <ArrowRight size={18} aria-hidden="true" />
           </button>
+          )}
         </div>
       </section>
     </div>
@@ -143,6 +150,7 @@ function ResultOverlay({ status, collectedCount, onRestart, onContinue, continue
 
 export default function M9b({ onComplete }) {
   const [status, setStatus] = useState('ready')
+  const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
   const [playerPosition, setPlayerPosition] = useState(START_POSITION)
   const [collectedIds, setCollectedIds] = useState([])
   const [trailPositions, setTrailPositions] = useState([])
@@ -170,24 +178,28 @@ export default function M9b({ onComplete }) {
     setStatus('playing')
   }, [])
 
+  const startNewGame = () => {
+    setLivesRemaining(MAX_LIVES)
+    beginGame()
+  }
+
   useEffect(() => {
     if (status !== 'playing') return undefined
 
-    const intervalId = window.setInterval(() => {
-      setTimeRemaining((current) => {
-        if (current <= 1) {
-          window.clearInterval(intervalId)
-          setStatus('lost')
-          setMessage('Time ran out before everyone reached the meeting place.')
-          return 0
-        }
-
-        return current - 1
-      })
+    const timeoutId = window.setTimeout(() => {
+      if (timeRemaining <= 1) {
+        const nextLives = Math.max(0, livesRemaining - 1)
+        setTimeRemaining(0)
+        setLivesRemaining(nextLives)
+        setStatus(nextLives > 0 ? 'retry' : 'lost')
+        setMessage('Time ran out before everyone reached the meeting place.')
+      } else {
+        setTimeRemaining(timeRemaining - 1)
+      }
     }, 1000)
 
-    return () => window.clearInterval(intervalId)
-  }, [status])
+    return () => window.clearTimeout(timeoutId)
+  }, [status, timeRemaining, livesRemaining])
 
   const movePlayer = useCallback(
     (direction) => {
@@ -320,7 +332,22 @@ export default function M9b({ onComplete }) {
             <h1 className="mt-1 text-2xl font-black sm:text-3xl">Bring every elder to safety</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              className="flex items-center gap-1.5 rounded-2xl border border-rose-200/30 bg-rose-300/10 px-3 py-3"
+              role="status"
+              aria-label={`${livesRemaining} of ${MAX_LIVES} lives remaining`}
+            >
+              {Array.from({ length: MAX_LIVES }, (_, index) => (
+                <Heart
+                  key={index}
+                  size={22}
+                  fill={index < livesRemaining ? 'currentColor' : 'none'}
+                  className={index < livesRemaining ? 'text-rose-400' : 'text-white/25'}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
             <div
               className={`flex min-w-32 items-center justify-center gap-2 rounded-2xl border px-4 py-2 text-xl font-black tabular-nums ${
                 urgentTimer
@@ -331,17 +358,6 @@ export default function M9b({ onComplete }) {
               <Clock3 size={20} aria-hidden="true" />
               {formatTime(timeRemaining)}
             </div>
-            {status === 'playing' && (
-              <button
-                type="button"
-                onClick={beginGame}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15"
-                aria-label="Restart game"
-                title="Restart game"
-              >
-                <RotateCcw size={19} aria-hidden="true" />
-              </button>
-            )}
           </div>
         </header>
 
@@ -448,10 +464,11 @@ export default function M9b({ onComplete }) {
                   <h2 className="mt-2 text-3xl font-black text-white">Gather the seven elders</h2>
                   <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-emerald-100/75">
                     Choose your route carefully: several paths end in dead ends. Stand next to an elder and click them to add them to your chain, then reach the golden flag before one minute runs out.
+                    {' '}You have three hearts. Each timed-out attempt costs one heart.
                   </p>
                   <button
                     type="button"
-                    onClick={beginGame}
+                    onClick={startNewGame}
                     className="mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-300 px-7 py-3 font-black text-emerald-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-200"
                   >
                     <Play size={18} fill="currentColor" aria-hidden="true" />
@@ -461,11 +478,12 @@ export default function M9b({ onComplete }) {
               </div>
             )}
 
-            {(status === 'won' || status === 'lost') && (
+            {(status === 'won' || status === 'retry' || status === 'lost') && (
               <ResultOverlay
                 status={status}
+                livesRemaining={livesRemaining}
                 collectedCount={collectedIds.length}
-                onRestart={beginGame}
+                onRestart={status === 'retry' ? beginGame : startNewGame}
                 onContinue={continueGame}
                 continueMessage={continueMessage}
               />
