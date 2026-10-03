@@ -5,56 +5,9 @@ import {
   FastForward,
   Play,
   BookOpen,
-  User,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
-import STORY_NODES from "../../../server/story/storyreal.json";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
-
-// Narrative resolution map for minigames between dialogues
-const MINIGAME_RESOLUTION_MAP = {
-  MG1A: { win: "1101a", fail: "1101b" },
-  M1A: { win: "1101a", fail: "1101b" },
-  MG1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1b: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  MG1C: { direct: "1101b" },
-  MG2: { win: "2401a", fail: "2401b" },
-  M2: { win: "2401a", fail: "2401b" },
-  MG3: { win: "3701a", fail: "3701c" },
-  M3: { win: "3701a", fail: "3701c" },
-  MG4A: { win: "4001a", fail: "4001b" },
-  M4A: { win: "4001a", fail: "4001b" },
-  MG4B: { win: "3901c", fail: "3901c" },
-  M4B: { win: "3901c", fail: "3901c" },
-  MG4C: { win: "4001c", fail: "4001c" },
-  M4C: { win: "4001c", fail: "4001c" },
-  M4c: { win: "4001c", fail: "4001c" },
-  MG5: { win: "4301a", fail: "4301b" },
-  M5: { win: "4301a", fail: "4301b" },
-  MG6: { win: "5201", fail: "5201" },
-  M6: { win: "5201", fail: "5201" },
-  MG7: { win: "5301", fail: "5301" },
-  M7: { win: "5301", fail: "5301" },
-  WHIRLPOOL: { win: "3901c", fail: "3901c" },
-  Whirlpool: { win: "3901c", fail: "3901c" },
-};
-
 import { minigameFor } from "../minigames/registry.js";
 import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
 
@@ -88,7 +41,8 @@ export default function GameSlide() {
         setActiveMinigame(current.storyID);
         return;
       }
-      current = (await advanceStory(current.storyID, { success: true })).story;
+      const result = await advanceStory(current.storyID, { success: true });
+      current = result.minigameId ? { storyID: result.minigameId } : result.story;
     }
 
     setActiveMinigame(null);
@@ -259,12 +213,9 @@ export default function GameSlide() {
     [advance, activeMinigame]
   );
 
-  const toggleMute = () => {
-    if (audioRef.current) {
-      audioRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
+  // The <audio>/<video> `muted` props follow this; no story node has music yet,
+  // so gating on audioRef made cutscene sound impossible to turn on.
+  const toggleMute = () => setIsMuted((m) => !m);
 
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
@@ -295,7 +246,7 @@ export default function GameSlide() {
           className={`absolute inset-0 bg-cover bg-center transition-opacity duration-500 ease-in-out ${
             bgTransition ? "opacity-30" : "opacity-100"
           }`}
-          style={{ backgroundImage: `url(${currentMedia})` }}
+          style={{ backgroundImage: `url("${currentMedia}")` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
         </div>
@@ -313,7 +264,8 @@ export default function GameSlide() {
       )}
 
       {/* Top Header Bar */}
-      <header className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+      {/* Hidden during minigames: it sat above them and swallowed clicks on their top bar */}
+      <header hidden={!!activeMinigame} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
           <BookOpen className="w-5 h-5 text-amber-400" />
           <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
