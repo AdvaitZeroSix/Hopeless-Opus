@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import backgroundImage from "../assets/M9f/Background.png";
 
 // ---------------------------------------------------------------------------
 // M9f - The Missing Relic (case-investigation prototype)
@@ -154,6 +155,14 @@ export default function M9f({ onComplete }) {
     status.locationsComplete &&
     status.contradictionComplete &&
     status.methodComplete;
+  // Compact one-line summaries of solved sections (placed card titles).
+  const titleOf = (id) => (id && CARDS[id] ? CARDS[id].title : "—");
+  const summaries = {
+    timeline: placements.timeline.map(titleOf).join(" → "),
+    locations: LOCATION_ROWS.map((row) => `${row.suspect} → ${titleOf(placements.locations[row.suspect])}`),
+    contradiction: placements.contradiction.map(titleOf).join(" → "),
+    method: placements.method.map(titleOf).join(" + "),
+  };
 
   useEffect(() => {
     if (solved && !reportedRef.current) {
@@ -271,9 +280,30 @@ export default function M9f({ onComplete }) {
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
 
   return (
-    <main className="flex h-screen flex-col overflow-hidden bg-[#1d130b] px-4 py-3 font-serif text-[#f0e2c4] md:px-6">
-      <div className="mx-auto flex min-h-0 w-full max-w-[90rem] flex-1 flex-col">
-        <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[420px_1fr]">
+    <main className="relative flex h-screen flex-col overflow-hidden bg-[#1d130b] px-4 py-3 font-cinzel text-[#f0e2c4] md:px-6">
+      <img
+        src={backgroundImage}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="relative mx-auto min-h-0 w-full max-w-[90rem] flex-1">
+        {/* Wooden frame rails: flat dark base + real turbulence grain, so the
+            texture never stretches. Top/bottom rails run full width, stiles sit between. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-3 overflow-hidden rounded-t-md bg-[#2b1a0e] shadow-[inset_0_-3px_5px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,220,150,0.12)]">
+          <WoodGrain />
+        </div>
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3 overflow-hidden rounded-b-md bg-[#2b1a0e] shadow-[inset_0_3px_5px_rgba(0,0,0,0.65),inset_0_-1px_1px_rgba(255,220,150,0.12)]">
+          <WoodGrain />
+        </div>
+        <div aria-hidden="true" className="absolute bottom-3 left-0 top-3 w-3 overflow-hidden bg-[#2b1a0e] shadow-[inset_-3px_0_5px_rgba(0,0,0,0.65),inset_1px_0_1px_rgba(255,220,150,0.12)]">
+          <WoodGrain vertical />
+        </div>
+        <div aria-hidden="true" className="absolute bottom-3 right-0 top-3 w-3 overflow-hidden bg-[#2b1a0e] shadow-[inset_3px_0_5px_rgba(0,0,0,0.65),inset_-1px_0_1px_rgba(255,220,150,0.12)]">
+          <WoodGrain vertical />
+        </div>
+        <div className="absolute inset-3 grid min-h-0 grid-cols-1 gap-0 rounded-[2px] ring-1 ring-[#8a6a3d]/60 lg:grid-cols-[420px_22px_1fr]">
           {/* ------------------------- Evidence tray ------------------------- */}
           <section aria-label="Evidence tray" className="flex min-h-0 flex-col rounded-md border border-[#6b4c2a] bg-[#241708] p-4">
             <h2 className="m-0 text-xl text-[#f0d49a]">Evidence Tray</h2>
@@ -342,8 +372,13 @@ export default function M9f({ onComplete }) {
             </div>
           </section>
 
+          {/* -------------- Wooden divider between tray and board -------------- */}
+          <div aria-hidden="true" className="relative hidden min-h-0 overflow-hidden border-x border-[#8a6a3d]/60 bg-[#241708] shadow-[0_0_12px_rgba(0,0,0,0.6)] lg:block">
+            <WoodGrain vertical />
+          </div>
+
           {/* ---------------------- Investigation board ---------------------- */}
-          <section aria-label="Investigation board" className="relative min-h-0 overflow-y-auto rounded-sm border-[10px] border-[#4a2f18] bg-[#6d4a2c] bg-[repeating-linear-gradient(45deg,rgba(0,0,0,0.10)_0_2px,transparent_2px_7px)] p-4 text-[#241708] shadow-[0_10px_30px_rgba(0,0,0,0.6),inset_0_0_40px_rgba(0,0,0,0.35)] md:p-5">
+            <section aria-label="Investigation board" className="relative min-h-0 overflow-y-auto rounded-sm border-[10px] border-[#4a2f18] bg-[#6d4a2c] bg-[repeating-linear-gradient(45deg,rgba(0,0,0,0.10)_0_2px,transparent_2px_7px)] p-4 text-[#241708] shadow-[0_10px_30px_rgba(0,0,0,0.6),inset_0_0_40px_rgba(0,0,0,0.35)] md:p-5">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               <span className="absolute left-[8%] top-[16%] h-[220px] w-[220px] rounded-full border-[10px] border-[#3d2410]/25" />
               <span className="absolute bottom-[6%] right-[5%] h-[150px] w-[150px] rounded-full border-[7px] border-[#3d2410]/20" />
@@ -351,10 +386,10 @@ export default function M9f({ onComplete }) {
               <span className="absolute left-[6%] top-[38%] h-0.5 w-[80%] rotate-[-5deg] bg-[#8e1f1f]/40" />
               <span className="absolute bottom-[24%] left-[20%] h-0.5 w-[60%] rotate-[3deg] bg-[#8e1f1f]/40" />
             </div>
-            <div className="relative mx-auto w-fit rotate-[-1.2deg] bg-[#efe0bd] px-8 py-1.5 shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
-              <Tape className="-left-5 -top-2 rotate-[-35deg]" />
-              <Tape className="-right-5 -top-2 rotate-[35deg]" />
-              <h2 className="m-0 text-center text-2xl font-bold tracking-[0.18em]">INVESTIGATION BOARD</h2>
+            <div className="relative mx-auto w-fit rotate-[-1.2deg] bg-[#e2c184] px-8 py-1.5 shadow-[0_4px_10px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.5)]">
+              <Pin className="-left-2 -top-1.5" />
+              <Pin className="-right-2 -top-1.5" />
+              <h2 className="m-0 text-center text-xl font-bold tracking-[0.18em]">INVESTIGATION BOARD</h2>
             </div>
 
             <BoardSection
@@ -362,6 +397,7 @@ export default function M9f({ onComplete }) {
               title="Timeline"
               complete={status.timelineComplete}
               locked={!unlocked.timeline}
+              summary={summaries.timeline}
               reveal={status.timelineComplete ? "Evening Rites → Sanctum Sealed → Seventh Bell → Varda reaches Market" : null}
             >
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -380,16 +416,18 @@ export default function M9f({ onComplete }) {
               </div>
             </BoardSection>
 
+            <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
             <BoardSection
               index="2"
               title="Who Was Where?"
               complete={status.locationsComplete}
               locked={!unlocked.locations}
+              summary={summaries.locations}
             >
               <div className="space-y-2">
                 {LOCATION_ROWS.map((row, rowIdx) => (
                   <div key={row.suspect} className="grid grid-cols-[90px_1fr] items-center gap-2">
-                    <span className="rotate-[-2deg] bg-[#efe0bd] px-1 py-0.5 text-center text-sm font-bold uppercase tracking-wide shadow-[0_2px_5px_rgba(0,0,0,0.4)]">{row.suspect} →</span>
+                    <span className="rotate-[-2deg] bg-[#e2c184] px-1 py-0.5 text-center text-sm font-bold uppercase tracking-wide shadow-[0_2px_5px_rgba(0,0,0,0.4),inset_0_0_10px_rgba(120,72,15,0.45)]">{row.suspect} →</span>
                     <Slot
                       label={`${row.suspect}'s location`}
                       cardId={placements.locations[row.suspect]}
@@ -404,11 +442,13 @@ export default function M9f({ onComplete }) {
               </div>
             </BoardSection>
 
+            <div className="min-w-0">
             <BoardSection
               index="3"
               title="Find the Contradiction"
               complete={status.contradictionComplete}
               locked={!unlocked.contradiction}
+              summary={summaries.contradiction}
               reveal={status.contradictionComplete ? "ALIBI CONTRADICTION: VARDA" : null}
             >
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -432,6 +472,7 @@ export default function M9f({ onComplete }) {
               title="How Was It Done?"
               complete={status.methodComplete}
               locked={!unlocked.method}
+              summary={summaries.method}
               reveal={status.methodComplete ? "THE THIEF DID NOT NEED THE KEY" : null}
             >
               <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -449,12 +490,14 @@ export default function M9f({ onComplete }) {
                 ))}
               </div>
             </BoardSection>
+            </div>
+            </div>
 
             {/* ---------------------- Final accusation ---------------------- */}
-            <section aria-label="Final accusation" className="relative mt-6 rotate-[0.4deg] rounded-[2px] border-2 border-[#4b3b27] bg-[#f0e2c0] p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45)]">
-              <Tape className="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]" />
+            <section aria-label="Final accusation" className="relative mt-6 rotate-[0.4deg] rounded-[2px] border-2 border-[#4b3b27] bg-[#e3c88f] p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45),inset_0_0_22px_rgba(120,72,15,0.4)]">
+              <Pin className="-top-1.5 left-10" />
               <Pin className="-top-1.5 right-10" />
-              <h3 className="m-0 text-center font-mono text-lg font-bold tracking-[0.15em]">FINAL DEDUCTION</h3>
+              <h3 className="m-0 text-center font-cinzel text-lg font-bold tracking-[0.15em]">FINAL DEDUCTION</h3>
               {!accusationUnlocked && (
                 <p className="m-2 text-center text-sm text-[#6b4c2a]">
                   Complete all four sections to unlock the accusation.
@@ -499,7 +542,7 @@ export default function M9f({ onComplete }) {
                 </>
               )}
               {solved && (
-                <div className="mt-2 rounded border border-[#4b7a3d] bg-[#eef3df] p-4 text-center">
+                <div className="mt-2 rounded border border-[#4b7a3d] bg-[#dfe0b6] p-4 text-center shadow-[inset_0_0_18px_rgba(120,72,15,0.35)]">
                   <p className="m-0 text-lg font-bold tracking-[0.1em]">CASE SOLVED</p>
                   <p className="m-1 text-sm">CULPRIT → VARDA · ENTRY → HIDDEN PASSAGE</p>
                   <p className="m-1 text-sm italic">
@@ -528,6 +571,19 @@ export default function M9f({ onComplete }) {
   );
 }
 
+function WoodGrain({ vertical, className }) {
+  const id = vertical ? "m9fWoodV" : "m9fWoodH";
+  return (
+    <svg aria-hidden="true" focusable="false" className={`pointer-events-none absolute inset-0 h-full w-full opacity-60 ${className ?? ""}`}>
+      <filter id={id} x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency={vertical ? "0.16 0.012" : "0.012 0.16"} numOctaves="4" seed="11" stitchTiles="stitch" result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.12 0 0 0 0 0.06 0 0 0 0 0.02 0.9 0.9 0.9 0 -0.5" />
+      </filter>
+      <rect width="100%" height="100%" filter={`url(#${id})`} />
+    </svg>
+  );
+}
+
 function PagerButton({ direction, label, onClick, disabled }) {
   return (
     <button
@@ -553,7 +609,7 @@ function TrayCard({ card, selected, onSelect }) {
       }}
       onClick={() => onSelect(card.id)}
       aria-pressed={selected}
-      className={`block w-full cursor-grab rounded border p-2 text-left transition hover:brightness-110 active:cursor-grabbing ${
+      className={`block w-full cursor-grab rounded border p-2 pt-2 text-left transition hover:brightness-110 active:cursor-grabbing ${
         selected
           ? "border-[#f5dfae] bg-[#e8cf96] text-[#241708] shadow-[0_0_0_2px_#f5dfae]"
           : "border-[#8a6a3d] bg-[#d9c48f] text-[#241708]"
@@ -565,20 +621,11 @@ function TrayCard({ card, selected, onSelect }) {
   );
 }
 
-function Tape({ className }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute h-5 w-14 bg-[#e6d6a4]/85 shadow-[0_1px_2px_rgba(0,0,0,0.35)] ${className ?? ""}`}
-    />
-  );
-}
-
 function Pin({ className }) {
   return (
     <span aria-hidden="true" className={`pointer-events-none absolute ${className ?? ""}`}>
-      <span className="block h-3.5 w-3.5 rounded-full bg-[#a33327] shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-        <span className="ml-[3px] mt-[3px] block h-1 w-1 rounded-full bg-[#e8a49a]" />
+      <span className="block h-3.5 w-3.5 rounded-full bg-[#8f6b1d] shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
+        <span className="ml-[3px] mt-[3px] block h-1 w-1 rounded-full bg-[#d9b96a]" />
       </span>
     </span>
   );
@@ -593,16 +640,16 @@ const SECTION_TILTS = {
 
 const NOTE_TILTS = ["-rotate-[1.1deg]", "rotate-[0.9deg]", "-rotate-[0.7deg]", "rotate-[1.2deg]"];
 
-function BoardSection({ index, title, complete, locked, reveal, children }) {
+function BoardSection({ index, title, complete, locked, summary, reveal, children }) {
   return (
     <section
       aria-label={`Section ${index}: ${title}`}
-      className={`relative mt-5 rounded-[2px] border p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45)] ${SECTION_TILTS[index] ?? ""} ${complete ? "border-[#4b7a3d] bg-[#e9ecd2]" : "border-[#4b3b27] bg-[#efe0bd]"}`}
+      className={`relative mt-5 rounded-[2px] border p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45),inset_0_0_22px_rgba(120,72,15,0.4)] ${SECTION_TILTS[index] ?? ""} ${complete ? "border-[#4b7a3d] bg-[#d8d9ac]" : "border-[#4b3b27] bg-[#e3c88f]"}`}
     >
-      <Tape className="-top-2.5 left-6 rotate-[-6deg]" />
+      <Pin className="-top-1.5 left-8" />
       <Pin className="-top-1.5 right-8" />
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="m-0 font-mono text-lg font-bold tracking-[0.1em]">
+        <h3 className="m-0 font-cinzel text-lg font-bold tracking-[0.1em]">
           {index}. {title.toUpperCase()}
         </h3>
         {complete ? (
@@ -613,15 +660,38 @@ function BoardSection({ index, title, complete, locked, reveal, children }) {
           <span className="rotate-[-2deg] rounded-sm border border-[#4b3b27] px-3 py-0.5 text-xs font-bold uppercase text-[#4b3b27]">Open</span>
         )}
       </div>
-      {locked ? (
-        <p className="m-0 text-sm italic text-[#6b4c2a]">Finish the previous section to unlock this one.</p>
+      {complete ? (
+        <>
+          {Array.isArray(summary) ? (
+            <ul className="m-0 mt-1.5 list-disc space-y-0.5 border-l-2 border-[#4b7a3d] pl-7 text-sm leading-snug text-[#241708] marker:text-[#4b7a3d]">
+              {summary.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 border-l-2 border-[#4b7a3d] pl-2 text-sm leading-snug text-[#241708]">
+              {summary}
+            </p>
+          )}
+          {reveal && (
+            <p className="m-2 rotate-[-0.5deg] rounded-[2px] bg-[#241708] p-2 text-center font-cinzel text-sm font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
+              {reveal}
+            </p>
+          )}
+        </>
       ) : (
-        children
-      )}
-      {reveal && (
-        <p className="m-2 rotate-[-0.5deg] rounded-[2px] bg-[#241708] p-2 text-center font-mono text-sm font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
-          {reveal}
-        </p>
+        <>
+          {locked ? (
+            <p className="m-0 text-sm italic text-[#6b4c2a]">Finish the previous section to unlock this one.</p>
+          ) : (
+            children
+          )}
+          {reveal && (
+            <p className="m-2 rotate-[-0.5deg] rounded-[2px] bg-[#241708] p-2 text-center font-cinzel text-sm font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
+              {reveal}
+            </p>
+          )}
+        </>
       )}
     </section>
   );
@@ -659,12 +729,12 @@ function Slot({ label, cardId, locked, tilt, onDropCard, onClick, onReturn }) {
           else onClick();
         }
       }}
-      className={`relative min-h-[112px] rounded-[2px] border p-3 pt-4 shadow-[0_3px_7px_rgba(0,0,0,0.4)] transition ${tilt ?? ""} ${
+      className={`relative min-h-[112px] rounded-[2px] border p-3 pt-4 shadow-[0_3px_7px_rgba(0,0,0,0.4),inset_0_0_18px_rgba(120,72,15,0.42)] transition ${tilt ?? ""} ${
         locked
           ? "cursor-not-allowed border-[#a08c64] bg-[#dccfae] opacity-60"
           : card
-            ? "cursor-pointer border-[#4b3b27] bg-[#fff6df]"
-            : "cursor-pointer border-dashed border-[#4b3b27] bg-[#f7ecd0]/90 hover:bg-[#fff6df]"
+            ? "cursor-pointer border-[#4b3b27] bg-[#ecdcab]"
+            : "cursor-pointer border-dashed border-[#4b3b27] bg-[#e2cc96]/90 hover:bg-[#ecdcab]"
       }`}
     >
       {!locked && <Pin className="-top-1.5 left-1/2 -translate-x-1/2" />}
