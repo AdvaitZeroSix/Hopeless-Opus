@@ -112,7 +112,7 @@ export default function BeamBalanceGame() {
   const [hasWon, setHasWon] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
 
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
 
   // --- Handlers ---
@@ -291,7 +291,7 @@ export default function BeamBalanceGame() {
             className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
             style={BUTTON_STYLE}
           >
-            Rules
+            Clue
           </button>
         </div>
 
