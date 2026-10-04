@@ -12,6 +12,7 @@ import swordItemImage from '../assets/M4A/sword.png'
 import spearItemImage from '../assets/M4A/spear.png'
 import shieldItemImage from '../assets/M4A/shield.png'
 import winningImage from '../assets/M4A/Winning.png'
+import loseVideo from '../assets/M4A/M4A_Lose.mp4'
 
 const weapons = [
   { id: 'weapon-bow', name: 'Bow', short: 'Bow', image: bowItemImage, reference: 'Bow of the warrior.' },
@@ -69,6 +70,7 @@ export default function M4A({ onComplete }) {
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
   const [started, setStarted] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
+  const [loseShown, setLoseShown] = useState(false)
   useMinigameOutcome(result ? result === 'success' : null, onComplete)
 
   // 2-minute countdown: runs only after Start, time out ends the game.
@@ -189,6 +191,7 @@ export default function M4A({ onComplete }) {
     setTimeLeft(TIME_LIMIT)
     setStarted(true)
     setShowHelp(false)
+    setLoseShown(false)
   }
 
   return (
@@ -458,24 +461,41 @@ export default function M4A({ onComplete }) {
             </button>
           </section>
         </div>
-      ) : result ? (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-5 backdrop-blur-sm" role="alert">
-          <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
-              <>
-                <span className="text-xl text-[#c87b66]">×</span>
-                <h2 className="mt-2 font-serif text-2xl">Time ran out.</h2>
-                <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
-                <button
-                  type="button"
-                  className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
-                  onClick={reset}
-                >
-                  Restart
-                </button>
-              </>
-          </section>
-        </div>
-      ) : null}
+        ) : result ? (
+          <div className="fixed inset-0 z-40 bg-black" role="alert" aria-label="Time ran out">
+            <video
+              key={result}
+              src={loseVideo}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              onEnded={() => setLoseShown(true)}
+              onError={() => setLoseShown(true)}
+              onClick={() => setLoseShown(true)}
+              aria-label="Sanctum seals itself cinematic. Activate to skip."
+              className="absolute inset-0 h-full w-full cursor-pointer object-cover"
+            />
+            {loseShown && (
+              <div className="absolute inset-0 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
+                <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
+                  <>
+                    <span className="text-xl text-[#c87b66]">×</span>
+                    <h2 className="mt-2 font-serif text-2xl">Time Ran Out — You Lose</h2>
+                    <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
+                    <button
+                      type="button"
+                      className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
+                      onClick={reset}
+                    >
+                      Restart
+                    </button>
+                  </>
+                </section>
+              </div>
+            )}
+          </div>
+        ) : null}
 
       {(!started || showHelp) && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">

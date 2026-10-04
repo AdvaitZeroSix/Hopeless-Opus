@@ -46,6 +46,8 @@
 >   the story flow instead of clearing `result` (which cancelled the delayed
 >   success callback); inspection and result overlays moved to `<main>` level
 >   so the game layer goes `inert` behind any open modal.
+> - 2026-10-03 AdvaitZeroSix — timeout plays the `M4A_Lose.mp4` cinematic
+>   fullscreen, then shows "Time Ran Out — You Lose" with Restart.
 
 ---
 
@@ -131,8 +133,10 @@ button (Escape resumes too). The
 2-minute countdown runs only after Start, shown top-center next to a
 decorative north compass (`m:ss`, turning red at ≤ 15s), and it is also
 shown live inside the reopened instructions — opening them never pauses it.
-It halts on any end state. On expiry `result = 'timeout'` ("Time ran out"), and the modal's
-Restart jumps straight back into the game.
+It halts on any end state. On expiry `result = 'timeout'`: the `M4A_Lose.mp4`
+cinematic plays fullscreen (click skips it; a load failure skips straight
+ahead), then a "Time Ran Out — You Lose" panel offers Restart, which jumps
+straight back into the game.
 Observe wall buttons render above the verse box (`z-20`); the verse box
 itself is pointer-through except its pager buttons, so wall clicks are never
 swallowed on narrow screens.
