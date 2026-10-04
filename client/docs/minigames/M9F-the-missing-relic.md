@@ -132,7 +132,7 @@ The evidence tray contains:
 
 The 3 suspect cards remain permanently visible as reference cards.
 
-The remaining cards can be shuffled in the evidence tray.
+The remaining cards are shuffled in the evidence tray on load (Fisher-Yates, so they never start in solution order), and the player can press Shuffle in the tray header to reshuffle the remaining cards for extra difficulty.
 
 The player can drag cards from the evidence tray onto valid board slots.
 
@@ -261,7 +261,7 @@ The player receives 17 cards in total.
 
 The 3 suspect cards remain permanently visible.
 
-The remaining investigation cards are placed in the evidence tray and can be shuffled.
+The remaining investigation cards are placed in the evidence tray in shuffled order, with a Shuffle button to reshuffle.
 
 The cards are divided into four categories.
 

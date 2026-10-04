@@ -61,6 +61,15 @@ const CARDS = {
   M2: { id: "M2", category: "method", title: "The Hidden Passage", body: "Behind the eastern shrine lies an old passage leading toward the rear of the sanctum. It allows entry without the sanctum key." },
 };
 
+function shuffleIds(ids) {
+  const next = [...ids];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
 const TRAY_IDS = Object.keys(CARDS);
 
 const TIMELINE_EXPECTED = ["T1", "T2", "T3", "T4"];
@@ -119,7 +128,9 @@ function checkSections(placements) {
 
 export default function M9f({ onComplete }) {
   const [placements, setPlacements] = useState(emptyPlacements);
-  const [trayOrder] = useState(TRAY_IDS);
+  // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
+  // Reshuffling only reorders unplaced cards via trayByCat.
+  const [trayOrder, setTrayOrder] = useState(() => shuffleIds(TRAY_IDS));
   const [selectedId, setSelectedId] = useState(null);
   const [suspectIdx, setSuspectIdx] = useState(0);
   const [activeCat, setActiveCat] = useState(0);
@@ -247,6 +258,13 @@ export default function M9f({ onComplete }) {
     setGuard(`${CARDS[cardId].title} returns to the evidence tray. Reconsider when ready.`);
   };
 
+  const shuffleTray = () => {
+    if (solved) return;
+    setTrayOrder((prev) => shuffleIds(prev));
+    setSelectedId(null);
+    setGuard("The evidence is shuffled. Look closer — order will not help you now.");
+  };
+
   const handleSlotClick = (section, slot) => {
     if (selectedId) placeCard(selectedId, section, slot);
   };
@@ -306,7 +324,17 @@ export default function M9f({ onComplete }) {
         <div className="absolute inset-3 grid min-h-0 grid-cols-1 gap-0 rounded-[2px] ring-1 ring-[#8a6a3d]/60 lg:grid-cols-[420px_22px_1fr]">
           {/* ------------------------- Evidence tray ------------------------- */}
           <section aria-label="Evidence tray" className="flex min-h-0 flex-col rounded-md border border-[#6b4c2a] bg-[#241708] p-4">
-            <h2 className="m-0 text-xl text-[#f0d49a]">Evidence Tray</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="m-0 text-xl text-[#f0d49a]">Evidence Tray</h2>
+              <button
+                type="button"
+                onClick={shuffleTray}
+                title="Shuffle the remaining evidence cards"
+                className="cursor-pointer rounded-full border border-[#8a6a3d] bg-[#33220f] px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-[#e3c684] transition hover:brightness-125"
+              >
+                Shuffle
+              </button>
+            </div>
 
             <p className="mb-1 mt-2 text-sm leading-relaxed text-[#a9854f]">
               Drag a card onto a board slot, or tap a card then tap a slot.
