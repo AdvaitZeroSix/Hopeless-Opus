@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Loader2, CheckCircle, XCircle, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { minigameFor } from "../minigames/registry.js";
 
 const TITLE_MAP = {
@@ -22,40 +22,12 @@ const TITLE_MAP = {
  */
 export default function MinigameLoader({ id, onComplete }) {
   const key = (id || "").toUpperCase();
-  const { Component } = minigameFor(key);
+  const game = minigameFor(key);
+  const Component = game?.Component;
   const puzzleTitle = TITLE_MAP[key] || key;
 
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center">
-      {/* Force a result to test either branch. Dev builds only — in production this
-          would let a team skip every puzzle. */}
-      {import.meta.env.DEV && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-black/85 backdrop-blur-md border border-amber-500/40 px-4 py-2 rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.8)] font-sans text-xs">
-          <div className="flex items-center gap-1.5 text-amber-300 font-mono font-bold tracking-wider uppercase">
-            <ShieldCheck className="w-4 h-4 text-amber-400" />
-            <span>Challenge: {key} ({puzzleTitle})</span>
-          </div>
-          <span className="text-white/20">|</span>
-          <button
-            type="button"
-            onClick={() => onComplete(true)}
-            className="flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 font-bold transition-all hover:scale-105"
-            title="Win challenge and proceed to next dialogue"
-          >
-            <CheckCircle className="w-3.5 h-3.5" />
-            <span>Pass Challenge</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onComplete(false)}
-            className="flex items-center gap-1 px-3 py-1 rounded-full bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-300 font-bold transition-all hover:scale-105"
-            title="Fail challenge and take alternative branch"
-          >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>Fail Branch</span>
-          </button>
-        </div>
-      )}
 
       <Suspense
         fallback={
