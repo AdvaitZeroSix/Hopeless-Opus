@@ -14,6 +14,7 @@ const TITLE_MAP = {
   MG5: "The Lighthouse Signal",
   MG6: "Sequence Lock",
   MG7: "Labyrinth of Lights",
+  MG9C: "The Merchant's Web",
 };
 
 /**
