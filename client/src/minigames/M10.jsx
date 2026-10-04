@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import bgImage from "../assets/M10/M10_bg.png";
+import bgImage from "../assets/M10/M10_bg_no_watermark.jpeg";
 import balanceEq from "../assets/M10/M10_scale_balanced.png";
 import balanceUsHeavier from "../assets/M10/M10_scale_heavy.png";
 import balanceTgHeavier from "../assets/M10/M10_scale_light_default.png";
