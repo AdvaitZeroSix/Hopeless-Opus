@@ -2,16 +2,17 @@ import React from "react";
 import catError from "../assets/error404/404cat.png";
 
 export default function ErrorComponent({
-  message = "Try again something went wrong :(",
+  title = "Error",
+  message = "Try Again. Something went wrong",
 }) {
   return (
     <div className="w-full flex items-center justify-center p-[clamp(8px,3vmin,40px)] font-['Cinzel',_serif]">
       <div className="w-full max-w-5xl bg-[#c49e66] rounded-[clamp(20px,5vmin,48px)] px-[clamp(12px,4vmin,56px)] py-[clamp(12px,4vmin,48px)] flex flex-col items-center justify-center gap-[clamp(6px,2vmin,24px)] shadow-[0_8px_30px_rgba(0,0,0,0.55)] overflow-hidden">
-        {/* ERROR HEADER + CAT */}
+        {/* DYNAMIC HEADER + CAT */}
         <div className="w-full flex items-center justify-center gap-[clamp(8px,3vmin,40px)] portrait:flex-col min-w-0">
-          <div className="flex flex-col items-center justify-center text-black leading-[0.95] min-w-0">
-            <h1 className="font-['Cinzel'] font-bold small-caps tracking-tight text-[clamp(2.75rem,14vmin,9rem)] portrait:text-[clamp(3rem,12vh,9rem)]">
-              Error
+          <div className="flex flex-col items-center justify-center text-black leading-[0.95] min-w-0 text-center">
+            <h1 className="font-['Cinzel'] font-bold small-caps tracking-tight text-[clamp(2.75rem,14vmin,9rem)] portrait:text-[clamp(3rem,12vh,9rem)] break-words">
+              {title}
             </h1>
           </div>
 

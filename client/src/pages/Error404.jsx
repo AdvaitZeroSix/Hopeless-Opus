@@ -2,7 +2,6 @@ import React from "react";
 import Navbar from "../components/Navbar";
 import Error from "../components/Error";
 import backgroundVideo from "../assets/home-page-bg.mp4";
-import cat404 from "../assets/error404/404cat.png";
 
 export default function Error404() {
   return (
@@ -30,31 +29,7 @@ export default function Error404() {
       <Navbar />
       {/* CENTERED MESSAGE */}
       <main className="flex-1 min-h-0 w-full flex items-center justify-center p-[clamp(8px,3vmin,40px)]">
-        <div className="w-full max-w-5xl max-h-full min-h-0 bg-[#c49e66] rounded-[clamp(20px,5vmin,48px)] px-[clamp(12px,4vmin,56px)] py-[clamp(12px,4vmin,48px)] flex flex-col items-center justify-center gap-[clamp(6px,2vmin,24px)] shadow-[0_8px_30px_rgba(0,0,0,0.55)] overflow-hidden">
-          {/* ERROR 404 + cat */}
-          <div className="w-full flex items-center justify-center gap-[clamp(8px,3vmin,40px)] portrait:flex-col min-w-0">
-            <div className="flex flex-col items-center justify-center text-black leading-[0.95] min-w-0">
-              <h1 className="font-['Cinzel'] font-bold small-caps tracking-tight text-[clamp(2.75rem,14vmin,9rem)] portrait:text-[clamp(3rem,12vh,9rem)]">
-                Error
-              </h1>
-              <span className="font-['Cinzel'] font-bold text-[clamp(2.75rem,14vmin,9rem)] portrait:text-[clamp(3rem,12vh,9rem)]">
-                404
-              </span>
-            </div>
-
-            <img
-              src={cat404}
-              alt="Black cat with a loading spinner on its head"
-              className="h-[clamp(110px,38vmin,420px)] w-auto portrait:h-[clamp(110px,22vh,420px)] object-contain shrink min-w-0 select-none"
-              draggable={false}
-            />
-          </div>
-
-          {/* Message */}
-          <p className="font-['Cinzel'] font-medium text-black text-center text-[clamp(1rem,4.5vmin,2.75rem)] portrait:text-[clamp(1rem,3vh,2.5rem)] leading-tight">
-            Page not Found :(
-          </p>
-        </div>
+        <Error message="page doesn't exist :(" title="ERROR 404" />
       </main>
     </div>
   );
