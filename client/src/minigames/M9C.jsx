@@ -1,770 +1,833 @@
+import { useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
-import { useState } from 'react'
-import useMinigameOutcome from '../useMinigameOutcome.js'
+import bowlsImage from "../assets/M9C/shop1bowls.png";
+import threadsImage from "../assets/M9C/shop2threads.png";
+import riceImage from "../assets/M9C/shop3rice.png";
+import woodImage from "../assets/M9C/shop4wood.png";
+import mirrorsImage from "../assets/M9C/shop5mirrors.png";
+import spoonsImage from "../assets/M9C/shop6spoons.png";
+import saltImage from "../assets/M9C/shop7salt.png";
+import mugsImage from "../assets/M9C/shop8mugs.png";
+import basketsImage from "../assets/M9C/shop9baskets.png";
 
-const STARTING_COINS = 2
-const MAX_EXCHANGES = 10
-const TARGET_COINS = 7
+const STARTING_COINS = 2;
+const MAX_EXCHANGES = 10;
+const TARGET_COINS = 7;
 
 const ITEMS = [
-  { id: 'bowl', icon: '🥣', name: 'Bowl', buy: 7, trade: 'basket', sell: 4 },
-  { id: 'thread', icon: '🧵', name: 'Thread', buy: 6, trade: 'mug', sell: 1 },
-  { id: 'rice', icon: '🍚', name: 'Rice', buy: 2, trade: 'spoon', sell: 1 },
-  { id: 'wood', icon: '🪵', name: 'Wood', buy: 3, trade: 'salt', sell: 1 },
-  { id: 'mirror', icon: '🪞', name: 'Mirror', buy: 4, trade: 'thread', sell: 2 },
-  { id: 'spoon', icon: '🥄', name: 'Spoon', buy: 5, trade: 'rice', sell: 4 },
-  { id: 'salt', icon: '🧂', name: 'Salt', buy: 7, trade: 'wood', sell: 6 },
-  { id: 'mug', icon: '☕', name: 'Mug', buy: 7, trade: 'bowl', sell: 6 },
-  { id: 'basket', icon: '🧺', name: 'Basket', buy: 6, trade: 'mirror', sell: 4 },
-]
+  {
+    id: "bowl",
+    shopName: "BOWLS",
+    name: "Bowl",
+    icon: "🥣",
+    image: bowlsImage,
+    buy: 7,
+    trade: "basket",
+    sell: 4,
+  },
+  {
+    id: "thread",
+    shopName: "THREADS",
+    name: "Thread",
+    icon: "🧵",
+    image: threadsImage,
+    buy: 6,
+    trade: "mug",
+    sell: 1,
+  },
+  {
+    id: "rice",
+    shopName: "RICE",
+    name: "Rice",
+    icon: "🍚",
+    image: riceImage,
+    buy: 2,
+    trade: "spoon",
+    sell: 1,
+  },
+  {
+    id: "wood",
+    shopName: "WOOD",
+    name: "Wood",
+    icon: "🪵",
+    image: woodImage,
+    buy: 3,
+    trade: "salt",
+    sell: 1,
+  },
+  {
+    id: "mirror",
+    shopName: "MIRRORS",
+    name: "Mirror",
+    icon: "🪞",
+    image: mirrorsImage,
+    buy: 4,
+    trade: "thread",
+    sell: 2,
+  },
+  {
+    id: "spoon",
+    shopName: "SPOONS",
+    name: "Spoon",
+    icon: "🥄",
+    image: spoonsImage,
+    buy: 5,
+    trade: "rice",
+    sell: 4,
+  },
+  {
+    id: "salt",
+    shopName: "SALT",
+    name: "Salt",
+    icon: "🧂",
+    image: saltImage,
+    buy: 7,
+    trade: "wood",
+    sell: 6,
+  },
+  {
+    id: "mug",
+    shopName: "MUGS",
+    name: "Mug",
+    icon: "☕",
+    image: mugsImage,
+    buy: 7,
+    trade: "bowl",
+    sell: 6,
+  },
+  {
+    id: "basket",
+    shopName: "BASKETS",
+    name: "Basket",
+    icon: "🧺",
+    image: basketsImage,
+    buy: 6,
+    trade: "mirror",
+    sell: 4,
+  },
+];
 
-const AWNINGS = [
-  ['#3986d5', '#f4f0dc'],
-  ['#dc514f', '#fff0df'],
-  ['#68b94d', '#f2efd9'],
-  ['#eab52e', '#fff0d2'],
-  ['#8260d6', '#f2e8ff'],
-  ['#ef8435', '#fff0dc'],
-  ['#df5059', '#ffeddf'],
-  ['#36b6ca', '#e4f6ec'],
-  ['#67b943', '#f0f4d8'],
-]
+const itemMap = Object.fromEntries(
+  ITEMS.map((item) => [item.id, item])
+);
 
-const MERCHANTS = ['🧑🏻‍🍳', '🧙🏻', '👨🏽‍🌾', '👩🏻‍🌾', '🧝🏻', '👨🏻‍🍳', '👩🏽‍🍳', '🧑🏽‍🌾', '🧔🏻']
+function getItemName(id) {
+  return itemMap[id]?.name || id;
+}
 
-const byId = Object.fromEntries(ITEMS.map(item => [item.id, item]))
-const itemName = id => byId[id].name
-
-function CoinCount({ coins }) {
+function Coin({ amount }) {
   return (
-    <span className="inline-flex items-center gap-1 font-mono font-bold">
-      <span aria-hidden="true">🪙</span>{coins}
+    <span className="inline-flex items-center gap-1">
+      <span className="text-[13px]">🪙</span>
+      <span>{amount}</span>
     </span>
-  )
-}
-function PixelPanel({ title, children, className = '' }) {
-  return (
-    <section className={`pixel-panel flex min-h-0 flex-col ${className}`}>
-      <h2 className="mb-2 shrink-0 border-b border-[#78603c] pb-1.5 font-mono text-[10px] font-bold tracking-[.13em] text-[#f5d99e] sm:text-xs">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
+  );
 }
 
-function InstructionsPage({ onStart }) {
+function Instructions({ onStart }) {
   return (
-    <main className="market-bg flex min-h-dvh items-center justify-center overflow-y-auto px-4 py-4 text-[#f8e9c7]">
-      <div className="w-full max-w-3xl border-[5px] border-[#a77d42] bg-[#17191c] p-4 shadow-[inset_0_0_0_3px_#34291d,5px_5px_0_#101619] sm:p-7">
-        <div className="mb-3 flex justify-center gap-3 text-3xl">
-          <span>🏮</span><span>🏪</span><span>🪙</span>
-        </div>
+    <div className="flex h-svh w-full items-center justify-center overflow-hidden bg-[#cfd0b9] p-4">
+      <div className="w-full max-w-2xl border-[4px] border-[#594025] bg-[#ead09b] p-2 shadow-[7px_7px_0_#3a2a1b]">
+        <div className="border-[3px] border-[#7a552d] bg-[#2d2119] p-7 text-[#f6e4bd]">
 
-        <p className="text-center font-mono text-[10px] tracking-[.25em] text-[#e7bd70] sm:text-xs">
-          PIXEL TOWN · MARKET DISTRICT
-        </p>
+          <div className="text-center">
+            <div className="font-mono text-[10px] font-bold tracking-[0.3em] text-[#d7ad5d]">
+              PIXEL TOWN MARKET
+            </div>
 
-        <h1 className="mt-2 text-center font-mono text-2xl font-black text-[#ffe9b9] sm:text-4xl">
-          THE MERCHANT'S WEB
-        </h1>
+            <h1 className="mt-2 font-serif text-4xl font-black text-[#f9dda0]">
+              THE MERCHANT'S WEB
+            </h1>
 
-        <p className="mx-auto mt-3 max-w-xl text-center text-xs leading-relaxed text-[#d3c9b9] sm:text-sm">
-          Nine merchants. Ten exchanges. Start with two coins and finish
-          with exactly seven. Plan every bargain carefully!
-        </p>
-
-        <div className="mx-auto mt-5 max-w-2xl border-2 border-[#a77d42] bg-[#242322] p-3 sm:p-5">
-          <h2 className="mb-4 text-center font-mono text-base font-black text-[#ffe1a0] sm:text-lg">
-            HOW TO PLAY
-          </h2>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              ['🪙', 'Manage your purse', 'You begin with 2 coins. Buy an item when you can afford it.'],
-              ['🤝', 'Trade your items', 'Each item has a specific trade. A buy or trade bargain can only be claimed once per item.'],
-              ['💰', 'Sell for coins', 'Sell an item you own for its listed price. Selling does not reset its used bargain.'],
-              ['📜', 'Complete ten exchanges', 'Each purchase, trade or sale counts as one exchange. Finish with exactly 7 coins.'],
-            ].map(([icon, title, description]) => (
-              <div key={title} className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#8d7046] bg-[#342b22] text-lg">
-                  {icon}
-                </span>
-                <div>
-                  <h3 className="font-mono text-xs font-bold text-[#ffe1b1]">{title}</h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#d3c9b9]">{description}</p>
-                </div>
-              </div>
-            ))}
+            <div className="mx-auto mt-4 h-[2px] w-3/4 bg-[#785832]" />
           </div>
 
-          <div className="mt-4 border-2 border-[#a77d42] bg-[#342a23] p-3 text-center">
-            <p className="font-mono text-[10px] tracking-wider text-[#d8bd8a]">YOUR MISSION</p>
-            <p className="mt-1 font-mono text-xl font-black text-[#ffdc8b] sm:text-2xl">
-              2 COINS → 7 COINS
+          <div className="mt-7">
+            <h2 className="font-serif text-2xl font-bold text-[#f3ca79]">
+              How to play
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-[#ddd0b9]">
+              Start with <b>2 coins</b>. Make exactly{" "}
+              <b>10 exchanges</b> and finish with exactly{" "}
+              <b>7 coins</b>.
             </p>
-            <p className="mt-1 text-[11px] text-[#d3c9b9]">Exactly 10 exchanges.</p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-3 gap-3">
+
+            <div className="border-2 border-[#74522d] bg-[#211914] p-4">
+              <div className="text-2xl">🪙</div>
+              <div className="mt-2 font-mono text-sm font-bold text-[#f2cb7b]">
+                BUY
+              </div>
+              <p className="mt-1 text-xs leading-5 text-[#c8baa2]">
+                Spend coins to obtain an item.
+              </p>
+            </div>
+
+            <div className="border-2 border-[#74522d] bg-[#211914] p-4">
+              <div className="text-2xl">🔄</div>
+              <div className="mt-2 font-mono text-sm font-bold text-[#f2cb7b]">
+                TRADE
+              </div>
+              <p className="mt-1 text-xs leading-5 text-[#c8baa2]">
+                Exchange one item for another.
+              </p>
+            </div>
+
+            <div className="border-2 border-[#74522d] bg-[#211914] p-4">
+              <div className="text-2xl">💰</div>
+              <div className="mt-2 font-mono text-sm font-bold text-[#f2cb7b]">
+                SELL
+              </div>
+              <p className="mt-1 text-xs leading-5 text-[#c8baa2]">
+                Sell an item to gain coins.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="mt-5 border-2 border-[#76542d] bg-[#211914] p-4">
+            <p className="font-mono text-xs leading-6 text-[#d5c6aa]">
+              <span className="font-bold text-[#f4cc78]">
+                IMPORTANT:
+              </span>{" "}
+              Each Buy or Trade bargain can only be claimed once.
+              Selling an item does not consume the merchant's bargain.
+            </p>
+          </div>
+
+          <div className="mt-4 border-2 border-[#76542d] bg-[#211914] p-4 text-center">
+            <div className="font-mono text-[9px] tracking-[0.2em] text-[#a99a82]">
+              FINAL TARGET
+            </div>
+
+            <div className="mt-1 font-mono text-xl font-black text-[#f5dda4]">
+              10 EXCHANGES
+              <span className="mx-3 text-[#735637]">•</span>
+              7 COINS
+            </div>
+          </div>
+
+          <button
+            onClick={onStart}
+            className="mt-6 w-full border-[3px] border-[#543719] bg-[#d49a36] py-3 font-mono text-sm font-black tracking-wider text-[#2c1d10] shadow-[4px_4px_0_#513719] hover:bg-[#e2ad4c]"
+          >
+            ENTER THE MARKET
+          </button>
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StallCard({
+  item,
+  owned,
+  used,
+  canBuy,
+  canTrade,
+  canSell,
+  onBuy,
+  onTrade,
+  onSell,
+}) {
+  return (
+    <div
+      className={[
+        "flex min-h-0 flex-col overflow-hidden",
+        "border-[3px] border-[#62411f]",
+        "bg-[#f1d9a7]",
+        "shadow-[3px_3px_0_#3c2919]",
+      ].join(" ")}
+    >
+
+      {/* IMAGE / SHOP HEADER */}
+      <div className="relative h-[43%] min-h-0 overflow-hidden border-b-[3px] border-[#5a3a1c]">
+
+        <img
+          src={item.image}
+          alt={`${item.shopName} merchant stall`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        {/* Dark gradient behind title */}
+        <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/65 to-transparent" />
+
+        {/* SHOP NAME */}
+        <div className="absolute left-0 right-0 top-0 flex justify-center px-2 pt-2">
+          <div className="border-[2px] border-[#b88b4a] bg-[#f6dfae]/95 px-5 py-1 shadow-[2px_2px_0_#3c2817]">
+            <span className="font-serif text-[15px] font-black tracking-[0.14em] text-[#482c17]">
+              {item.shopName}
+            </span>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onStart}
-          className="mt-5 w-full border-4 border-[#80d99c] bg-[#258348] px-4 py-3 font-mono text-sm font-black text-white shadow-[inset_0_0_0_2px_#176536,3px_3px_0_#08090c] transition hover:bg-[#32a45b]"
-        >
-          ▶ ENTER THE MARKET
-        </button>
-      </div>
-    </main>
-  )
-}
+        {/* HELD BADGE */}
+        {owned && (
+          <div className="absolute bottom-2 right-2 border-2 border-[#164c2d] bg-[#8dc99b] px-2 py-1 font-mono text-[8px] font-black text-[#12341f] shadow-[2px_2px_0_#1d2d20]">
+            IN INVENTORY
+          </div>
+        )}
 
-function Stall({
-  item,
-  index,
-  inventory,
-  usedBargains,
-  coins,
-  isOver,
-  buy,
-  barter,
-  sell,
-}) {
-  const [awningA, awningB] = AWNINGS[index]
-  const owned = inventory.includes(item.id)
-  const used = usedBargains.includes(item.id)
+        {/* USED BADGE */}
+        {used && !owned && (
+          <div className="absolute bottom-2 right-2 border-2 border-[#493c2d] bg-[#b7aa93] px-2 py-1 font-mono text-[8px] font-black text-[#30281e]">
+            USED
+          </div>
+        )}
 
-  const canBuy = !isOver && !owned && !used && coins >= item.buy
-  const canTrade = !isOver && !owned && !used && inventory.includes(item.trade)
-  const canSell = !isOver && owned
-
-  const props = [
-    ['📦', '🏺'],
-    ['🪴', '📦'],
-    ['🪵', '🧺'],
-  ][index % 3]
-
-  return (
-    <article className="stall flex min-h-0 min-w-0 flex-col">
-      {/* Striped Pokémon-style market canopy */}
-      <div
-        className="stall-awning relative z-10 mx-0.5 flex shrink-0 justify-around overflow-hidden border-2 border-b-4 border-[#573820] shadow-[0_2px_0_#21170f]"
-        style={{
-          background: `repeating-linear-gradient(90deg, ${awningA} 0px, ${awningA} 20px, ${awningB} 20px, ${awningB} 40px)`,
-        }}
-      >
-        {Array.from({ length: 7 }, (_, i) => (
-          <span
-            key={i}
-            className="h-full w-2 border-x border-black/5"
-            style={{ background: i % 2 === 0 ? awningA : awningB }}
-          />
-        ))}
       </div>
 
-      {/* Wooden counter and merchant */}
-      <div className="stall-vendor relative -mt-0.5 flex shrink-0 items-end justify-between border-x-[3px] border-[#65432a] bg-[#6e4a2d] px-1 sm:px-2">
-        <span className="stall-prop">{props[0]}</span>
+      {/* CARD INFORMATION */}
+      <div className="flex min-h-0 flex-1 flex-col p-2">
 
-        <div className="flex flex-1 flex-col items-center justify-end">
-          <span className="mb-0.5 hidden font-mono text-[8px] text-[#f3d4a2] lg:block">
-            MERCHANT
-          </span>
-          <span className="stall-merchant drop-shadow-[2px_2px_0_#26180e]">
-            {MERCHANTS[index]}
-          </span>
-          <div className="mt-0.5 h-1 w-8 bg-[#d4a264]" />
-        </div>
+        {/* ITEM NAME */}
+        <div className="flex items-center gap-2">
 
-        <span className="stall-prop">{props[1]}</span>
-      </div>
-
-      <div className="h-1 shrink-0 border-x-[3px] border-[#54351e] bg-[#d3a164]" />
-
-      {/* Compact item card */}
-      <div className="stall-card flex min-h-0 flex-1 flex-col border-2 border-t-0 border-[#9b713d] bg-[#f5dfb8] p-1 text-[#282019] shadow-[2px_3px_0_#17100b] sm:p-1.5">
-        <div className="flex min-h-0 items-center gap-1">
-          <div className="stall-item-icon flex shrink-0 items-center justify-center border border-[#c8a574] bg-[#e8cfa4]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#c6a46d] bg-[#f6e4bd] text-[18px]">
             {item.icon}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-mono text-[10px] font-black sm:text-xs">
+          <div>
+            <div className="font-serif text-[16px] font-black leading-none text-[#302217]">
               {item.name}
-            </h3>
-            <p className="truncate text-[8px] text-[#77634b]">
-              {owned ? 'HELD' : used ? 'USED' : 'Merchant goods'}
-            </p>
+            </div>
+
+            <div className="mt-1 font-mono text-[7px] font-bold tracking-wide text-[#7a6247]">
+              MERCHANT GOODS
+            </div>
           </div>
+
         </div>
 
-        <div className="stall-details mt-1 space-y-0.5 font-mono text-[9px] sm:text-[10px]">
-          <div className="flex items-center justify-between gap-1">
+        {/* PRICES */}
+        <div className="mt-1.5 flex-1 font-mono text-[10px] leading-[1.5] text-[#302217]">
+
+          <div className="flex justify-between">
             <span>Buy:</span>
-            <span className="font-bold"><CoinCount coins={item.buy} /></span>
+
+            <span className="font-bold">
+              <Coin amount={item.buy} />
+            </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex justify-between">
             <span>Trade:</span>
-            <span className="truncate text-right font-bold">{itemName(item.trade)}</span>
+
+            <span className="font-bold">
+              {getItemName(item.trade)}
+            </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1">
+          <div className="flex justify-between">
             <span>Sell:</span>
-            <span className="font-bold"><CoinCount coins={item.sell} /></span>
+
+            <span className="font-bold">
+              <Coin amount={item.sell} />
+            </span>
           </div>
+
         </div>
 
-        <div className="mt-auto grid grid-cols-3 gap-0.5 pt-1">
+        {/* BUTTONS */}
+        <div className="grid grid-cols-3 gap-[3px]">
+
           <button
-            type="button"
-            onClick={() => buy(item)}
+            onClick={onBuy}
             disabled={!canBuy}
-            aria-label={`Buy ${item.name} for ${item.buy} coins`}
-            className="stall-button border-b-2 border-[#16427b] bg-[#2879c9] font-mono font-bold text-white hover:bg-[#529cf1] disabled:cursor-not-allowed disabled:opacity-35"
+            className="border-2 border-[#8499a5] bg-[#aabcc2] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#7897a4] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Buy
           </button>
 
           <button
-            type="button"
-            onClick={() => barter(item)}
+            onClick={onTrade}
             disabled={!canTrade}
-            aria-label={`Trade for ${item.name} by giving ${itemName(item.trade)}`}
-            className="stall-button border-b-2 border-[#555c65] bg-[#77818d] font-mono font-bold text-white hover:bg-[#929eaa] disabled:cursor-not-allowed disabled:opacity-35"
+            className="border-2 border-[#b2a588] bg-[#c8bda1] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#a79b7d] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Trade
           </button>
 
           <button
-            type="button"
-            onClick={() => sell(item)}
+            onClick={onSell}
             disabled={!canSell}
-            aria-label={`Sell ${item.name} for ${item.sell} coins`}
-            className="stall-button border-b-2 border-[#21663b] bg-[#309b57] font-mono font-bold text-white hover:bg-[#46bd70] disabled:cursor-not-allowed disabled:opacity-35"
+            className="border-2 border-[#9ab879] bg-[#b8cf97] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#8fad6a] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Sell
           </button>
+
         </div>
+
       </div>
-    </article>
-  )
+    </div>
+  );
 }
 
 export default function M9C({ onComplete }) {
-  const [started, setStarted] = useState(false)
-  const [coins, setCoins] = useState(STARTING_COINS)
-  const [inventory, setInventory] = useState([])
-  const [usedBargains, setUsedBargains] = useState([])
-  const [history, setHistory] = useState([])
-  const [result, setResult] = useState(null)
 
-  const exchangesLeft = MAX_EXCHANGES - history.length
-  const isOver = result !== null
+  const [showInstructions, setShowInstructions] = useState(true);
+
+  const [coins, setCoins] = useState(STARTING_COINS);
+
+  const [inventory, setInventory] = useState([]);
+
+  const [usedBargains, setUsedBargains] = useState([]);
+
+  const [history, setHistory] = useState([]);
+
+  const [result, setResult] = useState(null);
+
+  const exchangesUsed = history.length;
+  const exchangesLeft = MAX_EXCHANGES - exchangesUsed;
+
+  const isGameOver = result !== null;
 
   useMinigameOutcome(
-    result === 'won' ? true : result === 'lost' ? false : null,
+    result === "won"
+      ? true
+      : result === "lost"
+        ? false
+        : null,
     onComplete
-  )
+  );
 
-  const completeExchange = ({ nextCoins, nextInventory, bargainId, action }) => {
-    if (isOver || history.length >= MAX_EXCHANGES) return
+  const performExchange = ({
+    nextCoins,
+    nextInventory,
+    bargainId,
+    description,
+  }) => {
 
-    const nextHistory = [...history, action]
+    if (history.length >= MAX_EXCHANGES) {
+      return;
+    }
 
-    setCoins(nextCoins)
-    setInventory(nextInventory)
+    const nextHistory = [
+      ...history,
+      description,
+    ];
+
+    setCoins(nextCoins);
+    setInventory(nextInventory);
+    setHistory(nextHistory);
 
     if (bargainId) {
-      setUsedBargains(previous => [...previous, bargainId])
+      setUsedBargains((previous) => [
+        ...previous,
+        bargainId,
+      ]);
     }
-
-    setHistory(nextHistory)
 
     if (nextHistory.length === MAX_EXCHANGES) {
-      setResult(nextCoins === TARGET_COINS ? 'won' : 'lost')
-    }
-  }
 
-  const buy = item => {
+      if (nextCoins === TARGET_COINS) {
+        setResult("won");
+      } else {
+        setResult("lost");
+      }
+    }
+  };
+
+  const buyItem = (item) => {
+
     if (
-      isOver ||
+      isGameOver ||
       coins < item.buy ||
       inventory.includes(item.id) ||
       usedBargains.includes(item.id)
-    ) return
+    ) {
+      return;
+    }
 
-    completeExchange({
+    performExchange({
       nextCoins: coins - item.buy,
-      nextInventory: [...inventory, item.id],
-      bargainId: item.id,
-      action: `Bought ${item.name} for ${item.buy} coins`,
-    })
-  }
 
-  const barter = item => {
+      nextInventory: [
+        ...inventory,
+        item.id,
+      ],
+
+      bargainId: item.id,
+
+      description:
+        `Bought ${item.name} for ${item.buy} coins.`,
+    });
+  };
+
+  const tradeItem = (item) => {
+
     if (
-      isOver ||
+      isGameOver ||
       !inventory.includes(item.trade) ||
       inventory.includes(item.id) ||
       usedBargains.includes(item.id)
-    ) return
+    ) {
+      return;
+    }
 
-    completeExchange({
+    performExchange({
       nextCoins: coins,
-      nextInventory: inventory.filter(id => id !== item.trade).concat(item.id),
+
+      nextInventory: [
+        ...inventory.filter(
+          (id) => id !== item.trade
+        ),
+        item.id,
+      ],
+
       bargainId: item.id,
-      action: `Traded ${itemName(item.trade)} for ${item.name}`,
-    })
-  }
 
-  const sell = item => {
-    if (isOver || !inventory.includes(item.id)) return
+      description:
+        `Traded ${getItemName(item.trade)} for ${item.name}.`,
+    });
+  };
 
-    completeExchange({
+  const sellItem = (item) => {
+
+    if (
+      isGameOver ||
+      !inventory.includes(item.id)
+    ) {
+      return;
+    }
+
+    performExchange({
       nextCoins: coins + item.sell,
-      nextInventory: inventory.filter(id => id !== item.id),
-      action: `Sold ${item.name} for ${item.sell} coins`,
-    })
-  }
 
-  const restart = () => {
-    setCoins(STARTING_COINS)
-    setInventory([])
-    setUsedBargains([])
-    setHistory([])
-    setResult(null)
-    setStarted(false)
-  }
+      nextInventory: inventory.filter(
+        (id) => id !== item.id
+      ),
 
-  if (!started) {
-    return <InstructionsPage onStart={() => setStarted(true)} />
+      description:
+        `Sold ${item.name} for ${item.sell} coins.`,
+    });
+  };
+
+  const restartGame = () => {
+
+    setCoins(STARTING_COINS);
+    setInventory([]);
+    setUsedBargains([]);
+    setHistory([]);
+    setResult(null);
+  };
+
+  if (showInstructions) {
+    return (
+      <Instructions
+        onStart={() => setShowInstructions(false)}
+      />
+    );
   }
 
   return (
-    <main className="market-bg h-dvh w-full overflow-hidden text-[#f8e9c7]">
-      <style>{`
-        * {
-          box-sizing: border-box;
-        }
+    <div className="h-svh w-full overflow-hidden bg-[#cfd0b9] p-1">
 
-        .market-bg {
-          background-color: #34464b;
-          background-image:
-            radial-gradient(ellipse at 50% 10%, #566b65 0%, transparent 48%),
-            repeating-linear-gradient(0deg, transparent 0px, transparent 39px, #ffffff09 40px, #ffffff09 42px),
-            repeating-linear-gradient(90deg, #ffffff06 0px, #ffffff06 2px, transparent 2px, transparent 80px);
-          image-rendering: pixelated;
-        }
+      <div className="flex h-full min-h-0 gap-2">
 
-        .market-layout {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) 300px;
-          gap: 12px;
-          height: 100%;
-          min-height: 0;
-        }
+        {/* =====================================================
+            LEFT SIDE — MARKET STALLS
+        ====================================================== */}
 
-        .market-plaza {
-          height: 100%;
-          min-height: 0;
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          grid-template-rows: repeat(3, minmax(0, 1fr));
-          gap: clamp(5px, 1vh, 10px) clamp(5px, 1vw, 14px);
-          padding: clamp(6px, 1vw, 14px);
-          border: 4px solid #475a56;
-          background-color: #b8b7a3;
-          background-image:
-            repeating-linear-gradient(0deg, transparent 0px, transparent 35px, #737d6d44 36px, #737d6d44 38px),
-            repeating-linear-gradient(90deg, transparent 0px, transparent 55px, #737d6d33 56px, #737d6d33 58px);
-          box-shadow: inset 0 0 0 3px #747e70, 4px 4px 0 #172126;
-        }
+        <section className="min-w-0 flex-1">
 
-        .stall {
-          height: 100%;
-          min-height: 0;
-        }
+          <div className="grid h-full min-h-0 grid-cols-3 grid-rows-3 gap-1.5">
 
-        .stall-awning {
-          height: clamp(20px, 4.2vh, 39px);
-        }
+            {ITEMS.map((item) => {
 
-        .stall-vendor {
-          height: clamp(25px, 5.8vh, 53px);
-        }
+              const owned =
+                inventory.includes(item.id);
 
-        .stall-merchant {
-          font-size: clamp(19px, 2.5vw, 34px);
-          line-height: 1;
-        }
+              const used =
+                usedBargains.includes(item.id);
 
-        .stall-prop {
-          font-size: clamp(11px, 1.5vw, 23px);
-          line-height: 1;
-        }
+              const canBuy =
+                !isGameOver &&
+                !owned &&
+                !used &&
+                coins >= item.buy;
 
-        .stall-item-icon {
-          width: clamp(23px, 3vw, 43px);
-          height: clamp(23px, 3vw, 43px);
-          font-size: clamp(15px, 2vw, 27px);
-        }
+              const canTrade =
+                !isGameOver &&
+                !owned &&
+                !used &&
+                inventory.includes(item.trade);
 
-        .stall-button {
-          min-width: 0;
-          padding: clamp(3px, .65vh, 7px) 1px;
-          font-size: clamp(9px, .9vw, 12px);
-        }
+              const canSell =
+                !isGameOver &&
+                owned;
 
-        .pixel-panel {
-          border: 2px solid #aa8146;
-          background: #201e1d;
-          padding: clamp(7px, 1vh, 12px);
-          box-shadow: inset 0 0 0 2px #33291f, 2px 2px 0 #08090c;
-        }
-
-        .pixel-frame {
-          border: 3px solid #a77d42;
-          outline: 1px solid #161414;
-          box-shadow: inset 0 0 0 2px #34291d, 3px 3px 0 #101619;
-        }
-
-        .market-sidebar {
-          display: grid;
-          grid-template-rows: auto auto minmax(90px, 1fr) auto auto auto;
-          gap: clamp(6px, 1vh, 10px);
-          min-height: 0;
-          height: 100%;
-        }
-
-        .ledger-list {
-          min-height: 0;
-          overflow-y: auto;
-          scrollbar-width: thin;
-          scrollbar-color: #8a7047 #171819;
-        }
-
-        @media (min-width: 1600px) {
-          .market-layout {
-            grid-template-columns: minmax(0, 1fr) 350px;
-            gap: 16px;
-          }
-        }
-
-        @media (max-width: 900px) {
-          .market-layout {
-            grid-template-columns: minmax(0, 1fr) 230px;
-            gap: 7px;
-          }
-
-          .market-plaza {
-            gap: 5px;
-            padding: 5px;
-            border-width: 2px;
-          }
-
-          .stall-card {
-            padding: 3px;
-          }
-
-          .stall-details {
-            font-size: 8px;
-          }
-
-          .market-sidebar {
-            gap: 5px;
-          }
-        }
-
-        @media (max-width: 600px) {
-          .market-layout {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: minmax(0, 1fr) auto;
-            gap: 5px;
-          }
-
-          .market-sidebar {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-template-rows: auto auto;
-            overflow-y: auto;
-          }
-
-          .market-sidebar > .ledger-panel {
-            display: none;
-          }
-
-          .market-sidebar > .goal-panel {
-            display: none;
-          }
-
-          .market-sidebar > .pixel-frame {
-            padding: 5px;
-          }
-
-          .market-sidebar > .inventory-panel {
-            display: none;
-          }
-
-          .market-sidebar > .mobile-status {
-            display: flex;
-          }
-
-          .market-sidebar > .mobile-actions {
-            display: flex;
-          }
-
-          .market-plaza {
-            gap: 4px;
-            padding: 4px;
-          }
-
-          .stall-awning {
-            height: clamp(15px, 3vh, 24px);
-          }
-
-          .stall-vendor {
-            height: clamp(18px, 3.5vh, 30px);
-          }
-
-          .stall-prop {
-            display: none;
-          }
-
-          .stall-merchant {
-            font-size: clamp(14px, 4vw, 23px);
-          }
-
-          .stall-item-icon {
-            width: 18px;
-            height: 18px;
-            font-size: 13px;
-          }
-
-          .stall-card {
-            padding: 2px;
-          }
-
-          .stall-card h3 {
-            font-size: 9px;
-          }
-
-          .stall-details {
-            margin-top: 2px;
-            font-size: 7px;
-          }
-
-          .stall-button {
-            padding: 3px 0;
-            font-size: 8px;
-          }
-        }
-
-        @media (max-height: 650px) {
-          .market-sidebar {
-            gap: 4px;
-            grid-template-rows: auto auto minmax(55px, 1fr) auto auto auto;
-          }
-
-          .pixel-panel {
-            padding: 5px 7px;
-          }
-
-          .stall-awning {
-            height: 20px;
-          }
-
-          .stall-vendor {
-            height: 25px;
-          }
-
-          .stall-card {
-            padding: 3px;
-          }
-
-          .stall-details {
-            margin-top: 1px;
-            line-height: 1.1;
-          }
-
-          .stall-button {
-            padding: 2px 0;
-          }
-        }
-      `}</style>
-
-      <div className="h-full p-1.5 sm:p-2">
-        <div className="market-layout">
-
-          {/* NINE STALLS — ALL VISIBLE TOGETHER */}
-          <section className="min-h-0 min-w-0">
-            <div className="market-plaza relative">
-              {ITEMS.map((item, index) => (
-                <Stall
+              return (
+                <StallCard
                   key={item.id}
                   item={item}
-                  index={index}
-                  inventory={inventory}
-                  usedBargains={usedBargains}
-                  coins={coins}
-                  isOver={isOver}
-                  buy={buy}
-                  barter={barter}
-                  sell={sell}
+                  owned={owned}
+                  used={used}
+                  canBuy={canBuy}
+                  canTrade={canTrade}
+                  canSell={canSell}
+                  onBuy={() => buyItem(item)}
+                  onTrade={() => tradeItem(item)}
+                  onSell={() => sellItem(item)}
                 />
-              ))}
-            </div>
-          </section>
+              );
+            })}
 
-          {/* RIGHT HUD — NO WANDERING TRADER PANEL */}
-          <aside className="market-sidebar min-w-0">
+          </div>
 
-            {/* Purse and remaining exchanges */}
-            <div className="pixel-frame grid grid-cols-2 gap-1.5 bg-[#17191c] p-2">
-              <div className="border-2 border-[#67543a] bg-[#242322] p-2">
-                <p className="font-mono text-[9px] tracking-wider text-[#e8d5aa] sm:text-[10px]">
+        </section>
+
+        {/* =====================================================
+            RIGHT SIDEBAR
+        ====================================================== */}
+
+        <aside className="flex w-[250px] shrink-0 flex-col gap-2 lg:w-[270px] xl:w-[290px]">
+
+          {/* PURSE / EXCHANGES */}
+          <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
+
+            <div className="grid grid-cols-2 gap-2">
+
+              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
                   PURSE
-                </p>
-                <p className="mt-1 text-lg font-bold text-white sm:text-2xl">
-                  <CoinCount coins={coins} />
-                </p>
-              </div>
-
-              <div className="border-2 border-[#67543a] bg-[#242322] p-2">
-                <p className="font-mono text-[8px] tracking-wider text-[#e8d5aa] sm:text-[10px]">
-                  EXCHANGES LEFT
-                </p>
-                <p className="mt-1 font-mono text-lg font-bold text-white sm:text-2xl">
-                  {exchangesLeft}<span className="text-[#8e877a]"> / </span>{MAX_EXCHANGES}
-                </p>
-              </div>
-            </div>
-
-            {/* Inventory */}
-            <PixelPanel title="YOUR INVENTORY" className="inventory-panel">
-              <div className="flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto border-2 border-[#54483a] bg-[#171819] p-2">
-                {inventory.length ? inventory.map(id => (
-                  <div
-                    key={id}
-                    className="flex items-center gap-1 border border-[#9a7d50] bg-[#332b22] px-1.5 py-1 text-[10px] text-[#ffe8bc]"
-                  >
-                    <span>{byId[id].icon}</span>
-                    <span className="font-mono">{byId[id].name}</span>
-                  </div>
-                )) : (
-                  <div className="flex w-full items-center justify-center text-xs text-[#a6a39c]">
-                    Empty hands
-                  </div>
-                )}
-              </div>
-            </PixelPanel>
-
-            {/* Ledger gets the remaining vertical space */}
-            <PixelPanel title="EXCHANGE LEDGER" className="ledger-panel">
-              <ol className="ledger-list flex-1 border-2 border-[#54483a] bg-[#171819] p-2">
-                {history.length ? history.map((action, index) => (
-                  <li
-                    key={`${index}-${action}`}
-                    className="flex gap-2 border-b border-[#38322a] py-1.5 text-[10px] leading-relaxed text-[#ded6c6]"
-                  >
-                    <span className="shrink-0 font-mono font-bold text-[#e9bd6c]">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span>{action}</span>
-                  </li>
-                )) : (
-                  <li className="flex h-full min-h-[55px] items-center justify-center text-center text-xs text-[#92918c]">
-                    No bargains struck yet.
-                  </li>
-                )}
-              </ol>
-            </PixelPanel>
-
-            {/* Goal and progress */}
-            <PixelPanel title="GOAL AFTER EXCHANGE 10" className="goal-panel">
-              <div className="border-2 border-[#65513a] bg-[#342a23] p-2">
-                <p className="text-center font-mono text-[10px] text-[#f8e9ce] sm:text-xs">
-                  Finish with <span className="font-bold text-[#ffd778]"><CoinCount coins={TARGET_COINS} /></span> exactly.
-                </p>
-
-                <div className="mt-2 h-2.5 border border-[#6c5c44] bg-[#171819] p-0.5">
-                  <div
-                    className="h-full bg-[#d4a34e] transition-all duration-300"
-                    style={{ width: `${history.length / MAX_EXCHANGES * 100}%` }}
-                  />
                 </div>
 
-                <p className="mt-1.5 text-center font-mono text-[9px] text-[#c5b79e]">
-                  {history.length} OF {MAX_EXCHANGES} EXCHANGES USED
-                </p>
+                <div className="mt-1 font-mono text-2xl font-black text-white">
+                  🪙 {coins}
+                </div>
               </div>
-            </PixelPanel>
 
-            {result && (
-              <div
-                role="status"
-                className={`border-2 p-2 font-mono text-[10px] leading-relaxed ${
-                  result === 'won'
-                    ? 'border-emerald-400 bg-[#183d2c] text-emerald-100'
-                    : 'border-rose-400 bg-[#471e22] text-rose-100'
-                }`}
-              >
-                <p className="mb-1 font-black">
-                  {result === 'won' ? '🏆 MARKET MASTER!' : '📕 MARKET CLOSED'}
-                </p>
-                {result === 'won'
-                  ? 'Perfect deal! You finish with exactly seven coins.'
-                  : `You finished with ${coins} coins instead of seven.`}
+              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
+                  EXCHANGES
+                </div>
+
+                <div className="mt-1 font-mono text-2xl font-black text-white">
+                  {exchangesUsed}
+                  <span className="mx-1 text-[#776247]">
+                    /
+                  </span>
+                  {MAX_EXCHANGES}
+                </div>
               </div>
-            )}
 
-            {/* Compact status and actions for smaller screens */}
-            <div className="mobile-status hidden items-center justify-between border-2 border-[#a77d42] bg-[#201e1d] p-2 font-mono text-[10px]">
-              <span>ITEMS: {inventory.length}</span>
-              <span>USED: {usedBargains.length}/9</span>
             </div>
 
-            <div className="mobile-actions hidden gap-1">
-              <button
-                type="button"
-                onClick={restart}
-                className="pixel-frame flex-1 bg-[#b7353b] px-2 py-2 font-mono text-[10px] font-black text-white hover:bg-[#d4484d]"
-              >
-                ↻ RESET
-              </button>
-              <button
-                type="button"
-                onClick={() => setStarted(false)}
-                className="flex-1 border-2 border-[#a77d42] bg-[#242322] px-2 py-2 font-mono text-[10px] font-bold text-[#f5d99e]"
-              >
-                ? RULES
-              </button>
+          </div>
+
+          {/* INVENTORY */}
+          <div className="flex min-h-0 flex-[0.8] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
+
+            <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
+              YOUR INVENTORY
+            </h2>
+
+            <div className="mt-2 flex min-h-0 flex-1 items-center justify-center border-2 border-[#61462c] bg-[#191716] p-2">
+
+              {inventory.length === 0 ? (
+
+                <span className="font-mono text-xs text-[#aaa29a]">
+                  Empty hands
+                </span>
+
+              ) : (
+
+                <div className="grid w-full grid-cols-2 gap-2 overflow-hidden">
+
+                  {inventory.map((id) => {
+
+                    const item = itemMap[id];
+
+                    return (
+                      <div
+                        key={id}
+                        className="border-2 border-[#80613a] bg-[#30251c] p-2 text-center"
+                      >
+                        <div className="text-2xl">
+                          {item.icon}
+                        </div>
+
+                        <div className="mt-1 font-mono text-[9px] font-bold text-[#f2ddb0]">
+                          {item.name}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                </div>
+
+              )}
+
             </div>
 
-            <button
-              type="button"
-              onClick={restart}
-              className="pixel-frame w-full bg-[#b7353b] px-3 py-2 font-mono text-xs font-black text-white transition hover:bg-[#d4484d]"
-            >
-              ↻ Start Over
-            </button>
+          </div>
 
-            <p className="px-1 text-center font-mono text-[9px] leading-relaxed text-[#f1e2c4]">
+          {/* EXCHANGE LEDGER */}
+          <div className="flex min-h-0 flex-[1.7] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
+
+            <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
+              EXCHANGE LEDGER
+            </h2>
+
+            <div className="mt-2 min-h-0 flex-1 overflow-hidden border-2 border-[#61462c] bg-[#191716]">
+
+              {history.length === 0 ? (
+
+                <div className="flex h-full items-center justify-center px-5 text-center">
+                  <span className="font-mono text-xs text-[#aaa29a]">
+                    No bargains struck yet.
+                  </span>
+                </div>
+
+              ) : (
+
+                <div className="h-full overflow-y-auto p-2">
+
+                  {history.map((entry, index) => (
+                    <div
+                      key={index}
+                      className="border-b border-[#49392a] py-2 last:border-b-0"
+                    >
+                      <div className="flex gap-2">
+
+                        <span className="shrink-0 font-mono text-[9px] font-bold text-[#bd9652]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span className="font-mono text-[9px] leading-4 text-[#d0c4ae]">
+                          {entry}
+                        </span>
+
+                      </div>
+                    </div>
+                  ))}
+
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
+
+          {/* GOAL */}
+          <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
+
+            <h2 className="border-b-2 border-[#735632] pb-2 font-mono text-[12px] font-black tracking-wider text-[#f1cf85]">
+              GOAL AFTER EXCHANGE
+              <span className="float-right">
+                10
+              </span>
+            </h2>
+
+            <div className="mt-2 border-2 border-[#61462c] bg-[#33251c] p-2 text-center">
+
+              <div className="font-mono text-[11px] text-[#e5d8bf]">
+                Finish with{" "}
+                <span className="font-black text-white">
+                  🪙 7
+                </span>{" "}
+                exactly.
+              </div>
+
+              <div className="mt-2 h-2 border border-[#71593d] bg-[#191716]">
+
+                <div
+                  className="h-full bg-[#c99a43]"
+                  style={{
+                    width: `${Math.min(
+                      (exchangesUsed / MAX_EXCHANGES) * 100,
+                      100
+                    )}%`,
+                  }}
+                />
+
+              </div>
+
+              <div className="mt-2 font-mono text-[8px] text-[#a99b87]">
+                {exchangesUsed} OF {MAX_EXCHANGES} EXCHANGES USED
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* START OVER */}
+          <button
+            onClick={restartGame}
+            className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-sm font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
+          >
+            ↻ &nbsp; START OVER
+          </button>
+
+          {/* FOOTNOTE */}
+          <div className="shrink-0 px-2 text-center">
+
+            <p className="font-mono text-[7px] leading-3 tracking-wide text-[#766c59]">
               EACH ITEM BARGAIN CAN BE CLAIMED ONLY ONCE.
               <br />
               PLAN YOUR PURCHASES, TRADES AND SALES CAREFULLY.
             </p>
 
-            <button
-              type="button"
-              onClick={() => setStarted(false)}
-              className="w-full border-2 border-[#a77d42] bg-[#242322] px-3 py-1.5 font-mono text-[10px] font-bold text-[#f5d99e] transition hover:bg-[#393027]"
-            >
-              ? VIEW INSTRUCTIONS
-            </button>
+          </div>
 
-          </aside>
-        </div>
+        </aside>
+
       </div>
-    </main>
-  )
+
+      {/* =====================================================
+          RESULT POPUP
+      ====================================================== */}
+
+      {result && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5">
+
+          <div className="w-full max-w-md border-[4px] border-[#61401f] bg-[#ecd39e] p-2 shadow-[8px_8px_0_#21160e]">
+
+            <div
+              className={[
+                "border-[3px] p-7 text-center",
+                result === "won"
+                  ? "border-[#285a38] bg-[#254b34]"
+                  : "border-[#692b2b] bg-[#4b2828]",
+              ].join(" ")}
+            >
+
+              <div className="text-5xl">
+                {result === "won" ? "🏆" : "💀"}
+              </div>
+
+              <h2 className="mt-3 font-serif text-3xl font-black text-[#ffe4ab]">
+                {result === "won"
+                  ? "Fair Bargain!"
+                  : "The Merchant Wins"}
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-[#e4d8c4]">
+                {result === "won"
+                  ? "You completed all ten exchanges and finished with exactly seven coins."
+                  : `You completed all ten exchanges but finished with ${coins} coins instead of seven.`}
+              </p>
+
+              <button
+                onClick={restartGame}
+                className="mt-6 border-[3px] border-[#513618] bg-[#d49a36] px-6 py-2 font-mono text-xs font-black text-[#2b1c0e] shadow-[3px_3px_0_#513719] hover:bg-[#e2ad4c]"
+              >
+                PLAY AGAIN
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      )}
+
+    </div>
+  );
 }
