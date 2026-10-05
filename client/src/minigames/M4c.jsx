@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 
-const SUDOKU_GRID_IMAGE = new URL('../assets/M4c/MG_4C_grid.png', import.meta.url).href
-const SUDOKU_BACKGROUND_IMAGE = new URL('../assets/M4c/MG_4C_5(bg).png', import.meta.url).href
-const HALLWAY_IMAGE = new URL('../assets/M4c/MG_4C_1.png', import.meta.url).href
-const WIN_IMAGE = new URL('../assets/M4c/MG_4C_win_final.png', import.meta.url).href
-const FAIL_VIDEO = new URL('../assets/M4c/MG_4C_fail_ani.mp4', import.meta.url).href
+import { M4C_ASSETS } from './minigameAssets.js'
+
+const {
+  sudokuGrid: SUDOKU_GRID_IMAGE,
+  sudokuBackground: SUDOKU_BACKGROUND_IMAGE,
+  hallway: HALLWAY_IMAGE,
+  win: WIN_IMAGE,
+  failVideo: FAIL_VIDEO,
+} = M4C_ASSETS
 
 const EMPTY = 'EMPTY'
 const SHAPES = ['CIRCLE', 'TRIANGLE', 'SQUARE', 'STAR', 'DIAMOND', 'HEXAGON']
@@ -154,14 +158,7 @@ const REVEAL_PATH = [
   '5-5',
 ]
 
-const SYMBOL_IMAGES = {
-  CIRCLE: new URL('../assets/M4c/MG_4C_4 (2).png', import.meta.url).href,
-  TRIANGLE: new URL('../assets/M4c/MG_4C_4 (1).png', import.meta.url).href,
-  SQUARE: new URL('../assets/M4c/MG_4C_4 (3).png', import.meta.url).href,
-  STAR: new URL('../assets/M4c/MG_4C_4 (5).png', import.meta.url).href,
-  DIAMOND: new URL('../assets/M4c/MG_4C_4 (4).png', import.meta.url).href,
-  HEXAGON: new URL('../assets/M4c/MG_4C_4.png', import.meta.url).href,
-}
+const SYMBOL_IMAGES = M4C_ASSETS.symbols
 
 function Shape({
   value,

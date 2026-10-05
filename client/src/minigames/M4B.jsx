@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
-import pregameImage from '../assets/whirlpool/pregame.png'
-import gameBackgroundImage from '../assets/whirlpool/gamebg.png'
-import gameCircleImage from '../assets/whirlpool/gamecircle.png'
-import foundClueImage from '../assets/whirlpool/foundclue.png'
+import { M4B_ASSETS } from './minigameAssets.js'
+
+const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
 
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15

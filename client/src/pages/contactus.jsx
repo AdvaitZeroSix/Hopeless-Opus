@@ -1,5 +1,7 @@
-import backgroundVideo from '../assets/home-page-bg.mp4'
 import Navbar from '../components/Navbar.jsx'
+import assetMap from '../story/cloudinaryAssetMap.json'
+
+const backgroundVideo = assetMap['assets/home-page-bg.mp4']
 
 export default function ContactUs() {
   return (

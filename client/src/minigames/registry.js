@@ -34,3 +34,10 @@ export const minigameFor = (storyId) => MINIGAMES[(storyId || '').toUpperCase()]
 /** Direct-play lookup: "/m1a" -> the component, for App.jsx's path switch. */
 export const componentForRoute = (path) =>
   Object.values(MINIGAMES).find((game) => game.route === path)?.Component || null
+
+/** Direct-play key lookup: "/m1a" -> "MG1A" */
+export const keyForRoute = (path) => {
+  const norm = (path || '').toLowerCase()
+  const entry = Object.entries(MINIGAMES).find(([, game]) => game.route === norm)
+  return entry ? entry[0] : null
+}

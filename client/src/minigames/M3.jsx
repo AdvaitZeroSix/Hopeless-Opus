@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react';
 import useMinigameOutcome from '../useMinigameOutcome.js'
 
-import rookImg from "../assets/M3/M3_rook.png";
-import bishopImg from "../assets/M3/M3_bishop.png";
-import knightImg from "../assets/M3/M3_knight.png";
-import chessImage from "../assets/M3/chessboard.png";
-import backgroundImage from "../assets/M3/M3_background.png";
-import lotusImg from "../assets/M3/M3_lotus.png"; 
+import { M3_ASSETS } from "./minigameAssets.js";
+
+const { rook: rookImg, bishop: bishopImg, knight: knightImg, chessboard: chessImage, background: backgroundImage, lotus: lotusImg } = M3_ASSETS;
 
 // PIECE ASSETS
 const PIECE_ASSETS = {

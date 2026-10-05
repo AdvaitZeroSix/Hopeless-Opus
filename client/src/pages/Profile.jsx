@@ -2,8 +2,10 @@ import React, { useState,useEffect } from "react";
 import Navbar from '../components/Navbar';
 import { logout } from '../lib/api';
 
-import hoLogo from "../assets/ho_logo.png";
-import backgroundVideo from "../assets/home-page-bg.mp4";
+import assetMap from '../story/cloudinaryAssetMap.json';
+
+const hoLogo = assetMap['assets/ho_logo.png'];
+const backgroundVideo = assetMap['assets/home-page-bg.mp4'];
 
 const concaveMask = (() => {
   const r = "clamp(10px, 3vmin, 24px)";

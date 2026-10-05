@@ -12,27 +12,10 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
-import backgroundImage from '../assets/M2/background.png'
-import cipherParchmentImage from '../assets/M2/cipher-parchment.png'
-import finalPoemImage from '../assets/M2/final-poem.png'
-import line1Image from '../assets/M2/line-1.png'
-import line2Image from '../assets/M2/line-2.png'
-import line3Image from '../assets/M2/line-3.png'
-import line4Image from '../assets/M2/line-4.png'
-import line5Image from '../assets/M2/line-5.png'
-import line6Image from '../assets/M2/line-6.png'
-import line7Image from '../assets/M2/line-7.png'
-import line8Image from '../assets/M2/line-8.png'
-import parchmentSceneImage from '../assets/M2/parchment-scene.png'
+import { M2_ASSETS } from './minigameAssets.js'
 
 const GOOGLE_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap'
-const ASSETS = {
-  background: backgroundImage,
-  cipherParchment: cipherParchmentImage,
-  parchmentScene: parchmentSceneImage,
-  finalPoem: finalPoemImage,
-  lineScenes: [line1Image, line2Image, line3Image, line4Image, line5Image, line6Image, line7Image, line8Image],
-}
+const ASSETS = M2_ASSETS
 
 const styles = {
   screen: "relative isolate h-svh min-h-svh w-full overflow-y-auto bg-[#090b0d] text-[#e9e1cd] font-['Manrope',sans-serif] [scrollbar-color:rgba(207,174,112,0.38)_transparent] [scrollbar-width:thin]",
