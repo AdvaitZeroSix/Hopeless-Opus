@@ -109,10 +109,13 @@ If the player makes an incorrect placement, they can continue trying until the c
 
 # 5. Screen Layout
 
-The prototype uses a two-part layout with no top title header: the evidence
-tray and investigation board fill the screen, and Guard feedback appears as
-a popup card pinned to the bottom-right (overlaying nothing interactive —
-the board scrolls beneath it).
+The prototype renders one framed wall board (`BoardOutline.png`) with no top
+title header: Suspects (top left) and the paged evidence tray (bottom left),
+and a cork investigation board (right) laid out like the reference mockup —
+Timeline row of pinned paper notes, Soma/Devan/Varda location notes, the
+Final Deduction card pinned in the centre, Suspect's Claim / Contradicting
+Evidence boxes and a Methods box. Guard feedback appears in a dialogue popup
+at the bottom right. Solved sections keep their cards visible but frozen.
 
 ## Left Side — Evidence Tray
 
@@ -132,7 +135,7 @@ The evidence tray contains:
 
 The 3 suspect cards remain permanently visible as reference cards.
 
-The remaining cards are shuffled in the evidence tray on load (Fisher-Yates, so they never start in solution order), and the player can press Shuffle in the tray header to reshuffle the remaining cards for extra difficulty.
+The remaining cards are shuffled in the evidence tray on load (Fisher-Yates, so they never start in solution order).
 
 The player can drag cards from the evidence tray onto valid board slots.
 
@@ -261,7 +264,7 @@ The player receives 17 cards in total.
 
 The 3 suspect cards remain permanently visible.
 
-The remaining investigation cards are placed in the evidence tray in shuffled order, with a Shuffle button to reshuffle.
+The remaining investigation cards are placed in the evidence tray in shuffled order.
 
 The cards are divided into four categories.
 
@@ -867,8 +870,8 @@ Requirements:
 * Cards should be visually recognizable.
 * Evidence cards, suspect cards, and board slots are the visual focus and are
   sized large; both columns scroll internally so everything stays reachable.
-* Guard feedback appears as a bottom-right popup overlay with live-region
-  semantics, never as a top bar.
+* Guard feedback appears as a bottom-right dialogue popup with
+  live-region semantics, never as a top bar.
 * Dragging should feel responsive.
 * Drop zones should be obvious.
 * Correct placements should be visually acknowledged.

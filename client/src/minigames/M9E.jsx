@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import backgroundImage from "../assets/M9e/Background.png";
+import boardOutline from "../assets/M9e/BoardOutline.png";
+import headingBarImage from "../assets/M9e/Headingbar.png";
+import paperImage from "../assets/M9e/PaperBG.png";
+import lampImage from "../assets/M9e/TopLamp.png";
 
 // ---------------------------------------------------------------------------
 // M9E - The Missing Relic (case-investigation prototype)
@@ -129,8 +133,8 @@ function checkSections(placements) {
 export default function M9E({ onComplete }) {
   const [placements, setPlacements] = useState(emptyPlacements);
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
-  // Reshuffling only reorders unplaced cards via trayByCat.
-  const [trayOrder, setTrayOrder] = useState(() => shuffleIds(TRAY_IDS));
+  // Fixed for the session; trayByCat filters out placed cards.
+  const [trayOrder] = useState(() => shuffleIds(TRAY_IDS));
   const [selectedId, setSelectedId] = useState(null);
   const [suspectIdx, setSuspectIdx] = useState(0);
   const [activeCat, setActiveCat] = useState(0);
@@ -166,14 +170,6 @@ export default function M9E({ onComplete }) {
     status.locationsComplete &&
     status.contradictionComplete &&
     status.methodComplete;
-  // Compact one-line summaries of solved sections (placed card titles).
-  const titleOf = (id) => (id && CARDS[id] ? CARDS[id].title : "—");
-  const summaries = {
-    timeline: placements.timeline.map(titleOf).join(" → "),
-    locations: LOCATION_ROWS.map((row) => `${row.suspect} → ${titleOf(placements.locations[row.suspect])}`),
-    contradiction: placements.contradiction.map(titleOf).join(" → "),
-    method: placements.method.map(titleOf).join(" + "),
-  };
 
   useEffect(() => {
     if (solved && !reportedRef.current) {
@@ -258,13 +254,6 @@ export default function M9E({ onComplete }) {
     setGuard(`${CARDS[cardId].title} returns to the evidence tray. Reconsider when ready.`);
   };
 
-  const shuffleTray = () => {
-    if (solved) return;
-    setTrayOrder((prev) => shuffleIds(prev));
-    setSelectedId(null);
-    setGuard("The evidence is shuffled. Look closer — order will not help you now.");
-  };
-
   const handleSlotClick = (section, slot) => {
     if (selectedId) placeCard(selectedId, section, slot);
   };
@@ -296,319 +285,324 @@ export default function M9E({ onComplete }) {
   };
 
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
+  const suspect = SUSPECTS[suspectIdx];
+  const rowFor = (name) => LOCATION_ROWS.find((row) => row.suspect === name);
+  const locationSlot = (name) => ({
+    row: rowFor(name),
+    cardId: placements.locations[name],
+    locked: !unlocked.locations,
+    frozen: status.locationsComplete,
+    onDropCard: (cardId) => placeCard(cardId, "locations", name),
+    onClick: () => handleSlotClick("locations", name),
+    onReturn: returnToTray,
+  });
 
   return (
-    <main className="relative flex h-screen flex-col overflow-hidden bg-[#1d130b] px-4 py-3 font-cinzel text-[#f0e2c4] md:px-6">
+    <main className={`relative flex h-screen overflow-auto bg-[#1d130b] font-cinzel text-[#f0e2c4] ${SCROLL}`}>
       <img
         src={backgroundImage}
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover"
       />
-      <div className="relative mx-auto min-h-0 w-full max-w-[90rem] flex-1">
-        {/* Wooden frame rails: flat dark base + real turbulence grain, so the
-            texture never stretches. Top/bottom rails run full width, stiles sit between. */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-3 overflow-hidden rounded-t-md bg-[#2b1a0e] shadow-[inset_0_-3px_5px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,220,150,0.12)]">
-          <WoodGrain />
-        </div>
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3 overflow-hidden rounded-b-md bg-[#2b1a0e] shadow-[inset_0_3px_5px_rgba(0,0,0,0.65),inset_0_-1px_1px_rgba(255,220,150,0.12)]">
-          <WoodGrain />
-        </div>
-        <div aria-hidden="true" className="absolute bottom-3 left-0 top-3 w-3 overflow-hidden bg-[#2b1a0e] shadow-[inset_-3px_0_5px_rgba(0,0,0,0.65),inset_1px_0_1px_rgba(255,220,150,0.12)]">
-          <WoodGrain vertical />
-        </div>
-        <div aria-hidden="true" className="absolute bottom-3 right-0 top-3 w-3 overflow-hidden bg-[#2b1a0e] shadow-[inset_3px_0_5px_rgba(0,0,0,0.65),inset_-1px_0_1px_rgba(255,220,150,0.12)]">
-          <WoodGrain vertical />
-        </div>
-        <div className="absolute inset-3 grid min-h-0 grid-cols-1 gap-0 rounded-[2px] ring-1 ring-[#8a6a3d]/60 lg:grid-cols-[420px_22px_1fr]">
-          {/* ------------------------- Evidence tray ------------------------- */}
-          <section aria-label="Evidence tray" className="flex min-h-0 flex-col rounded-md border border-[#6b4c2a] bg-[#241708] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="m-0 text-xl text-[#f0d49a]">Evidence Tray</h2>
-              <button
-                type="button"
-                onClick={shuffleTray}
-                title="Shuffle the remaining evidence cards"
-                className="cursor-pointer rounded-full border border-[#8a6a3d] bg-[#33220f] px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-[#e3c684] transition hover:brightness-125"
-              >
-                Shuffle
-              </button>
-            </div>
+      <img
+        src={lampImage}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none fixed left-0 top-0 z-30 w-[10vw] min-w-[110px] drop-shadow-[0_10px_40px_rgba(255,190,90,0.55)]"
+      />
 
-            <p className="mb-1 mt-2 text-sm leading-relaxed text-[#a9854f]">
-              Drag a card onto a board slot, or tap a card then tap a slot.
-              Tap a placed card to return it.
-            </p>
-
-            <div className="mb-1 mt-3 flex items-center justify-between">
-              <h3 className="m-0 text-xs uppercase tracking-[0.2em] text-[#b98d4e]">Suspects</h3>
-              <div className="flex items-center gap-1.5">
-                <PagerButton direction="prev" label="Previous suspect" onClick={() => setSuspectIdx((i) => (i + SUSPECTS.length - 1) % SUSPECTS.length)} />
-                <span className="min-w-[3ch] text-center text-xs text-[#a9854f]">{suspectIdx + 1}/{SUSPECTS.length}</span>
-                <PagerButton direction="next" label="Next suspect" onClick={() => setSuspectIdx((i) => (i + 1) % SUSPECTS.length)} />
-              </div>
-            </div>
-            {(() => {
-              const suspect = SUSPECTS[suspectIdx];
-              return (
-                <article key={suspect.id} className="rounded border border-[#8a6a3d] bg-[#e5d3a9] p-4 text-[#241708]">
-                  <p className="m-0 text-base font-bold">
-                    {suspect.name} <span className="font-normal text-[#6b4c2a]">· {suspect.role}</span>
-                  </p>
-                  <blockquote className="m-1.5 border-l-2 border-[#8a6a3d] pl-2 text-sm italic leading-relaxed">
-                    {suspect.statement}
-                  </blockquote>
-                  <p className="m-0 text-sm">Claims: {suspect.claimedLocation}</p>
-                </article>
-              );
-            })()}
-
-            <div className="min-h-0 flex-1 overflow-y-auto pb-1">
-              <div className="sticky top-0 z-10 mt-3 flex items-center justify-between gap-2 rounded border border-[#6b4c2a] bg-[#1c1107] px-1 py-1">
-                <PagerButton direction="prev" label="Previous evidence section" onClick={() => setActiveCat((i) => (i + EVIDENCE_CATS.length - 1) % EVIDENCE_CATS.length)} />
-                <div className="text-center">
-                  <h4 className="m-0 text-sm font-bold uppercase tracking-[0.2em] text-[#f0d49a]">
-                    {EVIDENCE_CATS[activeCat].title}
-                  </h4>
-                  <p className="m-0 text-[11px] text-[#a9854f]">
-                    Section {activeCat + 1} of {EVIDENCE_CATS.length} : {trayByCat[EVIDENCE_CATS[activeCat].key].length} left
-                  </p>
-                </div>
-                <PagerButton direction="next" label="Next evidence section" onClick={() => setActiveCat((i) => (i + 1) % EVIDENCE_CATS.length)} />
-              </div>
-              {(() => {
-                const { key } = EVIDENCE_CATS[activeCat];
-                return (
-                  <div key={key} className="mt-2 space-y-1.5">
-                    {activeCards.map((card) => (
-                      <TrayCard
-                        key={card.id}
-                        card={card}
-                        selected={selectedId === card.id}
-                        onSelect={handleSelect}
-                      />
-                    ))}
-                    {activeCards.length === 0 && (
-                      <p className="rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-xs text-[#a9854f]">
-                        All placed.
-                      </p>
-                    )}
-                  </div>
-                );
-              })()}
-            </div>
-          </section>
-
-          {/* -------------- Wooden divider between tray and board -------------- */}
-          <div aria-hidden="true" className="relative hidden min-h-0 overflow-hidden border-x border-[#8a6a3d]/60 bg-[#241708] shadow-[0_0_12px_rgba(0,0,0,0.6)] lg:block">
-            <WoodGrain vertical />
+      {/* Board: the frame PNG sits on top; panel offsets are measured from its 721x346 interior. */}
+      <div className="relative m-auto aspect-[721/346] w-[min(96vw,calc(90vh*2.0838))] min-w-[1080px] shrink-0">
+        {/* ------------------------- Suspects (top left) ------------------------- */}
+        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[5.49%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+          <HeadingBar className="mx-auto w-[72%]">Suspects</HeadingBar>
+          <div className="mt-3 flex min-h-0 flex-1 items-center gap-2">
+            <PagerButton direction="prev" label="Previous suspect" onClick={() => setSuspectIdx((i) => (i + SUSPECTS.length - 1) % SUSPECTS.length)} />
+            <article key={suspect.id} className={`h-full min-h-0 flex-1 overflow-y-auto pr-1 text-center ${SCROLL}`}>
+              <p className="m-0 text-xl font-bold text-[#f0d49a]">{suspect.name}</p>
+              <p className="m-0 text-xs uppercase tracking-[0.2em] text-[#b98d4e]">{suspect.role}</p>
+              <blockquote className="mx-0 my-2 text-sm italic leading-relaxed text-[#eed9ab]">
+                &ldquo;{suspect.statement}&rdquo;
+              </blockquote>
+              <p className="m-0 text-xs text-[#a9854f]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
+            </article>
+            <PagerButton direction="next" label="Next suspect" onClick={() => setSuspectIdx((i) => (i + 1) % SUSPECTS.length)} />
           </div>
+        </section>
 
-          {/* ---------------------- Investigation board ---------------------- */}
-            <section aria-label="Investigation board" className="relative min-h-0 overflow-y-auto rounded-sm border-[10px] border-[#4a2f18] bg-[#6d4a2c] bg-[repeating-linear-gradient(45deg,rgba(0,0,0,0.10)_0_2px,transparent_2px_7px)] p-4 text-[#241708] shadow-[0_10px_30px_rgba(0,0,0,0.6),inset_0_0_40px_rgba(0,0,0,0.35)] md:p-5">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <span className="absolute left-[8%] top-[16%] h-[220px] w-[220px] rounded-full border-[10px] border-[#3d2410]/25" />
-              <span className="absolute bottom-[6%] right-[5%] h-[150px] w-[150px] rounded-full border-[7px] border-[#3d2410]/20" />
-              <span className="absolute left-[12%] top-[6%] h-0.5 w-[70%] rotate-[7deg] bg-[#8e1f1f]/50" />
-              <span className="absolute left-[6%] top-[38%] h-0.5 w-[80%] rotate-[-5deg] bg-[#8e1f1f]/40" />
-              <span className="absolute bottom-[24%] left-[20%] h-0.5 w-[60%] rotate-[3deg] bg-[#8e1f1f]/40" />
-            </div>
-            <div className="relative mx-auto w-fit rotate-[-1.2deg] bg-[#e2c184] px-8 py-1.5 shadow-[0_4px_10px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.5)]">
-              <Pin className="-left-2 -top-1.5" />
-              <Pin className="-right-2 -top-1.5" />
-              <h2 className="m-0 text-center text-xl font-bold tracking-[0.18em]">INVESTIGATION BOARD</h2>
-            </div>
+        {/* ----------------------- Evidence tray (bottom left) ---------------------- */}
+        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+          <div className="flex items-center gap-2">
+            <PagerButton direction="prev" label="Previous evidence section" onClick={() => setActiveCat((i) => (i + EVIDENCE_CATS.length - 1) % EVIDENCE_CATS.length)} />
+            <HeadingBar className="flex-1">{EVIDENCE_CATS[activeCat].title}</HeadingBar>
+            <PagerButton direction="next" label="Next evidence section" onClick={() => setActiveCat((i) => (i + 1) % EVIDENCE_CATS.length)} />
+          </div>
+          <p className="m-0 mt-2 text-[11px] leading-snug text-[#a9854f]">
+            Section {activeCat + 1}/{EVIDENCE_CATS.length} · {activeCards.length} left. Drag a card to a slot, or tap card then slot. Tap a placed card to return it.
+          </p>
+          <div key={EVIDENCE_CATS[activeCat].key} className={`mt-2 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto pb-1 pr-1 ${SCROLL}`}>
+            {activeCards.map((card) => (
+              <TrayCard key={card.id} card={card} selected={selectedId === card.id} onSelect={handleSelect} />
+            ))}
+            {activeCards.length === 0 && (
+              <p className="col-span-2 rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-xs text-[#a9854f]">All placed.</p>
+            )}
+          </div>
+        </section>
 
-            <BoardSection
-              index="1"
-              title="Timeline"
-              complete={status.timelineComplete}
-              locked={!unlocked.timeline}
-              summary={summaries.timeline}
-              reveal={status.timelineComplete ? "Evening Rites → Sanctum Sealed → Seventh Bell → Varda reaches Market" : null}
-            >
-              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                {TIMELINE_EXPECTED.map((expected, slot) => (
-                  <Slot
-                    key={slot}
-                    label={`Slot ${slot + 1}`}
-                    cardId={placements.timeline[slot]}
-                    locked={!unlocked.timeline}
-                    tilt={NOTE_TILTS[slot % NOTE_TILTS.length]}
-                    onDropCard={(cardId) => placeCard(cardId, "timeline", slot)}
-                    onClick={() => handleSlotClick("timeline", slot)}
-                    onReturn={returnToTray}
-                  />
-                ))}
-              </div>
-            </BoardSection>
+        {/* ---------------------- Investigation board (right) ---------------------- */}
+        <section aria-label="Investigation board" className="absolute left-[37.73%] top-[5.49%] flex h-[89%] w-[60.19%] flex-col overflow-hidden bg-[#3d3027] px-[3%] pb-[2.5%] pt-[2%] text-[#241708] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]">
+          <Grain />
+          <RedStrings />
 
-            <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
-            <BoardSection
-              index="2"
-              title="Who Was Where?"
-              complete={status.locationsComplete}
-              locked={!unlocked.locations}
-              summary={summaries.locations}
-            >
-              <div className="space-y-2">
-                {LOCATION_ROWS.map((row, rowIdx) => (
-                  <div key={row.suspect} className="grid grid-cols-[90px_1fr] items-center gap-2">
-                    <span className="rotate-[-2deg] bg-[#e2c184] px-1 py-0.5 text-center text-sm font-bold uppercase tracking-wide shadow-[0_2px_5px_rgba(0,0,0,0.4),inset_0_0_10px_rgba(120,72,15,0.45)]">{row.suspect} →</span>
-                    <Slot
-                      label={`${row.suspect}'s location`}
-                      cardId={placements.locations[row.suspect]}
-                      locked={!unlocked.locations}
-                      tilt={NOTE_TILTS[rowIdx % NOTE_TILTS.length]}
-                      onDropCard={(cardId) => placeCard(cardId, "locations", row.suspect)}
-                      onClick={() => handleSlotClick("locations", row.suspect)}
-                      onReturn={returnToTray}
-                    />
-                  </div>
-                ))}
-              </div>
-            </BoardSection>
+          <HeadingBar className="relative z-10 mx-auto w-[34%]" solved={status.timelineComplete}>Timeline</HeadingBar>
+          <div className="relative z-10 mt-2 grid grid-cols-4 gap-[4%]">
+            {TIMELINE_EXPECTED.map((expected, slot) => (
+              <Slot
+                key={slot}
+                label={`Timeline slot ${slot + 1}`}
+                cardId={placements.timeline[slot]}
+                locked={!unlocked.timeline}
+                frozen={status.timelineComplete}
+                className="aspect-[599/416]"
+                onDropCard={(cardId) => placeCard(cardId, "timeline", slot)}
+                onClick={() => handleSlotClick("timeline", slot)}
+                onReturn={returnToTray}
+              />
+            ))}
+          </div>
+          <Reveal className="relative z-10 mx-auto mt-1" text={status.timelineComplete ? "Evening Rites → Sanctum Sealed → Seventh Bell → Varda reaches Market" : null} />
 
-            <div className="min-w-0">
-            <BoardSection
-              index="3"
-              title="Find the Contradiction"
-              complete={status.contradictionComplete}
-              locked={!unlocked.contradiction}
-              summary={summaries.contradiction}
-              reveal={status.contradictionComplete ? "ALIBI CONTRADICTION: VARDA" : null}
-            >
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {CONTRA_EXPECTED.map((expected, slot) => (
-                  <Slot
-                    key={slot}
-                    label={slot === 0 ? "Suspect's claim" : "Contradicting evidence"}
-                    cardId={placements.contradiction[slot]}
-                    locked={!unlocked.contradiction}
-                    tilt={NOTE_TILTS[slot % NOTE_TILTS.length]}
-                    onDropCard={(cardId) => placeCard(cardId, "contradiction", slot)}
-                    onClick={() => handleSlotClick("contradiction", slot)}
-                    onReturn={returnToTray}
-                  />
-                ))}
-              </div>
-            </BoardSection>
-
-            <BoardSection
-              index="4"
-              title="How Was It Done?"
-              complete={status.methodComplete}
-              locked={!unlocked.method}
-              summary={summaries.method}
-              reveal={status.methodComplete ? "THE THIEF DID NOT NEED THE KEY" : null}
-            >
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                {METHOD_EXPECTED.map((expected, slot) => (
-                  <Slot
-                    key={slot}
-                    label={`Method clue ${slot + 1}`}
-                    cardId={placements.method[slot]}
-                    locked={!unlocked.method}
-                    tilt={NOTE_TILTS[(slot + 2) % NOTE_TILTS.length]}
-                    onDropCard={(cardId) => placeCard(cardId, "method", slot)}
-                    onClick={() => handleSlotClick("method", slot)}
-                    onReturn={returnToTray}
-                  />
-                ))}
-              </div>
-            </BoardSection>
-            </div>
+          <div className="relative z-10 mt-3 grid min-h-0 flex-1 grid-cols-[22%_24%_1fr] gap-x-[3%]">
+            {/* Locations: Soma + Devan on the left, Varda under the centre card */}
+            <div className="grid min-h-0 grid-rows-2 gap-4">
+              <LocationNote tilt="-rotate-[3deg]" {...locationSlot("Soma")} />
+              <LocationNote tilt="rotate-[1.5deg]" {...locationSlot("Devan")} />
             </div>
 
-            {/* ---------------------- Final accusation ---------------------- */}
-            <section aria-label="Final accusation" className="relative mt-6 rotate-[0.4deg] rounded-[2px] border-2 border-[#4b3b27] bg-[#e3c88f] p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45),inset_0_0_22px_rgba(120,72,15,0.4)]">
-              <Pin className="-top-1.5 left-10" />
-              <Pin className="-top-1.5 right-10" />
-              <h3 className="m-0 text-center font-cinzel text-lg font-bold tracking-[0.15em]">FINAL DEDUCTION</h3>
-              {!accusationUnlocked && (
-                <p className="m-2 text-center text-sm text-[#6b4c2a]">
-                  Complete all four sections to unlock the accusation.
-                </p>
-              )}
-              {accusationUnlocked && !solved && (
-                <>
-                  <p className="mb-2 mt-3 text-center text-sm font-bold">WHO STOLE THE RELIC?</p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {CULPRIT_OPTIONS.map((name) => (
-                      <button
-                        key={name}
-                        type="button"
-                        onClick={() => handleAccuse(name)}
-                        className={`cursor-pointer rounded border-2 px-5 py-2 text-sm font-bold uppercase tracking-[0.1em] transition hover:brightness-110 ${
-                          culprit === name
-                            ? "border-[#241708] bg-[#241708] text-[#f5dfae]"
-                            : "border-[#4b3b27] bg-[#e5d3a9] text-[#241708]"
-                        }`}
-                      >
-                        {name}
-                      </button>
-                    ))}
-                  </div>
-                  {culpritLocked && (
+            <div className="grid min-h-0 grid-rows-[1.3fr_1fr] gap-4">
+              {/* Final accusation sits where the temple picture is pinned */}
+              <section aria-label="Final accusation" className="relative min-h-0 border-[5px] border-[#e6d3a6] bg-[radial-gradient(ellipse_at_center,#5a4330,#2a1c12)] p-2 text-[#f0e2c4] shadow-[0_6px_14px_rgba(0,0,0,0.6)]">
+                <Pin className="-left-1.5 -top-1.5" />
+                <Pin className="-right-1.5 -top-1.5" />
+                <Pin className="-bottom-1.5 -left-1.5" />
+                <Pin className="-bottom-1.5 -right-1.5" />
+                <div className={`h-full overflow-y-auto text-center ${SCROLL}`}>
+                  <h3 className="m-0 text-sm font-bold tracking-[0.15em] text-[#f0d49a]">FINAL DEDUCTION</h3>
+                  {!accusationUnlocked && (
+                    <p className="m-0 mt-2 text-xs leading-snug text-[#cbb58a]">Complete all four sections to unlock the accusation.</p>
+                  )}
+                  {accusationUnlocked && !solved && (
                     <>
-                      <p className="mb-2 mt-4 text-center text-sm font-bold">HOW DID HE ENTER?</p>
-                      <div className="flex flex-wrap justify-center gap-2">
-                        {METHOD_OPTIONS.map((option) => (
-                          <button
-                            key={option.id}
-                            type="button"
-                            onClick={() => handleMethod(option.id)}
-                            className="cursor-pointer rounded border-2 border-[#4b3b27] bg-[#e5d3a9] px-5 py-2 text-sm font-bold uppercase tracking-[0.1em] text-[#241708] transition hover:brightness-110"
-                          >
-                            {option.label}
-                          </button>
+                      <p className="m-0 mt-1.5 text-[11px] font-bold">WHO STOLE THE RELIC?</p>
+                      <div className="mt-1 flex flex-wrap justify-center gap-1">
+                        {CULPRIT_OPTIONS.map((name) => (
+                          <DeductionButton key={name} active={culprit === name} onClick={() => handleAccuse(name)}>
+                            {name}
+                          </DeductionButton>
                         ))}
                       </div>
+                      {culpritLocked && (
+                        <>
+                          <p className="m-0 mt-2 text-[11px] font-bold">HOW DID HE ENTER?</p>
+                          <div className="mt-1 flex flex-wrap justify-center gap-1">
+                            {METHOD_OPTIONS.map((option) => (
+                              <DeductionButton key={option.id} onClick={() => handleMethod(option.id)}>
+                                {option.label}
+                              </DeductionButton>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </>
                   )}
-                </>
-              )}
-              {solved && (
-                <div className="mt-2 rounded border border-[#4b7a3d] bg-[#dfe0b6] p-4 text-center shadow-[inset_0_0_18px_rgba(120,72,15,0.35)]">
-                  <p className="m-0 text-lg font-bold tracking-[0.1em]">CASE SOLVED</p>
-                  <p className="m-1 text-sm">CULPRIT → VARDA · ENTRY → HIDDEN PASSAGE</p>
-                  <p className="m-1 text-sm italic">
-                    Case solved → Guard trusts Player → Acharya lead is revealed.
-                  </p>
+                  {solved && (
+                    <div className="mt-1.5">
+                      <p className="m-0 text-base font-bold tracking-[0.1em] text-[#a8d08d]">CASE SOLVED</p>
+                      <p className="m-0 mt-1 text-[11px]">CULPRIT → VARDA · ENTRY → HIDDEN PASSAGE</p>
+                      <p className="m-0 mt-1 text-[11px] italic text-[#cbb58a]">
+                        Case solved → Guard trusts Player → Acharya lead is revealed.
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
-            </section>
-          </section>
-        </div>
+              </section>
+              <LocationNote tilt="-rotate-[2deg]" className="ml-[14%]" {...locationSlot("Varda")} />
+            </div>
+
+            <div className="grid min-h-0 grid-rows-[1fr_1.15fr] gap-4">
+              <div className="relative grid min-h-0 grid-cols-2 gap-3">
+                {CONTRA_EXPECTED.map((expected, slot) => (
+                  <ClueBox key={slot} title={slot === 0 ? "Suspect's Claim" : "Contradicting Evidence"} compact solved={status.contradictionComplete}>
+                    <Slot
+                      bare
+                      label={slot === 0 ? "Suspect's claim" : "Contradicting evidence"}
+                      cardId={placements.contradiction[slot]}
+                      locked={!unlocked.contradiction}
+                      frozen={status.contradictionComplete}
+                      className="h-full"
+                      onDropCard={(cardId) => placeCard(cardId, "contradiction", slot)}
+                      onClick={() => handleSlotClick("contradiction", slot)}
+                      onReturn={returnToTray}
+                    />
+                  </ClueBox>
+                ))}
+                <Reveal className="absolute -bottom-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap" text={status.contradictionComplete ? "ALIBI CONTRADICTION: VARDA" : null} />
+              </div>
+
+              <ClueBox title="Methods" solved={status.methodComplete}>
+                <div className="grid h-full grid-cols-2 gap-3">
+                  {METHOD_EXPECTED.map((expected, slot) => (
+                    <Slot
+                      key={slot}
+                      bare
+                      label={`Method clue ${slot + 1}`}
+                      cardId={placements.method[slot]}
+                      locked={!unlocked.method}
+                      frozen={status.methodComplete}
+                      className="h-full"
+                      onDropCard={(cardId) => placeCard(cardId, "method", slot)}
+                      onClick={() => handleSlotClick("method", slot)}
+                      onReturn={returnToTray}
+                    />
+                  ))}
+                </div>
+                <Reveal className="absolute -bottom-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap" text={status.methodComplete ? "THE THIEF DID NOT NEED THE KEY" : null} />
+              </ClueBox>
+            </div>
+
+          </div>
+        </section>
+
+        <img
+          src={boardOutline}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]"
+        />
       </div>
+
+      {/* Guard feedback: dialogue popup, bottom right */}
       <div
         role="status"
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-40 flex w-[min(22rem,calc(100vw-2rem))] items-start gap-3 rounded-xl border border-[#6b4c2a] bg-[#2b1c10]/95 p-4 shadow-[0_12px_32px_rgba(0,0,0,.65)] backdrop-blur-sm"
+        className={`fixed bottom-4 right-4 z-40 flex w-[min(24rem,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
       >
-        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#8a6a3d] bg-[#33220f] text-base font-bold text-[#e3c684]">
+        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-lg font-bold text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
           G
         </span>
         <div className="min-w-0">
-          <p className="m-0 text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Guard</p>
-          <p className="m-0 mt-1 text-base leading-snug text-[#eed9ab]">{guard}</p>
+          <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Guard</p>
+          <p className="m-0 mt-1 font-serif text-base leading-snug text-[#eed9ab]">{guard}</p>
         </div>
       </div>
     </main>
   );
 }
 
-function WoodGrain({ vertical, className }) {
-  const id = vertical ? "m9eWoodV" : "m9eWoodH";
+// Brass-on-wood scrollbar. Chromium/Safari use the ::-webkit-scrollbar parts; Firefox only supports scrollbar-color.
+const SCROLL =
+  "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-[#1c120a]/60 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-[#4a2f18] [&::-webkit-scrollbar-thumb]:bg-[linear-gradient(90deg,#b98d4e,#8a6a3d)] [&::-webkit-scrollbar-thumb:hover]:bg-[#d9b96a] supports-[-moz-appearance:none]:[scrollbar-color:#8a6a3d_#1c120a] supports-[-moz-appearance:none]:[scrollbar-width:thin]";
+
+const DARK_PANEL =
+  "bg-[radial-gradient(ellipse_at_50%_20%,#3a332c_0%,#24201c_55%,#171411_100%)] shadow-[inset_0_0_40px_rgba(0,0,0,0.7)]";
+
+function Grain() {
   return (
-    <svg aria-hidden="true" focusable="false" className={`pointer-events-none absolute inset-0 h-full w-full opacity-60 ${className ?? ""}`}>
-      <filter id={id} x="0%" y="0%" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency={vertical ? "0.16 0.012" : "0.012 0.16"} numOctaves="4" seed="11" stitchTiles="stitch" result="noise" />
-        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.12 0 0 0 0 0.06 0 0 0 0 0.02 0.9 0.9 0.9 0 -0.5" />
+    <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 h-full w-full opacity-50">
+      <filter id="m9eCork">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" stitchTiles="stitch" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.07 0 0 0 0 0.05 0 0 0 0.9 -0.3" />
       </filter>
-      <rect width="100%" height="100%" filter={`url(#${id})`} />
+      <rect width="100%" height="100%" filter="url(#m9eCork)" />
     </svg>
+  );
+}
+
+// ponytail: decorative strings use fixed % coordinates matching the grid above; retune if the layout changes.
+function RedStrings() {
+  const lines = [
+    [12, 18, 88, 18], // timeline chain
+    [16, 30, 33, 47], // timeline → centre card
+    [22, 50, 32, 52], // Soma → centre card
+    [22, 76, 32, 66], // Devan → centre card
+    [40, 70, 41, 76], // centre card → Varda
+    [54, 58, 60, 66], // centre card → methods
+  ];
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+      {lines.map(([x1, y1, x2, y2]) => (
+        <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8e1f2a" strokeWidth="2" vectorEffect="non-scaling-stroke" opacity="0.9" />
+      ))}
+    </svg>
+  );
+}
+
+// `compact` = narrow boxes (claim/contradiction): smaller text, wider side padding so it clears the lotus icons.
+function HeadingBar({ children, className, solved, compact }) {
+  return (
+    <div
+      className={`relative flex items-center justify-center bg-[length:100%_100%] bg-no-repeat text-center ${compact ? "min-h-[2.6rem] px-6 py-1.5" : "min-h-[2.4rem] px-14 py-1"} ${className ?? ""}`}
+      style={{ backgroundImage: `url(${headingBarImage})` }}
+    >
+      <h2 className={`m-0 min-w-0 text-center font-semibold leading-tight text-[#f0d9a6] [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] ${compact ? "text-[clamp(0.5rem,0.68vw,0.8rem)] tracking-normal" : "text-[clamp(0.75rem,1.3vw,1.4rem)] tracking-wide"}`}>
+        {children}
+      </h2>
+      {solved && (
+        <span className="absolute -bottom-2 right-[6%] rotate-[-4deg] rounded-sm bg-[#4b7a3d] px-1.5 text-[9px] font-bold uppercase text-white shadow">Solved</span>
+      )}
+    </div>
+  );
+}
+
+function ClueBox({ title, solved, compact, children }) {
+  return (
+    <div className="relative flex min-h-0 flex-col border border-[#8a6a3d] bg-[#e7d4a8] p-1.5 shadow-[0_5px_12px_rgba(0,0,0,0.5),inset_0_0_22px_rgba(120,72,15,0.4)]">
+      <Pin className="-left-1.5 -top-1.5" />
+      <Pin className="-right-1.5 -top-1.5" />
+      <Pin className="-bottom-1.5 -left-1.5" />
+      <Pin className="-bottom-1.5 -right-1.5" />
+      <HeadingBar className="w-full" solved={solved} compact={compact}>{title}</HeadingBar>
+      <div className="mt-1.5 min-h-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+function LocationNote({ row, tilt, className, ...slotProps }) {
+  return (
+    <div className={`flex min-h-0 flex-col ${tilt} ${className ?? ""}`}>
+      <span className="relative z-10 mx-auto -mb-2 w-fit whitespace-nowrap border border-[#b8996a] bg-[#efe0bf] px-3 py-0.5 text-center text-[clamp(0.65rem,0.95vw,0.95rem)] font-semibold text-[#3a2512] shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
+        {row.suspect}&rsquo;s Location
+      </span>
+      <Slot label={`${row.suspect}'s location`} className="min-h-0 flex-1" {...slotProps} />
+    </div>
+  );
+}
+
+function Reveal({ text, className }) {
+  if (!text) return null;
+  return (
+    <p className={`m-0 rounded-[2px] bg-[#241708] px-3 py-1 text-center text-[11px] font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)] ${className ?? ""}`}>
+      {text}
+    </p>
+  );
+}
+
+function DeductionButton({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`cursor-pointer rounded-sm border px-2 py-1 text-[11px] font-bold uppercase tracking-[0.06em] transition hover:brightness-110 ${
+        active ? "border-[#f0d49a] bg-[#f0d49a] text-[#241708]" : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -637,144 +631,79 @@ function TrayCard({ card, selected, onSelect }) {
       }}
       onClick={() => onSelect(card.id)}
       aria-pressed={selected}
-      className={`block w-full cursor-grab rounded border p-2 pt-2 text-left transition hover:brightness-110 active:cursor-grabbing ${
+      className={`block w-full cursor-grab rounded-[2px] border p-2 text-left shadow-[0_3px_7px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.4)] transition hover:brightness-110 active:cursor-grabbing ${
         selected
-          ? "border-[#f5dfae] bg-[#e8cf96] text-[#241708] shadow-[0_0_0_2px_#f5dfae]"
-          : "border-[#8a6a3d] bg-[#d9c48f] text-[#241708]"
+          ? "border-[#f5dfae] bg-[#efdcaa] text-[#241708] ring-2 ring-[#f0d49a]"
+          : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
       }`}
     >
-      <span className="block text-sm font-bold leading-snug">{card.title}</span>
-      <span className="block text-xs leading-snug">{card.body}</span>
+      <span className="block text-xs font-bold leading-snug">{card.title}</span>
+      <span className="mt-0.5 block font-serif text-[12px] leading-snug text-[#2e1f0e]">{card.body}</span>
     </button>
   );
 }
 
 function Pin({ className }) {
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute ${className ?? ""}`}>
-      <span className="block h-3.5 w-3.5 rounded-full bg-[#8f6b1d] shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-        <span className="ml-[3px] mt-[3px] block h-1 w-1 rounded-full bg-[#d9b96a]" />
-      </span>
+    <span aria-hidden="true" className={`pointer-events-none absolute z-10 ${className ?? ""}`}>
+      <span className="block h-3 w-3 rounded-full bg-[radial-gradient(circle_at_35%_35%,#e8c27a,#7a5418)] shadow-[0_2px_3px_rgba(0,0,0,0.6)]" />
     </span>
   );
 }
 
-const SECTION_TILTS = {
-  1: "-rotate-[0.6deg]",
-  2: "rotate-[0.5deg]",
-  3: "-rotate-[0.4deg]",
-  4: "rotate-[0.6deg]",
-};
-
-const NOTE_TILTS = ["-rotate-[1.1deg]", "rotate-[0.9deg]", "-rotate-[0.7deg]", "rotate-[1.2deg]"];
-
-function BoardSection({ index, title, complete, locked, summary, reveal, children }) {
-  return (
-    <section
-      aria-label={`Section ${index}: ${title}`}
-      className={`relative mt-5 rounded-[2px] border p-4 pt-5 shadow-[0_5px_12px_rgba(0,0,0,0.45),inset_0_0_22px_rgba(120,72,15,0.4)] ${SECTION_TILTS[index] ?? ""} ${complete ? "border-[#4b7a3d] bg-[#d8d9ac]" : "border-[#4b3b27] bg-[#e3c88f]"}`}
-    >
-      <Pin className="-top-1.5 left-8" />
-      <Pin className="-top-1.5 right-8" />
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="m-0 font-cinzel text-lg font-bold tracking-[0.1em]">
-          {index}. {title.toUpperCase()}
-        </h3>
-        {complete ? (
-          <span className="rotate-[3deg] rounded-sm bg-[#4b7a3d] px-3 py-0.5 text-xs font-bold uppercase text-white">Complete</span>
-        ) : locked ? (
-          <span className="rounded-sm bg-[#8a6a3d] px-3 py-0.5 text-xs font-bold uppercase text-white">Locked</span>
-        ) : (
-          <span className="rotate-[-2deg] rounded-sm border border-[#4b3b27] px-3 py-0.5 text-xs font-bold uppercase text-[#4b3b27]">Open</span>
-        )}
-      </div>
-      {complete ? (
-        <>
-          {Array.isArray(summary) ? (
-            <ul className="m-0 mt-1.5 list-disc space-y-0.5 border-l-2 border-[#4b7a3d] pl-7 text-sm leading-snug text-[#241708] marker:text-[#4b7a3d]">
-              {summary.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 border-l-2 border-[#4b7a3d] pl-2 text-sm leading-snug text-[#241708]">
-              {summary}
-            </p>
-          )}
-          {reveal && (
-            <p className="m-2 rotate-[-0.5deg] rounded-[2px] bg-[#241708] p-2 text-center font-cinzel text-sm font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
-              {reveal}
-            </p>
-          )}
-        </>
-      ) : (
-        <>
-          {locked ? (
-            <p className="m-0 text-sm italic text-[#6b4c2a]">Finish the previous section to unlock this one.</p>
-          ) : (
-            children
-          )}
-          {reveal && (
-            <p className="m-2 rotate-[-0.5deg] rounded-[2px] bg-[#241708] p-2 text-center font-cinzel text-sm font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
-              {reveal}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
-function Slot({ label, cardId, locked, tilt, onDropCard, onClick, onReturn }) {
+// `frozen` = section already solved: card stays visible but can't be dropped on or returned.
+function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onClick, onReturn }) {
   const card = cardId ? CARDS[cardId] : null;
+  const inert = locked || frozen;
   return (
     <div
       role="button"
-      tabIndex={locked ? -1 : 0}
-      aria-label={card ? `${label}: ${card.title}. Activate to return to tray.` : `${label}: empty`}
+      tabIndex={inert ? -1 : 0}
+      aria-disabled={inert || undefined}
+      aria-label={card ? `${label}: ${card.title}.${inert ? "" : " Activate to return to tray."}` : `${label}: ${locked ? "locked" : "empty"}`}
       onDragOver={(event) => {
-        if (!locked) {
+        if (!inert) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
         }
       }}
       onDrop={(event) => {
-        if (locked) return;
+        if (inert) return;
         event.preventDefault();
         const id = event.dataTransfer.getData("text/plain");
         if (id && CARDS[id]) onDropCard(id);
       }}
       onClick={() => {
-        if (locked) return;
+        if (inert) return;
         if (card) onReturn(card.id);
         else onClick();
       }}
       onKeyDown={(event) => {
-        if (locked) return;
+        if (inert) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           if (card) onReturn(card.id);
           else onClick();
         }
       }}
-      className={`relative min-h-[112px] rounded-[2px] border p-3 pt-4 shadow-[0_3px_7px_rgba(0,0,0,0.4),inset_0_0_18px_rgba(120,72,15,0.42)] transition ${tilt ?? ""} ${
-        locked
-          ? "cursor-not-allowed border-[#a08c64] bg-[#dccfae] opacity-60"
-          : card
-            ? "cursor-pointer border-[#4b3b27] bg-[#ecdcab]"
-            : "cursor-pointer border-dashed border-[#4b3b27] bg-[#e2cc96]/90 hover:bg-[#ecdcab]"
-      }`}
+      className={`relative overflow-hidden transition ${
+        bare
+          ? `rounded-[2px] border p-1.5 ${card ? "border-[#8a6a3d] bg-[#f1e3bd]" : "border-dashed border-[#8a6a3d] bg-[#eadbb2]/60 hover:bg-[#f1e3bd]"}`
+          : // PaperBG.png: paper spans ~14-92% of height, pins sit at top-centre and left edge.
+            "bg-[length:100%_100%] bg-no-repeat pb-[9%] pl-[10%] pr-[8%] pt-[15%] drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] hover:brightness-105"
+      } ${locked ? "cursor-not-allowed opacity-55" : frozen ? "cursor-default" : "cursor-pointer"} ${className ?? ""}`}
+      style={bare ? undefined : { backgroundImage: `url(${paperImage})` }}
     >
-      {!locked && <Pin className="-top-1.5 left-1/2 -translate-x-1/2" />}
-      <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#8a6a3d]">{label}</span>
-      {card ? (
-        <>
-          <span className="mt-0.5 block text-base font-bold text-[#241708]">{card.title}</span>
-          <span className="block text-sm leading-snug text-[#5a4426]">{card.body}</span>
-        </>
-      ) : (
-        <span className="block text-sm italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>
-      )}
+      <div className={`h-full overflow-y-auto pr-0.5 ${SCROLL}`}>
+        {card ? (
+          <>
+            <span className="block text-[11px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
+            <span className="mt-0.5 block font-serif text-[11px] leading-[1.3] text-[#2e1f0e]">{card.body}</span>
+          </>
+        ) : (
+          <span className="block text-[11px] italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>
+        )}
+      </div>
     </div>
   );
 }
