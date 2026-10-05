@@ -15,6 +15,8 @@ const TITLE_MAP = {
   MG5: 'The Lighthouse Signal',
   MG6: 'Sequence Lock',
   MG7: 'Labyrinth of Lights',
+  MG11: 'The Celestial Compass',
+  MG9C: "The Merchant's Web",
 }
 
 const DESCRIPTIONS = {
@@ -29,6 +31,8 @@ const DESCRIPTIONS = {
   MG5: 'Align the prism mirrors to illuminate the beacon.',
   MG6: 'Crack the chronological frequency sequence.',
   MG7: 'Chart the path through the blinding maze of light.',
+  MG11: 'Align the stars and chart your celestial navigation.',
+  MG9C: 'Trade wisely with the merchants to acquire the relic.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {

@@ -19,6 +19,14 @@ export const MINIGAMES = {
   MG5: { route: '/m5', Component: lazy(() => import('./M5.jsx')) },
   MG6: { route: '/m6', Component: lazy(() => import('./M6.jsx')) },
   MG7: { route: '/m7', Component: lazy(() => import('./M7.jsx')) },
+  MG9E: { route: '/m9e', Component: lazy(() => import('./M9E.jsx')) },
+  M9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
+  MG9B: { route: '/m9b', Component: lazy(() => import('./M9b.jsx')) },
+  MG9D: { route: '/m9d', Component: lazy(() => import('./M9D.jsx')) },
+  MG11: { route: '/m11', Component: lazy(() => import('./M11.jsx')) },
+  MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
+  MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
+  MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
 }
 
 export const minigameFor = (storyId) => MINIGAMES[(storyId || '').toUpperCase()] || null

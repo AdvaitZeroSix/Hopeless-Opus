@@ -7,26 +7,16 @@ import User from "../models/user.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Helper to load local story json as fast fallback
-const getLocalStoryJson = () => {
-  try {
-    const jsonPath = path.join(__dirname, "../story/storyreal.json");
-    if (fs.existsSync(jsonPath)) {
-      return JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
-    }
-  } catch (err) {
-    console.error("Error reading local storyreal.json:", err.message);
-  }
-  return [];
-};
+// storyreal.json is the source of truth. The Mongo copy only changes on
+// POST /api/story/sync, so reading it first served a stale graph (no MG* nodes,
+// so minigames never started). Loaded once; nodemon restarts on edits.
+const STORY = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "../story/storyreal.json"), "utf-8")
+);
+const STORY_BY_ID = new Map(STORY.map((s) => [s.storyID, s]));
+const getLocalStoryJson = () => STORY;
 
-// Look up a story node in Mongo, falling back to the local seed file if it
-// hasn't been synced yet (see POST /api/story/sync).
-const findStoryNode = async (storyID) => {
-  const story = await Story.findOne({ storyID });
-  if (story) return story;
-  return getLocalStoryJson().find((s) => s.storyID === storyID) || null;
-};
+const findStoryNode = async (storyID) => STORY_BY_ID.get(storyID) || null;
 
 /**
  * GET /api/story/current/me
@@ -190,10 +180,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
  */
 export const getAllStories = async (req, res) => {
   try {
-    let stories = await Story.find({}).lean();
-    if (!stories || stories.length === 0) {
-      stories = getLocalStoryJson();
-    }
+    const stories = getLocalStoryJson();
     return res.status(200).json({
       count: stories.length,
       stories,
@@ -210,12 +197,7 @@ export const getAllStories = async (req, res) => {
  */
 export const getStartingStory = async (req, res) => {
   try {
-    const local = getLocalStoryJson();
-    const startId = local.length > 0 ? local[0].storyID : "01a";
-    let story = await Story.findOne({ storyID: startId }).lean();
-    if (!story && local.length > 0) {
-      story = local[0];
-    }
+    const story = getLocalStoryJson()[0];
     if (!story) {
       return res.status(404).json({ message: "Starting story node not found" });
     }
@@ -233,10 +215,7 @@ export const getStartingStory = async (req, res) => {
 export const getStoryNode = async (req, res) => {
   try {
     const { storyID } = req.params;
-    let story = await Story.findOne({ storyID }).lean();
-    if (!story) {
-      story = getLocalStoryJson().find((s) => s.storyID === storyID);
-    }
+    const story = await findStoryNode(storyID);
     if (!story) {
       return res.status(404).json({ message: `Story node '${storyID}' not found` });
     }
@@ -259,10 +238,7 @@ export const advanceStoryNoAuth = async (req, res) => {
       return res.status(400).json({ message: "currentStoryId is required" });
     }
 
-    let story = await Story.findOne({ storyID: currentStoryId }).lean();
-    if (!story) {
-      story = getLocalStoryJson().find((s) => s.storyID === currentStoryId);
-    }
+    const story = await findStoryNode(currentStoryId);
     if (!story) {
       return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
     }
@@ -298,10 +274,7 @@ export const advanceStoryNoAuth = async (req, res) => {
       });
     }
 
-    let nextStory = await Story.findOne({ storyID: nextStoryId }).lean();
-    if (!nextStory) {
-      nextStory = getLocalStoryJson().find((s) => s.storyID === nextStoryId);
-    }
+    const nextStory = await findStoryNode(nextStoryId);
 
     return res.status(200).json({
       nextStory,
