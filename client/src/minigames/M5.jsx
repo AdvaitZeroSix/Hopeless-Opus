@@ -18,10 +18,13 @@ const KNOB_ONE_STEP = 7;
 const KNOB_TWO_STEP = 3;
 const MAX_BLUR_PX = 10;
 
+// Each "on" entry carries its symbol ("." or "-") so the readout can
+// show it at the exact moment the light turns on.
 const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
   ...[...letter].flatMap((symbol, symbolIndex) => [
     {
       state: "on",
+      symbol,
       duration:
         symbol === "."
           ? UNIT_MS
@@ -33,6 +36,7 @@ const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
   ]),
   {
     state: "off",
+    letterGap: true,
     duration: UNIT_MS * 5,
   },
 ]);
@@ -161,11 +165,67 @@ function Knob({ value, onStep, image, disabled }) {
   );
 }
 
-function StoneBeamView() {
+/**
+ * Shows the Morse symbols above the lens. A dot or dash appears the
+ * moment the light turns on, glows while the light is lit, and stays
+ * visible afterwards. The readout clears when the signal loops.
+ */
+function MorseReadout({ pulse }) {
+  const entries = morseTimingConfig.slice(0, pulse + 1);
+  const isLit = morseTimingConfig[pulse]?.state === "on";
+
+  return (
+    <div
+      className="mb-4 flex min-h-[1.5rem] w-[300px] shrink-0 flex-wrap items-center justify-center gap-[6px]"
+      role="img"
+      aria-label="Received Morse signal"
+    >
+      {entries.map((entry, index) => {
+        if (entry.state === "on") {
+          const isCurrent = isLit && index === pulse;
+
+          return (
+            <span
+              key={index}
+              className={`block h-2 rounded-full transition-all duration-100 ${
+                entry.symbol === "."
+                  ? "w-2"
+                  : "w-6"
+              } ${
+                isCurrent
+                  ? "bg-[#fff4bd] shadow-[0_0_10px_3px_rgba(255,225,143,0.7)]"
+                  : "bg-[#e2b759]"
+              }`}
+            />
+          );
+        }
+
+        // Wider spacer between letters
+        if (entry.letterGap) {
+          return (
+            <span
+              key={index}
+              className="block w-3"
+            />
+          );
+        }
+
+        return null;
+      })}
+    </div>
+  );
+}
+
+function StoneBeamView({ onPulse }) {
   const [pulse, setPulse] = useState(0);
 
   const isLit =
     morseTimingConfig[pulse].state === "on";
+
+  // Tell the parent which step of the signal we're on
+  useEffect(() => {
+    onPulse?.(pulse);
+  }, [pulse, onPulse]);
 
   useEffect(() => {
     let timeout;
@@ -344,6 +404,9 @@ function TelescopeScene({ onComplete }) {
   const [morseReset, setMorseReset] =
     useState(0);
 
+  // Current step of the light signal, reported by StoneBeamView
+  const [pulse, setPulse] = useState(0);
+
   const clear = blur === 0;
 
   const adjust = (amount) => (direction) =>
@@ -386,11 +449,15 @@ function TelescopeScene({ onComplete }) {
 
       {/* Game content */}
       <section className="relative z-[3] mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center justify-center">
+        {/* Morse readout, synced with the light */}
+        {clear && <MorseReadout pulse={pulse} />}
+
         {/* Lens */}
         <div className="relative aspect-square w-[300px] shrink-0 overflow-hidden rounded-full shadow-[0_12px_45px_#000b]">
           {clear ? (
             <StoneBeamView
               key={morseReset}
+              onPulse={setPulse}
             />
           ) : (
             <img
