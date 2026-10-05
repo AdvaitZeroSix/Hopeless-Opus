@@ -52,14 +52,14 @@ client/
     assets/                  # images used by minigames
       hero.png, react.svg, vite.svg
       ocean-whirlpool.png              # M4B background
-      vishnu-sanctuary/*.png           # VishnuSanctuaryPage statue + backdrop
+      M4A/*.png                          # M4A sanctuary statue + backdrop
     minigames/               # one component (or component set) per minigame
       M1A.jsx
       M1b.jsx
       M4c.jsx
       M5.jsx
       M4B.jsx  +  M4B.css
-      VishnuSanctuaryPage.jsx
+      M4A.jsx
     pages/                   # empty (.gitkeep)
 ```
 
