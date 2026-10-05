@@ -20,6 +20,7 @@
 | M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
 | M9a | The Six Teachings | [`M9a.jsx`](../../src/minigames/M9a.jsx) | `/m9a` | [M9a-six-teachings.md](./M9a-six-teachings.md) |
 | M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
+| M9C | The Merchant's Web | [`M9C.jsx`](../../src/minigames/M9C.jsx) | `/m9c` | [M9C-merchant-web.md](./M9C-merchant-web.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
 | M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 
