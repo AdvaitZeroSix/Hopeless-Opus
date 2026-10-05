@@ -2,6 +2,9 @@ import "dotenv/config";
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
 import { hashPassword, comparePassword } from "../utils/password.js";
+import crypto from "crypto";
+import { sendPasswordResetEmail } from "../utils/email.js";
+
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -161,7 +164,7 @@ async function registerUser(req, res) {
         const refreshtoken = jwt.sign(
             { userId: user._id, sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
@@ -175,7 +178,7 @@ async function registerUser(req, res) {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         const userResponse = user.toObject();
@@ -226,7 +229,7 @@ async function loginUser(req, res) {
         const refreshtoken = jwt.sign(
             { userId: user._id, sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
@@ -239,7 +242,7 @@ async function loginUser(req, res) {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         const userResponse = user.toObject();
@@ -344,14 +347,14 @@ async function refreshtoken(req, res) {
         const newRefreshToken = jwt.sign(
             { userId: user._id, sessionId: user.sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         res.cookie("refreshtoken", newRefreshToken, {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         return res.status(200).json({ user, accessToken });
@@ -495,6 +498,155 @@ async function deleteUser(req, res) {
     }
 }
 
+
+// ---------------- Forgot Password ----------------
+async function forgotPassword(req, res) {
+    try {
+        const { email } = req.body;
+        if (!email) {
+            return res.status(400).json({ message: "Email is required" });
+        }
+
+        const cleanEmail = String(email).trim().toLowerCase();
+        
+        // Find user by email (teamLeader or player2)
+        const user = await User.findOne({
+            $or: [
+                { "teamLeader.email": cleanEmail },
+                { "player2.email": cleanEmail },
+            ],
+        });
+
+        // Always return success message (security: don't reveal if email exists)
+        const successMessage = "If that email is registered, you will receive a password reset link shortly";
+
+        if (!user) {
+            return res.status(200).json({ message: successMessage });
+        }
+
+        // Generate reset token
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        
+        // Hash token before storing (so raw token isn't in DB)
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(resetToken)
+            .digest("hex");
+
+        // Set token and expiry (15 minutes from now)
+        user.resetPasswordToken = hashedToken;
+        user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+        await user.save();
+
+        // Send email with raw token (not hashed)
+        const emailResult = await sendPasswordResetEmail(cleanEmail, resetToken);
+
+        if (!emailResult.success && emailResult.mode !== "test") {
+            console.error("Failed to send reset email:", emailResult.error);
+            // Roll back — don't leave a dangling token the user can't use
+            user.resetPasswordToken = null;
+            user.resetPasswordExpires = null;
+            await user.save();
+        }
+
+        return res.status(200).json({ message: successMessage });
+    } catch (err) {
+        console.error("Forgot password error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+// ---------------- Verify Reset Token (Optional - for frontend to check validity) ----------------
+async function verifyResetToken(req, res) {
+    try {
+        const { token } = req.params;
+        if (!token) {
+            return res.status(400).json({ message: "Token is required" });
+        }
+
+        // Hash the token from URL
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        // Find user with valid token
+        const user = await User.findOne({
+            resetPasswordToken: hashedToken,
+            resetPasswordExpires: { $gt: Date.now() },
+        });
+
+        if (!user) {
+            return res.status(400).json({ 
+                message: "Invalid or expired reset token",
+                expired: true 
+            });
+        }
+
+        return res.status(200).json({ 
+            message: "Token is valid",
+            valid: true 
+        });
+    } catch (err) {
+        console.error("Verify token error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+// ---------------- Reset Password ----------------
+async function resetPassword(req, res) {
+    try {
+        const { token } = req.params;
+        const { newPassword } = req.body;
+
+        if (!token || !newPassword) {
+            return res.status(400).json({ message: "Token and new password are required" });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({ message: "Password must be at least 8 characters" });
+        }
+
+        // Hash the token from URL
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        // Find user with valid token and not expired
+        const user = await User.findOne({
+            resetPasswordToken: hashedToken,
+            resetPasswordExpires: { $gt: Date.now() },
+        });
+
+        if (!user) {
+            return res.status(400).json({ 
+                message: "Invalid or expired reset token" 
+            });
+        }
+
+        // Hash new password
+        user.password = await hashPassword(newPassword);
+        
+        // Clear reset token fields
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
+        
+        // Clear session (logout from all devices)
+        user.sessionId = "";
+        
+        await user.save();
+
+        return res.status(200).json({ 
+            message: "Password reset successfully. You can now login with your new password." 
+        });
+    } catch (err) {
+        console.error("Reset password error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
 export {
     registerUser,
     loginUser,
@@ -506,4 +658,8 @@ export {
     getUserById,
     updateUser,
     deleteUser,
+    forgotPassword,
+    verifyResetToken,
+    resetPassword,
 };
+
