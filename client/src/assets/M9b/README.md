@@ -6,8 +6,15 @@ Generated with the built-in image generation tool for the supplied forest-game d
 - `ground.png`: mossy board tile texture.
 - `sprites.png`: original transparent atlas with three elder portraits, player, and obstacles; per-sprite viewport coordinates live in JSX.
 - `additional-elders.png`: four transparent portraits: the three supplied characters with their badge backgrounds removed, and one additional elderly woman. Together the atlases provide seven distinct elder faces.
+- `player-reference.png`: transparent cutout of the upper-right bust from the user-supplied `player 2.png`, preserving the character's red-streaked black hair, dark jacket, and 2D illustration style.
 
 ## Generation prompts
+
+### Supplied female player cutout
+
+Prepared with the built-in image-generation tool using `player 2.png` as the edit target. The original supplied image remains unchanged.
+
+Use case: background-extraction. Asset type: transparent game player portrait. The attached image is the edit target: it contains three views of the SAME woman. Extract ONLY the upper-right front-facing head-and-shoulders bust, not the left full-body or center three-quarter figure. Preserve the supplied illustration's exact 2D line-art style and facial identity: medium brown skin, straight black shoulder-length hair with dark red streaks, calm expression, dark charcoal buttoned denim jacket and plain white top. Do not restyle to 3D, do not change the face, do not change clothing, age, hair, colors, proportions, pose, or expression. Remove the white paper background and all other figures. Make the bust's original bottom fade transition into genuine transparent alpha, preserving clean hair and jacket edges. Center the isolated bust on a square transparent canvas with about 7% padding around the entire head and shoulders and with the head/shoulders filling about 85% of canvas height. No new character, no text, no badge, no circle, no scenery, no frame. The output is a transparent PNG of that exact rightmost portrait.
 
 ### Additional elder portraits
 

@@ -11,6 +11,7 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9b`)
 >
 > **Change log:**
+> - 2026-10-05 sashamakam — replaced the player with a transparent cutout of the upper-right female portrait supplied in `player 2.png`, preserving her red-streaked black hair, jacket, and original illustration style.
 > - 2026-10-05 sashamakam — reduced each attempt to 35 seconds and updated start/retry instructions.
 > - 2026-10-05 sashamakam — gave each of the seven elders a distinct portrait using the three supplied characters, three original elder sprites, and one additional elderly woman; the same portraits follow through the board, chain, and group panel.
 > - 2026-10-05 sashamakam — clarified start instructions with four steps covering movement, direct adjacency, clicking the glowing elder portrait, and reaching the flag; allowed the instructions panel to scroll on small screens.
@@ -79,6 +80,7 @@ There is no score, currency, backend request, or reward calculation in this prot
 
 ## 3. Notes / gotchas
 
+- The leading player uses the transparent `client/src/assets/M9b/player-reference.png` portrait extracted from the upper-right bust in the user's `player 2.png`. Changing her artwork does not affect movement, collection, lives, or the 35-second timer.
 - Seven unique elder portraits are assigned by `portrait` index: Asha, Joseph, Meera, Harish, Fatima, David, and Narayan. Three original atlas elders remain; the added atlas contains cutouts based on the supplied grandfather, grandmother, and moustached uncle, plus one additional headscarf-wearing elderly woman. A character's portrait remains consistent in the board, trailing chain, and group panel. Unique elder IDs and all starting squares are unchanged.
 - The board configuration and 35-second duration are fixed constants near the top of `M9b.jsx`.
 - Direct testing is available at `/m9b`; story use requires an `MG9B` story node to invoke the registered component.

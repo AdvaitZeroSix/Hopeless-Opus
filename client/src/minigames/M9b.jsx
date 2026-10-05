@@ -16,6 +16,7 @@ import forestBackground from '../assets/M9b/forest.png'
 import spriteAtlas from '../assets/M9b/sprites.png'
 import groundTexture from '../assets/M9b/ground.png'
 import additionalElders from '../assets/M9b/additional-elders.png'
+import playerPortrait from '../assets/M9b/player-reference.png'
 
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7
@@ -84,7 +85,7 @@ const obstacleByPosition = new Map(
   OBSTACLES.map((obstacle) => [keyFor(obstacle), obstacle]),
 )
 
-const SPRITE_INDEX = { '🧑🏽': 3, '🪵': 4, '🌿': 5, '🪨': 6, '🌳': 7 }
+const SPRITE_INDEX = { '🪵': 4, '🌿': 5, '🪨': 6, '🌳': 7 }
 const SPRITE_FRAMES = [
   '0 110 313 505', '313 110 313 505', '626 110 313 505', '939 110 315 505',
   '0 735 313 365', '313 700 313 400', '626 730 313 365', '939 630 315 485',
@@ -490,7 +491,7 @@ export default function M9b({ onComplete }) {
 
                     {isPlayer && (
                       <div className="relative z-30 grid aspect-square w-[94%] max-w-24 place-items-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.5)]" title="You">
-                        <Sprite avatar="🧑🏽" className="w-full" />
+                        <img src={playerPortrait} alt="" aria-hidden="true" draggable="false" className="pointer-events-none block aspect-square w-full select-none object-contain" />
                         <span className="absolute -bottom-0.5 rounded-full bg-emerald-950/90 px-1.5 py-0.5 text-[6px] font-black uppercase tracking-wide text-yellow-100 sm:text-[8px]">
                           You
                         </span>
