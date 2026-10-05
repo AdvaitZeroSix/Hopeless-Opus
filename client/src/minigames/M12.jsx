@@ -299,7 +299,7 @@ function M12({ globalTimer = null, onComplete }) {
     if (distance(target, CENTER) <= INNER_RADIUS) {
       draggingRef.current = false;
       setStage("won");
-      onComplete?.({ solved: true });
+      onComplete?.(true);
     }
   };
 
