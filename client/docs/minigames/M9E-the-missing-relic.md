@@ -1,8 +1,8 @@
-# Minigame 9F — Case Investigation
+# Minigame 9E — Case Investigation
 
 ## 1. Overview
 
-Minigame 9F is a detective-style investigation puzzle that takes place as part of the larger event storyline.
+Minigame 9E is a detective-style investigation puzzle that takes place as part of the larger event storyline.
 
 The player takes the role of a Temple Guard investigating the disappearance of a valuable temple relic.
 
@@ -958,9 +958,9 @@ Suggested structure:
 src/
 │
 ├── minigames/
-│   └── M9F/
-│       ├── M9F.jsx
-│       ├── M9F.css
+│   └── M9E/
+│       ├── M9E.jsx
+│       ├── M9E.css
 │       │
 │       ├── components/
 │       │   ├── EvidenceTray.jsx
@@ -1104,7 +1104,7 @@ The prototype should:
 * Make the board sections reusable.
 * Keep the final design flexible enough for the design team's assets.
 * Avoid implementing unnecessary backend functionality.
-* Keep the game self-contained within Minigame 9F.
+* Keep the game self-contained within Minigame 9E.
 
 ---
 
@@ -1224,7 +1224,7 @@ Case Solved
 
 The prototype is considered complete when a player can:
 
-1. Enter Minigame 9F.
+1. Enter Minigame 9E.
 2. See the evidence tray.
 3. See the three permanent suspect cards.
 4. Inspect the available evidence.

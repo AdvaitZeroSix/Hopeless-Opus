@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import backgroundImage from "../assets/M9f/Background.png";
+import backgroundImage from "../assets/M9e/Background.png";
 
 // ---------------------------------------------------------------------------
-// M9f - The Missing Relic (case-investigation prototype)
-// Single-file prototype built from client/docs/minigames/M9F-the-missing-relic.md.
+// M9E - The Missing Relic (case-investigation prototype)
+// Single-file prototype built from client/docs/minigames/M9E-the-missing-relic.md.
 // Local React state only; reports the solution payload via onComplete so the
 // server can stay authoritative later. No backend, no CSS files, Tailwind only.
 // ---------------------------------------------------------------------------
@@ -126,7 +126,7 @@ function checkSections(placements) {
   return { timelineComplete, locationsComplete, contradictionComplete, methodComplete };
 }
 
-export default function M9f({ onComplete }) {
+export default function M9E({ onComplete }) {
   const [placements, setPlacements] = useState(emptyPlacements);
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
   // Reshuffling only reorders unplaced cards via trayByCat.
@@ -179,7 +179,7 @@ export default function M9f({ onComplete }) {
     if (solved && !reportedRef.current) {
       reportedRef.current = true;
       onComplete?.({
-        game: "M9f",
+        game: "M9E",
         culprit,
         entryMethod,
         placements: {
@@ -600,7 +600,7 @@ export default function M9f({ onComplete }) {
 }
 
 function WoodGrain({ vertical, className }) {
-  const id = vertical ? "m9fWoodV" : "m9fWoodH";
+  const id = vertical ? "m9eWoodV" : "m9eWoodH";
   return (
     <svg aria-hidden="true" focusable="false" className={`pointer-events-none absolute inset-0 h-full w-full opacity-60 ${className ?? ""}`}>
       <filter id={id} x="0%" y="0%" width="100%" height="100%">
