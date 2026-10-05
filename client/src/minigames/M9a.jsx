@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 import { Check, Heart, RotateCcw, Sparkles } from "lucide-react";
 import woodBackground from "../assets/M9A/wood-bg.png";
 import timeCard from "../assets/M9A/time.png";
@@ -173,7 +174,7 @@ function InstructionsScreen({ onStart }) {
   );
 }
 
-function EndScreen({ result, onRestart }) {
+function EndScreen({ result, onRestart, onContinue }) {
   const solved = result === "solved";
 
   return (
@@ -190,16 +191,34 @@ function EndScreen({ result, onRestart }) {
             ? "Knowledge, Power, and Material endure. The hidden passage answers your wisdom."
             : "All three hearts have faded. Return to the teachings and try the trial anew."}
         </p>
-        <button className={`${PRIMARY_BUTTON_CLASS} mt-8`} type="button" onClick={onRestart}>
-          {solved ? "Read the Teachings Again" : "Return to Instructions"}
-        </button>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button className={PRIMARY_BUTTON_CLASS} type="button" onClick={onContinue}>
+            Continue
+          </button>
+          <button
+            className="inline-flex min-w-[170px] cursor-pointer items-center justify-center rounded-full border border-[#d7b96866] bg-[#090704d9] px-6 py-3 font-bold text-xs uppercase tracking-wider text-[#d7b968] hover:bg-[#d7b96822]"
+            type="button"
+            onClick={onRestart}
+          >
+            {solved ? "Read Again" : "Try Again"}
+          </button>
+        </div>
       </section>
     </main>
   );
 }
 
-function M9a() {
+function M9a({ onComplete }) {
   const [screen, setScreen] = useState("instructions");
+  useMinigameOutcome(screen === "solved" ? true : screen === "gameover" ? false : null, onComplete);
+
+  const handleContinue = (didWin) => {
+    if (onComplete) {
+      onComplete(didWin);
+    } else {
+      window.location.href = "/m9b";
+    }
+  };
   const [lives, setLives] = useState(MAX_LIVES);
   const [selected, setSelected] = useState([]);
   const [flipped, setFlipped] = useState(() => new Set());
@@ -319,7 +338,13 @@ function M9a() {
 
   if (screen === "instructions") return <InstructionsScreen onStart={startGame} />;
   if (screen === "solved" || screen === "gameover") {
-    return <EndScreen result={screen} onRestart={restartFromInstructions} />;
+    return (
+      <EndScreen
+        result={screen}
+        onRestart={restartFromInstructions}
+        onContinue={() => handleContinue(screen === "solved")}
+      />
+    );
   }
 
   return (

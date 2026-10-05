@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 /**
  * Tower of Hanoi — Color Twist
@@ -169,7 +170,7 @@ function ImgButton({ src, alt, onClick, disabled, className = "" }) {
 
 // ---------- React component ----------
 
-export default function TowerOfHanoi() {
+export default function TowerOfHanoi({ onComplete }) {
   const [towerOf, setTowerOf] = useState(INITIAL_TOWER_OF.slice());
   const [color, setColor] = useState(INITIAL_COLOR.slice());
   const [heldDisk, setHeldDisk] = useState(null);
@@ -179,6 +180,7 @@ export default function TowerOfHanoi() {
   const [hintTower, setHintTower] = useState(null);
 
   const won = isGoal(towerOf, color);
+  useMinigameOutcome(won ? true : null, onComplete);
 
   function clearHint() {
     setHintTower(null);
@@ -386,8 +388,18 @@ export default function TowerOfHanoi() {
       </div>
 
       {won && (
-        <div className="absolute bottom-[36%] left-1/2 -translate-x-1/2 text-lg md:text-xl font-extrabold text-green-800 bg-white/80 px-6 py-2 rounded-xl shadow-lg">
-          🏆 You solved it in {moves} moves!
+        <div className="absolute bottom-[34%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-lg md:text-xl font-extrabold text-green-900 bg-white/95 px-6 py-4 rounded-xl shadow-xl border border-green-300">
+          <div>🏆 You solved it in {moves} moves!</div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onComplete) onComplete(true);
+              else window.location.href = "/m10";
+            }}
+            className="cursor-pointer rounded-lg bg-green-700 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-green-800 transition"
+          >
+            Continue →
+          </button>
         </div>
       )}
     </div>

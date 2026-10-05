@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 import backgroundImage from "../assets/M6/MG_6_bg.png";
 
 const fragmentFiles = import.meta.glob(
@@ -646,8 +647,18 @@ const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
 };
 
 
-function App() {
+function App({ onComplete }) {
   const [screen, setScreen] = useState(CALIBRATE ? "game" : "landing");
+  useMinigameOutcome(screen === "win" ? true : null, onComplete);
+
+  const handleContinue = () => {
+    if (onComplete) {
+      onComplete(true);
+    } else {
+      window.location.href = "/m7";
+    }
+  };
+
   const [placed, setPlaced] = useState([]);
   const [dragging, setDragging] = useState(null);
   const [moves, setMoves] = useState(0);
@@ -1216,8 +1227,17 @@ function App() {
             <div className="mt-10 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <button
                 type="button"
+                onClick={handleContinue}
+                className="group flex min-w-[200px] cursor-pointer items-center justify-center gap-3 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[10px] font-bold uppercase tracking-[2px] text-[#21150d] shadow-[0_10px_30px_rgba(216,189,133,0.3)] transition-all duration-300 hover:bg-[#ead7ad]"
+              >
+                <span>Continue</span>
+                <span className="text-sm">→</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={playAgain}
-                className="group flex min-w-[230px] items-center justify-between gap-7 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[10px] font-semibold uppercase tracking-[2px] text-[#21150d] transition-all duration-300 hover:bg-[#ead7ad]"
+                className="group flex min-w-[200px] cursor-pointer items-center justify-between gap-7 border border-[#c4a66f]/40 px-6 py-4 text-[10px] font-semibold uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
               >
                 <span>Reconstruct Again</span>
                 <span className="text-lg transition-transform duration-300 group-hover:rotate-[-45deg]">
@@ -1228,7 +1248,7 @@ function App() {
               <button
                 type="button"
                 onClick={backToLanding}
-                className="min-w-[230px] border border-[#c4a66f]/40 px-6 py-4 text-[10px] uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
+                className="min-w-[200px] cursor-pointer border border-[#c4a66f]/40 px-6 py-4 text-[10px] uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
               >
                 Return to beginning
               </button>

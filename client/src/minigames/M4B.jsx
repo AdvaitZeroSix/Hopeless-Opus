@@ -433,7 +433,7 @@ function GameScreen({
   )
 }
 
-function EndScreen({ win, onRestart }) {
+function EndScreen({ win, onRestart, onContinue }) {
   return (
     <section
       className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${
@@ -461,7 +461,22 @@ function EndScreen({ win, onRestart }) {
           win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
         }`}>{win ? 'You Win' : 'Game Over'}</h1>
         <p className="mb-8 mt-0 text-[#d6ddd5]">{win ? 'The circular clue is whole again.' : 'The relic remains beneath the turning water.'}</p>
-        <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onRestart}>Play again</button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            className={PRIMARY_BUTTON_CLASS}
+            onClick={onContinue}
+          >
+            Continue
+          </button>
+          <button
+            type="button"
+            className="inline-flex min-w-[140px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-300 transition hover:bg-white/10 hover:text-white"
+            onClick={onRestart}
+          >
+            Play again
+          </button>
+        </div>
       </div>
     </section>
   )
@@ -590,6 +605,15 @@ function TransitionLayer({ type }) {
 function M4B({ onComplete }) {
   const [screen, setScreen] = useState('instructions')
   useMinigameOutcome(screen === 'win' ? true : screen === 'gameover' ? false : null, onComplete)
+
+  const handleContinue = (didWin) => {
+    if (onComplete) {
+      onComplete(didWin)
+    } else {
+      window.location.href = '/m4c'
+    }
+  }
+
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
@@ -745,8 +769,20 @@ function M4B({ onComplete }) {
             scrambleKey={scrambleKey}
           />
         )}
-        {screen === 'gameover' && <EndScreen win={false} onRestart={startGame} />}
-        {screen === 'win' && <EndScreen win onRestart={startGame} />}
+        {screen === 'gameover' && (
+          <EndScreen
+            win={false}
+            onRestart={startGame}
+            onContinue={() => handleContinue(false)}
+          />
+        )}
+        {screen === 'win' && (
+          <EndScreen
+            win
+            onRestart={startGame}
+            onContinue={() => handleContinue(true)}
+          />
+        )}
       </SceneMotion>
       <TransitionLayer type={transition} />
     </div>
