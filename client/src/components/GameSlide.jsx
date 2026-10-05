@@ -10,6 +10,7 @@ import {
 import MinigameLoader from "./MinigameLoader";
 import STORY_NODES from "../../../server/story/storyreal.json";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
 // Narrative resolution map for minigames between dialogues
 const MINIGAME_RESOLUTION_MAP = {
@@ -273,7 +274,8 @@ export default function GameSlide() {
   const currentMedia =
     story?.backgroundImg ||
     STORY_ASSET_MAP[story?.storyID] ||
-    "/story/Library.png";
+    assetMap["Library.png"] ||
+    "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png";
 
   const isVideo = currentMedia.toLowerCase().endsWith(".mp4");
 
@@ -405,10 +407,10 @@ export default function GameSlide() {
                   <img
                     src={
                       currentLineData.isLibrarian
-                        ? "/characters/librarian.png"
+                        ? assetMap["characters/librarian.png"]
                         : currentLineData.isShopkeeper
-                        ? "/characters/shopkeeper.png"
-                        : "/characters/player1.jpeg"
+                        ? assetMap["characters/shopkeeper.png"]
+                        : assetMap["characters/player1.jpeg"]
                     }
                     alt={currentLineData.speaker || "Player 1"}
                     className="w-full h-full object-cover"
@@ -461,7 +463,7 @@ export default function GameSlide() {
                   }`}
                 >
                   <img
-                    src="/characters/player2.png"
+                    src={assetMap["characters/player2.png"]}
                     alt="Player 2"
                     className="w-full h-full object-cover"
                   />

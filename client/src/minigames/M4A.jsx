@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { ChevronRight, CircleDot, Flower2, Hammer, RotateCcw, Shell, ScrollText, Sparkles, X } from 'lucide-react'
-import statueAsset from '../assets/vishnu-sanctuary/Gemini_Generated_Image_isw86visw86visw8.png'
-import sanctuaryBackgroundAsset from '../assets/vishnu-sanctuary/Gemini_Generated_Image_qfoqwzqfoqwzqfoq.png'
+import { M4A_ASSETS } from './minigameAssets.js'
+
+const { statue: statueAsset, sanctuaryBackground: sanctuaryBackgroundAsset } = M4A_ASSETS
 
 const cycle = ['neutral', 'lotus', 'conch', 'mace', 'chakra']
 const weapons = [

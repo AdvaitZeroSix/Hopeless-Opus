@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import Navbar from '../components/Navbar';
 
-// Make sure your image import is here!
-import hoLogo from '../assets/ho_logo.png'; 
+import assetMap from '../story/cloudinaryAssetMap.json';
+
+const hoLogo = assetMap['assets/ho_logo.png'];
 
 export default function Profile({ setUser }) {
   const [profileData, setProfileData] = useState({

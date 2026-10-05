@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import logoImage from '../assets/HO logo Background Removed.png'
+import assetMap from '../story/cloudinaryAssetMap.json'
+
+const logoImage = assetMap['assets/HO logo Background Removed.png']
 
 function readStoredUser() {
   try {
