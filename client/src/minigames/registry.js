@@ -18,6 +18,7 @@ export const MINIGAMES = {
   MG4C: { route: '/m4c', Component: lazy(() => import('./M4c.jsx')) },
   MG5: { route: '/m5', Component: lazy(() => import('./M5.jsx')) },
   MG6: { route: '/m6', Component: lazy(() => import('./M6.jsx')) },
+  MG8: { route: '/m8', Component: lazy(() => import('./M8.jsx')) },
   MG7: { route: '/m7', Component: lazy(() => import('./M7.jsx')) },
   MG9E: { route: '/m9e', Component: lazy(() => import('./M9E.jsx')) },
   M9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
