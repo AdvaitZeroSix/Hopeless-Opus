@@ -334,38 +334,6 @@ Correct placement:
 
 Varda → City Market
 
-### L4 — Shrine Attendant
-
-Statement:
-
-> "Devan remained at the eastern shrine when the seventh bell rang."
-
-Purpose:
-
-Supporting evidence for:
-
-Devan → Eastern Shrine → Seventh Bell
-
-Status:
-
-Supporting evidence.
-
-It is not one of the primary location placements.
-
-### L5 — Potter's Testimony
-
-Statement:
-
-> "I noticed Varda near the temple earlier that afternoon."
-
-Purpose:
-
-Establishes that Varda was at the temple earlier that afternoon.
-
-Status:
-
-Unused.
-
 ---
 
 # 10. Contradiction / Evidence Cards
@@ -421,6 +389,38 @@ The player should not need this card to solve the case.
 ### E4 — Torn Cloth
 
 A fragment of dark fabric matching Varda's cloak was found near the sanctum.
+
+Status:
+
+Unused / Red Herring.
+
+The player should not need this card to solve the case.
+
+---
+
+## 10.3 Red Herring — L4
+
+### L4 — Shrine Attendant
+
+> "Devan remained at the eastern shrine when the seventh bell rang."
+
+Supporting evidence for Devan → Eastern Shrine → Seventh Bell. It appears in the Contradictions tray tab.
+
+Status:
+
+Unused / Red Herring.
+
+The player should not need this card to solve the case.
+
+---
+
+## 10.4 Red Herring — L5
+
+### L5 — Potter's Testimony
+
+> "I noticed Varda near the temple earlier that afternoon."
+
+Establishes that Varda was at the temple earlier that afternoon. It appears in the Contradictions tray tab.
 
 Status:
 
@@ -512,7 +512,7 @@ VARDA → L3 — City Market
 DEVAN → L2 — Eastern Shrine
 ```
 
-L4 can be used as supporting evidence for Devan's location and timeline.
+L4 (now in the Contradictions tray tab) can still be read as supporting evidence for Devan's location and timeline.
 
 L5 remains unused.
 
@@ -845,6 +845,7 @@ The current documented distractions are:
 ```text
 T5 — Evening Procession
 T6 — Courtyard Lamps
+L4 — Shrine Attendant
 L5 — Potter's Testimony
 E3 — Red Stone Dust
 E4 — Torn Cloth
