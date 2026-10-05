@@ -36,9 +36,9 @@ const BOAT_BOTTOM = "bottom-[0%]";
 const BOAT_X_LEFT = "translate-x-[140%]";
 const BOAT_X_RIGHT = "translate-x-[275%]";
 const BANK_BOTTOM = "bottom-[8%]";
-const BANK_SPRITE = "h-[130px] w-auto object-contain";
+const BANK_SPRITE = "h-[150px] w-auto object-contain";
 const BOAT_SPRITE = "h-[120px] w-auto object-contain";
-const FERRY_SPRITE = "h-[90px] w-auto object-contain";
+const FERRY_SPRITE = "h-[115px] w-auto object-contain";
 
 // A bank is safe if there are no priests, or priests >= tribals.
 const bankOk = (p, t) => p === 0 || p >= t;
@@ -560,7 +560,7 @@ export default function M9D({ onComplete }) {
         </div>
       )}
 
-      <div className={`absolute ${BANK_BOTTOM} left-[2%] z-10 max-w-[24%]`}>
+      <div className={`absolute ${BANK_BOTTOM} left-[0%] z-10 max-w-[24%]`}>
         <People
           priests={left.p}
           tribals={left.t}
