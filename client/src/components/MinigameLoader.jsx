@@ -15,6 +15,7 @@ const TITLE_MAP = {
   MG6: "Sequence Lock",
   MG7: "Labyrinth of Lights",
   MG11: "The Celestial Compass",
+  MG9C: "The Merchant's Web",
 };
 
 /**
