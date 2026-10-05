@@ -1,6 +1,6 @@
-import React, { useState,useEffect } from "react";
-import Navbar from '../components/Navbar';
-import { logout } from '../lib/api';
+import React, { useState, useEffect } from "react";
+import Navbar from "../components/Navbar";
+import { logout } from "../lib/api";
 
 import hoLogo from "../assets/ho_logo.png";
 import backgroundVideo from "../assets/home-page-bg.mp4";
@@ -60,28 +60,26 @@ function StatCard({ label, value }) {
 
 export default function Profile() {
   const [profileData, setProfileData] = useState(null);
-  
   const [rank, setRank] = useState(10);
 
-useEffect(() => {
-  try {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setProfileData(JSON.parse(storedUser));
-    } else {
-      window.location.href = '/login';
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        setProfileData(JSON.parse(storedUser));
+      } else {
+        window.location.href = "/login";
+      }
+    } catch (error) {
+      console.error("Failed to load user:", error);
+      window.location.href = "/login";
     }
-  } catch (error) {
-    console.error('Failed to load user:', error);
-    window.location.href = '/login';
-  }
   }, []);
 
   async function handleLogout() {
     await logout();
-    window.location.href = '/';
+    window.location.href = "/";
   }
-
 
   if (!profileData) {
     return (
@@ -95,7 +93,7 @@ useEffect(() => {
 
   return (
     <div className="relative isolate h-[100dvh] w-full flex flex-col bg-[#17100b] overflow-hidden">
-      {/* BACKGROUND VIDEO + overlay + gold border (same layers as Contact Us) */}
+      {/* BACKGROUND VIDEO + overlay + gold border */}
       <video
         className="absolute inset-0 z-[-3] h-full w-full object-cover object-center"
         autoPlay
@@ -123,31 +121,24 @@ useEffect(() => {
             className="w-full max-h-full bg-[#f3ebdc] p-[clamp(3px,1vmin,6px)] relative shrink min-h-0 flex"
             style={concaveMask}
           >
-            
-            <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl p-8 md:p-10 relative flex flex-col gap-8 m-3 bg-[#f3ebdc]">
-              
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
-              <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
-              {/* Logout Button - Top Right */}
+            {/* STATIC FRAME - Restored old layout classes[cite: 2] */}
+            <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl relative m-[clamp(6px,1.5vmin,12px)] bg-[#f3ebdc] w-full min-h-0 flex flex-col overflow-hidden">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(1rem,3vmin,1.875rem)] text-[#331F11] bg-[#f3ebdc] px-2 z-10">
+                ⚜
+              </div>
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 text-[clamp(1rem,3vmin,1.875rem)] text-[#331F11] bg-[#f3ebdc] px-2 z-10">
+                ⚜
+              </div>
+
+              {/* Added Logout Button into the restored frame */}
               <button
                 onClick={handleLogout}
-                className="absolute top-4 right-4 px-6 py-3 bg-[#331F11] text-[#f3ebdc] text-lg font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg"
+                className="absolute top-[clamp(6px,2vmin,16px)] right-[clamp(6px,2vmin,16px)] px-[clamp(8px,1.5vmin,24px)] py-[clamp(4px,1vmin,12px)] bg-[#331F11] text-[#f3ebdc] text-[clamp(0.75rem,1.5vmin,1.125rem)] font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg z-20"
               >
                 Logout
               </button>
 
-              <div className="text-center md:text-left md:w-1/2 mt-2">
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#331F11] uppercase font-['Cinzel'] tracking-wider">
-                  {profileData.teamId}
-                </h1>
-                <div className="flex items-center justify-center md:justify-start gap-2 mt-4 text-[#c5a059]">
-                  <span className="text-xl">⤙</span>
-                  <div className="h-[2px] bg-[#c5a059] w-48 md:w-64"></div>
-                  <span className="text-xl">⤚</span>
-                </div>
-              </div>
-
-              {/* CONTENT - no scrolling; everything scales with vmin instead */}
+              {/* CONTENT - Removed duplicated header block from new profile layout[cite: 1, 2] */}
               <div className="flex-1 min-h-0 overflow-hidden p-[clamp(10px,3vmin,40px)] flex flex-col justify-evenly gap-[clamp(6px,2vmin,28px)] portrait:gap-[clamp(10px,2.5vh,40px)]">
                 <div className="text-center md:text-left md:w-1/2 min-w-0">
                   <h1
