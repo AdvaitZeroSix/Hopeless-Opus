@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-03
+> **Date modified**: 2026-10-05
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-05 sparrow7559 — renamed the fourth principle to Power, allowed immediate chosen-card reveals, and applied the supplied tarot, wood, frame, and panel artwork.
 > - 2026-10-03 sparrow7559 — kept revealed chosen cards face-up while hovered by removing the conflicting 3D hover filter.
 > - 2026-09-18 sparrow7559 — registered `/m9a` through the current lazy-loaded minigame registry.
 > - 2026-09-16 sparrow7559 — moved styling into JSX Tailwind utilities and made card reveals persistent.
@@ -23,7 +24,7 @@
 ## 1. Overview
 
 M9a begins with a dedicated instructions panel and then opens a card-based logic
-trial. Six cards represent Knowledge, Time, Destiny, Energy, Material, and Chaos.
+trial. Six cards represent Knowledge, Time, Destiny, Power, Material, and Chaos.
 The player must place exactly three cards in the answer box, reveal all three
 teachings, and check the selected combination.
 
@@ -37,9 +38,10 @@ play at `/m9a` but is not attached to a story node yet.
 
 - **Mouse or touch:** drag a principle card into the answer box.
 - **Tap/click fallback:** tap/click a source card to place it immediately.
-- **Reveal:** after all three slots are filled, tap/click each selected card to
-  flip it and read its teaching. A revealed card stays face-up for the rest of
-  that attempt, including while the pointer remains over it.
+- **Reveal:** immediately after a card enters the answer box, tap/click it to
+  flip it and read its teaching. The other slots do not need to be filled first.
+  A revealed card stays face-up for the rest of that attempt, including while
+  the pointer remains over it.
 - **Redo:** returns all selected cards to the source bank without consuming a
   life.
 - **Check:** becomes available only after all three selected cards have been
@@ -52,15 +54,15 @@ with a keyboard.
 
 | Card | Teaching |
 |---|---|
-| I — Knowledge | Exactly one of Energy, Knowledge and Time is true. |
+| I — Knowledge | Exactly one of Power, Knowledge and Time is true. |
 | II — Time | Exactly two of Material, Time and Knowledge are true. |
 | III — Destiny | Material and Knowledge share the same truth. |
-| IV — Energy | Exactly one of Material, Time and Chaos is true. |
+| IV — Power | Exactly one of Material, Time and Chaos is true. |
 | V — Material | Time and Chaos share the same truth. |
-| VI — Chaos | Knowledge, Destiny and Energy are all true. |
+| VI — Chaos | Knowledge, Destiny and Power are all true. |
 
 Teachings I and VI are false; II–V are true. Solving those constraints makes
-Knowledge, Energy, and Material the three true principles and therefore the
+Knowledge, Power, and Material the three true principles and therefore the
 winning card set.
 
 ### 2.3 State and attempts
@@ -89,9 +91,14 @@ validate completion.
 
 ## 3. Notes / gotchas
 
-- Cards cannot be revealed until all three answer slots are filled.
+- Chosen cards can be revealed before all three answer slots are filled; Check
+  still requires three selected and revealed cards.
 - M9a is styled entirely with Tailwind utility classes inside `M9a.jsx`; it has
   no separate stylesheet.
+- Artwork lives in `client/src/assets/M9A/`: the wood texture is the page
+  background, the named tarot art supplies the six card faces, the blank tarot
+  is the teaching side, the three-slot frame is the answer box, and the ornate
+  panel frames the instruction and ending screens.
 - The selected set stays visible after a wrong check so the player can review it;
   Redo is required before another attempt.
 - Pointer dragging uses capture and `document.elementFromPoint` so the same path
