@@ -1,4 +1,5 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import MG1B3Fixed from '../assets/M1b/MG_1B_3_fixed.jpeg'
 
 export const M1A_ASSETS = {
   book1: assetMap['assets/M1A/BOOK1.png'],
@@ -13,7 +14,7 @@ export const M1A_ASSETS = {
 export const M1B_ASSETS = {
   MG1B1: assetMap['assets/M1b/MG_1B_1 (1).png'],
   MG1B2: assetMap['assets/M1b/MG_1B_2 (1).png'],
-  MG1B3: assetMap['assets/M1b/MG_1B_3 (1).png'],
+  MG1B3: MG1B3Fixed,
   Creepy1: assetMap['assets/M1b/MG_1B_creepy1.jpeg'],
   Creepy2: assetMap['assets/M1b/MG_1B_creepy2.png'],
 }
