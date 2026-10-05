@@ -19,8 +19,9 @@
 | M4c | Temple Shape Grid | [`M4c.jsx`](../../src/minigames/M4c.jsx) | *(not wired)* | [M4c-temple-shape-grid.md](./M4c-temple-shape-grid.md) |
 | M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
 | M9a | The Six Teachings | [`M9a.jsx`](../../src/minigames/M9a.jsx) | `/m9a` | [M9a-six-teachings.md](./M9a-six-teachings.md) |
+| M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
-| — | Vishnu Sanctuary | [`VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx) | `sanctuary` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+| M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame
 components are registered in `src/minigames/registry.js`; M9a is currently a
@@ -32,6 +33,6 @@ Longer-form design docs — a full intended design, ahead of (or beyond) what is
 built:
 
 - [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
-  — full design for the Vishnu sanctuary puzzle. `VishnuSanctuaryPage.jsx` is the
+  — full design for the Vishnu sanctuary puzzle. `M4A.jsx` is the
   frontend-only prototype of that plan; [`vishnu-sanctuary.md`](./vishnu-sanctuary.md)
   documents the prototype as built.
