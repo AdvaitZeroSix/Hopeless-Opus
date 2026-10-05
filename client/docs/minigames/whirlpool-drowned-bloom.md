@@ -1,30 +1,32 @@
 # The Drowned Bloom (Whirlpool)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-09
+> **Date modified**: 2026-10-06
 > **Status**: Implemented (frontend prototype) — current default screen
 > **Classification**: minigame reference
 > **Summary**: A dive-into-the-whirlpool ring puzzle. On the ocean surface the
 > player descends; underwater they rotate four concentric rings to align a
-> scattered flower within a 15-second round while the screen blurs and sways.
+> scattered circular relic within a 15-second round while the screen blurs and sways.
 > Three lives, 15-minute global timer.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M4B.jsx`](../../src/minigames/M4B.jsx)
-> - Styles: [`client/src/minigames/M4B.css`](../../src/minigames/M4B.css)
-> - Background asset: `client/src/assets/ocean-whirlpool.png`
+> - Asset map: [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js) — `assets/m4b/`
 > - Rendered via: `client/src/App.jsx` — the **default** when `?game=` is absent or unrecognised
 >
 > **Change log:**
+> - 2026-10-06 sashamakam — preserve ring progress across voluntary exits,
+>   reset it after a lost life, add a narrow solved tolerance, remove replay
+>   after all lives are lost, and rename the mapped asset directory to `m4b`.
 > - 2026-09-09 sparrow7559 — first version.
 
 ---
 
 ## 1. Overview
 
-Default export `M4B`. Styles in the co-located `M4B.css`;
-uses `lucide-react` icons (`Heart`, `Info`, `Waves`). The puzzle grid is drawn on
-a `<canvas>`, not the DOM.
+Default export `M4B`. Layout and styling use Tailwind classes directly in the
+JSX; the component uses `lucide-react` icons (`Heart`, `Info`, `Waves`). The
+puzzle is drawn on a `<canvas>`, not the DOM.
 
 Theme: "The Drowned Bloom" — a broken flower under a whirlpool that the player
 must restore before the sea takes their time and lives.
@@ -41,7 +43,7 @@ a `transition` overlay (`dive` / `surface`) animating between `ocean` and `game`
 | `instructions` | Numbered how-to card + **Start game** |
 | `ocean` | Surface scene, HUD, an **IN** button to descend |
 | `game` | Underwater; the canvas ring puzzle + round timer + **OUT** button |
-| `win` / `gameover` | End card with **Play again** |
+| `win` / `gameover` | End card. **Play again** remains available after a win or global timeout, but is removed after all three lives are lost. |
 
 ### 2.2 Timers
 
@@ -61,16 +63,19 @@ global, 100 ms local) so they stay accurate if the tab stutters.
 ### 2.3 The ring puzzle (`FlowerPuzzle`, canvas)
 
 - `RING_BOUNDS = [180, 135, 90, 45, 0]` — radii of the four concentric rings.
-- On mount (and whenever `scrambleKey` changes) it picks a random base angle and
-  four fixed offsets `[0, 18, 39, 59]`, so each ring's copy of the flower starts
-  rotated differently — the flower looks shattered across the rings.
-- `PETAL_PERIOD = 72` — the flower has 5-fold symmetry (360/5), so alignment is
-  modulo 72°.
+- When there is no saved ring state, it picks a random base angle and applies
+  four fixed offsets `[0, 57, 143, 238]`, so the circular relic starts scattered
+  across the rings.
+- `ARTWORK_PERIOD = 360` — alignment is checked across one complete rotation.
 - Pointer down inside a ring selects it (only the selected ring glows); dragging
   rotates that ring by the pointer's angular delta.
-- On pointer up, `finish()` checks whether every ring is within **4°** of ring 0
-  (using a modulo-72 `difference`). If so: snap all rings equal, mark solved, and
-  after 350 ms call `onSolved` → `win`.
+- Ring angles are stored in the parent `ringAnglesRef`, so pressing **OUT** and
+  descending again preserves every rotation. Re-entry restarts the 15-second
+  local timer. A round timeout clears the saved angles, so the next life starts
+  with a newly scrambled relic.
+- On pointer up, `finish()` checks whether every ring is within **8°** of ring 0.
+  If so: snap all rings equal, mark solved, and after 350 ms call `onSolved` →
+  `win`.
 
 ### 2.4 Difficulty pressure
 
@@ -88,7 +93,8 @@ green → yellow → red at 10 s and 5 s.
 | `infoOpen` | instructions panel toggle in the HUD |
 | `globalSeconds` / `localSeconds` | displayed time, recomputed each tick |
 | `lives` | starts at 3 |
-| `scrambleKey` | bumped on each dive to reshuffle the flower |
+| `gameOverReason` | distinguishes global-time loss from exhausting all lives |
+| `ringAnglesRef` | keeps current ring rotations across voluntary Out/In navigation |
 | `globalDeadline` / `localDeadline` / `transitionTimer` / `localExpired` | refs for timing bookkeeping |
 
 ### 2.6 Win / lose
@@ -97,7 +103,11 @@ green → yellow → red at 10 s and 5 s.
 - **Lose** — lose all three lives (each from a round timeout), or the global
   15-minute timer hits 0.
 - Pressing **OUT** before the round ends returns to the surface safely;
-  re-entering reshuffles the flower (`scrambleKey`).
+  re-entering keeps the ring positions and restarts the local timer.
+- Losing a life clears the ring positions, so the next dive starts with a new
+  scramble.
+- **Play again** is not shown when all three lives are gone. It remains available
+  after a win or a global-timer loss.
 
 ### 2.7 Scoring
 

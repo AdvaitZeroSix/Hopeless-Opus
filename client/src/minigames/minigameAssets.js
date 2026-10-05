@@ -50,10 +50,10 @@ export const M4A_ASSETS = {
 }
 
 export const M4B_ASSETS = {
-  pregame: assetMap['assets/whirlpool/pregame.png'],
-  gamebg: assetMap['assets/whirlpool/gamebg.png'],
-  gamecircle: assetMap['assets/whirlpool/gamecircle.png'],
-  foundclue: assetMap['assets/whirlpool/foundclue.png'],
+  pregame: assetMap['assets/m4b/pregame.png'],
+  gamebg: assetMap['assets/m4b/gamebg.png'],
+  gamecircle: assetMap['assets/m4b/gamecircle.png'],
+  foundclue: assetMap['assets/m4b/foundclue.png'],
 }
 
 export const M4C_ASSETS = {
