@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
-import { M4B_ASSETS } from './minigameAssets.js'
-
-const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
+import pregameImage from '../assets/m4b/pregame.png'
+import gameBackgroundImage from '../assets/m4b/gamebg.png'
+import gameCircleImage from '../assets/m4b/gamecircle.png'
+import foundClueImage from '../assets/m4b/foundclue.png'
 
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15
@@ -333,7 +334,6 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= SOLVE_TOLERANCE_DEGREES)) {
         solved = true
         selected = -1
-        delete canvas.dataset.selectedRing
         angles.fill(angles[0])
         draw()
         solveTimer = window.setTimeout(onSolved, 350)
@@ -344,7 +344,6 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (solved) return
       selected = ringAt(event)
       if (selected < 0) return
-      canvas.dataset.selectedRing = String(selected + 1)
       dragging = true
       lastAngle = pointerAngle(event)
       canvas.setPointerCapture(event.pointerId)
@@ -356,7 +355,6 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       const nextAngle = pointerAngle(event)
       const delta = ((nextAngle - lastAngle + 540) % 360) - 180
       angles[selected] += delta
-      canvas.dataset.rotation = angles[selected].toFixed(2)
       lastAngle = nextAngle
       draw()
     }

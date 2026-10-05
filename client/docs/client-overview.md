@@ -1,7 +1,7 @@
 # Client Folder — Overview
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-06
+> **Date modified**: 2026-09-09
 > **Status**: In progress
 > **Classification**: architecture note / orientation
 > **Summary**: What currently exists under `client/`, how the app boots, how a
@@ -18,7 +18,6 @@
 > - Conventions: [`../AGENTS.md`](../AGENTS.md)
 >
 > **Change log:**
-> - 2026-10-06 sashamakam — update the M4B asset mapping and styling notes.
 > - 2026-09-09 sparrow7559 — first version; documents the pre-router
 >   prototype state (App.jsx query-param dispatch, five minigames).
 
@@ -52,14 +51,14 @@ client/
     index.css                # global styles (Vite starter leftovers)
     assets/                  # images used by minigames
       hero.png, react.svg, vite.svg
-      m4b/*                            # M4B logical Cloudinary asset keys
+      ocean-whirlpool.png              # M4B background
       M4A/*.png                          # M4A sanctuary statue + backdrop
     minigames/               # one component (or component set) per minigame
       M1A.jsx
       M1b.jsx
       M4c.jsx
       M5.jsx
-      M4B.jsx
+      M4B.jsx  +  M4B.css
       M4A.jsx
     pages/                   # empty (.gitkeep)
 ```
@@ -97,8 +96,8 @@ shared chrome lands:
 
 - **Self-contained.** Each file owns its markup, state, and styles. Styles are
   either an inline `<style>{css}</style>` block scoped by a game-specific class
-  prefix (`M1A`, `oneb-`, `m4c-`, `m5-`), or Tailwind utility classes
-  (`M4B`, `VishnuSanctuaryPage`).
+  prefix (`M1A`, `oneb-`, `m4c-`, `m5-`), or a co-located `.css` file
+  (`M4B.css`), or Tailwind utility classes (`VishnuSanctuaryPage`).
 - **Local state only.** Timers, lives, score, and puzzle state live in
   `useState`/`useRef` inside the component. Nothing is persisted, nothing is sent
   to a server.

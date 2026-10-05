@@ -1,8 +1,8 @@
-# The Drowned Bloom (Whirlpool)
+# M4B — The Drowned Bloom (Whirlpool)
 
 > **Author**: sparrow7559
 > **Date modified**: 2026-10-06
-> **Status**: Implemented (frontend prototype) — current default screen
+> **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A dive-into-the-whirlpool ring puzzle. On the ocean surface the
 > player descends; underwater they rotate four concentric rings to align a
@@ -11,13 +11,15 @@
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M4B.jsx`](../../src/minigames/M4B.jsx)
-> - Asset map: [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js) — `assets/m4b/`
-> - Rendered via: `client/src/App.jsx` — the **default** when `?game=` is absent or unrecognised
+> - Images: `client/src/assets/m4b/` — `pregame.png`, `gamebg.png`, `gamecircle.png`, `foundclue.png`
+> - Preloading: [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js)
+> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) — `MG4B`, route `/whirlpool`
 >
 > **Change log:**
 > - 2026-10-06 sashamakam — preserve ring progress across voluntary exits,
 >   reset it after a lost life, add a narrow solved tolerance, remove replay
->   after all lives are lost, and rename the mapped asset directory to `m4b`.
+>   after all lives are lost, store the four images locally under `assets/m4b/`,
+>   and follow the numbered minigame file and document naming convention.
 > - 2026-09-09 sparrow7559 — first version.
 
 ---
@@ -28,7 +30,7 @@ Default export `M4B`. Layout and styling use Tailwind classes directly in the
 JSX; the component uses `lucide-react` icons (`Heart`, `Info`, `Waves`). The
 puzzle is drawn on a `<canvas>`, not the DOM.
 
-Theme: "The Drowned Bloom" — a broken flower under a whirlpool that the player
+Theme: "The Drowned Bloom" — a scattered circular relic under a whirlpool that the player
 must restore before the sea takes their time and lives.
 
 ## 2. Working principle
@@ -79,8 +81,8 @@ global, 100 ms local) so they stay accurate if the tab stutters.
 
 ### 2.4 Difficulty pressure
 
-In `GameScreen`, `danger = 1 - localSeconds / ROUND_SECONDS` drives CSS custom
-properties `--blur` and `--woozy` on the puzzle shell, so as the round timer
+In `GameScreen`, `danger = 1 - localSeconds / ROUND_SECONDS` drives blur and
+rotation on the puzzle shell, so as the round timer
 drops the puzzle becomes blurrier and sways more. `LocalTimer` also shifts colour
 green → yellow → red at 10 s and 5 s.
 
@@ -99,7 +101,7 @@ green → yellow → red at 10 s and 5 s.
 
 ### 2.6 Win / lose
 
-- **Win** — align the flower before the round timer expires.
+- **Win** — align the circular relic before the round timer expires.
 - **Lose** — lose all three lives (each from a round timeout), or the global
   15-minute timer hits 0.
 - Pressing **OUT** before the round ends returns to the surface safely;
@@ -111,7 +113,8 @@ green → yellow → red at 10 s and 5 s.
 
 ### 2.7 Scoring
 
-No points, no `onComplete`. Win/lose is terminal local state.
+The existing `useMinigameOutcome` hook reports the win/lose result to the
+loader through `onComplete`; this game does not calculate a points score.
 
 ## 3. Notes / gotchas
 
@@ -119,4 +122,4 @@ No points, no `onComplete`. Win/lose is terminal local state.
   Alignment is mouse/touch drag only — no keyboard path.
 - `enterWater` / `returnToSurface` use `setTimeout` for the transition; all
   timers are cleared on unmount via `clearTransitionTimer`.
-- This is the file that renders when you open the client with no `?game=` param.
+- Direct play is available at `/whirlpool` through the minigame registry.
