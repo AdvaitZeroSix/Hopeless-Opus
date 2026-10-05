@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import greekOutline from '../assets/M11/greekoutline.png'
+import fireflyImg from '../assets/M11/MG_11_firefly.png'
+import stoneImg from '../assets/M11/MG_11_stone.png'
+import starImg from '../assets/M11/MG_11_star.png'
+import stargazerImg from '../assets/M11/MG_11_stargazer.png'
+import navigationImg from '../assets/M11/MG_11_navigation.png'
 
 const MAX_LIVES = 5
 
@@ -86,12 +90,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
   switch (id) {
     case 'stone':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="8,32 16,14 32,10 42,26 34,40 14,40" fill="#9ca3af" />
-          <polygon points="16,14 24,22 16,32 8,32" fill="#d1d5db" />
-          <polygon points="24,22 32,10 42,26 32,30" fill="#6b7280" />
-          <polygon points="16,32 32,30 34,40 14,40" fill="#4b5563" />
-        </svg>
+        <img
+          src={stoneImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
       )
     case 'light':
       return (
@@ -117,16 +122,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'star':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon
-            points="24,4 29.5,17.5 44,18 32.5,27 36.5,41.5 24,33.5 11.5,41.5 15.5,27 4,18 18.5,17.5"
-            fill="#fbbf24"
-            stroke="#b45309"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <circle cx="19" cy="22" r="2" fill="#fef3c7" />
-        </svg>
+        <img
+          src={starImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
       )
     case 'crystal':
       return (
@@ -152,16 +154,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'firefly':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="16" fill="#fde047" opacity="0.25" />
-          <ellipse cx="15" cy="18" rx="8" ry="5.5" fill="#bae6fd" opacity="0.9" transform="rotate(-25 15 18)" />
-          <ellipse cx="33" cy="18" rx="8" ry="5.5" fill="#bae6fd" opacity="0.9" transform="rotate(25 33 18)" />
-          <ellipse cx="24" cy="28" rx="6" ry="9" fill="#1f2937" />
-          <circle cx="24" cy="36" r="4" fill="#fde047" />
-          <circle cx="24" cy="36" r="2" fill="#fefce8" />
-          <circle cx="21.5" cy="22" r="1.4" fill="#fff" />
-          <circle cx="26.5" cy="22" r="1.4" fill="#fff" />
-        </svg>
+        <img
+          src={fireflyImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
       )
     case 'lantern':
       return (
@@ -190,16 +189,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'stargazer':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="30" r="10" fill="#1e3a8a" />
-          <circle cx="24" cy="27" r="6.5" fill="#fcd9b8" />
-          <path d="M17.5 26 Q24 20 30.5 26 L30 22 Q24 17.5 18 22 Z" fill="#4b2e1f" />
-          <circle cx="21.8" cy="27.5" r="1.1" fill="#1f2937" />
-          <circle cx="26.2" cy="27.5" r="1.1" fill="#1f2937" />
-          <polygon points="38,2 39.6,6.4 44.2,6.6 40.6,9.4 41.8,13.8 38,11.2 34.2,13.8 35.4,9.4 31.8,6.6 36.4,6.4" fill="#fde047" />
-          <circle cx="10" cy="8" r="1.6" fill="#e0f2fe" />
-          <circle cx="15" cy="4" r="1.1" fill="#e0f2fe" />
-        </svg>
+        <img
+          src={stargazerImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'telescope':
       return (
@@ -233,14 +229,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'navigation':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="18" fill="#fef3c7" stroke="#92400e" strokeWidth="2" />
-          <circle cx="24" cy="24" r="13" fill="none" stroke="#d97706" strokeWidth="1" strokeDasharray="3 2" />
-          <polygon points="24,10 27,24 24,38 21,24" fill="#dc2626" />
-          <polygon points="10,24 24,21 38,24 24,27" fill="#1f2937" />
-          <circle cx="24" cy="24" r="3" fill="#f59e0b" stroke="#92400e" strokeWidth="1.2" />
-          <polygon points="24,2 25,4.5 27.5,4.6 25.5,6 26.2,8.4 24,7 21.8,8.4 22.5,6 20.5,4.6 23,4.5" fill="#fbbf24" />
-        </svg>
+        <img
+          src={navigationImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
       )
     case 'compass':
       return (
@@ -275,16 +270,16 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
 }
 
 const ELEMENTS = {
-  stone: { name: 'Stone', tile: 'bg-slate-500', ring: 'border-slate-300/60' },
+  stone: { name: 'Stone', tile: 'bg-stone-950', ring: 'border-slate-300/60' },
   light: { name: 'Light', tile: 'bg-yellow-500', ring: 'border-amber-200/70' },
   energy: { name: 'Energy', tile: 'bg-orange-600', ring: 'border-orange-200/60' },
-  star: { name: 'Star', tile: 'bg-indigo-700', ring: 'border-indigo-200/60' },
+  star: { name: 'Star', tile: 'bg-stone-950', ring: 'border-indigo-200/60' },
   crystal: { name: 'Crystal', tile: 'bg-cyan-500', ring: 'border-cyan-200/70' },
   spark: { name: 'Spark', tile: 'bg-orange-500', ring: 'border-orange-200/70' },
-  firefly: { name: 'Firefly', tile: 'bg-lime-600', ring: 'border-lime-200/60' },
+  firefly: { name: 'Firefly', tile: 'bg-stone-950', ring: 'border-lime-200/60' },
   lantern: { name: 'Lantern', tile: 'bg-amber-600', ring: 'border-amber-200/70' },
   lighthouse: { name: 'Lighthouse', tile: 'bg-sky-600', ring: 'border-sky-200/60' },
-  stargazer: { name: 'Stargazer', tile: 'bg-violet-700', ring: 'border-violet-200/60' },
+  stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
   telescope: { name: 'Telescope', tile: 'bg-slate-700', ring: 'border-slate-200/60' },
   constellation: { name: 'Constellation', tile: 'bg-indigo-950', ring: 'border-indigo-200/50' },
   navigation: { name: 'Navigation', tile: 'bg-amber-700', ring: 'border-amber-100/70' },
@@ -362,7 +357,7 @@ const DECKLE = (() => {
   return `M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')} Z`
 })()
 
-function ElementTile({ id, selected, onSelect }) {
+function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart, onDragEnd }) {
   const meta = ELEMENTS[id]
   return (
     <button
@@ -370,11 +365,14 @@ function ElementTile({ id, selected, onSelect }) {
       onClick={onSelect}
       title={meta.name}
       aria-pressed={selected}
+      draggable={draggable}
+      onDragStart={(event) => onDragStart(event, id)}
+      onDragEnd={onDragEnd}
       className={`m11-tile group flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-[#2a1808] p-2 shadow-[0_3px_8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] saturate-[.35] sepia-[.45] contrast-[.92] brightness-[.97] transition ${meta.tile} ${
         selected
           ? 'scale-105 ring-2 ring-[#e7b958]'
           : 'hover:-translate-y-0.5 hover:brightness-110'
-      }`}
+      } ${draggable ? 'cursor-grab active:cursor-grabbing' : ''} ${dragging ? 'opacity-40' : ''}`}
     >
       <ElementArt id={id} className="h-11 w-11 drop-shadow" />
       <span className="max-w-full truncate font-serif text-xs font-bold leading-none text-[#fdf3d8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
@@ -395,6 +393,8 @@ export default function M11({ onComplete }) {
   const [attempts, setAttempts] = useState(0)
   const [continueMessage, setContinueMessage] = useState('')
   const [popup, setPopup] = useState(null)
+  const [dragOverSlot, setDragOverSlot] = useState(null)
+  const [draggingId, setDraggingId] = useState(null)
 
   const rootRef = useRef(null)
   const workbenchRef = useRef(null)
@@ -585,6 +585,64 @@ export default function M11({ onComplete }) {
     if (status !== 'playing') return
     setSlots([null, null])
   }, [status])
+
+  const canInteract = status === 'playing' && !popup
+
+  /* ---- Drag and drop (native HTML5; tap/click stays the touch path) ---- */
+  const readDropId = (event) => {
+    const id =
+      event.dataTransfer.getData('text/m11-element') || event.dataTransfer.getData('text/plain')
+    return ELEMENTS[id] ? id : null
+  }
+
+  const beginDrag = (event, id) => {
+    if (!canInteract) {
+      event.preventDefault()
+      return
+    }
+    event.dataTransfer.setData('text/m11-element', id)
+    event.dataTransfer.effectAllowed = 'copy'
+    setDraggingId(id)
+  }
+
+  const endDrag = useCallback(() => {
+    setDraggingId(null)
+    setDragOverSlot(null)
+  }, [])
+
+  const placeInSlot = (index, id) => {
+    if (!canInteract || !ELEMENTS[id]) return
+    setSlots((current) => {
+      if (current[index] === id) return current
+      const next = [...current]
+      const other = index === 0 ? 1 : 0
+      if (next[other] === id) next[other] = null
+      next[index] = id
+      return next
+    })
+  }
+
+  const dropOnSlot = (event, index) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const id = readDropId(event)
+    if (id) placeInSlot(index, id)
+    setDragOverSlot(null)
+  }
+
+  const dropOnBench = (event) => {
+    event.preventDefault()
+    const id = readDropId(event)
+    if (id) pickElement(id)
+  }
+
+  /* Dragging a placed element back to the specimen box lifts it off the bench. */
+  const dropOnBox = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const id = readDropId(event)
+    if (id) setSlots((current) => current.map((s) => (s === id ? null : s)))
+  }
 
   const combine = useCallback(() => {
     if (status !== 'playing' || popup) return
@@ -814,13 +872,17 @@ export default function M11({ onComplete }) {
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[340px_1fr]">
-          {/* Wooden specimen box: element drawers with brass corners + title plate */}
-          <aside className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#4a2f1d] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(0,0,0,0.55)]">
+          {/* Wooden specimen box: element drawers with brass corners */}
+          <aside
+            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#5d3d24] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(0,0,0,0.4)]"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={dropOnBox}
+          >
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-60" aria-hidden="true" preserveAspectRatio="none">
-              <rect width="100%" height="100%" fill="#5a3a22" filter="url(#m11-wood)" />
+              <rect width="100%" height="100%" fill="#75522f" filter="url(#m11-wood)" />
             </svg>
-            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-black/60" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-black/60" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-black/45" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-black/45" aria-hidden="true" />
             <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
             <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
             <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#c9a227]" aria-hidden="true" />
@@ -835,7 +897,11 @@ export default function M11({ onComplete }) {
                   key={id}
                   id={id}
                   selected={slots.includes(id)}
+                  draggable={canInteract}
+                  dragging={draggingId === id}
                   onSelect={() => pickElement(id)}
+                  onDragStart={beginDrag}
+                  onDragEnd={endDrag}
                 />
               ))}
               {DISCOVERY_ORDER.filter((id) => !discoveredSet.has(id)).map((id) => (
@@ -855,6 +921,8 @@ export default function M11({ onComplete }) {
           {/* Aged-paper workbench on a wooden table */}
           <section
             ref={workbenchRef}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={dropOnBench}
             className={`relative flex min-h-0 flex-col overflow-y-auto rounded-xl border-4 border-[#1d0f04] p-4 shadow-[0_6px_20px_rgba(0,0,0,0.65)] transition sm:p-6 ${
               wrongFlash ? 'border-red-900' : ''
             }`}
@@ -873,21 +941,6 @@ export default function M11({ onComplete }) {
             </svg>
             <div className="pointer-events-none absolute left-[10%] top-[52%] h-28 w-44 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
             <div className="pointer-events-none absolute bottom-[8%] right-[14%] h-20 w-28 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
-            {/* Greek key frame, dyed brown, set around the workbench center */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 z-[6] aspect-square w-[min(94%,32rem)] -translate-x-1/2 -translate-y-1/2 bg-[#6b3f12]/50"
-              style={{
-                maskImage: `url(${greekOutline})`,
-                WebkitMaskImage: `url(${greekOutline})`,
-                maskSize: 'contain',
-                WebkitMaskSize: 'contain',
-                maskRepeat: 'no-repeat',
-                WebkitMaskRepeat: 'no-repeat',
-                maskPosition: 'center',
-                WebkitMaskPosition: 'center',
-              }}
-            />
             {/* Coffee-ring stains sunk into the paper */}
             <div className="pointer-events-none absolute right-10 top-8 h-20 w-20 rounded-full border-[5px] border-[#6b3f12]/20" aria-hidden="true" />
             <div className="pointer-events-none absolute bottom-10 left-8 h-14 w-14 rounded-full border-4 border-[#6b3f12]/15" aria-hidden="true" />
@@ -903,7 +956,18 @@ export default function M11({ onComplete }) {
                     <div
                       key={index}
                       aria-hidden="true"
-                      className="grid h-28 w-28 place-items-center rounded-2xl border-2 border-dashed border-[#7a4a1e]/70 bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48"
+                      onDragOver={(event) => {
+                        event.preventDefault()
+                        event.dataTransfer.dropEffect = 'copy'
+                        setDragOverSlot(index)
+                      }}
+                      onDragLeave={() => setDragOverSlot(null)}
+                      onDrop={(event) => dropOnSlot(event, index)}
+                      className={`grid h-28 w-28 place-items-center rounded-2xl border-2 border-dashed bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] transition sm:h-40 sm:w-40 xl:h-48 xl:w-48 ${
+                        dragOverSlot === index
+                          ? 'border-[#e7b958] ring-4 ring-[#e7b958]/60'
+                          : 'border-[#7a4a1e]/70'
+                      }`}
                     >
                       <span className="font-serif text-4xl font-black text-[#7a4a1e]/50">+</span>
                     </div>
@@ -914,10 +978,20 @@ export default function M11({ onComplete }) {
                     key={index}
                     type="button"
                     onClick={() => pickElement(id)}
+                    draggable={canInteract}
+                    onDragStart={(event) => beginDrag(event, id)}
+                    onDragEnd={endDrag}
+                    onDragOver={(event) => {
+                      event.preventDefault()
+                      event.dataTransfer.dropEffect = 'copy'
+                      setDragOverSlot(index)
+                    }}
+                    onDragLeave={() => setDragOverSlot(null)}
+                    onDrop={(event) => dropOnSlot(event, index)}
                     aria-label={`Remove ${ELEMENTS[id].name}`}
-                    className={`grid h-28 w-28 place-items-center rounded-2xl border-4 border-solid border-[#8a6a2f] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] saturate-[.35] sepia-[.45] contrast-[.92] brightness-[.97] transition sm:h-40 sm:w-40 xl:h-48 xl:w-48 ${ELEMENTS[id].tile} ${
-                      wrongFlash ? 'animate-pulse' : ''
-                    }`}
+                    className={`grid h-28 w-28 cursor-grab place-items-center rounded-2xl border-4 border-solid border-[#8a6a2f] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] saturate-[.35] sepia-[.45] contrast-[.92] brightness-[.97] transition active:cursor-grabbing sm:h-40 sm:w-40 xl:h-48 xl:w-48 ${ELEMENTS[id].tile} ${
+                      dragOverSlot === index ? 'ring-4 ring-[#e7b958]' : ''
+                    } ${wrongFlash ? 'animate-pulse' : ''} ${draggingId === id ? 'opacity-40' : ''}`}
                   >
                     <span className="flex flex-col items-center gap-1.5">
                       <ElementArt id={id} className="h-12 w-12 drop-shadow-lg sm:h-20 sm:w-20 xl:h-24 xl:w-24" />

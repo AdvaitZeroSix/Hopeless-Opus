@@ -5,18 +5,28 @@
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A Little-Alchemy-style discovery game set in a vintage alchemist's workshop — a wooden specimen box
-> of elements on the left, an aged-paper workbench on the right dressed with a brown-dyed Greek key frame, torn
-> deckled edges, and coffee-ring stains. Start with 4 basic elements, combine pairs to discover 10 new elements
-> ending in the Celestial Compass. Five hearts; each unknown mixture costs one heart. Hand-drawn inline SVG plus
-> one PNG frame asset; GSAP candlelit motion.
+> of elements on the left, an aged-paper workbench on the right with torn
+> deckled edges and coffee-ring stains. Start with 4 basic elements, combine pairs to discover 10 new elements
+> ending in the Celestial Compass. Five hearts; each unknown mixture costs one heart. Inline SVG plus two
+> painted PNGs (Stone, Firefly, Star, Stargazer, Navigation — dark-ground art on near-black tiles); GSAP candlelit motion.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M11.jsx`](../../src/minigames/M11.jsx)
-> - Greek key frame: [`client/src/assets/M11/greekoutline.png`](../../../src/assets/M11/greekoutline.png) (black
->   line art, dyed brown via CSS mask, set around the workbench center)
+> - Artwork: [`MG_11_stone.png`](../../../src/assets/M11/MG_11_stone.png) (Stone),
+>   [`MG_11_firefly.png`](../../../src/assets/M11/MG_11_firefly.png) (Firefly),
+>   [`MG_11_star.png`](../../../src/assets/M11/MG_11_star.png) (Star),
+>   [`MG_11_stargazer.png`](../../../src/assets/M11/MG_11_stargazer.png) (Stargazer),
+>   [`MG_11_navigation.png`](../../../src/assets/M11/MG_11_navigation.png) (Navigation) — painted PNGs,
+>   dark-ground ones on near-black tiles, everything else inline SVG
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m11`, `MG11`)
 >
 > **Change log:**
+> - 2026-10-05 — specimen box wood brightened a touch.
+> - 2026-10-05 — Star, Stargazer, Navigation use painted PNG assets (dark tiles for the black-ground ones).
+> - 2026-10-05 — Stone and Firefly use painted PNG assets on dark specimen tiles; rest stays inline SVG.
+> - 2026-10-05 — native HTML5 drag and drop: sidebar tiles onto slots/bench, rearrange between slots, drag back
+>   to the box to remove; drop targets glow, interaction locked during the reveal.
+> - 2026-10-05 — removed the Greek key frame asset and its workbench layer entirely.
 > - 2026-10-05 — hearts true-centered via 3-column beam grid; Workbench heading enlarged.
 > - 2026-10-05 — hearts enlarged and centered with a bolder bounce; Elements title plate removed.
 > - 2026-10-05 — whisper note restyled as aged paper (grain filter, burnt-edge vignette); removed the empty
@@ -54,11 +64,12 @@
 `M11` is a React + Tailwind + GSAP discovery minigame dressed as a vintage alchemist's workshop: a wooden specimen
 box of element drawers on the left (inline-SVG wood grain, plank seams, brass corners, brass-trimmed scrollbar)
 and an aged-paper workbench on the right (layered paper grain with blotches, laid fibers, coffee-ring stains,
-burnt-edge vignette, torn deckled edge, fold creases) with a brown-dyed Greek key frame set around its center.
+burnt-edge vignette, torn deckled edge, fold creases).
 The player owns a palette of elements (specimen box) and a two-slot workbench. Picking two discovered elements
 and pressing Combine either unlocks the next element in the fixed 10-step chain or costs one heart. Art is inline
 SVG (`ElementArt`, a local `MiniIcon` set, and a sealing-wax `WaxSeal` — no icon library, no emoji, no separate
-CSS) plus one PNG frame asset (`assets/M11/greekoutline.png`, recolored brown via CSS mask). Element tiles are
+CSS) plus painted PNGs (Stone, Firefly, Star, Stargazer, Navigation). Wood and paper textures are `feTurbulence` SVG filters over solid base
+colors. Element tiles are
 aged down with sepia + desaturation. Wood and paper textures are `feTurbulence` SVG filters over solid base
 colors. Type is serif for that old-journal feel. The beam header holds bouncing hearts (true-centered) and an
 `n/14 elements found` script; the workbench title, Combine/Clear buttons, and whisper note are text-only. Candlelit motion (warm dust, ember glow, faint chart rings) runs on GSAP transform/opacity tweens; success, failure, and victory moments get their own GSAP
@@ -71,6 +82,10 @@ when `prefers-reduced-motion` is set.
 
 - **Mouse or touch:** click a sidebar element to place it in the first free workbench slot; click a filled slot to
   remove it. Combine and Clear buttons drive the action.
+- **Drag and drop (mouse):** drag a sidebar element onto either workbench slot (or anywhere on the bench for the
+  first free slot); drag a placed element to the other slot to move it, or back to the specimen box to lift it
+  off. Dropping is disabled while the discovery reveal is open. Touch devices use tap (HTML5 drag has no touch
+  support).
 - **Keyboard:** `Enter` combines, `Esc` clears the workbench.
 
 ### 2.2 Elements and recipes
@@ -132,7 +147,5 @@ There is no score, currency, backend request, or reward calculation in this prot
 - Recipe lookup is order-insensitive via a sorted `a+b` key in `RECIPES`.
 - Undiscovered elements render as locked `?` tiles so the sidebar always shows 14 slots.
 - Empty workbench slots are non-focusable `div`s; only filled slots are buttons.
-- The Greek frame is black line art recolored brown with a CSS `mask-image` over a solid fill, so no black
-  pixels ever paint the paper.
 - The workbench column scrolls internally on short viewports; the page itself never scrolls.
 - Direct testing is available at `/m11`; story use requires an `MG11` story node to invoke the registered component.
