@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 import bgImage from "../assets/M10/M10_bg_no_watermark.jpeg";
 import balanceEq from "../assets/M10/M10_scale_balanced.png";
 import balanceUsHeavier from "../assets/M10/M10_scale_heavy.png";
@@ -130,10 +131,10 @@ function getTrayOffsets(index, currentState, weightsArray) {
     stateOffsets,
     spacingCorrections,
   } = UI_POSITIONS.balanceTray;
-  let r = 0;
-  let c = 0;
-  let rowOffset = 0;
-  let rowStartIndex = 0;
+  let r;
+  let c;
+  let rowOffset;
+  let rowStartIndex;
 
   if (index < 4) {
     r = 0;
@@ -180,7 +181,7 @@ function getTrayOffsets(index, currentState, weightsArray) {
   };
 }
 
-export default function BeamBalanceGame() {
+export default function BeamBalanceGame({ onComplete }) {
   const [placedWeights, setPlacedWeights] = useState([]);
 
   // Drag state: { id, type, x, y } where x / y are pixels relative to the
@@ -196,13 +197,18 @@ export default function BeamBalanceGame() {
   const unsupported = useUnsupportedDevice();
 
   const stageRef = useRef(null);
-  const dragInfoRef = useRef(null); // { id, type } of the weight being dragged
   const latestRef = useRef({ placed: [], balanceState: "targetHeavier" });
 
   const dragId = drag?.id ?? null;
+  const dragType = drag?.type ?? null;
 
   // Lets the window-level drag listeners read current values without going stale.
-  latestRef.current = { placed: placedWeights, balanceState };
+  useEffect(() => {
+    latestRef.current = { placed: placedWeights, balanceState };
+  }, [placedWeights, balanceState]);
+
+  // A wrong check isn't a loss (the player just retries), so only a win is reported.
+  useMinigameOutcome(hasWon ? true : null, onComplete);
 
   // --- Drag helpers ---
   const getStageRect = () => stageRef.current?.getBoundingClientRect();
@@ -243,10 +249,11 @@ export default function BeamBalanceGame() {
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
 
-    const stageRect = getStageRect();
+    // The stage is the weight's positioned parent; reading it from the event
+    // keeps this render-time handler free of ref access.
+    const stageRect = e.currentTarget.offsetParent?.getBoundingClientRect();
     if (!stageRect) return;
 
-    dragInfoRef.current = weightObj;
     setHasChecked(false);
     setIsOverBalance(false);
     setDrag({
@@ -260,6 +267,7 @@ export default function BeamBalanceGame() {
   // the weight (or the stage) while the button is held down.
   useEffect(() => {
     if (!dragId) return;
+    const info = { id: dragId, type: dragType };
 
     const onMove = (e) => {
       const stageRect = getStageRect();
@@ -274,15 +282,12 @@ export default function BeamBalanceGame() {
           : d,
       );
       setIsOverBalance(
-        isNearTray(e.clientX, e.clientY, dragInfoRef.current?.type),
+        isNearTray(e.clientX, e.clientY, info.type),
       );
     };
 
     const finishDrag = (e, allowDrop) => {
-      const info = dragInfoRef.current;
-      dragInfoRef.current = null;
-
-      if (info && allowDrop && isNearTray(e.clientX, e.clientY, info.type)) {
+      if (allowDrop && isNearTray(e.clientX, e.clientY, info.type)) {
         // Snap into the tray: position comes from getTrayPosition, not the cursor.
         setPlacedWeights((prev) => {
           if (prev.length >= MAX_TRAY_WEIGHTS) return prev;
@@ -308,7 +313,7 @@ export default function BeamBalanceGame() {
       window.removeEventListener("pointercancel", onCancel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dragId]);
+  }, [dragId, dragType]);
 
   const handleCheck = () => {
     const mCount = placedWeights.filter((w) => w.type === "moon").length;
@@ -330,7 +335,6 @@ export default function BeamBalanceGame() {
   };
 
   const handleReset = () => {
-    dragInfoRef.current = null;
     setDrag(null);
     setIsOverBalance(false);
     setPlacedWeights([]);
