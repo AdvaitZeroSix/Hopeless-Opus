@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import backgroundImg from "../assets/M9D/BACKGROUNDFINAL.png";
-import boatImg from "../assets/M9D/BOAT FINAL.png";
-import boatsmanImg from "../assets/M9D/BOATSMAN.png";
-import priestImg from "../assets/M9D/PRIEST FINAL.png";
-import tribalImg from "../assets/M9D/tribalwithstick.png";
+import backgroundImg from "../assets/M9D/background.png";
+import boatImg from "../assets/M9D/boat.png";
+import boatsmanImg from "../assets/M9D/boatsman.png";
+import priestImg from "../assets/M9D/priest.png";
+import tribalImg from "../assets/M9D/tribal.png";
 
 /*
   M9D — river crossing at sunset (v2 rewrite).
@@ -31,14 +31,22 @@ const CAP = 2;
 const SAIL_MS = 700;
 
 // ---- Visual tuning values (positions/sizes only, no logic) ----
-const BOAT_WIDTH = "w-[18%] sm:w-[20%]";
-const BOAT_BOTTOM = "bottom-[0%]";
-const BOAT_X_LEFT = "translate-x-[140%]";
-const BOAT_X_RIGHT = "translate-x-[275%]";
-const BANK_BOTTOM = "bottom-[8%]";
-const BANK_SPRITE = "h-[150px] w-auto object-contain";
-const BOAT_SPRITE = "h-[120px] w-auto object-contain";
-const FERRY_SPRITE = "h-[115px] w-auto object-contain";
+// The scene lives in a fixed-aspect "stage" that is letterboxed inside the
+// viewport. Every percentage / cqw value below is relative to that stage, so
+// banks, boat and sprites stay aligned with the artwork at any aspect ratio.
+// Set STAGE_ASPECT to the background image's real width / height.
+const STAGE_ASPECT = 16 / 9;
+const BOAT_WIDTH = "w-[19%]";
+const BOAT_BOTTOM = "bottom-[3%]";
+// Boat's left edge when docked (replaces the old translate-x percentages).
+const BOAT_DOCK_LEFT = "left-[29%]";
+const BOAT_DOCK_RIGHT = "left-[55%]";
+const BANK_BOTTOM = "bottom-[12%]";
+// Sprite heights scale with stage width (cqw) and are clamped:
+// ~150px on desktop, shrinking on small viewports.
+const BANK_SPRITE = "h-[clamp(52px,11cqw,150px)] w-auto object-contain";
+const BOAT_SPRITE = "h-[clamp(44px,9cqw,120px)] w-auto object-contain";
+const FERRY_SPRITE = "h-[clamp(42px,8.6cqw,115px)] w-auto object-contain";
 
 // A bank is safe if there are no priests, or priests >= tribals.
 const bankOk = (p, t) => p === 0 || p >= t;
@@ -252,7 +260,7 @@ function Priest({ onClick, imgClass }) {
     <button
       onClick={onClick || undefined}
       disabled={!onClick}
-      className={`group flex w-auto shrink-0 flex-col items-center${
+      className={`group flex w-auto shrink-0 flex-col items-center ${
         onClick ? "cursor-pointer" : "cursor-default"
       }`}
     >
@@ -298,15 +306,17 @@ function Ferryman() {
 
 function People({ priests, tribals, boatSide, side, boardable, onBoard }) {
   return (
-    <div className="flex flex-wrap items-end justify-center -space-x-4">
+    <div className="flex flex-nowrap items-end justify-center -space-x-2 sm:-space-x-4">
       {Array.from({ length: priests }).map((_, i) => (
         <Priest
-        key={`p${side}${i}`}
-        imgClass={`${BANK_SPRITE} translate-y-${i % 2 === 0 ? "0" : "2"}`}
-        onClick={
-          boatSide === side && boardable ? () => onBoard("p") : null
+          key={`p${side}${i}`}
+          imgClass={`${BANK_SPRITE} ${
+            i % 2 === 0 ? "translate-y-0" : "translate-y-2"
+          }`}
+          onClick={
+            boatSide === side && boardable ? () => onBoard("p") : null
           }
-/>
+        />
       ))}
       {Array.from({ length: tribals }).map((_, i) => (
         <Tribal
@@ -342,6 +352,18 @@ export default function M9D({ onComplete }) {
   // UI-only presentation state (not game state): hint dropdown visibility
   // and a transient visual projection of `message`.
   const [hintOpen, setHintOpen] = useState(false);
+  // UI-only: stage aspect ratio, replaced by the background's real
+  // width / height as soon as it loads (STAGE_ASPECT is just the fallback).
+  const [aspect, setAspect] = useState(STAGE_ASPECT);
+  // Measure the background via an Image object (also fires for cached images).
+  useEffect(() => {
+    const im = new Image();
+    im.onload = () => {
+      if (im.naturalWidth && im.naturalHeight)
+        setAspect(im.naturalWidth / im.naturalHeight);
+    };
+    im.src = backgroundImg;
+  }, []);
   // Transient visual projection of `message`: the toast shows the latest
   // message until its timer dismisses it. Game logic is untouched.
   const [dismissed, setDismissed] = useState(null);
@@ -516,105 +538,126 @@ export default function M9D({ onComplete }) {
 
   return (
     <div className="relative h-dvh w-dvw overflow-hidden bg-black">
-      <img
-        src={backgroundImg}
-        alt=""
-        draggable={false}
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-fill"
-      />
+      {/* Fixed-aspect stage, letterboxed in the viewport. All scene
+          elements are positioned relative to it. */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Stage always spans the full viewport width (no side bars) and is
+            anchored to the bottom, so the banks/river stay in view and any
+            extra height is trimmed from the sky at the top. */}
+        <div
+          className="absolute inset-x-0 bottom-0 overflow-hidden [container-type:inline-size]"
+          style={{ aspectRatio: String(aspect), width: "100%" }}
+        >
+          <img
+            src={backgroundImg}
+            alt=""
+            draggable={false}
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover"
+          />
 
-      <div className="absolute inset-x-0 top-0 z-30 flex flex-wrap items-start justify-between gap-3 px-4 py-2">
-        <div className="relative">
-          <HexButton
-            compact
-            onClick={() => {
-              showHint();
-              setHintOpen((o) => !o);
-            }}
-            disabled={!live}
+          <div className={`absolute ${BANK_BOTTOM} left-[0%] z-10 w-[26%]`}>
+            <People
+              priests={left.p}
+              tribals={left.t}
+              boatSide={boatSide}
+              side="left"
+              boardable={boardable}
+              onBoard={board}
+            />
+          </div>
+
+          <div
+            className={`absolute ${BOAT_BOTTOM} ${BOAT_WIDTH} z-20 transition-[left] duration-700 ease-in-out ${
+              visualSide === "right" ? BOAT_DOCK_RIGHT : BOAT_DOCK_LEFT
+            }`}
           >
-            HINT
-          </HexButton>
-          {hintOpen && live && (
-            <div className="absolute left-0 top-full z-40 mt-2 w-64 rounded-xl bg-black/80 px-4 py-3 text-sm text-amber-100 backdrop-blur">
-              {dropdownText}
+            <div className="relative">
+              <img
+                src={boatImg}
+                alt="boat"
+                draggable={false}
+                className="w-full select-none"
+              />
+              <div className="absolute inset-x-[20%] bottom-[50%] z-10 flex flex-nowrap items-end justify-center gap-1">
+                {Array.from({ length: boat.p }).map((_, i) => (
+                  <Priest
+                    key={`bp${i}`}
+                    imgClass={BOAT_SPRITE}
+                    onClick={live ? () => disembark("p") : null}
+                  />
+                ))}
+                {Array.from({ length: boat.t }).map((_, i) => (
+                  <Tribal
+                    key={`bt${i}`}
+                    imgClass={BOAT_SPRITE}
+                    onClick={live ? () => disembark("t") : null}
+                  />
+                ))}
+              </div>
+              <div className="absolute bottom-[45%] left-[8%] z-0">
+                <Ferryman />
+              </div>
             </div>
-          )}
+          </div>
+
+          <div className={`absolute ${BANK_BOTTOM} right-[2%] z-10 w-[26%]`}>
+            <People
+              priests={right.p}
+              tribals={right.t}
+              boatSide={boatSide}
+              side="right"
+              boardable={boardable}
+              onBoard={board}
+            />
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="rounded-lg border-4 border-amber-950 bg-amber-100 px-4 py-1 text-xs font-black text-amber-900">
-            TRIPS {trips}
-          </span>
-          <HexButton compact onClick={cross} disabled={!live} tone="go">
-            CROSS THE RIVER
+      </div>
+
+      <div className="absolute inset-x-0 top-0 z-30 flex flex-col">
+        <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-2">
+          <div className="relative">
+            <HexButton
+              compact
+              onClick={() => {
+                if (!hintOpen) showHint();
+                setHintOpen((open) => !open);
+              }}
+              disabled={!live}
+            >
+              HINT
+            </HexButton>
+            {hintOpen && live && (
+              <div className="absolute left-0 top-full z-40 mt-2 w-64 rounded-xl bg-black/80 px-4 py-3 text-sm text-amber-100 backdrop-blur">
+                {dropdownText}
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="rounded-lg border-4 border-amber-950 bg-amber-100 px-4 py-1 text-xs font-black text-amber-900">
+              TRIPS {trips}
+            </span>
+            <HexButton compact onClick={cross} disabled={!live} tone="go">
+              CROSS THE RIVER
+            </HexButton>
+          </div>
+          <HexButton compact onClick={reset} tone="stone">
+            RESET
           </HexButton>
         </div>
-        <HexButton compact onClick={reset} tone="stone">
-          RESET
-        </HexButton>
+
+        {/* Persistent rules panel (always visible, never blocks taps). */}
+        <p className="pointer-events-none mx-auto max-w-[min(92vw,44rem)] rounded-lg bg-black/60 px-3 py-1 text-center text-[10px] leading-snug text-amber-50 backdrop-blur sm:text-xs">
+          <span className="font-black text-amber-300">RULES:</span> Max 2
+          passengers. Board only from the docked bank. Before crossing, the
+          bank you&apos;re leaving must have priests ≥ tribals.
+        </p>
       </div>
 
       {toast && (
-        <div className="pointer-events-none absolute left-1/2 top-[16%] z-50 max-w-sm -translate-x-1/2 rounded-xl bg-black/75 px-4 py-2 text-center backdrop-blur">
+        <div className="pointer-events-none absolute left-1/2 top-[22%] z-50 max-w-sm -translate-x-1/2 rounded-xl bg-black/75 px-4 py-2 text-center backdrop-blur">
           <p className={`text-sm font-bold ${toastColor}`}>{toast.text}</p>
         </div>
       )}
-
-      <div className={`absolute ${BANK_BOTTOM} left-[0%] z-10 max-w-[24%]`}>
-        <People
-          priests={left.p}
-          tribals={left.t}
-          boatSide={boatSide}
-          side="left"
-          boardable={boardable}
-          onBoard={board}
-        />
-      </div>
-
-      <div
-        className={`absolute ${BOAT_BOTTOM} left-[2%] z-20 ${BOAT_WIDTH} transition-transform duration-700 ease-in-out ${
-          visualSide === "right" ? BOAT_X_RIGHT : BOAT_X_LEFT
-        }`}
-      >
-        <div className="relative">
-          <img
-            src={boatImg}
-            alt="boat"
-            draggable={false}
-            className="w-full select-none"
-          />
-          <div className="absolute inset-x-[20%] bottom-[50%] z-10 flex items-end justify-center gap-1">
-            {Array.from({ length: boat.p }).map((_, i) => (
-              <Priest
-                key={`bp${i}`}
-                imgClass={BOAT_SPRITE}
-                onClick={live ? () => disembark("p") : null}
-              />
-            ))}
-            {Array.from({ length: boat.t }).map((_, i) => (
-              <Tribal
-                key={`bt${i}`}
-                imgClass={BOAT_SPRITE}
-                onClick={live ? () => disembark("t") : null}
-              />
-            ))}
-          </div>
-          <div className="absolute bottom-[45%] left-[8%] z-0">
-            <Ferryman />
-          </div>
-        </div>
-      </div>
-
-      <div className={`absolute ${BANK_BOTTOM} right-[2%] z-10 max-w-[24%]`}>
-        <People
-          priests={right.p}
-          tribals={right.t}
-          boatSide={boatSide}
-          side="right"
-          boardable={boardable}
-          onBoard={board}
-        />
-      </div>
     </div>
   );
 }
