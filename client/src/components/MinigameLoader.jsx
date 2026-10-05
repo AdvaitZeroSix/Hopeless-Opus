@@ -14,6 +14,9 @@ const TITLE_MAP = {
   MG5: "The Lighthouse Signal",
   MG6: "Sequence Lock",
   MG8: "The Cipher Wheel",
+  MG7: "Labyrinth of Lights",
+  MG11: "The Celestial Compass",
+  MG9C: "The Merchant's Web",
 };
 
 /**
