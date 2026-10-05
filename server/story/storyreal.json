@@ -352,7 +352,6 @@
   {
     "storyID": "0702",
     "text": [
-      "(pic of staircase)",
       "PLAYER 2: (smirking) We're considering it. There's a difference — one gets us expelled, the other gets us expelled with confidence."
     ],
     "backgroundImg": null,
@@ -363,7 +362,6 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
       "Player 2"
     ]
   },
@@ -3634,7 +3632,7 @@
   {
     "storyID": "55",
     "text": [
-      "Portal(sp circle) opens",
+      "(A portal opens at the Student Plaza.)",
       "End of phase 1"
     ],
     "backgroundImg": null,
