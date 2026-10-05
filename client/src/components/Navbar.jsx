@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import logoImage from '../assets/HO logo Background Removed.png'
+import { logout } from '../lib/api'
+
 
 function readStoredUser() {
   try {
@@ -11,7 +13,7 @@ function readStoredUser() {
 }
 
 function Navbar() {
-  const [user] = useState(() => {
+  const [user,setUser] = useState(() => {
     try {
       return localStorage.getItem('token') ? readStoredUser() : null
     } catch {
@@ -19,7 +21,16 @@ function Navbar() {
     }
   })
 
-  const initial = (user?.name || user?.email || 'U').trim().charAt(0).toUpperCase()
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+    window.location.href = '/'
+  }
+
+  const initial = (user?.teamLeader?.name || user?.teamId || 'U').trim().charAt(0).toUpperCase()
+
 
   return (
     <nav
@@ -99,15 +110,35 @@ function Navbar() {
       </div>
 
       {user ? (
-        /* PROFILE */
-        <a
-          className="ml-auto grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] text-[22px] font-bold leading-none text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:brightness-[1.18] hover:-translate-y-px focus-visible:brightness-[1.18] focus-visible:-translate-y-px focus-visible:[outline:1px_solid_#e5ad4c] max-[780px]:h-[42px] max-[780px]:w-[42px] max-[780px]:text-[16px]"
-          href="/profile"
-          aria-label="View your profile"
+      /* PROFILE with dropdown */
+      <div className="relative ml-auto">
+        <button
+          onClick={() => setShowProfileMenu(!showProfileMenu)}
+          className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] text-[22px] font-bold leading-none text-[#e8b65c] [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:brightness-[1.18] hover:-translate-y-px focus-visible:brightness-[1.18] focus-visible:-translate-y-px focus-visible:[outline:1px_solid_#e5ad4c] max-[780px]:h-[42px] max-[780px]:w-[42px] max-[780px]:text-[16px] cursor-pointer"
+          aria-label="Profile menu"
         >
           {initial}
-        </a>
-      ) : (
+        </button>
+        
+        {showProfileMenu && (
+              <div className="absolute right-0 mt-2 w-48 bg-[#351d0f] border-2 border-[#965d19] shadow-[0_8px_24px_rgba(0,0,0,0.4)] rounded-[6px] overflow-hidden z-50">
+                <a
+                  href="/profile"
+                  className="block px-4 py-3 text-[#f4dfc2] hover:bg-[#5b3211] transition-colors duration-150 no-underline"
+                >
+                  View Profile
+                </a>
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-3 text-[#f4dfc2] hover:bg-[#5b3211] transition-colors duration-150 border-0 bg-transparent cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+
         /* LOGIN */
         <a
           className="ml-auto min-w-[143px] border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-[18px] pb-3 pt-[10px] text-center text-[22px] leading-none text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:brightness-[1.18] hover:-translate-y-px focus-visible:brightness-[1.18] focus-visible:-translate-y-px focus-visible:[outline:1px_solid_#e5ad4c] max-[780px]:min-w-[76px] max-[780px]:px-2 max-[780px]:py-2 max-[780px]:text-[14px]"

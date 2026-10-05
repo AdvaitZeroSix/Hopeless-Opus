@@ -161,7 +161,7 @@ async function registerUser(req, res) {
         const refreshtoken = jwt.sign(
             { userId: user._id, sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
@@ -175,7 +175,7 @@ async function registerUser(req, res) {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         const userResponse = user.toObject();
@@ -226,7 +226,7 @@ async function loginUser(req, res) {
         const refreshtoken = jwt.sign(
             { userId: user._id, sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
@@ -239,7 +239,7 @@ async function loginUser(req, res) {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         const userResponse = user.toObject();
@@ -344,14 +344,14 @@ async function refreshtoken(req, res) {
         const newRefreshToken = jwt.sign(
             { userId: user._id, sessionId: user.sessionId, type: "refresh" },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "1d" }
         );
 
         res.cookie("refreshtoken", newRefreshToken, {
             httpOnly: true,
             secure: isProduction,
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
         return res.status(200).json({ user, accessToken });
