@@ -1,18 +1,26 @@
 # M8 — The Cipher Wheel
 
 > **Author**: Codex
-> **Date modified**: 2026-10-03
+> **Date modified**: 2026-10-05
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-ring decoding puzzle in which a player calibrates binary,
 > alphabet, and symbol rings, reveals four Sanskrit-inspired inscriptions, and
-> enters each recovered word.
+> enters each recovered word. Ancient flat styling: sharp corners, no gradients
+> outside the brass dial, yellowed old-paper panel, wooden section frames.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M8.jsx`](../../src/minigames/M8.jsx)
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js)
 >
 > **Change log:**
+> - 2026-10-05 — left header text and wheel legend removed (TARGET badge kept); wheel stage is lighter wood;
+>   ring labels above the −/+ controls removed; banned helper sentence replaced; bigger instructions button;
+>   crumpled paper (heavier grain + fold creases).
+> - 2026-10-05 — left panel header text removed (TARGET badge kept); wheel stage is lighter wood grain.
+> - 2026-10-05 — ancient restyle: sharp corners everywhere, all gradients removed except the untouched brass
+>   dial, right-up panel is yellowed old paper with burnt-edge vignette, wooden `WoodFrame` wrappers join the
+>   three sections, wood/paper grain via inline `feTurbulence` filters, brass start CTA.
 > - 2026-10-03 Codex — initial implementation.
 
 ---

@@ -64,6 +64,29 @@ const modulo = (value, divisor) =>
 
 
 /* ================================================================
+   WOODEN FRAME — wraps each of the three sections so the grid gaps
+   read as timber joints. Grain comes from the m8-wood filter.
+   ================================================================ */
+
+function WoodFrame({ children }) {
+  return (
+    <div className="relative min-h-0 bg-[#3a2412] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),inset_0_0_18px_rgba(0,0,0,0.55)] sm:p-2.5">
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      >
+        <rect width="100%" height="100%" fill="#3a2412" filter="url(#m8-wood)" />
+      </svg>
+      <div className="relative h-full min-h-0">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+
+/* ================================================================
    INTERACTIVE RING
    ================================================================ */
 
@@ -109,7 +132,7 @@ function Ring({ values, radius, rotation, tone, kind }) {
                 kind === 'binary'
                   ? `
                     min-w-[7cqw]
-                    rounded-sm
+                    rounded-none
                     border
                     border-[#76552a]
                     bg-[#f7df9d]
@@ -124,7 +147,7 @@ function Ring({ values, radius, rotation, tone, kind }) {
                   `
                   : `
                     min-w-[3.7cqw]
-                    rounded-sm
+                    rounded-none
                     border
                     border-current
                     bg-[#171411e8]
@@ -545,7 +568,7 @@ function InstructionsContent() {
 
       <div
         className="
-          rounded-xl
+          rounded-none
           border
           border-[#c3a36c]/30
           bg-black/20
@@ -583,7 +606,7 @@ function InstructionsContent() {
                 w-8
                 shrink-0
                 place-items-center
-                rounded-lg
+                rounded-none
                 border
                 border-amber-200/25
                 bg-amber-200/10
@@ -614,7 +637,7 @@ function InstructionsContent() {
 
       <div
         className="
-          rounded-lg
+          rounded-none
           border
           border-amber-200/20
           bg-amber-200/[.06]
@@ -666,9 +689,7 @@ export default function M8({ onComplete }) {
 
   const [hintVisible, setHintVisible] = useState(false)
 
-  const [message, setMessage] = useState(
-    'Match the first binary, letter, and symbol clue, then lock the wheel.'
-  )
+  const [message, setMessage] = useState('')
 
   const [gameStarted, setGameStarted] = useState(false)
 
@@ -755,7 +776,7 @@ export default function M8({ onComplete }) {
       })
 
       setMessage(
-        `Match the first binary, letter, and symbol clue for ${nextWord.label}.`
+        `Align the rings for ${nextWord.label}.`
       )
     }
 
@@ -790,7 +811,7 @@ export default function M8({ onComplete }) {
       setMessage(
         calibrated
           ? `Turn the outer binary ring until ${targetCode} reaches the pointer.`
-          : 'Match the first binary, letter, and symbol clue, then lock the wheel.'
+          : ''
       )
     }
 
@@ -983,85 +1004,82 @@ export default function M8({ onComplete }) {
           pointer-events-none
           absolute
           inset-0
-          bg-[radial-gradient(circle_at_50%_42%,rgba(132,89,31,.22)_0%,rgba(78,52,22,.13)_25%,transparent_58%)]
+          bg-[#0d0a06]
         "
       />
+
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-50"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      >
+        <rect width="100%" height="100%" fill="#141009" filter="url(#m8-grain)" />
+      </svg>
 
       <div
         className="
           pointer-events-none
           absolute
           inset-0
-          bg-[radial-gradient(ellipse_at_82%_78%,rgba(108,70,22,.11),transparent_38%)]
+          shadow-[inset_0_0_140px_rgba(0,0,0,0.85)]
         "
       />
 
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          opacity-[.20]
-          [background-image:radial-gradient(circle_at_15%_22%,rgba(225,199,142,.17)_.55px,transparent_.8px),radial-gradient(circle_at_74%_18%,rgba(255,236,189,.10)_.65px,transparent_.9px),radial-gradient(circle_at_38%_83%,rgba(161,127,72,.14)_.6px,transparent_.9px),radial-gradient(circle_at_91%_66%,rgba(255,233,181,.08)_.55px,transparent_.85px)]
-          [background-size:17px_19px,23px_21px,29px_27px,19px_25px]
-        "
-      />
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <filter id="m8-wood" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="4" seed="11" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0.10  0 0 0 0 0.05  0 0 0 0 0.01  0 0 0 0.65 0"
+              result="darkgrain"
+            />
+            <feComposite in="darkgrain" in2="SourceGraphic" operator="over" />
+          </filter>
+          <filter id="m8-paper" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="9" result="blotch" />
+            <feColorMatrix
+              in="blotch"
+              type="matrix"
+              values="0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0 0.07  0 0 0 0.62 0"
+              result="stain"
+            />
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.4" numOctaves="3" seed="14" result="fibers" />
+            <feColorMatrix
+              in="fibers"
+              type="matrix"
+              values="0 0 0 0 0.28  0 0 0 0 0.16  0 0 0 0 0.04  0 0 0 0.34 0"
+              result="laid"
+            />
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0.30  0 0 0 0 0.18  0 0 0 0 0.05  0 0 0 0.52 0"
+              result="speck"
+            />
+            <feMerge result="texture">
+              <feMergeNode in="stain" />
+              <feMergeNode in="laid" />
+              <feMergeNode in="speck" />
+            </feMerge>
+            <feComposite in="texture" in2="SourceGraphic" operator="over" />
+          </filter>
+          <filter id="m8-grain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="21" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.22  0 0 0 0.14 0"
+              result="speck"
+            />
+            <feComposite in="speck" in2="SourceGraphic" operator="over" />
+          </filter>
+        </defs>
+      </svg>
 
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          opacity-[.045]
-          [background-image:repeating-linear-gradient(0deg,transparent_0px,transparent_8px,rgba(224,196,133,.26)_9px,transparent_10px,transparent_19px)]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          opacity-[.035]
-          [background-image:repeating-linear-gradient(118deg,transparent_0px,transparent_54px,rgba(208,177,110,.28)_55px,transparent_56px,transparent_108px)]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          opacity-[.045]
-          [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.02)_0px,transparent_100px,rgba(0,0,0,.10)_210px,transparent_320px)]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          left-1/2
-          top-1/2
-          h-[82vh]
-          w-[82vw]
-          -translate-x-1/2
-          -translate-y-1/2
-          rounded-full
-          bg-[#9a6b2b]
-          opacity-[.06]
-          blur-3xl
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          bg-[radial-gradient(ellipse_at_center,transparent_34%,rgba(0,0,0,.25)_68%,rgba(0,0,0,.76)_100%)]
-        "
-      />
+      {/* backdrop gradient layers removed; solid wash + grain + vignette above paint the scene */}
 
 
       {/* ==========================================================
@@ -1080,14 +1098,14 @@ export default function M8({ onComplete }) {
             z-40
             flex
             items-center
-            gap-1.5
-            rounded-lg
+            gap-2
+            rounded-none
             border
             border-amber-200/25
             bg-[#211b14]/95
-            px-3
-            py-2
-            text-xs
+            px-4
+            py-3
+            text-sm
             font-semibold
             text-amber-100
             shadow-lg
@@ -1103,8 +1121,8 @@ export default function M8({ onComplete }) {
 
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="15"
-            height="15"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -1163,63 +1181,45 @@ export default function M8({ onComplete }) {
             LEFT PANEL
             ======================================================== */}
 
-        <section
-          className="
-            flex
-            min-h-0
-            flex-col
-            rounded-2xl
-            border
-            border-white/10
-            bg-[#191714]/90
-            p-3
-            shadow-2xl
-            shadow-black/30
-            sm:p-4
-            lg:overflow-hidden
-          "
-        >
+        <WoodFrame>
+          <section
+            className="
+              relative
+              flex
+              h-full
+              min-h-0
+              flex-col
+              border-2
+              border-[#120903]
+              bg-[#43301e]
+              p-3
+              shadow-[inset_0_0_30px_rgba(0,0,0,0.5)]
+              sm:p-4
+              lg:overflow-hidden
+            "
+          >
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-60"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              <rect width="100%" height="100%" fill="#43301e" filter="url(#m8-wood)" />
+            </svg>
 
           <div
             className="
               flex
               shrink-0
               items-center
-              justify-between
+              justify-end
               gap-3
               pb-2
             "
           >
 
-            <div>
-
-              <h2
-                className="
-                  font-serif
-                  text-xl
-                  sm:text-2xl
-                "
-              >
-                Three rings. One message.
-              </h2>
-
-              <p
-                className="
-                  mt-1
-                  text-[10px]
-                  tracking-[.15em]
-                  text-stone-500
-                "
-              >
-                AN ANCIENT CIPHER
-              </p>
-
-            </div>
-
             <span
               className="
                 shrink-0
-                rounded-full
                 bg-amber-200/10
                 px-3
                 py-2
@@ -1257,39 +1257,8 @@ export default function M8({ onComplete }) {
           </div>
 
 
-          <div
-            className="
-              flex
-              shrink-0
-              flex-wrap
-              items-center
-              justify-center
-              gap-3
-              border-t
-              border-white/10
-              pt-2
-              text-[9px]
-              text-stone-500
-              sm:gap-4
-              sm:text-[10px]
-            "
-          >
-
-            <span>
-              OUTER · BINARY
-            </span>
-
-            <span>
-              MIDDLE · LETTERS
-            </span>
-
-            <span>
-              INNER · SYMBOLS
-            </span>
-
-          </div>
-
         </section>
+        </WoodFrame>
 
 
         {/* ========================================================
@@ -1309,60 +1278,64 @@ export default function M8({ onComplete }) {
               AGED PARCHMENT
               ====================================================== */}
 
-          <section
-            className="
-              relative
-              isolate
-              flex
-              min-h-0
-              flex-col
-              gap-2
-              overflow-hidden
-              rounded-2xl
-              border
-              border-[#c8ab72]/55
-              p-3
-              text-[#30271b]
-              shadow-[0_14px_30px_rgba(0,0,0,.25),inset_0_0_0_1px_rgba(76,52,24,.12),inset_0_0_32px_rgba(92,61,24,.13)]
-              sm:p-4
-            "
-            style={{
-              backgroundColor: '#e0cca0',
-              backgroundImage: `
-                radial-gradient(ellipse at 8% 10%, rgba(91,59,20,.22) 0%, transparent 18%),
-                radial-gradient(ellipse at 93% 20%, rgba(116,77,27,.13) 0%, transparent 18%),
-                radial-gradient(ellipse at 82% 92%, rgba(91,59,22,.18) 0%, transparent 24%),
-                radial-gradient(ellipse at 22% 82%, rgba(111,73,25,.10) 0%, transparent 19%),
-                radial-gradient(circle at 50% 48%, rgba(255,250,222,.34) 0%, transparent 43%),
-                repeating-linear-gradient(0deg, rgba(86,60,29,.035) 0px, rgba(86,60,29,.035) 1px, transparent 1px, transparent 4px),
-                repeating-linear-gradient(91deg, transparent 0px, transparent 27px, rgba(108,75,33,.035) 28px, transparent 29px),
-                radial-gradient(circle, rgba(107,77,38,.13) .45px, transparent .72px)
-              `,
-              backgroundSize: `
-                auto,
-                auto,
-                auto,
-                auto,
-                auto,
-                auto,
-                auto,
-                7px 7px
-              `,
-            }}
-          >
+          <WoodFrame>
+            <section
+              className="
+                relative
+                isolate
+                flex
+                h-full
+                min-h-0
+                flex-col
+                gap-2
+                overflow-hidden
+                border-2
+                border-[#120903]
+                p-3
+                text-[#30271b]
+                shadow-[inset_0_0_0_1px_rgba(76,52,24,.12),inset_0_0_32px_rgba(92,61,24,.13)]
+                sm:p-4
+              "
+              style={{
+                backgroundColor: '#d6b983',
+                backgroundImage: 'none',
+              }}
+            >
 
-            {/* faded edge wash */}
+            {/* aged paper grain + burnt-edge vignette */}
+
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              <rect width="100%" height="100%" fill="#d6b983" filter="url(#m8-paper)" />
+            </svg>
 
             <div
               className="
                 pointer-events-none
                 absolute
                 inset-0
-                -z-10
-                opacity-60
-                [background:radial-gradient(ellipse_at_center,transparent_55%,rgba(89,57,21,.09)_100%)]
+                shadow-[inset_0_0_55px_rgba(80,40,10,0.6)]
               "
+              aria-hidden="true"
             />
+
+            {/* crumple folds: dark crease + paper highlight pairs */}
+
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
+              aria-hidden="true"
+              viewBox="0 0 400 300"
+              preserveAspectRatio="none"
+            >
+              <path d="M-10,64 L170,168 L410,128" fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.28" vectorEffect="non-scaling-stroke" />
+              <path d="M-10,68 L170,172 L410,132" fill="none" stroke="#f7ead0" strokeWidth="1.2" opacity="0.3" vectorEffect="non-scaling-stroke" />
+              <path d="M310,-10 L246,150 L268,310" fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.22" vectorEffect="non-scaling-stroke" />
+              <path d="M314,-10 L250,150 L272,310" fill="none" stroke="#f7ead0" strokeWidth="1.2" opacity="0.26" vectorEffect="non-scaling-stroke" />
+              <path d="M-10,250 L150,220 L410,262" fill="none" stroke="#4a2c12" strokeWidth="1.6" opacity="0.18" vectorEffect="non-scaling-stroke" />
+            </svg>
 
             {/* old ink / stain marks */}
 
@@ -1464,7 +1437,7 @@ export default function M8({ onComplete }) {
 
               <span
                 className="
-                  rounded-sm
+                  rounded-none
                   border
                   border-[#826842]/40
                   bg-[#f4e7c980]
@@ -1502,7 +1475,7 @@ export default function M8({ onComplete }) {
                       chooseWord(index)
                     }
                     className={`
-                      rounded-md
+                      rounded-none
                       border
                       px-1
                       py-2
@@ -1543,7 +1516,7 @@ export default function M8({ onComplete }) {
                 z-10
                 shrink-0
                 overflow-hidden
-                rounded-lg
+                rounded-none
                 border
                 border-[#8c7044]/35
                 bg-[#f3e3bb]/[.78]
@@ -1551,16 +1524,7 @@ export default function M8({ onComplete }) {
                 shadow-[inset_0_0_18px_rgba(108,75,30,.08)]
               "
               style={{
-                backgroundImage: `
-                  repeating-linear-gradient(
-                    0deg,
-                    transparent 0px,
-                    transparent 4px,
-                    rgba(93,63,28,.025) 5px
-                  ),
-                  radial-gradient(circle, rgba(99,69,31,.08) .45px, transparent .7px)
-                `,
-                backgroundSize: 'auto, 6px 6px',
+                backgroundImage: 'none',
               }}
             >
 
@@ -1622,7 +1586,7 @@ export default function M8({ onComplete }) {
                     <span
                       key={`${word.id}-${index}`}
                       className={`
-                        rounded-md
+                        rounded-none
                         border
                         px-2
                         py-1
@@ -1822,7 +1786,7 @@ export default function M8({ onComplete }) {
                   className={`
                     min-w-0
                     flex-1
-                    rounded-lg
+                    rounded-none
                     border
                     bg-[#fff7e6]/75
                     px-3
@@ -1849,7 +1813,7 @@ export default function M8({ onComplete }) {
                   type="submit"
                   className="
                     shrink-0
-                    rounded-lg
+                    rounded-none
                     bg-[#342719]
                     px-4
                     py-2
@@ -1964,7 +1928,7 @@ export default function M8({ onComplete }) {
                   )
                 }
                 className="
-                  rounded-lg
+                  rounded-none
                   border
                   border-[#806741]/40
                   px-3
@@ -1989,7 +1953,7 @@ export default function M8({ onComplete }) {
                   relative
                   z-10
                   shrink-0
-                  rounded-md
+                  rounded-none
                   bg-[#d6c092]/55
                   p-2
                   text-xs
@@ -2003,50 +1967,43 @@ export default function M8({ onComplete }) {
             )}
 
           </section>
+          </WoodFrame>
 
 
           {/* ======================================================
               DARK STONE / WOOD CALIBRATION PANEL
               ====================================================== */}
 
-          <section
-            className="
-              relative
-              isolate
-              flex
-              min-h-0
-              flex-col
-              gap-3
-              overflow-hidden
-              rounded-2xl
-              border
-              border-[#8b6938]/35
-              p-3
-              shadow-[0_16px_32px_rgba(0,0,0,.34),inset_0_0_0_1px_rgba(215,171,95,.045),inset_0_0_35px_rgba(0,0,0,.32)]
-              sm:p-4
-            "
+          <WoodFrame>
+            <section
+              className="
+                relative
+                isolate
+                flex
+                h-full
+                min-h-0
+                flex-col
+                gap-3
+                overflow-hidden
+                border-2
+                border-[#120903]
+                p-3
+                shadow-[inset_0_0_0_1px_rgba(215,171,95,.045),inset_0_0_35px_rgba(0,0,0,.32)]
+                sm:p-4
+              "
             style={{
               backgroundColor: '#17120d',
-              backgroundImage: `
-                radial-gradient(ellipse at 12% 17%, rgba(184,139,64,.09) 0%, transparent 23%),
-                radial-gradient(ellipse at 89% 77%, rgba(99,67,29,.14) 0%, transparent 28%),
-                radial-gradient(circle at 56% 48%, rgba(164,120,48,.035) 0%, transparent 45%),
-                repeating-linear-gradient(0deg, rgba(212,181,120,.022) 0px, rgba(212,181,120,.022) 1px, transparent 1px, transparent 7px),
-                repeating-linear-gradient(88deg, transparent 0px, transparent 31px, rgba(86,58,27,.12) 32px, transparent 34px),
-                radial-gradient(circle, rgba(226,193,126,.045) .55px, transparent .82px),
-                linear-gradient(180deg, #221a12 0%, #120e0b 100%)
-              `,
-              backgroundSize: `
-                auto,
-                auto,
-                auto,
-                auto,
-                auto,
-                9px 9px,
-                auto
-              `,
+              backgroundImage: 'none',
             }}
           >
+
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            >
+              <rect width="100%" height="100%" fill="#17120d" filter="url(#m8-grain)" />
+            </svg>
 
             {/* engraved corner marks */}
 
@@ -2185,7 +2142,7 @@ export default function M8({ onComplete }) {
                     key={label}
                     className="
                       min-w-0
-                      rounded-lg
+                      rounded-none
                       border
                       border-[#80653b]/30
                       bg-[#0e0b08]/65
@@ -2255,7 +2212,7 @@ export default function M8({ onComplete }) {
                       key={ring}
                       className={`
                         min-w-0
-                        rounded-lg
+                        rounded-none
                         border
                         border-[#80653b]/25
                         bg-[#110e0b]/60
@@ -2273,21 +2230,10 @@ export default function M8({ onComplete }) {
                         className="
                           flex
                           items-center
-                          justify-between
+                          justify-end
                           gap-2
                         "
                       >
-
-                        <p
-                          className="
-                            truncate
-                            text-[9px]
-                            tracking-wide
-                            text-stone-400
-                          "
-                        >
-                          {label}
-                        </p>
 
                         {locked && (
 
@@ -2326,7 +2272,7 @@ export default function M8({ onComplete }) {
                           aria-label={`Rotate ${label} backward`}
                           className="
                             flex-1
-                            rounded-lg
+                            rounded-none
                             border
                             border-[#8d6936]/30
                             bg-[#20170f]
@@ -2356,7 +2302,7 @@ export default function M8({ onComplete }) {
                           aria-label={`Rotate ${label} forward`}
                           className="
                             flex-1
-                            rounded-lg
+                            rounded-none
                             border
                             border-[#8d6936]/30
                             bg-[#20170f]
@@ -2402,7 +2348,7 @@ export default function M8({ onComplete }) {
                 onClick={lockWheel}
                 disabled={!targetCode}
                 className="
-                  rounded-lg
+                  rounded-none
                   border
                   border-[#d2ae69]/25
                   bg-[#b58d4c]
@@ -2449,7 +2395,7 @@ export default function M8({ onComplete }) {
 
                 }}
                 className="
-                  rounded-lg
+                  rounded-none
                   border
                   border-[#8b6938]/35
                   bg-[#17110c]
@@ -2486,6 +2432,7 @@ export default function M8({ onComplete }) {
             </p>
 
           </section>
+          </WoodFrame>
 
         </div>
 
@@ -2523,7 +2470,7 @@ export default function M8({ onComplete }) {
               w-full
               max-w-xl
               overflow-hidden
-              rounded-2xl
+              rounded-none
               border
               border-amber-200/20
               bg-[#191612]
@@ -2535,9 +2482,7 @@ export default function M8({ onComplete }) {
               className="
                 border-b
                 border-amber-200/15
-                bg-gradient-to-r
-                from-[#352817]
-                to-[#1b1712]
+                bg-[#241a10]
                 px-5
                 py-5
                 sm:px-7
@@ -2632,8 +2577,8 @@ export default function M8({ onComplete }) {
                 type="button"
                 onClick={startGame}
                 className="
-                  rounded-lg
-                  bg-amber-200
+                  rounded-none
+                  bg-[#b58d4c]
                   px-6
                   py-3
                   text-sm
@@ -2641,7 +2586,7 @@ export default function M8({ onComplete }) {
                   text-[#21180d]
                   shadow-lg
                   transition
-                  hover:bg-amber-100
+                  hover:bg-[#c6a360]
                   active:scale-[.98]
                 "
               >
