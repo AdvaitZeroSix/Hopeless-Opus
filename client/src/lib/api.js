@@ -1,8 +1,11 @@
 // API client for authentication and protected routes
 import axios from "axios";
 
-const api = axios.create({
-  baseURL: "/api",
+// The one axios instance — every request in the client goes through it.
+// Empty VITE_API_URL = same origin (the Vite dev proxy forwards /api to the
+// server); set it when the client is served from a different origin.
+export const api = axios.create({
+  baseURL: `${import.meta.env.VITE_API_URL || ""}/api`,
   withCredentials: true, // sends cookies on every request
   headers: { "Content-Type": "application/json" },
 });
@@ -11,6 +14,57 @@ const api = axios.create({
 function getToken() {
   return localStorage.getItem("token");
 }
+
+api.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// One refresh at a time: requests that 401 together all wait on the same call.
+let refreshing = null;
+function refreshAccessToken() {
+  refreshing ??= api
+    .post("/users/refresh")
+    .then(({ data }) => {
+      localStorage.setItem("token", data.accessToken);
+      if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+      return data.accessToken;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+// Access tokens are short-lived: on a 401, refresh once and retry the request.
+// If the refresh cookie is gone too, send the team to log in again rather than
+// letting the story quietly fall back to unsaved, browser-only progress.
+api.interceptors.response.use(null, async (error) => {
+  const request = error.config;
+  const isAuthCall = /^\/users\/(login|register|refresh|logout)/.test(
+    request?.url || ""
+  );
+  if (
+    error.response?.status !== 401 ||
+    !getToken() ||
+    request._retried ||
+    isAuthCall
+  ) {
+    throw error;
+  }
+
+  request._retried = true;
+  try {
+    await refreshAccessToken();
+  } catch {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+    throw error;
+  }
+  return api(request); // the request interceptor attaches the new token
+});
 
 // Helper to extract a readable message from an axios error
 function errorMessage(error) {
@@ -62,7 +116,7 @@ export async function register(formData) {
 
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
 
@@ -76,7 +130,7 @@ export async function login(email, password) {
 
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
 
@@ -87,29 +141,13 @@ export async function getMe() {
   if (!token) throw new Error("No authentication token found");
 
   try {
-    const { data } = await api.get("/users/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const { data } = await api.get("/users/me");
 
     if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
 
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
-  }
-}
-
-// Refresh access token
-export async function refreshToken() {
-  try {
-    const { data } = await api.post("/users/refresh");
-
-    if (data.accessToken) localStorage.setItem("token", data.accessToken);
-    if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-
-    return data;
-  } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
 
@@ -126,27 +164,13 @@ export async function logout() {
   }
 }
 
-// Helper to check if token is likely expired (client-side only)
-export function isTokenExpired() {
-  const token = getToken();
-  if (!token) return true;
-
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    const expiresAt = payload.exp * 1000; // Convert to milliseconds
-    return Date.now() >= expiresAt;
-  } catch (error) {
-    return true;
-  }
-}
-
 // Forgot password — request reset email
 export async function forgotPassword(email) {
   try {
     const { data } = await api.post("/users/forgot-password", { email });
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
 
@@ -156,7 +180,7 @@ export async function verifyResetToken(token) {
     const { data } = await api.get(`/users/verify-reset-token/${token}`);
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
 
@@ -168,6 +192,6 @@ export async function resetPassword(token, newPassword) {
     });
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error));
+    throw new Error(errorMessage(error), { cause: error });
   }
 }
