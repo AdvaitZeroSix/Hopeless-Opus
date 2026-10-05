@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import lensBlurry from "../assets/M5/lens-blurry.png";
 import lensClear from "../assets/M5/lens-clear.png";
