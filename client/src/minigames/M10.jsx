@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import bgImage from "../assets/M10/M10_bg_no_watermark.jpeg";
 import balanceEq from "../assets/M10/M10_scale_balanced.png";
 import balanceUsHeavier from "../assets/M10/M10_scale_heavy.png";
@@ -67,6 +67,18 @@ const UI_POSITIONS = {
   },
 };
 
+// How close (as a fraction of the stage width) the cursor must be to the tray
+// slot the weight WOULD land in, for the drop to snap. Smaller = stricter.
+const SNAP_RADIUS = 0.07;
+
+// Fine-tune where the snap target sits, in cqw (1cqw = 1% of stage width).
+// Positive x moves it right, positive y moves it down. Use this if the target
+// feels slightly off from the visual centre of the slot.
+const SNAP_TARGET_OFFSET = { x: 0, y: 0 };
+
+// The tray lays out 4 + 3 + 1 weights (see getTrayPosition).
+const MAX_TRAY_WEIGHTS = 8;
+
 // Buttons / banner scale with the stage (laptop/desktop sizes only).
 const BUTTON_STYLE = {
   fontSize: "max(13px, 1.3cqw)",
@@ -104,9 +116,77 @@ const TARGET_WEIGHT = 7;
 const MOON_VALUE = 2;
 const DIAMOND_VALUE = 3;
 
+// Numeric layout of a tray slot. Shared by rendering (getTrayPosition) and by
+// the snap check, so both always agree on where a weight will land.
+// Returns the slot's top-left corner as: % of stage + cqw of stage width.
+function getTrayOffsets(index, currentState, weightsArray) {
+  const {
+    baseTop,
+    left,
+    stackOffsetX,
+    stackOffsetY,
+    row2Offset,
+    row3Offset,
+    stateOffsets,
+    spacingCorrections,
+  } = UI_POSITIONS.balanceTray;
+  let r = 0;
+  let c = 0;
+  let rowOffset = 0;
+  let rowStartIndex = 0;
+
+  if (index < 4) {
+    r = 0;
+    c = index;
+    rowOffset = 0;
+    rowStartIndex = 0;
+  } else if (index < 7) {
+    r = 1;
+    c = index - 4;
+    rowOffset = row2Offset;
+    rowStartIndex = 4;
+  } else {
+    r = 2;
+    c = 0;
+    rowOffset = row3Offset;
+    rowStartIndex = 7;
+  }
+
+  let cumulativeCorrection = 0;
+  for (let i = rowStartIndex + 1; i <= index; i++) {
+    const prevType = weightsArray[i - 1]?.type;
+    const currType = weightsArray[i]?.type;
+
+    if (prevType && currType) {
+      const sequenceKey = `${prevType}-${currType}`;
+      if (spacingCorrections[sequenceKey]) {
+        cumulativeCorrection += spacingCorrections[sequenceKey];
+      }
+    }
+  }
+
+  const currentVerticalOffset = stateOffsets[currentState]?.top || 0;
+  const currentHorizontalOffset = stateOffsets[currentState]?.left || 0;
+
+  return {
+    topPct: baseTop + currentVerticalOffset,
+    topCqw: r * stackOffsetY,
+    leftPct: parseFloat(left),
+    leftCqw:
+      c * stackOffsetX
+      + rowOffset
+      + cumulativeCorrection
+      + currentHorizontalOffset,
+  };
+}
+
 export default function BeamBalanceGame() {
   const [placedWeights, setPlacedWeights] = useState([]);
-  const [selectedWeight, setSelectedWeight] = useState(null);
+
+  // Drag state: { id, type, x, y } where x / y are pixels relative to the
+  // stage's top-left corner (the centre of the weight follows the cursor).
+  const [drag, setDrag] = useState(null);
+  const [isOverBalance, setIsOverBalance] = useState(false);
 
   const [balanceState, setBalanceState] = useState("targetHeavier");
   const [hasWon, setHasWon] = useState(false);
@@ -115,18 +195,120 @@ export default function BeamBalanceGame() {
   const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
 
+  const stageRef = useRef(null);
+  const dragInfoRef = useRef(null); // { id, type } of the weight being dragged
+  const latestRef = useRef({ placed: [], balanceState: "targetHeavier" });
+
+  const dragId = drag?.id ?? null;
+
+  // Lets the window-level drag listeners read current values without going stale.
+  latestRef.current = { placed: placedWeights, balanceState };
+
+  // --- Drag helpers ---
+  const getStageRect = () => stageRef.current?.getBoundingClientRect();
+
+  // True when the pointer is within SNAP_RADIUS of the tray slot this weight
+  // would actually snap into (the next free slot, at the balance's current tilt).
+  const isNearTray = (clientX, clientY, dragType) => {
+    const stageRect = getStageRect();
+    const { placed, balanceState: state } = latestRef.current;
+    if (!stageRect || !dragType || placed.length >= MAX_TRAY_WEIGHTS) {
+      return false;
+    }
+
+    const slot = getTrayOffsets(placed.length, state, [
+      ...placed,
+      { type: dragType },
+    ]);
+
+    // Slot corner -> slot centre (tray weights are drawn at traySize wide;
+    // height is assumed roughly equal to width).
+    const cqw = stageRect.width / 100;
+    const half = parseFloat(UI_POSITIONS.weights.traySize) / 2;
+    const targetX =
+      (slot.leftPct / 100) * stageRect.width
+      + (slot.leftCqw + half + SNAP_TARGET_OFFSET.x) * cqw;
+    const targetY =
+      (slot.topPct / 100) * stageRect.height
+      + (slot.topCqw + half + SNAP_TARGET_OFFSET.y) * cqw;
+
+    const dx = clientX - stageRect.left - targetX;
+    const dy = clientY - stageRect.top - targetY;
+    return Math.hypot(dx, dy) <= SNAP_RADIUS * stageRect.width;
+  };
+
   // --- Handlers ---
-  const handleSelectWeight = (weightObj) => {
-    setSelectedWeight(weightObj);
+  const handleWeightPointerDown = (e, weightObj) => {
+    // Left mouse button (or touch / pen) only.
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+
+    const stageRect = getStageRect();
+    if (!stageRect) return;
+
+    dragInfoRef.current = weightObj;
     setHasChecked(false);
+    setIsOverBalance(false);
+    setDrag({
+      ...weightObj,
+      x: e.clientX - stageRect.left,
+      y: e.clientY - stageRect.top,
+    });
   };
 
-  const handleBalanceClick = () => {
-    if (!selectedWeight) return;
+  // Window-level listeners so the drag keeps working even if the cursor leaves
+  // the weight (or the stage) while the button is held down.
+  useEffect(() => {
+    if (!dragId) return;
 
-    setPlacedWeights((prev) => [...prev, selectedWeight]);
-    setSelectedWeight(null);
-  };
+    const onMove = (e) => {
+      const stageRect = getStageRect();
+      if (!stageRect) return;
+      setDrag((d) =>
+        d
+          ? {
+              ...d,
+              x: e.clientX - stageRect.left,
+              y: e.clientY - stageRect.top,
+            }
+          : d,
+      );
+      setIsOverBalance(
+        isNearTray(e.clientX, e.clientY, dragInfoRef.current?.type),
+      );
+    };
+
+    const finishDrag = (e, allowDrop) => {
+      const info = dragInfoRef.current;
+      dragInfoRef.current = null;
+
+      if (info && allowDrop && isNearTray(e.clientX, e.clientY, info.type)) {
+        // Snap into the tray: position comes from getTrayPosition, not the cursor.
+        setPlacedWeights((prev) => {
+          if (prev.length >= MAX_TRAY_WEIGHTS) return prev;
+          if (prev.some((w) => w.id === info.id)) return prev;
+          return [...prev, { id: info.id, type: info.type }];
+        });
+      }
+      // If dropped away from the balance, the weight simply returns to the table.
+
+      setDrag(null);
+      setIsOverBalance(false);
+    };
+
+    const onUp = (e) => finishDrag(e, true);
+    const onCancel = (e) => finishDrag(e, false);
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragId]);
 
   const handleCheck = () => {
     const mCount = placedWeights.filter((w) => w.type === "moon").length;
@@ -148,8 +330,10 @@ export default function BeamBalanceGame() {
   };
 
   const handleReset = () => {
+    dragInfoRef.current = null;
+    setDrag(null);
+    setIsOverBalance(false);
     setPlacedWeights([]);
-    setSelectedWeight(null);
     setBalanceState("targetHeavier");
     setHasWon(false);
     setHasChecked(false);
@@ -162,57 +346,10 @@ export default function BeamBalanceGame() {
   };
 
   const getTrayPosition = (index, currentState, weightsArray) => {
-    const {
-      baseTop,
-      left,
-      stackOffsetX,
-      stackOffsetY,
-      row2Offset,
-      row3Offset,
-      stateOffsets,
-      spacingCorrections,
-    } = UI_POSITIONS.balanceTray;
-    let r = 0;
-    let c = 0;
-    let rowOffset = 0;
-    let rowStartIndex = 0;
-
-    if (index < 4) {
-      r = 0;
-      c = index;
-      rowOffset = 0;
-      rowStartIndex = 0;
-    } else if (index < 7) {
-      r = 1;
-      c = index - 4;
-      rowOffset = row2Offset;
-      rowStartIndex = 4;
-    } else {
-      r = 2;
-      c = 0;
-      rowOffset = row3Offset;
-      rowStartIndex = 7;
-    }
-
-    let cumulativeCorrection = 0;
-    for (let i = rowStartIndex + 1; i <= index; i++) {
-      const prevType = weightsArray[i - 1]?.type;
-      const currType = weightsArray[i]?.type;
-
-      if (prevType && currType) {
-        const sequenceKey = `${prevType}-${currType}`;
-        if (spacingCorrections[sequenceKey]) {
-          cumulativeCorrection += spacingCorrections[sequenceKey];
-        }
-      }
-    }
-
-    const currentVerticalOffset = stateOffsets[currentState]?.top || 0;
-    const currentHorizontalOffset = stateOffsets[currentState]?.left || 0;
-
+    const o = getTrayOffsets(index, currentState, weightsArray);
     return {
-      top: `calc(${baseTop + currentVerticalOffset}% + ${r * stackOffsetY}cqw)`,
-      left: `calc(${left} + ${c * stackOffsetX + rowOffset + cumulativeCorrection + currentHorizontalOffset}cqw)`,
+      top: `calc(${o.topPct}% + ${o.topCqw}cqw)`,
+      left: `calc(${o.leftPct}% + ${o.leftCqw}cqw)`,
     };
   };
 
@@ -226,6 +363,9 @@ export default function BeamBalanceGame() {
       </div>
     );
   }
+
+  const weightSrc = (type) =>
+    type === "moon" ? IMAGE_ASSETS.moonWeight : IMAGE_ASSETS.diamondWeight;
 
   return (
     // OUTER SCREEN: fills any device. Letterbox bars get a blurred copy of the
@@ -257,7 +397,8 @@ export default function BeamBalanceGame() {
       {/* STAGE: largest box of the fixed aspect ratio that fits the screen.
           container-type: size makes "cqw" units = % of THIS box's width. */}
       <div
-        className="relative bg-cover bg-center"
+        ref={stageRef}
+        className={`relative bg-cover bg-center ${drag ? "cursor-grabbing" : ""}`}
         style={{
           width: `min(100vw, calc(100dvh * ${STAGE_ASPECT}))`,
           height: `min(100dvh, calc(100vw / ${STAGE_ASPECT}))`,
@@ -318,8 +459,7 @@ export default function BeamBalanceGame() {
 
         {/* Beam Balance Image */}
         <div
-          className={`absolute flex items-center justify-center transition-all ${selectedWeight ? "cursor-pointer hover:opacity-90" : ""}`}
-          onClick={handleBalanceClick}
+          className="absolute flex items-center justify-center transition-all"
           style={{
             top: UI_POSITIONS.beamBalance.top,
             left: UI_POSITIONS.beamBalance.left,
@@ -331,7 +471,9 @@ export default function BeamBalanceGame() {
             src={getCurrentBalanceImage()}
             alt="Beam Balance"
             draggable={false}
-            className={`w-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ${selectedWeight ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]" : ""}`}
+            className={`w-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ${
+              isOverBalance ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]" : ""
+            }`}
           />
         </div>
 
@@ -342,11 +484,7 @@ export default function BeamBalanceGame() {
             return (
               <img
                 key={`tray-${weight.id}`}
-                src={
-                  weight.type === "moon"
-                    ? IMAGE_ASSETS.moonWeight
-                    : IMAGE_ASSETS.diamondWeight
-                }
+                src={weightSrc(weight.type)}
                 alt={`Placed ${weight.type}`}
                 draggable={false}
                 className="absolute object-contain transition-all duration-500 ease-in-out drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
@@ -360,37 +498,54 @@ export default function BeamBalanceGame() {
           })}
         </div>
 
-        {/* INTERACTIVE TABLE WEIGHTS */}
+        {/* INTERACTIVE TABLE WEIGHTS (press and hold to drag) */}
         {["moon", "diamond"].map((type) =>
           [1, 2, 3, 4].map((num) => {
             const weightId = `${type}${num}`;
 
             if (placedWeights.some((w) => w.id === weightId)) return null;
 
+            const isBeingDragged = dragId === weightId;
+
             return (
               <img
                 key={weightId}
-                src={
-                  type === "moon"
-                    ? IMAGE_ASSETS.moonWeight
-                    : IMAGE_ASSETS.diamondWeight
-                }
+                src={weightSrc(type)}
                 alt={`${type} Weight ${num}`}
                 draggable={false}
-                onClick={() => handleSelectWeight({ id: weightId, type: type })}
-                className={`absolute object-contain cursor-pointer transition-all hover:scale-110 ${
-                  selectedWeight?.id === weightId
-                    ? "scale-110 brightness-125 drop-shadow-[0_0_20px_rgba(251,191,36,1)]"
-                    : "drop-shadow-[0_15px_15px_rgba(0,0,0,0.9)]"
+                onPointerDown={(e) =>
+                  handleWeightPointerDown(e, { id: weightId, type })
+                }
+                className={`absolute object-contain cursor-grab transition-[transform,opacity,filter] duration-150 ${
+                  isBeingDragged
+                    ? "opacity-30"
+                    : "hover:scale-110 drop-shadow-[0_15px_15px_rgba(0,0,0,0.9)]"
                 }`}
                 style={{
                   width: UI_POSITIONS.weights.tableSize,
                   top: UI_POSITIONS.tableWeights[weightId].top,
                   left: UI_POSITIONS.tableWeights[weightId].left,
+                  touchAction: "none",
                 }}
               />
             );
           }),
+        )}
+
+        {/* DRAGGED WEIGHT: follows the cursor, centred on it */}
+        {drag && (
+          <img
+            src={weightSrc(drag.type)}
+            alt={`Dragging ${drag.type}`}
+            draggable={false}
+            className="absolute object-contain pointer-events-none z-40 scale-110 brightness-125 drop-shadow-[0_0_20px_rgba(251,191,36,1)]"
+            style={{
+              width: UI_POSITIONS.weights.tableSize,
+              left: `${drag.x}px`,
+              top: `${drag.y}px`,
+              transform: "translate(-50%, -50%)",
+            }}
+          />
         )}
       </div>
     </div>
