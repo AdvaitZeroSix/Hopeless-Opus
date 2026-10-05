@@ -19,6 +19,7 @@
 | M4c | Temple Shape Grid | [`M4c.jsx`](../../src/minigames/M4c.jsx) | *(not wired)* | [M4c-temple-shape-grid.md](./M4c-temple-shape-grid.md) |
 | M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
 | M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
+| M11 | Little Alchemy: The Celestial Compass | [`M11.jsx`](../../src/minigames/M11.jsx) | `/m11` | [M11-little-alchemy.md](./M11-little-alchemy.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
 | — | Vishnu Sanctuary | [`VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx) | `sanctuary` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 

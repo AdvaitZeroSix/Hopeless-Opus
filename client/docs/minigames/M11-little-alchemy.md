@@ -1,0 +1,138 @@
+# M11 — Little Alchemy: The Celestial Compass
+
+> **Author**: Hopeless Opus team
+> **Date modified**: 2026-10-05
+> **Status**: Implemented (frontend prototype)
+> **Classification**: minigame reference
+> **Summary**: A Little-Alchemy-style discovery game set in a vintage alchemist's workshop — a wooden specimen box
+> of elements on the left, an aged-paper workbench on the right dressed with a brown-dyed Greek key frame, torn
+> deckled edges, and coffee-ring stains. Start with 4 basic elements, combine pairs to discover 10 new elements
+> ending in the Celestial Compass. Five hearts; each unknown mixture costs one heart. Hand-drawn inline SVG plus
+> one PNG frame asset; GSAP candlelit motion.
+>
+> **References — files this doc documents or depends on:**
+> - Minigame: [`client/src/minigames/M11.jsx`](../../src/minigames/M11.jsx)
+> - Greek key frame: [`client/src/assets/M11/greekoutline.png`](../../../src/assets/M11/greekoutline.png) (black
+>   line art, dyed brown via CSS mask, set around the workbench center)
+> - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m11`, `MG11`)
+>
+> **Change log:**
+> - 2026-10-05 — hearts true-centered via 3-column beam grid; Workbench heading enlarged.
+> - 2026-10-05 — hearts enlarged and centered with a bolder bounce; Elements title plate removed.
+> - 2026-10-05 — whisper note restyled as aged paper (grain filter, burnt-edge vignette); removed the empty
+>   result-slot placeholder text.
+> - 2026-10-05 — Greek key frame asset placed around the workbench center, dyed brown via CSS mask.
+> - 2026-10-05 — specimen list gets a brass-on-dark-wood scrollbar; Tip line and visible message strip removed
+>   (message kept as a screen-reader-only live region).
+> - 2026-10-05 — paper pushed much further: heavier blotches/grain, torn deckled edge, fold creases,
+>   age-stain blooms; element tiles aged down hard (`sepia` + heavy desaturation).
+> - 2026-10-05 — workbench paper texture deepened (aged blotches, laid fiber lines, stronger grain, second
+>   coffee-ring stain); removed the four corner instruments (alembic, magnifier, candle, pocket watch) and their
+>   GSAP tweens.
+> - 2026-10-05 — header cleanup: no top Restart button, `4/14 elements found` script top-right, bouncing hearts
+>   (idle bounce + beat-pulse on heart loss); removed the specimen-box tip line; workbench title, Combine/Clear
+> buttons, and whisper note are text-only (icons kept on hearts and overlays).
+> - 2026-10-05 — vintage workshop theme: wooden specimen box (grain via inline `feTurbulence`, plank seams,
+>   brass corners, brass title plate), aged-paper workbench (paper grain, burnt-edge vignette, coffee ring) with
+>   brass instruments (alembic, magnifier, flickering candle, pocket watch), parchment overlays sealed with wax,
+>   serif type, candlelit ambient.
+> - 2026-10-05 — removed the `lucide-react` dependency from M11 (local `MiniIcon` inline SVGs), added a GSAP
+>   cinematic layer (twinkling starfield, drifting nebula blobs, orbiting rings, rising embers, tile stagger,
+>   result pop, workbench shake, win confetti) with `prefers-reduced-motion` fallback; fixed input behind the
+>   popup, attempts counting, flash-timer cleanup, message wrapping, and non-focusable empty slots.
+> - 2026-10-04 — fixed viewport (no page scroll; sidebar list scrolls), cinematic full-screen discovery reveal,
+>   ancient time-travel styling.
+> - 2026-10-04 — full-screen large layout, solid colors only (no gradients).
+> - 2026-10-04 — centered black-and-gold layout, removed page header and chain list, whisper is the only hint,
+>   success popup auto-vanishes.
+> - 2026-10-04 — created the local M11 frontend prototype (5 lives, sidebar + workbench, inline SVG art).
+
+---
+
+## 1. Overview
+
+`M11` is a React + Tailwind + GSAP discovery minigame dressed as a vintage alchemist's workshop: a wooden specimen
+box of element drawers on the left (inline-SVG wood grain, plank seams, brass corners, brass-trimmed scrollbar)
+and an aged-paper workbench on the right (layered paper grain with blotches, laid fibers, coffee-ring stains,
+burnt-edge vignette, torn deckled edge, fold creases) with a brown-dyed Greek key frame set around its center.
+The player owns a palette of elements (specimen box) and a two-slot workbench. Picking two discovered elements
+and pressing Combine either unlocks the next element in the fixed 10-step chain or costs one heart. Art is inline
+SVG (`ElementArt`, a local `MiniIcon` set, and a sealing-wax `WaxSeal` — no icon library, no emoji, no separate
+CSS) plus one PNG frame asset (`assets/M11/greekoutline.png`, recolored brown via CSS mask). Element tiles are
+aged down with sepia + desaturation. Wood and paper textures are `feTurbulence` SVG filters over solid base
+colors. Type is serif for that old-journal feel. The beam header holds bouncing hearts (true-centered) and an
+`n/14 elements found` script; the workbench title, Combine/Clear buttons, and whisper note are text-only. Candlelit motion (warm dust, ember glow, faint chart rings) runs on GSAP transform/opacity tweens; success, failure, and victory moments get their own GSAP
+feedback (tile stagger, result pop, workbench shake, gold/copper/parchment confetti). All motion is skipped
+when `prefers-reduced-motion` is set.
+
+## 2. Working principle
+
+### 2.1 Controls
+
+- **Mouse or touch:** click a sidebar element to place it in the first free workbench slot; click a filled slot to
+  remove it. Combine and Clear buttons drive the action.
+- **Keyboard:** `Enter` combines, `Esc` clears the workbench.
+
+### 2.2 Elements and recipes
+
+Starters: Stone, Light, Energy, Star. Linear chain of 10 recipes (order-insensitive):
+
+| # | Inputs | Result |
+|---|---|---|
+| 1 | Stone + Light | Crystal |
+| 2 | Crystal + Energy | Spark |
+| 3 | Spark + Star | Firefly |
+| 4 | Firefly + Light | Lantern |
+| 5 | Lantern + Stone | Lighthouse |
+| 6 | Lighthouse + Star | Stargazer |
+| 7 | Stargazer + Crystal | Telescope |
+| 8 | Telescope + Star | Constellation |
+| 9 | Constellation + Energy | Navigation |
+| 10 | Navigation + Star | Celestial Compass |
+
+Each new discovery fires a cinematic full-screen reveal — letterbox bars, expanding golden rings, a slow orbiting
+ring, embers, the element's art, name and flavor line — that auto-vanishes after ~4.5s (click to skip); it renders
+above even the victory screen. Nothing about the success persists afterwards. The prominent "whisper across time"
+line under the workbench shows only the flavor text of the next undiscovered step — it is the player's only hint
+and never names the required inputs. There is no discovery-chain checklist UI. The page itself never scrolls
+(`h-svh overflow-hidden`); only the sidebar element list scrolls internally.
+
+### 2.3 Lives and outcomes
+
+- New game starts with **5 hearts** (`MAX_LIVES`), rendered with the local `HeartIcon`.
+- Combining a pair with **no recipe** removes exactly one heart and clears the slots. At 0 hearts the game is
+  `lost` and Continue calls `onComplete(false)`.
+- Combining a pair whose result is **already discovered** announces a message (screen-reader live region) but
+  costs no heart.
+- Discovering the **Celestial Compass** sets `won`; Continue calls `onComplete(true)`.
+- On the standalone `/m11` route (no `onComplete`), Continue shows a temporary integration message instead.
+- **Play Again** (end overlay) resets to the 4 starters with 5 hearts. There is no timer and no mid-game
+  restart button.
+- Input is locked while the discovery popup is open (`Enter`/`Space`/`Esc`/click dismisses it first), so a
+  fast second Combine can never overwrite an unseen discovery.
+
+### 2.4 State summary
+
+| State | Purpose |
+|---|---|
+| `status` | `ready`, `playing`, `won`, or `lost` |
+| `livesRemaining` | hearts left, from five to zero |
+| `discovered` | element IDs in discovery order |
+| `slots` | up to two placed element IDs |
+| `message` | contextual result / instruction line (screen-reader-only live region) |
+| `lastDiscovery` | most recent unlock, shown beside the workbench (GSAP pop) |
+| `popup` | transient success card, auto-cleared after ~4.5s (`role="dialog"`, `Esc` dismisses) |
+| `attempts` | total Combine presses with two slots filled |
+| `continueMessage` | standalone-route placeholder for story integration |
+
+There is no score, currency, backend request, or reward calculation in this prototype.
+
+## 3. Notes / gotchas
+
+- Recipe lookup is order-insensitive via a sorted `a+b` key in `RECIPES`.
+- Undiscovered elements render as locked `?` tiles so the sidebar always shows 14 slots.
+- Empty workbench slots are non-focusable `div`s; only filled slots are buttons.
+- The Greek frame is black line art recolored brown with a CSS `mask-image` over a solid fill, so no black
+  pixels ever paint the paper.
+- The workbench column scrolls internally on short viewports; the page itself never scrolls.
+- Direct testing is available at `/m11`; story use requires an `MG11` story node to invoke the registered component.
