@@ -1,4 +1,5 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import useMinigameOutcome from '../useMinigameOutcome.js'
 
 import rookImg from "../assets/M3/M3_rook.png";
 import bishopImg from "../assets/M3/M3_bishop.png";
@@ -23,32 +24,32 @@ const PATHS = {
   B: [[4, 6], [3, 5], [0, 2], [2, 0], [6, 4]]
 };
 
-export default function KnightPuzzleGame() {
+export default function KnightPuzzleGame({ onComplete }) {
   // GAME STATE
   const [knight, setKnight] = useState([0, 0]);
   const [turn, setTurn] = useState(0);
   const [enemyTurn, setEnemyTurn] = useState(0);
   const [captured, setCaptured] = useState({ Ra: false, Rb: false, B: false });
   const [attempts, setAttempts] = useState(1);
-  const [timeLeft, setTimeLeft] = useState(15 * 60);
+  const [timeLeft, setTimeLeft] = useState(() => {
+    const savedTime = localStorage.getItem('knightPuzzleTime');
+    return savedTime !== null ? parseInt(savedTime, 10) : 15 * 60;
+  });
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
   const [isKnightSelected, setIsKnightSelected] = useState(false);
+  useMinigameOutcome(gameWon ? true : gameOver ? false : null, onComplete);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
   
   // NEW: State-driven animation handler instead of refs
   const [pendingAnimation, setPendingAnimation] = useState(null);
-
-  // GAME TIMER
+  
+  // PERSIST TIMER TO STORAGE
   useEffect(() => {
-    if (gameOver || gameWon || timeLeft <= 0) return;
-    const interval = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [gameOver, gameWon, timeLeft]);
-
+    localStorage.setItem('knightPuzzleTime', timeLeft.toString());
+  }, [timeLeft]);
+  
   // GAME TIMER
   useEffect(() => {
     if (gameOver || gameWon || timeLeft <= 0) return;
@@ -229,22 +230,45 @@ export default function KnightPuzzleGame() {
   const currentEnemyPieces = getActivePiecesAtTurn(enemyTurn, captured);
   const { Ra: activeRa, Rb: activeRb, B: activeB } = currentEnemyPieces;
 
+  // NEW: Collect only the specific landing coordinates from PATHS for alive pieces, excluding their current spot.
+  const currentPathSquares = new Set();
+  Object.keys(PATHS).forEach(pieceKey => {
+    if (!captured[pieceKey]) {
+      const currentPos = currentEnemyPieces[pieceKey];
+      PATHS[pieceKey].forEach(pos => {
+        // Add to set if it's not the exact coordinate the piece is currently on
+        if (!currentPos || pos[0] !== currentPos[0] || pos[1] !== currentPos[1]) {
+          currentPathSquares.add(`${pos[0]},${pos[1]}`);
+        }
+      });
+    }
+  });
+
   const timerPercentage = (timeLeft / (15 * 60)) * 100;
 
   const renderPieceIcon = (assetUrl, text, subText) => {
     if (assetUrl) {
-      return <img src={assetUrl} style={styles.imgPiece} alt={text} />;
+      return <img src={assetUrl} className="w-[130%] h-[110%]" alt={text} />;
     }
     return (
-      <span style={text === '♘' ? styles.pieceKn : styles.pieceBk}>
+      <span className={text === '♘' 
+        ? "text-[100px] text-white [text-shadow:0_0_4px_#000,0_0_4px_#000] leading-none" 
+        : "text-[60px] text-black [text-shadow:0_0_2px_#fff] leading-none relative"}>
         {text}
-        {subText && <sub style={styles.pieceSub}>{subText}</sub>}
+        {subText && (
+          <sub className="text-[14px] absolute -bottom-[2px] -right-[12px] font-bold bg-white/90 py-[2px] px-1 rounded border border-black">
+            {subText}
+          </sub>
+        )}
       </span>
     );
   };
 
   return (
-    <div style={styles.page}>
+    <div 
+      className="flex flex-col items-center w-full min-h-screen relative bg-cover bg-center bg-no-repeat font-serif"
+      style={{ backgroundImage: `url(${backgroundImage})` }}
+    >
       {/* OVERRIDE DEFAULT VITE STYLES */}
       <style>
         {`
@@ -254,24 +278,28 @@ export default function KnightPuzzleGame() {
             max-width: none !important;
             width: 100%;
             min-height: 100vh;
+            overflow: auto !important; 
           }
         `}
       </style>
 
       {/* INSTRUCTIONS MODAL */}
       {showInstructions && (
-        <div style={styles.modalOverlay}>
-          <div style={styles.modalContent}>
-            <h2 style={styles.modalTitle}>Game Instructions</h2>
-            <div style={styles.modalBody}>
+        <div className="fixed top-0 left-0 w-screen h-screen bg-black/60 flex justify-center items-center z-[1000]">
+          <div className="bg-white py-[30px] px-[40px] rounded-[12px] max-w-[500px] w-[90%] shadow-[0_8px_24px_rgba(0,0,0,0.3)] text-center flex flex-col gap-5">
+            <h2 className="m-0 text-[2rem] text-[#333]">Game Instructions</h2>
+            <div className="text-left text-[#555] text-[1.1rem] leading-[1.6] min-h-[100px]">
               <p>Welcome to Knight&apos;s Passage!</p>
-              <ul>
+              <ul className="list-disc pl-5">
                 <li>Move the white Swan from bottom-left to top-right.</li>
                 <li>Avoid attacked squares and obstacles.</li>
                 <li>Capture pieces by landing on them.</li>
               </ul>
             </div>
-            <button style={styles.modalCloseBtn} onClick={() => setShowInstructions(false)}>
+            <button 
+              className="bg-[#333] text-white border-none py-3 px-5 text-[1.1rem] font-bold rounded-lg cursor-pointer self-center" 
+              onClick={() => setShowInstructions(false)}
+            >
               Start Game / Got It
             </button>
           </div>
@@ -279,51 +307,113 @@ export default function KnightPuzzleGame() {
       )}
 
       {/* HEADER */}
-      <div style={styles.headerBar}>
-        <div style={styles.infoTab} onClick={() => setShowInstructions(true)}>
+      <div className="flex w-full max-w-[1200px] justify-between py-5 px-10 box-border">
+        <div 
+          className="text-[1rem] font-bold bg-[#3e2723] text-[#d7ccc8] py-2.5 px-5 rounded-sm border-2 border-[#5d4037] cursor-pointer self-start shadow-[inset_0_0_5px_#000,4px_4px_0_rgba(0,0,0,0.5)] uppercase tracking-[2px] font-serif" 
+          onClick={() => setShowInstructions(true)}
+        >
           ℹ️ Info Tab
         </div>
-        <div style={styles.titleArea}>
-          <h1 style={styles.title}>Knight&apos;s Passage</h1>
+        <div className="flex flex-col items-center flex-1">
+          <h1 className="text-[3rem] m-0 mb-[10px] text-[#E6C280] [text-shadow:2px_2px_4px_rgba(0,0,0,0.8)]">
+            Knight&apos;s Passage
+          </h1>
         </div>
-        <div style={{ width: '100px' }} />
+        <div className="w-[100px]" />
       </div>
 
       {/* GAME MESSAGE */}
-      <div style={styles.messages}>
-        {gameOver && <h3 style={styles.dangerText}>{timeLeft === 0 ? "Time's Up!" : "Game Over! Illegal Move."}</h3>}
-        {gameWon && <h3 style={styles.successText}>You Win! Knight reached h8.</h3>}
+      <div className="min-h-[40px] text-center">
+        {gameOver && (
+          <h3 className="text-[#f44336] m-0 text-[1.5rem] [text-shadow:1px_1px_2px_#000]">
+            {timeLeft === 0 ? "Time's Up!" : "Game Over! Illegal Move."}
+          </h3>
+        )}
+        {gameWon && (
+          <h3 className="text-[#4caf50] m-0 text-[1.5rem] [text-shadow:1px_1px_2px_#000]">
+            You Win! Knight reached h8.
+          </h3>
+        )}
       </div>
 
       {/* MAIN GAME AREA */}
-      <div style={styles.mainArea}>
+      <div className="flex flex-row items-center justify-center gap-10 mt-[10px] w-full box-border">
         {/* LEFT SIDEBAR WITH TIMER */}
-        <div style={styles.leftSidebar}>
-          <div style={styles.turnCounter}>Turns: {turn}</div>
+        <div className="flex flex-col items-center gap-5 w-[150px]">
+          <div className="text-[1.5rem] font-bold text-[#E6C280] [text-shadow:2px_2px_4px_#000]">
+            Turns: {turn}
+          </div>
           
-          <div style={styles.sandDialWrapper}>
-             <div style={styles.dialWoodCap} />
-             <div style={styles.sandDialContainer}>
-               <div style={styles.glassTop}>
-                 <div style={{ ...styles.sandTop, height: `${timerPercentage}%` }} />
+          <div className="flex flex-col items-center gap-[2px] drop-shadow-[3px_5px_6px_rgba(0,0,0,0.7)]">
+             <div className="w-[70px] h-[6px] bg-[#3e2723] border border-[#1a0f0b] rounded-sm" />
+             <div className="flex flex-col items-center w-[60px]">
+               <div className="w-[56px] h-[60px] bg-[rgba(215,204,200,0.15)] [clip-path:polygon(5%_0,95%_0,50%_100%)] relative flex items-end justify-center">
+                 <div className="w-full bg-[#d7ccc8] transition-[height] duration-1000 ease-linear" style={{ height: `${timerPercentage}%` }} />
                </div>
-               <div style={styles.glassBottom}>
-                 <div style={{ ...styles.sandBottom, height: `${100 - timerPercentage}%` }} />
+               <div className="w-[56px] h-[60px] bg-[rgba(215,204,200,0.15)] [clip-path:polygon(50%_0,5%_100%,95%_100%)] relative flex items-end justify-center">
+                 <div className="w-full bg-[#d7ccc8] transition-[height] duration-1000 ease-linear" style={{ height: `${100 - timerPercentage}%` }} />
                </div>
              </div>
-             <div style={styles.dialWoodCap} />
+             <div className="w-[70px] h-[6px] bg-[#3e2723] border border-[#1a0f0b] rounded-sm" />
           </div>
 
-          <div style={styles.timerTextEarthy}>
+          <div className="text-[1.2rem] text-[#E6C280] font-bold [text-shadow:2px_2px_3px_#000] tracking-[1px]">
             {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
           </div>
         </div>
 
         {/* CHESSBOARD */}
-        <div style={styles.boardWrapper}>
-          <img src={chessImage} alt="Chess Board" style={styles.boardImage} />
+        <div className="w-[800px] aspect-[1246/1262] relative overflow-hidden rounded-lg shadow-[0_12px_24px_rgba(0,0,0,0.7)] shrink-0">
+          <img src={chessImage} alt="Chess Board" className="absolute top-0 left-0 w-full h-full object-fill pointer-events-none z-0" />
 
-          <div style={styles.playableBoard}>
+          <div className="absolute left-[13.54%] top-[12.76%] w-[72.07%] h-[71.16%] grid grid-cols-8 grid-rows-8 z-[1]">
+            {/* ENEMY PATHS & NEXT MOVE INDICATORS */}
+            <svg className="absolute top-0 left-0 w-full h-full pointer-events-none z-[5]">
+              {Object.entries(PATHS).map(([pieceKey, path]) => {
+                if (captured[pieceKey]) return null;
+
+                const nextTurnIndex = (enemyTurn + 1) % path.length;
+
+                return (
+                  <g key={`path-group-${pieceKey}`}>
+                    {/* Draw Dotted Lines for the Full Path */}
+                    {path.map((point, index) => {
+                      const nextPoint = path[(index + 1) % path.length];
+                      
+                      // Convert coordinates to center percentages (12.5% per square, centered at +6.25%)
+                      const x1 = `${point[0] * 12.5 + 6.25}%`;
+                      const y1 = `${(7 - point[1]) * 12.5 + 6.25}%`;
+                      const x2 = `${nextPoint[0] * 12.5 + 6.25}%`;
+                      const y2 = `${(7 - nextPoint[1]) * 12.5 + 6.25}%`;
+
+                      return (
+                        <line
+                          key={`line-${pieceKey}-${index}`}
+                          x1={x1}
+                          y1={y1}
+                          x2={x2}
+                          y2={y2}
+                          stroke="white"
+                          strokeWidth="3"
+                          strokeDasharray="3, 3"
+                          opacity="0.6"
+                        />
+                      );
+                    })}
+
+                    {/* Draw Big Red Dot on the Next Spot */}
+                    <circle
+                      cx={`${path[nextTurnIndex][0] * 12.5 + 6.25}%`}
+                      cy={`${(7 - path[nextTurnIndex][1]) * 12.5 + 6.25}%`}
+                      r="10"
+                      fill="white"
+                      opacity="0.85"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+            
             {/* GRID CELLS */}
             {rows.map(y =>
               cols.map(x => {
@@ -334,54 +424,68 @@ export default function KnightPuzzleGame() {
                   (activeRa && activeRa[0] === x && activeRa[1] === y) ||
                   (activeRb && activeRb[0] === x && activeRb[1] === y) ||
                   (activeB && activeB[0] === x && activeB[1] === y);
+                  
+                // NEW: Check if this grid coordinate is one of the designated PATH landing spots
+                const isPathSquare = currentPathSquares.has(`${x},${y}`);
 
                 return (
                   <div
                     key={`${x}-${y}`}
                     onClick={() => handleSquareClick(x, y)}
-                    style={{
-                      ...styles.square,
-                      cursor: (isPossibleMove || (isKnightSquare && !isAnimating)) ? 'pointer' : 'default',
-                      outline: (isKnightSquare && isKnightSelected) ? '4px solid #ffea00 inset' : 'none'
-                    }}
+                    className={`w-full h-full flex justify-center items-center select-none relative bg-transparent border-none shadow-none box-border ${
+                      isPossibleMove || (isKnightSquare && !isAnimating) ? 'cursor-pointer' : 'cursor-default'
+                    } ${isKnightSquare && isKnightSelected ? 'ring-4 ring-inset ring-[#ffea00]' : 'outline-none'}`}
                   >
-                    {isPossibleMove && !hasEnemy && <div style={styles.highlightDot} />}
-                    {isPossibleMove && hasEnemy && <div style={styles.captureRing} />}
-                    {isGoal && !isKnightSquare && <span style={styles.goal}>
-                      <img 
+                    {isPossibleMove && !hasEnemy && <div className="absolute w-[25px] h-[25px] bg-[rgba(0,0,0,0.35)] rounded-full z-[5] pointer-events-none" />}
+                    {isPossibleMove && hasEnemy && <div className="absolute w-[70%] h-[70%] border-[6px] border-[rgba(0,0,0,0.30)] rounded-full z-[5] pointer-events-none box-border" />}
+                    
+                    {/* Render white dot on path landing squares, excluding the piece's own square */}
+                    {isPathSquare && !hasEnemy && <div className="absolute w-[14px] h-[14px] bg-[#ffffff] rounded-full z-[4] pointer-events-none opacity-75 shadow-[0_0_4px_rgba(0,0,0,0.5)]" />}
+
+                    {isGoal && !isKnightSquare && (
+                      <span className="opacity-100 text-[40px] pointer-events-none">
+                        <img 
                           src={PIECE_ASSETS.Goal} 
                           alt="Goal" 
-                          style={{ 
-                            width: '80%', 
-                            height: '80%', 
-                            pointerEvents: 'none',
-                            transform: 'translateX(12px)' 
-                          }} 
+                          className="w-[80%] h-[80%] pointer-events-none translate-x-[12px]"
                         />
-                      </span>}
+                      </span>
+                    )}
                   </div>
                 );
               })
             )}
 
             {/* KNIGHT */}
-            <div style={{ ...styles.overlayPiece, left: `${knight[0] * 12.5}%`, top: `${(7 - knight[1]) * 12.5}%` }}>
+            <div 
+              className="absolute w-[12.5%] h-[12.5%] flex justify-center items-center pointer-events-none transition-all duration-400 ease-in-out z-[10]"
+              style={{ left: `${knight[0] * 12.5}%`, top: `${(7 - knight[1]) * 12.5}%` }}
+            >
               {renderPieceIcon(PIECE_ASSETS.Knight, '♘')}
             </div>
 
             {/* ENEMIES */}
             {activeRa && (
-              <div style={{ ...styles.overlayPiece, left: `${activeRa[0] * 12.5}%`, top: `${(7 - activeRa[1]) * 12.5}%` }}>
+              <div 
+                className="absolute w-[12.5%] h-[12.5%] flex justify-center items-center pointer-events-none transition-all duration-400 ease-in-out z-[10]"
+                style={{ left: `${activeRa[0] * 12.5}%`, top: `${(7 - activeRa[1]) * 12.5}%` }}
+              >
                 {renderPieceIcon(PIECE_ASSETS.RookA, '♜', 'Ra')}
               </div>
             )}
             {activeRb && (
-              <div style={{ ...styles.overlayPiece, left: `${activeRb[0] * 12.5}%`, top: `${(7 - activeRb[1]) * 12.5}%` }}>
+              <div 
+                className="absolute w-[12.5%] h-[12.5%] flex justify-center items-center pointer-events-none transition-all duration-400 ease-in-out z-[10]"
+                style={{ left: `${activeRb[0] * 12.5}%`, top: `${(7 - activeRb[1]) * 12.5}%` }}
+              >
                 {renderPieceIcon(PIECE_ASSETS.RookB, '♜', 'Rb')}
               </div>
             )}
             {activeB && (
-              <div style={{ ...styles.overlayPiece, left: `${activeB[0] * 12.5}%`, top: `${(7 - activeB[1]) * 12.5}%` }}>
+              <div 
+                className="absolute w-[12.5%] h-[12.5%] flex justify-center items-center pointer-events-none transition-all duration-400 ease-in-out z-[10]"
+                style={{ left: `${activeB[0] * 12.5}%`, top: `${(7 - activeB[1]) * 12.5}%` }}
+              >
                 {renderPieceIcon(PIECE_ASSETS.Bishop, '♝', 'B')}
               </div>
             )}
@@ -389,12 +493,15 @@ export default function KnightPuzzleGame() {
         </div>
 
         {/* RIGHT SIDEBAR */}
-        <div style={styles.rightSidebar}>
-          <div style={styles.attemptsBox}>
-            <span style={styles.attemptsLabel}>Attempts</span>
-            <span style={styles.attemptsCount}>{attempts}</span>
+        <div className="flex flex-col items-center gap-5 w-[150px]">
+          <div className="flex flex-col items-center bg-[#3e2723] py-[15px] px-[30px] rounded shadow-[inset_0_0_5px_#000,4px_4px_0_rgba(0,0,0,0.5)] border-2 border-[#5d4037]">
+            <span className="text-[1rem] text-[#d7ccc8] uppercase tracking-[1px]">Attempts</span>
+            <span className="text-[2rem] font-bold text-[#E6C280]">{attempts}</span>
           </div>
-          <button style={styles.redResetBtn} onClick={resetGame}>
+          <button 
+            className="bg-[#d32f2f] text-white py-3 px-6 text-[1rem] font-bold rounded-sm cursor-pointer shadow-[inset_0_0_5px_#000,4px_4px_0_rgba(0,0,0,0.5)] uppercase tracking-[1px] border-2 border-[#8e0000] transition-transform duration-100 hover:scale-[0.98]" 
+            onClick={resetGame}
+          >
             Reset Game
           </button>
         </div>
@@ -402,347 +509,3 @@ export default function KnightPuzzleGame() {
     </div>
   );
 }
-
-// STYLES
-const styles = {
-  page: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '100%',
-    minHeight: '100vh',
-    position: 'relative',
-    backgroundImage: `url(${backgroundImage})`,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    fontFamily: 'serif',
-    overflowX: 'hidden'
-  },
-  modalOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    width: '100vw',
-    height: '100vh',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    padding: '30px 40px',
-    borderRadius: '12px',
-    maxWidth: '500px',
-    width: '90%',
-    boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px'
-  },
-  modalTitle: {
-    margin: 0,
-    fontSize: '2rem',
-    color: '#333'
-  },
-  modalBody: {
-    textAlign: 'left',
-    color: '#555',
-    fontSize: '1.1rem',
-    lineHeight: '1.6',
-    minHeight: '100px'
-  },
-  modalCloseBtn: {
-    backgroundColor: '#333',
-    color: '#fff',
-    border: 'none',
-    padding: '12px 20px',
-    fontSize: '1.1rem',
-    fontWeight: 'bold',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    alignSelf: 'center'
-  },
-  headerBar: {
-    display: 'flex',
-    width: '100%',
-    maxWidth: '1200px',
-    justifyContent: 'space-between',
-    padding: '20px 40px',
-    boxSizing: 'border-box'
-  },
-  infoTab: {
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    backgroundColor: '#3e2723', 
-    color: '#d7ccc8', 
-    padding: '10px 20px',
-    borderRadius: '2px', 
-    border: '2px solid #5d4037', 
-    cursor: 'pointer',
-    alignSelf: 'flex-start',
-    boxShadow: 'inset 0 0 5px #000, 4px 4px 0px rgba(0,0,0,0.5)',
-    textTransform: 'uppercase',
-    letterSpacing: '2px',
-    fontFamily: 'serif'
-  },
-  titleArea: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    flex: 1
-  },
-  title: {
-    fontSize: '3rem',
-    margin: '0 0 10px 0',
-    color: '#E6C280',
-    textShadow: '2px 2px 4px rgba(0,0,0,0.8)'
-  },
-  messages: {
-    minHeight: '40px',
-    textAlign: 'center'
-  },
-  dangerText: {
-    color: '#f44336',
-    margin: 0,
-    fontSize: '1.5rem',
-    textShadow: '1px 1px 2px #000'
-  },
-  successText: {
-    color: '#4caf50',
-    margin: 0,
-    fontSize: '1.5rem',
-    textShadow: '1px 1px 2px #000'
-  },
-  mainArea: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '40px',
-    marginTop: '10px',
-    width: '100%',
-    boxSizing: 'border-box'
-  },
-  leftSidebar: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '20px',
-    width: '150px'
-  },
-  turnCounter: {
-    fontSize: '1.5rem',
-    fontWeight: 'bold',
-    color: '#E6C280',
-    textShadow: '2px 2px 4px #000'
-  },
-  sandDialWrapper: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '2px',
-    filter: 'drop-shadow(3px 5px 6px rgba(0,0,0,0.7))',
-  },
-  dialWoodCap: {
-    width: '70px',
-    height: '6px',
-    backgroundColor: '#3e2723',
-    border: '1px solid #1a0f0b',
-    borderRadius: '2px',
-  },
-  sandDialContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    width: '60px',
-  },
-  glassTop: {
-    width: '56px',
-    height: '60px',
-    backgroundColor: 'rgba(215, 204, 200, 0.15)',
-    clipPath: 'polygon(5% 0, 95% 0, 50% 100%)',
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  sandTop: {
-    width: '100%',
-    backgroundColor: '#d7ccc8',
-    transition: 'height 1s linear',
-  },
-  glassBottom: {
-    width: '56px',
-    height: '60px',
-    backgroundColor: 'rgba(215, 204, 200, 0.15)',
-    clipPath: 'polygon(50% 0, 5% 100%, 95% 100%)',
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  sandBottom: {
-    width: '100%',
-    backgroundColor: '#d7ccc8',
-    transition: 'height 1s linear',
-  },
-  timerTextEarthy: {
-    fontSize: '1.2rem',
-    color: '#E6C280',
-    fontWeight: 'bold',
-    textShadow: '2px 2px 3px #000',
-    letterSpacing: '1px'
-  },
-  rightSidebar: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '20px',
-    width: '150px'
-  },
-  attemptsBox: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    backgroundColor: '#3e2723',
-    padding: '15px 30px',
-    borderRadius: '4px',
-    boxShadow: 'inset 0 0 5px #000, 4px 4px 0px rgba(0,0,0,0.5)',
-    border: '2px solid #5d4037'
-  },
-  attemptsLabel: {
-    fontSize: '1rem',
-    color: '#d7ccc8',
-    textTransform: 'uppercase',
-    letterSpacing: '1px'
-  },
-  attemptsCount: {
-    fontSize: '2rem',
-    fontWeight: 'bold',
-    color: '#E6C280'
-  },
-  redResetBtn: {
-    backgroundColor: '#d32f2f',
-    color: '#fff',
-    padding: '12px 24px',
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    borderRadius: '2px',
-    cursor: 'pointer',
-    boxShadow: 'inset 0 0 5px #000, 4px 4px 0px rgba(0,0,0,0.5)',
-    textTransform: 'uppercase',
-    letterSpacing: '1px',
-    border: '2px solid #8e0000',
-    transition: 'transform 0.1s'
-  },
-  boardWrapper: {
-    width: '800px',
-    aspectRatio: '1246 / 1262',
-    position: 'relative',
-    overflow: 'hidden',
-    borderRadius: '8px',
-    boxShadow: '0 12px 24px rgba(0,0,0,0.7)',
-    flexShrink: 0
-  },
-  boardImage: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    objectFit: 'fill',
-    pointerEvents: 'none',
-    zIndex: 0
-  },
-  playableBoard: {
-    position: 'absolute',
-    left: '13.54%',
-    top: '12.76%',
-    width: '72.07%',
-    height: '71.16%',
-    display: 'grid',
-    gridTemplateColumns: 'repeat(8, 1fr)',
-    gridTemplateRows: 'repeat(8, 1fr)',
-    zIndex: 1
-  },
-  square: {
-    width: '100%',
-    height: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    userSelect: 'none',
-    position: 'relative',
-    backgroundColor: 'transparent',
-    border: 'none',
-    boxShadow: 'none',
-    boxSizing: 'border-box'
-  },
-  overlayPiece: {
-    position: 'absolute',
-    width: '12.5%',
-    height: '12.5%',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    pointerEvents: 'none',
-    transition: 'top 0.4s ease-in-out, left 0.4s ease-in-out',
-    zIndex: 10
-  },
-  imgPiece: {
-    width: '130%',
-    height: '110%',
-  },
-  pieceKn: {
-    fontSize: '100px',
-    color: '#fff',
-    textShadow: '0 0 4px #000, 0 0 4px #000',
-    lineHeight: 1
-  },
-  pieceBk: {
-    fontSize: '60px',
-    color: '#000',
-    textShadow: '0 0 2px #fff',
-    lineHeight: 1,
-    position: 'relative'
-  },
-  pieceSub: {
-    fontSize: '14px',
-    position: 'absolute',
-    bottom: '-2px',
-    right: '-12px',
-    fontWeight: 'bold',
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    padding: '2px 4px',
-    borderRadius: '4px',
-    border: '1px solid #000'
-  },
-  highlightDot: {
-    position: 'absolute',
-    width: '25px',
-    height: '25px',
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-    borderRadius: '50%',
-    zIndex: 5,
-    pointerEvents: 'none'
-  },
-  captureRing: {
-    position: 'absolute',
-    width: '70%',
-    height: '70%',
-    border: '6px solid rgba(0, 0, 0, 0.30)',
-    borderRadius: '50%',
-    zIndex: 5,
-    pointerEvents: 'none',
-    boxSizing: 'border-box'
-  },
-  goal: {
-    opacity: 1,
-    fontSize: '40px',
-    pointerEvents: 'none'
-  }
-};

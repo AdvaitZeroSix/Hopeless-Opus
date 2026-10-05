@@ -1,4 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-cinzel: 'Cinzel', serif;
+}
 
 html {
   background: #020c14;
@@ -20,7 +25,7 @@ body,
   }
 
   body {
-    @apply overflow-hidden;
+    @apply overflow-x-hidden overflow-y-auto;
   }
 
   #root {
