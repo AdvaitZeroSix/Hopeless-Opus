@@ -1,23 +1,25 @@
-# M9E Tower of Hanoi (Color Twist) — Minigame Reference
+# M9F Tower of Hanoi (Color Twist) — Minigame Reference
 
 > **Author**: white-shn
 > **Date modified**: 2026-10-04
 > **Status**: Implemented
 > **Classification**: client minigame reference
-> **Summary**: Rules, state model, hint solver, and layout notes for the M9E minigame, a three-pot Tower of Hanoi where each pot has a blue and a pink side and same-colored pots can't be stacked.
+> **Summary**: Rules, state model, hint solver, and layout notes for the M9F minigame, a three-pot Tower of Hanoi where each pot has a blue and a pink side and same-colored pots can't be stacked.
 >
 > **References — files this doc documents or depends on:**
-> - Component: `client/src/minigames/M9F.jsx` 
+> - Component: `client/src/minigames/M9F.jsx`
 > - Registry: `client/src/minigames/registry.js`
 > - Assets: `client/src/assets/M9F/` (`bg.png`, `movesbutton.png`, `hintsbutton.png`, `resetbutton.png`, `rotatebutton.png`, `bluepot2.png`, `redpot2.png`, `stick.png`)
+>
 > **Change log:**
-> - 2026-10-04  white-shn — Initial doc;  
+> - 2026-10-04 white-shn — Initial doc
+> - 2026-10-05 white-shn — Renamed M9E to M9F
 
 ---
 
 ## 1. Overview
 
-M9E is a Tower of Hanoi variant with a color twist. There are 3 towers and 3 pots (small, medium, large). Each pot has two painted sides, blue and pink, and only the visible side counts for the rules. The player can flip a pot, but only while holding it.
+M9F is a Tower of Hanoi variant with a color twist. There are 3 towers and 3 pots (small, medium, large). Each pot has two painted sides, blue and pink, and only the visible side counts for the rules. The player can flip a pot, but only while holding it.
 
 There is one pot artwork per color (`bluepot2.png`, `redpot2.png`). The three sizes are the same image rendered at three different widths.
 
