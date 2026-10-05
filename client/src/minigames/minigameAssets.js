@@ -1,0 +1,177 @@
+import assetMap from '../story/cloudinaryAssetMap.json'
+
+export const M1A_ASSETS = {
+  book1: assetMap['assets/M1A/BOOK1.png'],
+  book2: assetMap['assets/M1A/book2.png'],
+  diamond: assetMap['assets/M1A/diamond.png'],
+  lotus: assetMap['assets/M1A/lotus.png'],
+  moon: assetMap['assets/M1A/moon.png'],
+  ring: assetMap['assets/M1A/ring.png'],
+  star: assetMap['assets/M1A/star.png'],
+}
+
+export const M1B_ASSETS = {
+  MG1B1: assetMap['assets/M1b/MG_1B_1 (1).png'],
+  MG1B2: assetMap['assets/M1b/MG_1B_2 (1).png'],
+  MG1B3: assetMap['assets/M1b/MG_1B_3 (1).png'],
+  Creepy1: assetMap['assets/M1b/MG_1B_creepy1.jpeg'],
+  Creepy2: assetMap['assets/M1b/MG_1B_creepy2.png'],
+}
+
+export const M2_ASSETS = {
+  background: assetMap['assets/M2/background.png'],
+  cipherParchment: assetMap['assets/M2/cipher-parchment.png'],
+  finalPoem: assetMap['assets/M2/final-poem.png'],
+  parchmentScene: assetMap['assets/M2/parchment-scene.png'],
+  lineScenes: [
+    assetMap['assets/M2/line-1.png'],
+    assetMap['assets/M2/line-2.png'],
+    assetMap['assets/M2/line-3.png'],
+    assetMap['assets/M2/line-4.png'],
+    assetMap['assets/M2/line-5.png'],
+    assetMap['assets/M2/line-6.png'],
+    assetMap['assets/M2/line-7.png'],
+    assetMap['assets/M2/line-8.png'],
+  ],
+}
+
+export const M3_ASSETS = {
+  rook: assetMap['assets/M3/M3_rook.png'],
+  bishop: assetMap['assets/M3/M3_bishop.png'],
+  knight: assetMap['assets/M3/M3_knight.png'],
+  chessboard: assetMap['assets/M3/chessboard.png'],
+  background: assetMap['assets/M3/M3_background.png'],
+  lotus: assetMap['assets/M3/M3_lotus.png'],
+}
+
+export const M4A_ASSETS = {
+  statue: assetMap['assets/vishnu-sanctuary/Gemini_Generated_Image_isw86visw86visw8.png'],
+  sanctuaryBackground: assetMap['assets/vishnu-sanctuary/Gemini_Generated_Image_qfoqwzqfoqwzqfoq.png'],
+}
+
+export const M4B_ASSETS = {
+  pregame: assetMap['assets/whirlpool/pregame.png'],
+  gamebg: assetMap['assets/whirlpool/gamebg.png'],
+  gamecircle: assetMap['assets/whirlpool/gamecircle.png'],
+  foundclue: assetMap['assets/whirlpool/foundclue.png'],
+}
+
+export const M4C_ASSETS = {
+  sudokuGrid: assetMap['assets/M4c/MG_4C_grid.png'],
+  sudokuBackground: assetMap['assets/M4c/MG_4C_5(bg).png'],
+  hallway: assetMap['assets/M4c/MG_4C_1.png'],
+  win: assetMap['assets/M4c/MG_4C_win_final.png'],
+  failVideo: assetMap['assets/M4c/MG_4C_fail_ani.mp4'],
+  symbols: {
+    CIRCLE: assetMap['assets/M4c/MG_4C_4 (2).png'],
+    TRIANGLE: assetMap['assets/M4c/MG_4C_4 (1).png'],
+    SQUARE: assetMap['assets/M4c/MG_4C_4 (3).png'],
+    STAR: assetMap['assets/M4c/MG_4C_4 (5).png'],
+    DIAMOND: assetMap['assets/M4c/MG_4C_4 (4).png'],
+    HEXAGON: assetMap['assets/M4c/MG_4C_4.png'],
+  },
+}
+
+export const MINIGAME_ASSET_URLS = {
+  MG1A: Object.values(M1A_ASSETS).filter(Boolean),
+  MG1B: Object.values(M1B_ASSETS).filter(Boolean),
+  MG1BD: Object.values(M1B_ASSETS).filter(Boolean),
+  MG2: [
+    M2_ASSETS.background,
+    M2_ASSETS.cipherParchment,
+    M2_ASSETS.finalPoem,
+    M2_ASSETS.parchmentScene,
+    ...M2_ASSETS.lineScenes,
+  ].filter(Boolean),
+  MG3: Object.values(M3_ASSETS).filter(Boolean),
+  MG4A: Object.values(M4A_ASSETS).filter(Boolean),
+  MG4B: Object.values(M4B_ASSETS).filter(Boolean),
+  MG4C: [
+    M4C_ASSETS.sudokuGrid,
+    M4C_ASSETS.sudokuBackground,
+    M4C_ASSETS.hallway,
+    M4C_ASSETS.win,
+    ...Object.values(M4C_ASSETS.symbols),
+  ].filter(Boolean),
+  MG5: [],
+  MG6: [],
+  MG7: [],
+}
+
+/**
+ * Preloads a single image and decodes it off-thread to eliminate rendering latency.
+ */
+function preloadImage(url) {
+  return new Promise((resolve) => {
+    if (!url || typeof url !== 'string') {
+      return resolve()
+    }
+    // Skip video files from Image constructor
+    if (url.endsWith('.mp4') || url.includes('/video/upload/')) {
+      return resolve()
+    }
+
+    const img = new Image()
+    let settled = false
+
+    const done = () => {
+      if (!settled) {
+        settled = true
+        resolve()
+      }
+    }
+
+    img.onload = () => {
+      if ('decode' in img) {
+        img.decode().then(done).catch(done)
+      } else {
+        done()
+      }
+    }
+    img.onerror = done
+
+    // Set src to trigger load
+    img.src = url
+
+    // Extra fallback if already cached
+    if (img.complete) {
+      if ('decode' in img) {
+        img.decode().then(done).catch(done)
+      } else {
+        done()
+      }
+    }
+  })
+}
+
+/**
+ * Preload all assets for a given minigame id (e.g. 'MG1A', 'MG2').
+ * Reports incremental percentage to onProgress callback.
+ */
+export function preloadMinigameAssets(gameId, onProgress) {
+  const key = (gameId || '').toUpperCase()
+  const urls = MINIGAME_ASSET_URLS[key] || []
+
+  if (!urls.length) {
+    if (onProgress) onProgress(100)
+    return Promise.resolve()
+  }
+
+  let completed = 0
+  const total = urls.length
+
+  const handleItemLoaded = () => {
+    completed += 1
+    const pct = Math.min(100, Math.round((completed / total) * 100))
+    if (onProgress) onProgress(pct)
+  }
+
+  const loadPromises = urls.map((url) =>
+    preloadImage(url).then(handleItemLoaded)
+  )
+
+  // Maximum 7 seconds timeout so player is never stuck indefinitely on slow network
+  const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 7000))
+
+  return Promise.race([Promise.all(loadPromises), timeoutPromise])
+}
