@@ -1,7 +1,7 @@
 # Play Page — Visual Novel & Minigame Hand-off
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-17
+> **Date modified**: 2026-10-05
 > **Status**: Implemented
 > **Classification**: client page reference
 > **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
@@ -30,6 +30,9 @@
 >   `Story.jsx` removed. Play button routes to `/play` when logged in, `/login`
 >   otherwise. Jump-to-node and reset removed; node badge and Pass/Fail bar are
 >   dev-build only.
+> - 2026-10-05 sparrow7559 — `story.js` now uses the shared axios instance, so an
+>   expired access token is refreshed and the request retried instead of silently
+>   dropping to the localStorage fallback; refresh failure redirects to `/login`.
 
 ---
 
@@ -66,13 +69,19 @@ choice index or a minigame result, and the server maps it through `nextID`.
    `nextID[0]` on a win and `nextID[1] || nextID[0]` on a loss, saves it, and the
    page types out the branch the result earned.
 
-### 2.1 Unauthenticated fallback
+### 2.1 Expired tokens and the public fallback
 
-`AuthPage` still issues a placeholder token, so every authenticated call is
-wrapped in a fallback to the public routes (`GET /api/story/node/:storyID`,
-`POST /api/story/advance`) with the checkpoint kept in `localStorage.storyId`.
-The fallback exists only until a real JWT is issued — it is marked
-`ponytail:` in `src/story.js`.
+`story.js` sends every request through the shared axios instance in
+`src/lib/api.js`. When the 15-minute access token has expired, the server
+answers 401; the instance refreshes the token once (`POST /api/users/refresh`,
+using the refresh cookie) and retries the request, so progress keeps saving. If
+the refresh fails too, the token is cleared and the team is sent to `/login`
+rather than silently playing on without saving.
+
+Any other failure of an authenticated call still falls back to the public routes
+(`GET /api/story/node/:storyID`, `POST /api/story/advance`) with the checkpoint
+kept in `localStorage.storyId`. That fallback predates real login and is marked
+`ponytail:` in `src/story.js` for removal.
 
 ## 3. Minigame nodes
 
