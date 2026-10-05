@@ -430,13 +430,6 @@ export default function GameSlide() {
                         ? "Shopkeeper"
                         : "Player 1"}
                   </span>
-                  <span className="text-[10px] text-gray-400">
-                    {currentLineData.isLibrarian
-                      ? "Archive Keeper"
-                      : currentLineData.isShopkeeper
-                        ? "Merchant"
-                        : "Researcher"}
-                  </span>
                 </div>
               </div>
 
@@ -469,7 +462,6 @@ export default function GameSlide() {
                   >
                     Player 2
                   </span>
-                  <span className="text-[10px] text-gray-400">Strategist</span>
                 </div>
               </div>
             </div>
