@@ -216,12 +216,10 @@ function AuthPage({ initialMode = 'login' }) {
             <Check size={30} aria-hidden="true" />
           </div>
           <h1 className="font-['Cinzel',Georgia,serif] text-[clamp(1.8rem,5vw,2.4rem)] font-bold uppercase">
-            {isSignup ? 'Signed up!' : 'Logged in!'}
+            Signed up!
           </h1>
           <p className="mx-auto mt-3 mb-8 max-w-md text-[#c8aa89]">
-            {isSignup
-              ? `Welcome, ${form.name}. Your team registration is ready.`
-              : `Welcome back. You are logged in as ${form.email}.`}
+            Welcome, {form.name}. Your team registration is ready.
           </p>
           <button className={primaryButtonClassName} type="button" onClick={() => window.location.href = isSignup ? '/login' : '/play'}>
             <ArrowLeft size={16} aria-hidden="true" />
