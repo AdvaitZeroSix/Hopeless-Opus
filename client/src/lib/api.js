@@ -1,0 +1,173 @@
+// API client for authentication and protected routes
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "/api",
+  withCredentials: true, // sends cookies on every request
+  headers: { "Content-Type": "application/json" },
+});
+
+// Helper function to get token from localStorage
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+// Helper to extract a readable message from an axios error
+function errorMessage(error) {
+  return (
+    error.response?.data?.message || error.message || "Something went wrong"
+  );
+}
+
+// Register a new team
+export async function register(formData) {
+  const payload = {
+    teamId: formData.teamId,
+    password: formData.password,
+    teamLeader: {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      registrationNumber: formData.registrationNumber,
+      institute: formData.institute,
+      delegateId: formData.delegateId,
+    },
+  };
+
+  // Only add player2 if at least one field is filled
+  const hasPlayer2Data =
+    formData.playerTwoName ||
+    formData.playerTwoEmail ||
+    formData.playerTwoPhone ||
+    formData.playerTwoRegistrationNumber ||
+    formData.playerTwoInstitute ||
+    formData.playerTwoDelegateId;
+
+  if (hasPlayer2Data) {
+    payload.player2 = {
+      name: formData.playerTwoName,
+      email: formData.playerTwoEmail,
+      phone: formData.playerTwoPhone,
+      registrationNumber: formData.playerTwoRegistrationNumber,
+      institute: formData.playerTwoInstitute,
+      delegateId: formData.playerTwoDelegateId,
+    };
+  }
+
+  try {
+    const { data } = await api.post("/users/register", payload);
+
+    if (data.accessToken) localStorage.setItem("token", data.accessToken);
+    if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Login with email/teamId and password
+export async function login(email, password) {
+  try {
+    const { data } = await api.post("/users/login", { email, password });
+
+    if (data.accessToken) localStorage.setItem("token", data.accessToken);
+    if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Get current user info
+export async function getMe() {
+  const token = getToken();
+
+  if (!token) throw new Error("No authentication token found");
+
+  try {
+    const { data } = await api.get("/users/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Refresh access token
+export async function refreshToken() {
+  try {
+    const { data } = await api.post("/users/refresh");
+
+    if (data.accessToken) localStorage.setItem("token", data.accessToken);
+    if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Logout
+export async function logout() {
+  try {
+    await api.post("/users/logout");
+  } catch (error) {
+    console.error("Logout error:", error);
+  } finally {
+    // Always clear local storage even if API call fails
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  }
+}
+
+// Helper to check if token is likely expired (client-side only)
+export function isTokenExpired() {
+  const token = getToken();
+  if (!token) return true;
+
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    const expiresAt = payload.exp * 1000; // Convert to milliseconds
+    return Date.now() >= expiresAt;
+  } catch (error) {
+    return true;
+  }
+}
+
+// Forgot password — request reset email
+export async function forgotPassword(email) {
+  try {
+    const { data } = await api.post("/users/forgot-password", { email });
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Verify reset token is still valid
+export async function verifyResetToken(token) {
+  try {
+    const { data } = await api.get(`/users/verify-reset-token/${token}`);
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}
+
+// Reset password with valid token
+export async function resetPassword(token, newPassword) {
+  try {
+    const { data } = await api.post(`/users/reset-password/${token}`, {
+      newPassword,
+    });
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error));
+  }
+}

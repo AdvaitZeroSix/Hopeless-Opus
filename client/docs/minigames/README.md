@@ -21,7 +21,7 @@
 | M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
 | M11 | Little Alchemy: The Celestial Compass | [`M11.jsx`](../../src/minigames/M11.jsx) | `/m11` | [M11-little-alchemy.md](./M11-little-alchemy.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | *(default)* | [whirlpool-drowned-bloom.md](./whirlpool-drowned-bloom.md) |
-| — | Vishnu Sanctuary | [`VishnuSanctuaryPage.jsx`](../../src/minigames/VishnuSanctuaryPage.jsx) | `sanctuary` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+| M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 
 IDs like `M1A` / `M4c` are working names, not final registry IDs. The registry
 (`src/minigames/index.js`) does not exist yet — see
@@ -33,6 +33,6 @@ Longer-form design docs — a full intended design, ahead of (or beyond) what is
 built:
 
 - [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
-  — full design for the Vishnu sanctuary puzzle. `VishnuSanctuaryPage.jsx` is the
+  — full design for the Vishnu sanctuary puzzle. `M4A.jsx` is the
   frontend-only prototype of that plan; [`vishnu-sanctuary.md`](./vishnu-sanctuary.md)
   documents the prototype as built.

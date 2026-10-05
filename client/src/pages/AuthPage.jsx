@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react'
+import { register, login } from '../lib/api'
+
 
 const initialForm = {
   teamId: '',
@@ -148,7 +150,7 @@ function AuthPage({ initialMode = 'login' }) {
     setShowPassword(false)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (isForgotEmail) {
@@ -176,18 +178,20 @@ function AuthPage({ initialMode = 'login' }) {
       return
     }
 
-    if (!isSignup) {
-      // ponytail: no backend wired yet, so login just persists what was typed;
-      // swap for a real API call once client/src/lib/api.js exists
-      localStorage.setItem('token', 'demo-token')
-      localStorage.setItem('user', JSON.stringify({ name: form.name, email: form.email }))
-      // Full navigation: App.jsx picks the page from the path once, at load
-      window.location.replace('/')
-      return
-    }
-
     setMessage('')
-    setIsComplete(true)
+
+    try {
+      if (isSignup) {
+        await register(form)
+        setIsComplete(true)
+      } else {
+        await login(form.email, form.password)
+        // Redirect to /play after successful login
+        window.location.href = '/'
+      }
+    } catch (error) {
+      setMessage(error.message || 'An error occurred. Please try again.')
+    }
   }
 
   const passwordToggle = (
@@ -217,10 +221,11 @@ function AuthPage({ initialMode = 'login' }) {
           <p className="mx-auto mt-3 mb-8 max-w-md text-[#c8aa89]">
             Welcome, {form.name}. Your team registration is ready.
           </p>
-          <button className={primaryButtonClassName} type="button" onClick={() => changeMode(mode)}>
+          <button className={primaryButtonClassName} type="button" onClick={() => window.location.href = isSignup ? '/login' : '/play'}>
             <ArrowLeft size={16} aria-hidden="true" />
-            Back to registration
+            {isSignup ? 'Go to login' : 'Continue to play'}
           </button>
+
         </section>
       </main>
     )

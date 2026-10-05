@@ -8,6 +8,8 @@ import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import Profile from "./pages/Profile.jsx";
+import { useEffect } from 'react'
+import { startTokenRefresh, stopTokenRefresh } from './lib/tokenRefresh'
 
 // There is no router: the path is fixed for the lifetime of the page, so both
 // lookups resolve once at module load.
@@ -17,7 +19,18 @@ const path = window.location.pathname.toLowerCase();
 // testing. Without an onComplete they simply stop on their end screen.
 const Minigame = componentForRoute(path === "/poem" ? "/m2" : path);
 
+
 function App() {
+  useEffect(() => {
+    if (localStorage.getItem('token')) {
+      startTokenRefresh()
+    }
+    
+    return () => {
+      stopTokenRefresh()
+    }
+  }, [])
+
   if (Minigame) {
     return (
       <Suspense fallback={null}>
