@@ -2,13 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { createPortal } from "react-dom";
 
-import book1 from "../assets/M1A/book1.png";
-import book2 from "../assets/M1A/book2.png";
-import diamond from "../assets/M1A/diamond.png";
-import lotus from "../assets/M1A/lotus.png";
-import moon from "../assets/M1A/moon.png";
-import ring from "../assets/M1A/ring.png";
-import star from "../assets/M1A/star.png";
+import { M1A_ASSETS } from "./minigameAssets.js";
+
+const { book1, book2, diamond, lotus, moon, ring, star } = M1A_ASSETS;
 
 const symbolImages = {
   diamond,

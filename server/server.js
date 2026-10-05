@@ -11,7 +11,19 @@ const app = express();
 
 const corsOrigins = process.env.CORS_ORIGINS?.split(",").map((o) => o.trim()) || ["http://localhost:5173"];
 
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+        mediaSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+        connectSrc: ["'self'", "https://res.cloudinary.com"],
+      },
+    },
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());

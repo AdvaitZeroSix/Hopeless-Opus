@@ -1,7 +1,9 @@
 // Leaderboard.jsx
 
 import Navbar from "../components/Navbar"
-import bgVideo from "../assets/home-page-bg.mp4"
+import assetMap from "../story/cloudinaryAssetMap.json"
+
+const bgVideo = assetMap['assets/home-page-bg.mp4']
 
 const STATS = [
   { label: "Total Players", value: "1,248" },
