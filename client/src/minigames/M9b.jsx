@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -12,23 +12,27 @@ import {
   RotateCcw,
   UsersRound,
 } from 'lucide-react'
+import forestBackground from '../assets/M9b/forest.png'
+import spriteAtlas from '../assets/M9b/sprites.png'
+import groundTexture from '../assets/M9b/ground.png'
+import additionalElders from '../assets/M9b/additional-elders.png'
 
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7
-const GAME_DURATION_SECONDS = 60
+const GAME_DURATION_SECONDS = 35
 const MAX_LIVES = 3
 
 const START_POSITION = { x: 0, y: 0 }
 const FINAL_POSITION = { x: 9, y: 6 }
 
 const ELDERS = [
-  { id: 'elder-1', name: 'Asha', avatar: '👵🏻', position: { x: 3, y: 0 } },
-  { id: 'elder-2', name: 'Joseph', avatar: '👴🏽', position: { x: 8, y: 0 } },
-  { id: 'elder-3', name: 'Meera', avatar: '👵🏽', position: { x: 6, y: 2 } },
-  { id: 'elder-4', name: 'Harish', avatar: '👴🏻', position: { x: 0, y: 4 } },
-  { id: 'elder-5', name: 'Fatima', avatar: '👵🏾', position: { x: 9, y: 4 } },
-  { id: 'elder-6', name: 'David', avatar: '👴🏾', position: { x: 0, y: 6 } },
-  { id: 'elder-7', name: 'Lakshmi', avatar: '👵🏼', position: { x: 6, y: 6 } },
+  { id: 'elder-1', name: 'Asha', portrait: 0, position: { x: 3, y: 0 } },
+  { id: 'elder-2', name: 'Joseph', portrait: 1, position: { x: 8, y: 0 } },
+  { id: 'elder-3', name: 'Meera', portrait: 2, position: { x: 6, y: 2 } },
+  { id: 'elder-4', name: 'Harish', portrait: 3, position: { x: 0, y: 4 } },
+  { id: 'elder-5', name: 'Fatima', portrait: 4, position: { x: 9, y: 4 } },
+  { id: 'elder-6', name: 'David', portrait: 5, position: { x: 0, y: 6 } },
+  { id: 'elder-7', name: 'Narayan', portrait: 6, position: { x: 6, y: 6 } },
 ]
 
 const OBSTACLES = [
@@ -80,13 +84,57 @@ const obstacleByPosition = new Map(
   OBSTACLES.map((obstacle) => [keyFor(obstacle), obstacle]),
 )
 
+const SPRITE_INDEX = { '🧑🏽': 3, '🪵': 4, '🌿': 5, '🪨': 6, '🌳': 7 }
+const SPRITE_FRAMES = [
+  '0 110 313 505', '313 110 313 505', '626 110 313 505', '939 110 315 505',
+  '0 735 313 365', '313 700 313 400', '626 730 313 365', '939 630 315 485',
+]
+
+// Every elder has a unique portrait, reused on the board, in the chain, and in the roster.
+const ELDER_PORTRAITS = [
+  { source: spriteAtlas, frame: SPRITE_FRAMES[0], size: 1254 },
+  { source: spriteAtlas, frame: SPRITE_FRAMES[2], size: 1254 },
+  { source: additionalElders, frame: '500 0 500 500', size: 1000 },
+  { source: spriteAtlas, frame: SPRITE_FRAMES[1], size: 1254 },
+  { source: additionalElders, frame: '500 500 500 500', size: 1000 },
+  { source: additionalElders, frame: '0 0 500 500', size: 1000 },
+  { source: additionalElders, frame: '0 500 500 500', size: 1000 },
+]
+
+function Sprite({ avatar, portrait, className = '' }) {
+  const { source, frame, size } = portrait === undefined
+    ? { source: spriteAtlas, frame: SPRITE_FRAMES[SPRITE_INDEX[avatar]], size: 1254 }
+    : ELDER_PORTRAITS[portrait]
+  const clipId = useId()
+  const [x, y, width, height] = frame.split(' ')
+  return (
+    <svg className={`pointer-events-none block aspect-square overflow-hidden ${className}`} viewBox={frame} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><clipPath id={clipId}><rect x={x} y={y} width={width} height={height} /></clipPath></defs>
+      <image href={source} width={size} height={size} clipPath={`url(#${clipId})`} />
+    </svg>
+  )
+}
+
+function ForestPanel({ children, className = '' }) {
+  return (
+    <section
+      className={`relative isolate w-full max-w-3xl overflow-hidden rounded-[2rem] border border-yellow-300/65 bg-emerald-950 px-6 py-9 text-center shadow-[0_20px_60px_rgba(0,0,0,0.6)] sm:px-10 sm:py-12 ${className}`}
+      style={{ backgroundImage: `linear-gradient(180deg, rgba(2,24,15,0.65), rgba(2,18,12,0.96)), url(${forestBackground})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+    >
+      <div className="pointer-events-none absolute -bottom-3 -left-8 -z-10 w-44 -rotate-12 opacity-30"><Sprite avatar="🌿" /></div>
+      <div className="pointer-events-none absolute -bottom-3 -right-8 -z-10 w-44 rotate-12 opacity-30"><Sprite avatar="🌿" /></div>
+      {children}
+    </section>
+  )
+}
+
 function MoveButton({ direction, icon: Icon, onMove }) {
   return (
     <button
       type="button"
       onClick={() => onMove(direction)}
       aria-label={`Move ${direction}`}
-      className="grid h-14 w-14 place-items-center rounded-2xl border border-amber-200/50 bg-amber-100 text-emerald-950 shadow-[0_6px_0_rgb(120_53_15),0_10px_24px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 hover:bg-white active:translate-y-1 active:shadow-[0_2px_0_rgb(120_53_15)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-100"
+      className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-yellow-100/60 bg-gradient-to-b from-yellow-200 to-amber-300 text-emerald-950 shadow-[0_6px_0_#92551c,0_10px_24px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-1 active:shadow-[0_2px_0_#92551c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-100 sm:h-16 sm:w-16"
     >
       <Icon size={28} strokeWidth={3} aria-hidden="true" />
     </button>
@@ -98,22 +146,16 @@ function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onCo
   const canRetry = status === 'retry'
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-emerald-950/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
-      <section className="w-full max-w-md rounded-[2rem] border border-amber-200/30 bg-slate-950/95 p-6 text-center shadow-2xl sm:p-8">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-amber-300 text-3xl shadow-[0_0_40px_rgba(252,211,77,0.35)]">
-          {won ? '🎉' : '🌙'}
-        </div>
-        <p className="mt-5 text-xs font-black uppercase tracking-[0.3em] text-amber-300">
-          {won ? 'Everyone is safe' : canRetry ? 'You lost a heart' : 'No hearts left'}
-        </p>
-        <h2 className="mt-2 text-3xl font-black text-white">
+    <div className="absolute inset-0 z-40 grid place-items-center bg-emerald-950/25 p-3 backdrop-blur-md sm:p-8" role="dialog" aria-modal="true" aria-labelledby="m9b-result-title">
+      <ForestPanel>
+        <h2 id="m9b-result-title" className={`text-2xl font-black leading-tight text-white sm:text-4xl ${won ? 'lg:text-6xl' : 'lg:text-5xl'}`}>
           {won ? 'You brought them home!' : canRetry ? 'Take another path and try again.' : 'You could not gather everyone in time.'}
         </h2>
-        <p className="mt-3 text-sm leading-6 text-emerald-100/75">
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-emerald-100/75 sm:text-lg">
           {won
             ? 'All seven elders reached the meeting place together.'
             : canRetry
-              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again with a fresh one-minute timer.`
+              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again with a fresh 35-second timer.`
               : `${collectedCount} of 7 elders joined your group. The story will continue along the failure path.`}
         </p>
 
@@ -123,27 +165,29 @@ function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onCo
           </p>
         )}
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mx-auto mt-7 flex max-w-lg flex-col gap-3 sm:mt-9">
+          {!won && (
           <button
             type="button"
             onClick={onRestart}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 font-bold text-white transition hover:bg-white/15"
+            className="inline-flex items-center justify-center gap-3 rounded-2xl border border-yellow-300/60 bg-yellow-100/10 px-5 py-3 text-lg font-bold text-white transition hover:bg-yellow-100/20 sm:py-4 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-200"
           >
             <RotateCcw size={18} aria-hidden="true" />
             {canRetry ? 'Try Again' : 'Play Again'}
           </button>
+          )}
           {!canRetry && (
           <button
             type="button"
             onClick={onContinue}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-3 font-black text-emerald-950 transition hover:bg-amber-200"
+            className="mx-auto inline-flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl border border-yellow-200/60 bg-gradient-to-b from-yellow-300 to-amber-300 px-5 py-3 text-lg font-black text-emerald-950 transition hover:brightness-110 sm:py-4 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-200"
           >
             Continue
             <ArrowRight size={18} aria-hidden="true" />
           </button>
           )}
         </div>
-      </section>
+      </ForestPanel>
     </div>
   )
 }
@@ -321,20 +365,23 @@ export default function M9b({ onComplete }) {
   const filledTimerSegments = Math.ceil(
     (timeRemaining * 10) / GAME_DURATION_SECONDS,
   )
-  const urgentTimer = status === 'playing' && timeRemaining <= 60
+  const urgentTimer = status === 'playing' && timeRemaining <= 15
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top,#365314_0%,#052e16_45%,#020617_100%)] px-3 py-5 text-white sm:px-6 lg:grid lg:place-items-center lg:py-8">
-      <section className="mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] border border-lime-200/20 bg-emerald-950/80 shadow-[0_30px_90px_rgba(0,0,0,0.5)] backdrop-blur">
-        <header className="flex flex-col gap-4 border-b border-white/10 bg-black/20 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <main
+      className="min-h-screen overflow-x-hidden bg-emerald-950 bg-cover bg-center bg-fixed px-3 py-5 text-white sm:px-6 lg:grid lg:place-items-center lg:px-10 lg:py-8"
+      style={{ backgroundImage: `linear-gradient(rgba(3,22,12,0.12), rgba(3,22,12,0.3)), url(${forestBackground})` }}
+    >
+      <section className="mx-auto w-full max-w-[1460px] overflow-hidden rounded-[2rem] border border-yellow-100/25 bg-emerald-950/80 shadow-[0_30px_90px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+        <header className="flex flex-col gap-4 border-b border-yellow-100/10 bg-black/15 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:py-6">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.34em] text-amber-300">M9b · The Gathering Path</p>
-            <h1 className="mt-1 text-2xl font-black sm:text-3xl">Bring every elder to safety</h1>
+            <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Bring every elder to safety</h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <div
-              className="flex items-center gap-1.5 rounded-2xl border border-rose-200/30 bg-rose-300/10 px-3 py-3"
+              className="flex items-center gap-2 rounded-2xl border border-yellow-100/25 bg-white/10 px-4 py-3"
               role="status"
               aria-label={`${livesRemaining} of ${MAX_LIVES} lives remaining`}
             >
@@ -351,8 +398,8 @@ export default function M9b({ onComplete }) {
             <div
               className={`flex min-w-32 items-center justify-center gap-2 rounded-2xl border px-4 py-2 text-xl font-black tabular-nums ${
                 urgentTimer
-                  ? 'animate-pulse border-rose-300/70 bg-rose-500/20 text-rose-100'
-                  : 'border-amber-200/30 bg-amber-300/10 text-amber-100'
+                  ? 'motion-safe:animate-pulse border-rose-300/50 bg-rose-500/10 text-rose-100'
+                  : 'border-yellow-200/30 bg-yellow-200/10 text-yellow-100'
               }`}
             >
               <Clock3 size={20} aria-hidden="true" />
@@ -361,10 +408,10 @@ export default function M9b({ onComplete }) {
           </div>
         </header>
 
-        <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-6">
-          <div className="relative overflow-hidden rounded-3xl border-4 border-amber-950/70 bg-lime-800 p-1 shadow-[inset_0_0_45px_rgba(20,83,45,0.65),0_24px_60px_rgba(0,0,0,0.35)]">
+        <div className="grid items-start gap-5 p-3 sm:p-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-6 lg:p-6">
+          <div className="relative overflow-hidden rounded-3xl border-[3px] border-yellow-700/70 bg-emerald-950 p-1 shadow-[inset_0_0_0_2px_rgba(253,224,71,0.18),0_24px_60px_rgba(0,0,0,0.35)]">
             <div
-              className="grid aspect-[10/7] w-full grid-cols-10 grid-rows-7 overflow-hidden rounded-2xl bg-lime-600"
+              className="grid aspect-[10/11] w-full grid-cols-10 grid-rows-7 gap-[2px] overflow-hidden rounded-2xl bg-emerald-950 sm:aspect-[10/7]"
               role="grid"
               aria-label="Garden rescue board"
             >
@@ -395,25 +442,25 @@ export default function M9b({ onComplete }) {
                   <div
                     key={positionKey}
                     role="gridcell"
-                    className={`relative grid min-h-0 min-w-0 place-items-center border border-emerald-950/25 ${
-                      (position.x + position.y) % 2 === 0 ? 'bg-lime-500/65' : 'bg-lime-400/55'
+                    className={`relative grid min-h-0 min-w-0 place-items-center overflow-hidden rounded-[4px] border border-yellow-200/20 bg-cover shadow-[inset_0_0_14px_rgba(9,35,12,0.55)] ${
+                      (position.x + position.y) % 2 === 0 ? 'bg-lime-900' : 'bg-lime-800'
                     }`}
+                    style={{ backgroundImage: `linear-gradient(rgba(39,65,14,${index % 3 === 0 ? '0.1' : '0.3'}), rgba(14,40,14,0.25)), url(${groundTexture})`, backgroundPosition: `${(index % 3) * 50}% ${Math.floor(index / 3) % 2 ? '100%' : '0%'}` }}
                   >
-                    <span className="pointer-events-none absolute inset-1 rounded-lg border border-lime-100/10" />
 
                     {isFinal && (
-                      <div className="absolute inset-1 grid place-items-center rounded-xl border-2 border-dashed border-amber-100 bg-amber-300/50 shadow-[inset_0_0_18px_rgba(146,64,14,0.45),0_0_18px_rgba(253,224,71,0.4)]" title="Final meeting place">
+                      <div className="absolute inset-1 grid place-items-center rounded-xl border-2 border-dashed border-yellow-100 bg-yellow-300/65 shadow-[inset_0_0_18px_rgba(146,64,14,0.45),0_0_18px_rgba(253,224,71,0.5)]" title="Final meeting place">
                         <Flag className="h-4 w-4 text-amber-950 sm:h-6 sm:w-6" fill="currentColor" aria-hidden="true" />
                       </div>
                     )}
 
                     {obstacle && (
                       <span
-                        className="relative z-10 select-none text-[clamp(1rem,4vw,2.5rem)] drop-shadow-lg"
+                        className="relative z-10 block w-[92%] max-w-24 select-none drop-shadow-lg"
                         role="img"
                         aria-label={obstacle.label}
                       >
-                        {obstacle.icon}
+                        <Sprite avatar={obstacle.icon} />
                       </span>
                     )}
 
@@ -422,29 +469,29 @@ export default function M9b({ onComplete }) {
                         type="button"
                         onClick={() => collectElder(elder)}
                         aria-label={`Collect ${elder.name}${canCollect ? ', in reach' : ', move closer first'}`}
-                        className={`relative z-20 grid aspect-square w-[72%] max-w-14 place-items-center rounded-full border-2 text-[clamp(0.9rem,3vw,1.8rem)] shadow-lg transition ${
+                        className={`relative z-20 grid aspect-square w-[94%] max-w-24 place-items-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-yellow-200 ${
                           canCollect
-                            ? 'animate-pulse border-amber-100 bg-amber-300 ring-4 ring-amber-200/60 hover:scale-110'
-                            : 'border-white/70 bg-rose-500 hover:scale-105'
+                            ? 'bg-yellow-200/10 drop-shadow-[0_0_8px_rgba(253,224,71,0.9)] ring-2 ring-yellow-200/80 hover:scale-105'
+                            : 'drop-shadow-lg hover:scale-105'
                         }`}
                       >
-                        <span aria-hidden="true">{elder.avatar}</span>
+                        <Sprite portrait={elder.portrait} className="w-full" />
                       </button>
                     )}
 
                     {trailElder && !isPlayer && (
                       <div
-                        className="relative z-20 grid aspect-square w-[68%] max-w-12 place-items-center rounded-full border-2 border-cyan-100 bg-cyan-500 text-[clamp(0.8rem,2.6vw,1.55rem)] shadow-[0_0_18px_rgba(34,211,238,0.65)]"
+                        className="relative z-20 grid aspect-square w-[85%] max-w-24 place-items-center rounded-xl bg-cyan-300/10 drop-shadow-[0_0_6px_rgba(103,232,249,0.65)]"
                         title={`${trailElder.name}, following`}
                       >
-                        <span aria-hidden="true">{trailElder.avatar}</span>
+                        <Sprite portrait={trailElder.portrait} className="w-full" />
                       </div>
                     )}
 
                     {isPlayer && (
-                      <div className="relative z-30 grid aspect-square w-[75%] max-w-14 place-items-center rounded-full border-2 border-white bg-violet-600 text-[clamp(0.9rem,3vw,1.9rem)] shadow-[0_0_22px_rgba(196,181,253,0.9)]" title="You">
-                        <span aria-hidden="true">🧑🏽</span>
-                        <span className="absolute -bottom-2 rounded-full bg-slate-950 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wide text-white sm:text-[9px]">
+                      <div className="relative z-30 grid aspect-square w-[94%] max-w-24 place-items-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.5)]" title="You">
+                        <Sprite avatar="🧑🏽" className="w-full" />
+                        <span className="absolute -bottom-0.5 rounded-full bg-emerald-950/90 px-1.5 py-0.5 text-[6px] font-black uppercase tracking-wide text-yellow-100 sm:text-[8px]">
                           You
                         </span>
                       </div>
@@ -455,26 +502,39 @@ export default function M9b({ onComplete }) {
             </div>
 
             {status === 'ready' && (
-              <div className="fixed inset-0 z-50 grid place-items-center bg-emerald-950/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
-                <section className="w-full max-w-lg rounded-[2rem] border border-amber-200/30 bg-slate-950/95 p-6 text-center shadow-2xl sm:p-8">
-                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-amber-300 text-emerald-950">
-                    <UsersRound size={31} strokeWidth={2.5} aria-hidden="true" />
-                  </div>
-                  <p className="mt-5 text-xs font-black uppercase tracking-[0.3em] text-amber-300">Your duty</p>
-                  <h2 className="mt-2 text-3xl font-black text-white">Gather the seven elders</h2>
-                  <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-emerald-100/75">
-                    Choose your route carefully: several paths end in dead ends. Stand next to an elder and click them to add them to your chain, then reach the golden flag before one minute runs out.
-                    {' '}You have three hearts. Each timed-out attempt costs one heart.
+              <div className="absolute inset-0 z-40 grid place-items-center bg-cover bg-center p-3 sm:p-8" style={{ backgroundImage: `linear-gradient(rgba(8,30,12,0.25), rgba(8,30,12,0.35)), url(${forestBackground})` }} role="dialog" aria-modal="true" aria-labelledby="m9b-start-title">
+                <ForestPanel className="max-h-full overflow-y-auto">
+                  <h2 id="m9b-start-title" className="text-2xl font-black leading-tight text-white sm:text-4xl lg:text-5xl">Gather the seven elders</h2>
+                  <ol className="mx-auto mt-5 max-w-xl space-y-3 text-left text-sm leading-relaxed text-emerald-100/85 sm:text-base">
+                    <li className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-yellow-300/15 font-bold text-yellow-200" aria-hidden="true">1</span>
+                      <span><strong className="text-white">Move around the board</strong> using the arrow keys, WASD, or the on-screen D-pad. Avoid obstacles and dead ends.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-yellow-300/15 font-bold text-yellow-200" aria-hidden="true">2</span>
+                      <span><strong className="text-white">Stop on a square directly beside an elder</strong> — above, below, left, or right. Diagonal squares do not count.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-yellow-300/15 font-bold text-yellow-200" aria-hidden="true">3</span>
+                      <span><strong className="text-yellow-200">Then click or tap the elder’s glowing portrait</strong> to collect them. They join your chain and follow you. Walking beside them does not collect them automatically.</span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-yellow-300/15 font-bold text-yellow-200" aria-hidden="true">4</span>
+                      <span><strong className="text-white">Collect all seven elders, then lead them to the golden flag</strong> before the 35-second timer runs out. Your player must enter the flag square to win.</span>
+                    </li>
+                  </ol>
+                  <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-emerald-100/75">
+                    You have three hearts. Each timeout costs one heart. Try again while you have hearts left.
                   </p>
                   <button
                     type="button"
                     onClick={startNewGame}
-                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-300 px-7 py-3 font-black text-emerald-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-200"
+                    className="mt-6 inline-flex items-center justify-center gap-3 rounded-2xl border border-yellow-200/60 bg-gradient-to-b from-yellow-300 to-amber-300 px-8 py-3 text-lg font-black text-emerald-950 shadow-lg transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-100 sm:mt-8 sm:min-w-64 sm:py-4 sm:text-xl"
                   >
                     <Play size={18} fill="currentColor" aria-hidden="true" />
                     Start Game
                   </button>
-                </section>
+                </ForestPanel>
               </div>
             )}
 
@@ -491,7 +551,7 @@ export default function M9b({ onComplete }) {
           </div>
 
           <aside className="flex flex-col gap-4">
-            <section className="rounded-3xl border border-white/10 bg-black/20 p-4">
+            <section className="rounded-3xl border border-yellow-100/10 bg-black/20 p-4 lg:min-h-48">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-emerald-100">
                   <UsersRound size={18} aria-hidden="true" />
@@ -508,21 +568,21 @@ export default function M9b({ onComplete }) {
                   return (
                     <div
                       key={elder.id}
-                      className={`grid aspect-square place-items-center rounded-xl border text-lg transition ${
+                      className={`grid aspect-square place-items-center overflow-hidden rounded-xl border transition ${
                         collected
-                          ? 'border-cyan-200/60 bg-cyan-400/20 grayscale-0'
-                          : 'border-white/10 bg-white/5 grayscale'
+                          ? 'border-cyan-200/60 bg-cyan-400/20'
+                          : 'border-white/5 bg-emerald-100/10'
                       }`}
                       title={`${elder.name}: ${collected ? 'following' : 'waiting'}`}
                     >
-                      <span aria-hidden="true">{elder.avatar}</span>
+                      <Sprite portrait={elder.portrait} className="w-full" />
                     </div>
                   )
                 })}
               </div>
             </section>
 
-            <section className="rounded-3xl border border-white/10 bg-black/20 p-4">
+            <section className="rounded-3xl border border-yellow-100/10 bg-black/20 p-4 sm:p-5">
               <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-emerald-100">
                 <Footprints size={18} aria-hidden="true" />
                 Move
@@ -540,7 +600,7 @@ export default function M9b({ onComplete }) {
               </p>
             </section>
 
-            <section className="rounded-3xl border border-amber-200/15 bg-amber-200/10 p-4">
+            <section className="rounded-3xl border border-yellow-200/15 bg-yellow-100/10 p-4">
               <div className="flex items-start gap-3">
                 <Flag className="mt-0.5 shrink-0 text-amber-300" size={20} aria-hidden="true" />
                 <p className="text-sm leading-6 text-amber-50/85" aria-live="polite">
