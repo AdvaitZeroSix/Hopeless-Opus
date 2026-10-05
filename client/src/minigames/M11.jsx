@@ -1,0 +1,1159 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import fireflyImg from '../assets/M11/MG_11_firefly.png'
+import stoneImg from '../assets/M11/MG_11_stone.png'
+import starImg from '../assets/M11/MG_11_star.png'
+import stargazerImg from '../assets/M11/MG_11_stargazer.png'
+import navigationImg from '../assets/M11/MG_11_navigation.png'
+
+const MAX_LIVES = 5
+
+const STARTERS = ['stone', 'light', 'energy', 'star']
+
+/* ------------------------------------------------------------------ */
+/* Mini icons: hand-drawn inline SVGs (no icon library, no emoji).     */
+/* All use currentColor so Tailwind text color drives the fill.        */
+/* ------------------------------------------------------------------ */
+function HeartIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+  )
+}
+
+function FlaskIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 3h6M10 3v5.2L4.7 17.3c-.5.9.1 2.7 1.6 2.7h11.4c1.5 0 2.1-1.8 1.6-2.7L14 8.2V3" />
+      <path d="M7.5 14h9l2 3.2c.2.4 0 .8-.5.8H6c-.5 0-.7-.4-.5-.8L7.5 14z" fill="currentColor" stroke="none" opacity="0.45" />
+    </svg>
+  )
+}
+
+function PlayIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
+      <path d="M7 4l13 8-13 8V4z" />
+    </svg>
+  )
+}
+
+function RetryIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
+      <path d="M12 5V1.8L5.8 7 12 12.2V9.2a5.8 5.8 0 1 1-5.8 5.8H3.9a8.1 8.1 0 1 0 8.1-9.8z" />
+    </svg>
+  )
+}
+
+function TrophyIcon({ className = 'h-8 w-8' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
+      <path d="M6 2h12v3h3v2.5c0 2.9-2.3 5.2-5.2 5.2h-.5A6 6 0 0 1 13 16.4V19h3.5v2h-9v-2H11v-2.6a6 6 0 0 1-2.3-3.7H8C5.1 12.7 3 10.4 3 7.5V5h3V2zm-1 5v.5c0 1.5 1 2.8 2.4 3.2A9 9 0 0 1 7 7H5zm14 0h-2a9 9 0 0 1-.4 3.7c1.4-.4 2.4-1.7 2.4-3.2V7z" />
+    </svg>
+  )
+}
+
+function SkullIcon({ className = 'h-8 w-8' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+      <path d="M12 2a8 8 0 0 0-8 8c0 2.9 1.6 5.4 4 6.7V19a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3c2.4-1.3 4-3.8 4-6.7a8 8 0 0 0-8-8z" fill="currentColor" />
+      <circle cx="9" cy="10.5" r="2" fill="#1c1917" />
+      <circle cx="15" cy="10.5" r="2" fill="#1c1917" />
+      <rect x="11" y="14" width="2" height="2.4" rx="1" fill="#1c1917" />
+    </svg>
+  )
+}
+
+function WaxSeal({ className = 'h-10 w-10' }) {
+  return (
+    <svg viewBox="0 0 48 48" className={`${className} shrink-0 drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]`} aria-hidden="true">
+      <circle cx="24" cy="24" r="20" fill="#7f1d1d" />
+      <circle cx="24" cy="24" r="20" fill="none" stroke="#450a0a" strokeWidth="2" opacity="0.65" />
+      <circle cx="24" cy="24" r="14" fill="none" stroke="#d99a4e" strokeWidth="1.5" opacity="0.85" />
+      <polygon
+        points="24,14 26.5,21 33.8,21.2 27.8,25.4 29.7,32.6 24,28.6 18.3,32.6 20.2,25.4 14.2,21.2 21.5,21"
+        fill="#e7b958"
+      />
+    </svg>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Element art: small inline SVGs (no emoji, no image files).          */
+/* Each draws in a 48x48 box; the solid tile color comes from Tailwind */
+/* classes on the wrapper so all styling stays in utilities.           */
+/* ------------------------------------------------------------------ */
+function ElementArt({ id, className = 'h-8 w-8' }) {
+  const cls = `${className} shrink-0`
+  switch (id) {
+    case 'stone':
+      return (
+        <img
+          src={stoneImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
+      )
+    case 'light':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <circle cx="24" cy="24" r="9" fill="#fde047" />
+          <circle cx="24" cy="24" r="5.5" fill="#fefce8" />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i * Math.PI) / 4
+            const x1 = 24 + Math.cos(a) * 12
+            const y1 = 24 + Math.sin(a) * 12
+            const x2 = 24 + Math.cos(a) * 17
+            const y2 = 24 + Math.sin(a) * 17
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
+          })}
+        </svg>
+      )
+    case 'energy':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <polygon points="27,4 12,27 22,27 20,44 36,20 25,20" fill="#facc15" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
+          <polygon points="27,4 22,14 26,14 20,24 24,15 20,15" fill="#fefce8" opacity="0.8" />
+        </svg>
+      )
+    case 'star':
+      return (
+        <img
+          src={starImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
+      )
+    case 'crystal':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <polygon points="24,3 36,16 32,42 16,42 12,16" fill="#67e8f9" stroke="#0e7490" strokeWidth="1.5" />
+          <polygon points="24,3 30,16 24,42 18,16" fill="#a5f3fc" />
+          <polygon points="24,3 36,16 30,16" fill="#ecfeff" />
+          <polygon points="24,3 12,16 18,16" fill="#cffafe" />
+          <line x1="18" y1="24" x2="30" y2="24" stroke="#0e7490" strokeWidth="1" opacity="0.5" />
+        </svg>
+      )
+    case 'spark':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => {
+            const a = (i * Math.PI) / 3 + 0.26
+            const x = 24 + Math.cos(a) * 13
+            const y = 24 + Math.sin(a) * 13
+            return <circle key={i} cx={x} cy={y} r="3.4" fill="#fdba74" />
+          })}
+          <polygon points="26,12 18,26 24,26 22,38 32,23 25,23" fill="#f97316" stroke="#7c2d12" strokeWidth="1" />
+        </svg>
+      )
+    case 'firefly':
+      return (
+        <img
+          src={fireflyImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
+      )
+    case 'lantern':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <rect x="20" y="4" width="8" height="4" rx="1.5" fill="#92400e" />
+          <line x1="24" y1="8" x2="24" y2="11" stroke="#92400e" strokeWidth="2" />
+          <path d="M14 12 H34 L38 40 H10 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
+          <path d="M18 15 H30 L32.5 37 H15.5 Z" fill="#fef3c7" />
+          <ellipse cx="24" cy="28" rx="4.5" ry="7" fill="#f97316" />
+          <ellipse cx="24" cy="29" rx="2.2" ry="3.6" fill="#fde047" />
+          <rect x="10" y="40" width="28" height="4" rx="2" fill="#92400e" />
+        </svg>
+      )
+    case 'lighthouse':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <polygon points="24,2 40,14 38,12 24,5 10,12 8,14" fill="#fde047" opacity="0.55" />
+          <polygon points="24,4 38,13 34,15 24,8 14,15 10,13" fill="#fef9c3" opacity="0.8" />
+          <path d="M18 14 H30 L33 40 H15 Z" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
+          <rect x="17" y="20" width="14" height="5" fill="#ef4444" />
+          <rect x="16" y="29" width="16" height="5" fill="#ef4444" />
+          <rect x="19" y="8" width="10" height="6" rx="1" fill="#1f2937" />
+          <circle cx="24" cy="11" r="2.4" fill="#fde047" />
+          <polygon points="10,40 38,40 42,46 6,46" fill="#64748b" />
+        </svg>
+      )
+    case 'stargazer':
+      return (
+        <img
+          src={stargazerImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
+      )
+    case 'telescope':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <line x1="20" y1="32" x2="14" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
+          <line x1="28" y1="32" x2="34" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
+          <line x1="24" y1="32" x2="24" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
+          <g transform="rotate(-25 24 20)">
+            <rect x="10" y="15" width="24" height="10" rx="3" fill="#334155" />
+            <rect x="32" y="13" width="8" height="14" rx="2" fill="#94a3b8" />
+            <rect x="6" y="17" width="6" height="6" rx="1" fill="#0ea5e9" />
+            <rect x="14" y="15" width="4" height="10" fill="#f59e0b" />
+          </g>
+          <polygon points="40,4 41,6.5 43.7,6.6 41.6,8.2 42.3,10.8 40,9.3 37.7,10.8 38.4,8.2 36.3,6.6 39,6.5" fill="#fde047" />
+        </svg>
+      )
+    case 'constellation':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="#0f172a" />
+          <line x1="12" y1="30" x2="20" y2="16" stroke="#7dd3fc" strokeWidth="1.4" />
+          <line x1="20" y1="16" x2="30" y2="20" stroke="#7dd3fc" strokeWidth="1.4" />
+          <line x1="30" y1="20" x2="36" y2="32" stroke="#7dd3fc" strokeWidth="1.4" />
+          <circle cx="12" cy="30" r="2.6" fill="#fefce8" />
+          <circle cx="20" cy="16" r="3.2" fill="#fde047" />
+          <circle cx="30" cy="20" r="2.6" fill="#fefce8" />
+          <circle cx="36" cy="32" r="2.2" fill="#bae6fd" />
+          <circle cx="33" cy="12" r="1.1" fill="#e0f2fe" />
+          <circle cx="15" cy="37" r="1.1" fill="#e0f2fe" />
+        </svg>
+      )
+    case 'navigation':
+      return (
+        <img
+          src={navigationImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-cover`}
+        />
+      )
+    case 'compass':
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <circle cx="24" cy="24" r="19" fill="#1e1b4b" stroke="#facc15" strokeWidth="2" />
+          <circle cx="24" cy="24" r="14" fill="#312e81" />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i * Math.PI) / 4
+            return (
+              <circle
+                key={i}
+                cx={24 + Math.cos(a) * 14}
+                cy={24 + Math.sin(a) * 14}
+                r="1.3"
+                fill="#fefce8"
+              />
+            )
+          })}
+          <polygon points="24,12 27.5,24 24,36 20.5,24" fill="#fde047" />
+          <polygon points="12,24 24,20.5 36,24 24,27.5" fill="#93c5fd" />
+          <circle cx="24" cy="24" r="3.2" fill="#fefce8" stroke="#facc15" strokeWidth="1.4" />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
+          <circle cx="24" cy="24" r="14" fill="#475569" />
+          <text x="24" y="30" textAnchor="middle" fontSize="18" fill="#fff" fontWeight="bold">?</text>
+        </svg>
+      )
+  }
+}
+
+const ELEMENTS = {
+  stone: { name: 'Stone', tile: 'bg-stone-950', ring: 'border-slate-300/60' },
+  light: { name: 'Light', tile: 'bg-yellow-500', ring: 'border-amber-200/70' },
+  energy: { name: 'Energy', tile: 'bg-orange-600', ring: 'border-orange-200/60' },
+  star: { name: 'Star', tile: 'bg-stone-950', ring: 'border-indigo-200/60' },
+  crystal: { name: 'Crystal', tile: 'bg-cyan-500', ring: 'border-cyan-200/70' },
+  spark: { name: 'Spark', tile: 'bg-orange-500', ring: 'border-orange-200/70' },
+  firefly: { name: 'Firefly', tile: 'bg-stone-950', ring: 'border-lime-200/60' },
+  lantern: { name: 'Lantern', tile: 'bg-amber-600', ring: 'border-amber-200/70' },
+  lighthouse: { name: 'Lighthouse', tile: 'bg-sky-600', ring: 'border-sky-200/60' },
+  stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
+  telescope: { name: 'Telescope', tile: 'bg-slate-700', ring: 'border-slate-200/60' },
+  constellation: { name: 'Constellation', tile: 'bg-indigo-950', ring: 'border-indigo-200/50' },
+  navigation: { name: 'Navigation', tile: 'bg-amber-700', ring: 'border-amber-100/70' },
+  compass: { name: 'Celestial Compass', tile: 'bg-yellow-600', ring: 'border-yellow-100/80' },
+}
+
+/* Discovery order (linear chain). */
+const DISCOVERY_ORDER = [
+  'stone', 'light', 'energy', 'star',
+  'crystal', 'spark', 'firefly', 'lantern',
+  'lighthouse', 'stargazer', 'telescope',
+  'constellation', 'navigation', 'compass',
+]
+
+const pairKey = (a, b) => [a, b].sort().join('+')
+
+const RECIPES = {
+  [pairKey('stone', 'light')]: { result: 'crystal', hint: '“When light meets the earth’s stone, something clear is born.”' },
+  [pairKey('crystal', 'energy')]: { result: 'spark', hint: '“Give the silent crystal a force, and watch it answer.”' },
+  [pairKey('spark', 'star')]: { result: 'firefly', hint: '“Join a small flash with a star, and give it wings to light the dark.”' },
+  [pairKey('firefly', 'light')]: { result: 'lantern', hint: '“Gather a wandering glow, and give its light a home.”' },
+  [pairKey('lantern', 'stone')]: { result: 'lighthouse', hint: '“Set a light upon stone, and let it guide those lost at sea.”' },
+  [pairKey('lighthouse', 'star')]: { result: 'stargazer', hint: '“One light guides the lost below; another draws the eyes above.”' },
+  [pairKey('stargazer', 'crystal')]: { result: 'telescope', hint: '“Give the watcher a clear eye, and let the distant draw near.”' },
+  [pairKey('telescope', 'star')]: { result: 'constellation', hint: '“Look beyond one star. Find the shape hidden among them.”' },
+  [pairKey('constellation', 'energy')]: { result: 'navigation', hint: '“Give the pattern of stars a force to guide your path, and the way reveals itself.”' },
+  [pairKey('navigation', 'star')]: { result: 'compass', hint: '“When the stars become your guide, let them point the way.”' },
+}
+
+const RECIPE_LIST = Object.entries(RECIPES).map(([key, value]) => {
+  const [a, b] = key.split('+')
+  return { inputs: [a, b], ...value }
+})
+
+/* Deterministic pseudo-random in [0, 1) so ambient particles are stable. */
+const seeded = (s) => {
+  const x = Math.sin(s * 999.7 + 13.3) * 10000
+  return x - Math.floor(x)
+}
+
+/* Ambient particle layouts (positions in %). */
+const STARS = Array.from({ length: 30 }).map((_, i) => ({
+  left: seeded(i + 1) * 100,
+  top: seeded(i + 101) * 100,
+  size: 2 + seeded(i + 201) * 3,
+}))
+
+const EMBERS = Array.from({ length: 12 }).map((_, i) => ({
+  left: 4 + seeded(i + 501) * 92,
+  bottom: seeded(i + 601) * 12,
+  size: 3 + seeded(i + 701) * 4,
+  delay: seeded(i + 801) * 4,
+  rise: 120 + seeded(i + 901) * 160,
+  dur: 4 + seeded(i + 1001) * 4,
+}))
+
+const CONFETTI_COUNT = 16
+
+/* Jagged deckled edge for the torn-paper look (400x300 space, seeded jitter). */
+const DECKLE = (() => {
+  const w = 400
+  const h = 300
+  const inset = 9
+  const step = 20
+  const pts = []
+  let s = 2001
+  const j = (amt) => {
+    s += 1
+    return (seeded(s) - 0.5) * 2 * amt
+  }
+  for (let x = inset; x <= w - inset; x += step) pts.push([x + j(4), inset + j(4)])
+  for (let y = inset; y <= h - inset; y += step) pts.push([w - inset + j(4), y + j(4)])
+  for (let x = w - inset; x >= inset; x -= step) pts.push([x + j(4), h - inset + j(4)])
+  for (let y = h - inset; y >= inset; y -= step) pts.push([inset + j(4), y + j(4)])
+  return `M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')} Z`
+})()
+
+function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart, onDragEnd }) {
+  const meta = ELEMENTS[id]
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      title={meta.name}
+      aria-pressed={selected}
+      draggable={draggable}
+      onDragStart={(event) => onDragStart(event, id)}
+      onDragEnd={onDragEnd}
+      className={`m11-tile group flex h-24 flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-[#2a1808] p-2 shadow-[0_3px_8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] saturate-[.35] sepia-[.45] contrast-[.92] brightness-[.97] transition ${meta.tile} ${
+        selected
+          ? 'scale-105 ring-2 ring-[#e7b958]'
+          : 'hover:-translate-y-0.5 hover:brightness-110'
+      } ${draggable ? 'cursor-grab active:cursor-grabbing' : ''} ${dragging ? 'opacity-40' : ''}`}
+    >
+      <ElementArt id={id} className="h-11 w-11 drop-shadow" />
+      <span className="max-w-full truncate font-serif text-xs font-bold leading-none text-[#fdf3d8] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+        {meta.name}
+      </span>
+    </button>
+  )
+}
+
+export default function M11({ onComplete }) {
+  const [status, setStatus] = useState('ready')
+  const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
+  const [discovered, setDiscovered] = useState(STARTERS)
+  const [slots, setSlots] = useState([null, null])
+  const [message, setMessage] = useState('Press Start Alchemy when you are ready.')
+  const [lastDiscovery, setLastDiscovery] = useState(null)
+  const [wrongFlash, setWrongFlash] = useState(false)
+  const [attempts, setAttempts] = useState(0)
+  const [continueMessage, setContinueMessage] = useState('')
+  const [popup, setPopup] = useState(null)
+  const [dragOverSlot, setDragOverSlot] = useState(null)
+  const [draggingId, setDraggingId] = useState(null)
+
+  const rootRef = useRef(null)
+  const workbenchRef = useRef(null)
+  const resultRef = useRef(null)
+  const flashTimer = useRef(0)
+
+  const reducedMotion = useMemo(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  )
+
+  const discoveredSet = useMemo(() => new Set(discovered), [discovered])
+
+  useEffect(() => {
+    const previous = document.title
+    document.title = 'M11 — Little Alchemy'
+    return () => {
+      document.title = previous
+    }
+  }, [])
+
+  /* Flash-timer cleanup on unmount. */
+  useEffect(() => () => window.clearTimeout(flashTimer.current), [])
+
+  const startGame = useCallback(() => {
+    window.clearTimeout(flashTimer.current)
+    setWrongFlash(false)
+    setDiscovered(STARTERS)
+    setSlots([null, null])
+    setLivesRemaining(MAX_LIVES)
+    setLastDiscovery(null)
+    setAttempts(0)
+    setContinueMessage('')
+    setPopup(null)
+    setMessage('Combine two elements on the workbench. Follow the whisper below.')
+    setStatus('playing')
+  }, [])
+
+  /* Cinematic discovery overlay auto-vanishes after a short time. */
+  useEffect(() => {
+    if (!popup) return undefined
+    const timer = window.setTimeout(() => setPopup(null), 4500)
+    return () => window.clearTimeout(timer)
+  }, [popup])
+
+  /* ---- GSAP: ambient cinematic layer (mount once, transform/opacity only) ---- */
+  useEffect(() => {
+    if (reducedMotion) return undefined
+    const ctx = gsap.context(() => {
+      gsap.to('.m11-twinkle', {
+        opacity: 0.15,
+        scale: 0.55,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+        stagger: { each: 0.12, from: 'random' },
+        duration: 1.6,
+      })
+      gsap.utils.toArray('.m11-ember').forEach((el) => {
+        const rise = Number(el.dataset.rise || 160)
+        const dur = Number(el.dataset.dur || 6)
+        const delay = Number(el.dataset.delay || 0)
+        gsap.fromTo(
+          el,
+          { y: 20, opacity: 0 },
+          { y: -rise, opacity: 1, duration: dur, delay, repeat: -1, ease: 'none' },
+        )
+      })
+      gsap.to('.m11-blob-a', { x: 70, y: 46, duration: 13, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+      gsap.to('.m11-blob-b', { x: -60, y: -40, duration: 17, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+      gsap.to('.m11-orbit-spin', { rotation: 360, duration: 16, repeat: -1, ease: 'none' })
+      gsap.to('.m11-orbit-spin-rev', { rotation: -360, duration: 24, repeat: -1, ease: 'none' })
+      gsap.to('.m11-float-slow', { y: -10, duration: 3, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+      /* Hearts bounce boldly on the beam. */
+      gsap.to('.m11-heart', {
+        y: -7,
+        rotation: 6,
+        duration: 0.42,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        stagger: 0.14,
+      })
+    }, rootRef)
+    return () => ctx.revert()
+  }, [reducedMotion])
+
+  /* ---- GSAP: hearts beat-pulse whenever one is lost ---- */
+  useEffect(() => {
+    if (reducedMotion || livesRemaining >= MAX_LIVES) return
+    gsap.fromTo(
+      '.m11-hearts',
+      { scale: 1 },
+      { scale: 1.35, duration: 0.16, yoyo: true, repeat: 1, ease: 'power1.inOut', transformOrigin: 'center' },
+    )
+  }, [livesRemaining, reducedMotion])
+
+  /* ---- GSAP: start-card entrance + tile stagger when play begins ---- */
+  useEffect(() => {
+    if (reducedMotion) return undefined
+    if (status === 'ready') {
+      const ctx = gsap.context(() => {
+        gsap.from('.m11-start-card', { scale: 0.88, opacity: 0, y: 24, duration: 0.6, ease: 'back.out(1.4)' })
+      }, rootRef)
+      return () => ctx.revert()
+    }
+    if (status === 'playing') {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.m11-tile',
+          { scale: 0.6, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.35, stagger: 0.03, ease: 'back.out(1.6)', overwrite: true, clearProps: 'scale,opacity' },
+        )
+      }, rootRef)
+      return () => ctx.revert()
+    }
+    return undefined
+  }, [status, reducedMotion])
+
+  /* ---- GSAP: result pop on each new discovery ---- */
+  useEffect(() => {
+    if (reducedMotion || !lastDiscovery || !resultRef.current) return
+    gsap.fromTo(
+      resultRef.current,
+      { scale: 0.55, rotation: -6 },
+      { scale: 1, rotation: 0, duration: 0.55, ease: 'back.out(1.8)' },
+    )
+  }, [lastDiscovery, reducedMotion])
+
+  /* ---- GSAP: workbench shake on wrong mixture ---- */
+  useEffect(() => {
+    if (reducedMotion || !wrongFlash || !workbenchRef.current) return
+    gsap.fromTo(
+      workbenchRef.current,
+      { x: 0 },
+      { keyframes: [{ x: -9 }, { x: 9 }, { x: -5 }, { x: 5 }, { x: 0 }], duration: 0.4, ease: 'power1.inOut' },
+    )
+  }, [wrongFlash, reducedMotion])
+
+  /* ---- GSAP: win confetti burst + end-card spring ---- */
+  const won = status === 'won'
+  useEffect(() => {
+    if (!won || reducedMotion) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.m11-confetti',
+        { scale: 0, opacity: 1, x: 0, y: 0 },
+        {
+          scale: 1,
+          opacity: 0,
+          duration: 1.2,
+          stagger: 0.02,
+          ease: 'power2.out',
+          x: (i) => Math.cos((i / CONFETTI_COUNT) * Math.PI * 2) * (110 + (i % 4) * 30),
+          y: (i) => Math.sin((i / CONFETTI_COUNT) * Math.PI * 2) * (110 + (i % 4) * 30),
+        },
+      )
+      gsap.fromTo(
+        '.m11-end-card',
+        { scale: 0.82, y: 26, opacity: 0 },
+        { scale: 1, y: 0, opacity: 1, duration: 0.55, delay: 0.35, ease: 'back.out(1.5)' },
+      )
+    }, rootRef)
+    return () => ctx.revert()
+  }, [won, reducedMotion])
+
+  /* Next undiscovered step drives the hint line (the chain is linear). */
+  const nextHint = useMemo(() => {
+    const next = RECIPE_LIST.find((r) => !discoveredSet.has(r.result))
+    return next || null
+  }, [discoveredSet])
+
+  const pickElement = (id) => {
+    if (status !== 'playing' || popup) return
+    setSlots((current) => {
+      if (current[0] === id) return [current[1], null]
+      if (current[1] === id) return [current[0], null]
+      if (!current[0]) return [id, current[1]]
+      if (!current[1]) return [current[0], id]
+      return [current[1], id]
+    })
+  }
+
+  const clearSlots = useCallback(() => {
+    if (status !== 'playing') return
+    setSlots([null, null])
+  }, [status])
+
+  const canInteract = status === 'playing' && !popup
+
+  /* ---- Drag and drop (native HTML5; tap/click stays the touch path) ---- */
+  const readDropId = (event) => {
+    const id =
+      event.dataTransfer.getData('text/m11-element') || event.dataTransfer.getData('text/plain')
+    return ELEMENTS[id] ? id : null
+  }
+
+  const beginDrag = (event, id) => {
+    if (!canInteract) {
+      event.preventDefault()
+      return
+    }
+    event.dataTransfer.setData('text/m11-element', id)
+    event.dataTransfer.effectAllowed = 'copy'
+    setDraggingId(id)
+  }
+
+  const endDrag = useCallback(() => {
+    setDraggingId(null)
+    setDragOverSlot(null)
+  }, [])
+
+  const placeInSlot = (index, id) => {
+    if (!canInteract || !ELEMENTS[id]) return
+    setSlots((current) => {
+      if (current[index] === id) return current
+      const next = [...current]
+      const other = index === 0 ? 1 : 0
+      if (next[other] === id) next[other] = null
+      next[index] = id
+      return next
+    })
+  }
+
+  const dropOnSlot = (event, index) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const id = readDropId(event)
+    if (id) placeInSlot(index, id)
+    setDragOverSlot(null)
+  }
+
+  const dropOnBench = (event) => {
+    event.preventDefault()
+    const id = readDropId(event)
+    if (id) pickElement(id)
+  }
+
+  /* Dragging a placed element back to the specimen box lifts it off the bench. */
+  const dropOnBox = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const id = readDropId(event)
+    if (id) setSlots((current) => current.map((s) => (s === id ? null : s)))
+  }
+
+  const combine = useCallback(() => {
+    if (status !== 'playing' || popup) return
+    const [a, b] = slots
+    if (!a || !b) {
+      setMessage('Place two elements on the workbench first.')
+      return
+    }
+    /* Every Combine press with two slots counts as one combination. */
+    setAttempts((n) => n + 1)
+    const recipe = RECIPES[pairKey(a, b)]
+    if (!recipe) {
+      const nextLives = livesRemaining - 1
+      setLivesRemaining(nextLives)
+      setWrongFlash(true)
+      window.clearTimeout(flashTimer.current)
+      flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
+      if (nextLives <= 0) {
+        setStatus('lost')
+        setMessage('The crucible goes cold. No hearts remain.')
+      } else {
+        setMessage(
+          `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${nextLives} left).`,
+        )
+      }
+      setSlots([null, null])
+      return
+    }
+    if (discoveredSet.has(recipe.result)) {
+      setMessage(`${ELEMENTS[recipe.result].name} is already in your collection — no heart lost. Try a new pairing.`)
+      setSlots([null, null])
+      return
+    }
+    const nextDiscovered = [...discovered, recipe.result]
+    setDiscovered(nextDiscovered)
+    setLastDiscovery(recipe.result)
+    setSlots([null, null])
+    setPopup({ id: recipe.result, hint: recipe.hint, key: `${recipe.result}-${Date.now()}` })
+    if (recipe.result === 'compass') {
+      setStatus('won')
+      setMessage('The Celestial Compass spins — and points true. You did it!')
+    } else {
+      setMessage('Something new stirs on the workbench. Choose your next pairing.')
+    }
+  }, [discovered, discoveredSet, livesRemaining, slots, status, popup])
+
+  useEffect(() => {
+    if (status !== 'playing') return undefined
+    const onKey = (event) => {
+      if (popup) {
+        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
+          event.preventDefault()
+          setPopup(null)
+        }
+        return
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        combine()
+      } else if (event.key === 'Escape') {
+        clearSlots()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [combine, clearSlots, status, popup])
+
+  const continueGame = () => {
+    if (onComplete) {
+      onComplete(status === 'won')
+      return
+    }
+    setContinueMessage(
+      status === 'won'
+        ? 'Success callback ready. The next story scene will connect here.'
+        : 'Failure callback ready. The alternate story scene will connect here.',
+    )
+  }
+
+  const lost = status === 'lost'
+  const finished = won || lost
+
+  return (
+    <main ref={rootRef} className="relative flex h-svh w-full flex-col overflow-hidden bg-[#160d05] p-4 text-amber-50 sm:p-6">
+      {/* Inline texture filters: wood grain + aged paper (feTurbulence, no image files). */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <filter id="m11-wood" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="4" seed="11" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0.10  0 0 0 0 0.05  0 0 0 0 0.01  0 0 0 0.65 0"
+              result="darkgrain"
+            />
+            <feComposite in="darkgrain" in2="SourceGraphic" operator="over" />
+          </filter>
+          <filter id="m11-paper" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="9" result="blotch" />
+            <feColorMatrix
+              in="blotch"
+              type="matrix"
+              values="0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0 0.07  0 0 0 0.48 0"
+              result="stain"
+            />
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.4" numOctaves="3" seed="14" result="fibers" />
+            <feColorMatrix
+              in="fibers"
+              type="matrix"
+              values="0 0 0 0 0.28  0 0 0 0 0.16  0 0 0 0 0.04  0 0 0 0.24 0"
+              result="laid"
+            />
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0.30  0 0 0 0 0.18  0 0 0 0 0.05  0 0 0 0.38 0"
+              result="speck"
+            />
+            <feMerge result="texture">
+              <feMergeNode in="stain" />
+              <feMergeNode in="laid" />
+              <feMergeNode in="speck" />
+            </feMerge>
+            <feComposite in="texture" in2="SourceGraphic" operator="over" />
+          </filter>
+        </defs>
+      </svg>
+      {/* Vintage scrollbar for the specimen drawer list. */}
+      <style>{`.m11-specimens{scrollbar-width:thin;scrollbar-color:#8a5a1c #241407}.m11-specimens::-webkit-scrollbar{width:10px}.m11-specimens::-webkit-scrollbar-track{background:#241407;border-radius:8px}.m11-specimens::-webkit-scrollbar-thumb{background:#8a5a1c;border-radius:8px;border:2px solid #241407}.m11-specimens::-webkit-scrollbar-thumb:hover{background:#c9a227}`}</style>
+      {/* Ambient candlelit background: warm dust, ember glow, faint chart rings */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="m11-blob-a absolute -left-24 -top-24 h-96 w-96 rounded-full bg-amber-800/25" />
+        <div className="m11-blob-b absolute -bottom-28 -right-20 h-[28rem] w-[28rem] rounded-full bg-orange-950/50" />
+        {STARS.map((s, i) => (
+          <span
+            key={i}
+            className="m11-twinkle absolute rounded-full bg-amber-200"
+            style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, opacity: 0.7 }}
+          />
+        ))}
+        {/* Faint celestial chart rings behind the workbench */}
+        <div className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2">
+          <div className="m11-orbit-spin absolute inset-0">
+            <div className="absolute inset-0 rounded-full border-2 border-dashed border-amber-200/15" />
+            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-200 shadow-[0_0_18px_rgba(252,211,77,0.9)]" />
+          </div>
+          <div className="m11-orbit-spin-rev absolute inset-10">
+            <div className="absolute inset-0 rounded-full border border-orange-200/10" />
+            <span className="absolute right-6 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-orange-200 shadow-[0_0_14px_rgba(254,215,170,0.9)]" />
+          </div>
+        </div>
+        {EMBERS.map((e, i) => (
+          <span
+            key={i}
+            data-rise={e.rise}
+            data-dur={e.dur}
+            data-delay={e.delay}
+            className="m11-ember absolute rounded-full bg-amber-400"
+            style={{ left: `${e.left}%`, bottom: `${e.bottom}%`, width: e.size, height: e.size, opacity: 0 }}
+          />
+        ))}
+      </div>
+      {/* Cinematic discovery: full-screen reveal, vanishes on its own (click to skip) */}
+      {popup && (
+        <div
+          key={popup.key}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`New discovery: ${ELEMENTS[popup.id].name}. Activate to continue.`}
+          tabIndex={-1}
+          onClick={() => setPopup(null)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') setPopup(null)
+          }}
+          className="fixed inset-0 z-[60] grid cursor-pointer place-items-center overflow-hidden bg-black/95 p-6"
+        >
+          {/* Letterbox bars */}
+          <div className="absolute inset-x-0 top-0 h-12 bg-black" />
+          <div className="absolute inset-x-0 bottom-0 h-12 bg-black" />
+          {/* Expanding golden rings */}
+          <div className="absolute h-72 w-72 animate-ping rounded-full border-2 border-amber-300/50" />
+          <div className="absolute h-72 w-72 animate-ping rounded-full border border-amber-200/40 [animation-delay:450ms]" />
+          <div className="absolute h-72 w-72 animate-ping rounded-full border border-yellow-100/30 [animation-delay:900ms]" />
+          {/* Slow orbiting ring */}
+          <div className="absolute h-96 w-96 animate-spin rounded-full border-2 border-dashed border-amber-400/30 [animation-duration:14s]" />
+          {/* Scattered embers */}
+          <span className="absolute left-[18%] top-[24%] h-2 w-2 animate-ping rounded-full bg-amber-300" />
+          <span className="absolute right-[20%] top-[30%] h-1.5 w-1.5 animate-ping rounded-full bg-orange-400 [animation-delay:700ms]" />
+          <span className="absolute bottom-[26%] left-[26%] h-1.5 w-1.5 animate-ping rounded-full bg-yellow-200 [animation-delay:1200ms]" />
+          <span className="absolute bottom-[30%] right-[24%] h-2 w-2 animate-ping rounded-full bg-amber-400 [animation-delay:300ms]" />
+          <div className="relative flex flex-col items-center gap-4 text-center">
+            <p className="animate-pulse font-serif text-xs font-black uppercase tracking-[0.4em] text-amber-300">
+              ✦ &nbsp;New discovery&nbsp; ✦
+            </p>
+            <div className="rounded-full border-4 border-[#c9a227] bg-black/60 p-3 shadow-[0_0_50px_rgba(201,162,39,0.5)] saturate-[.5] sepia-[.4]">
+              <ElementArt id={popup.id} className="m11-float-slow h-32 w-32 drop-shadow-[0_0_45px_rgba(251,191,36,0.65)] sm:h-40 sm:w-40" />
+            </div>
+            <p className="font-serif text-4xl font-black tracking-wide text-amber-100 sm:text-5xl">
+              {ELEMENTS[popup.id].name}
+            </p>
+            <p className="max-w-md font-serif text-base italic leading-7 text-amber-200/85">{popup.hint}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-amber-100/40">
+              Tap anywhere to continue
+            </p>
+          </div>
+        </div>
+      )}
+      <section className="relative z-10 mx-auto flex h-full min-h-0 w-full max-w-none flex-1 flex-col gap-4">
+        {/* Wooden beam status bar: true-center hearts, progress script right */}
+        <div className="relative grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 overflow-hidden rounded-xl border-2 border-[#120903] bg-[#3a2412] px-5 py-2.5 text-base shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,235,190,0.15)]">
+          <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-70" aria-hidden="true" preserveAspectRatio="none">
+            <rect width="100%" height="100%" fill="#3a2412" filter="url(#m11-wood)" />
+          </svg>
+          <span className="relative h-1.5 w-1.5 justify-self-start rounded-full bg-[#c9a227]" aria-hidden="true" />
+          <div className="m11-hearts relative flex items-center justify-center gap-2" role="img" aria-label={`${livesRemaining} of ${MAX_LIVES} hearts left`}>
+            {Array.from({ length: MAX_LIVES }).map((_, i) => (
+              <HeartIcon
+                key={i}
+                className={`m11-heart h-8 w-8 drop-shadow-[0_2px_3px_rgba(0,0,0,0.7)] ${i < livesRemaining ? 'text-[#c1272d]' : 'text-amber-100/20'}`}
+              />
+            ))}
+          </div>
+          <span className="relative justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
+            {discovered.length}/{DISCOVERY_ORDER.length} elements found
+          </span>
+        </div>
+
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[340px_1fr]">
+          {/* Wooden specimen box: element drawers with brass corners */}
+          <aside
+            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#5d3d24] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(0,0,0,0.4)]"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={dropOnBox}
+          >
+            <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-60" aria-hidden="true" preserveAspectRatio="none">
+              <rect width="100%" height="100%" fill="#75522f" filter="url(#m11-wood)" />
+            </svg>
+            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-black/45" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-black/45" aria-hidden="true" />
+            <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
+            <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#c9a227]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-md border-b-4 border-r-4 border-[#c9a227]" aria-hidden="true" />
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+            <div className="flex items-center justify-end">
+              <span className="font-serif text-xs font-bold italic text-[#e8cf9a]/80">{discovered.length} found</span>
+            </div>
+            <div className="m11-specimens mt-4 grid max-h-52 min-h-0 grid-cols-3 gap-2.5 overflow-y-auto pr-1 lg:max-h-none lg:flex-1 lg:grid-cols-2">
+              {discovered.map((id) => (
+                <ElementTile
+                  key={id}
+                  id={id}
+                  selected={slots.includes(id)}
+                  draggable={canInteract}
+                  dragging={draggingId === id}
+                  onSelect={() => pickElement(id)}
+                  onDragStart={beginDrag}
+                  onDragEnd={endDrag}
+                />
+              ))}
+              {DISCOVERY_ORDER.filter((id) => !discoveredSet.has(id)).map((id) => (
+                <div
+                  key={id}
+                  title="Undiscovered"
+                  className="flex h-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#8a6a2f]/70 bg-black/40 text-[#c9a227]/60 shadow-[inset_0_2px_8px_rgba(0,0,0,0.7)]"
+                >
+                  <span className="font-serif text-2xl font-black">?</span>
+                  <span className="font-serif text-[10px] font-bold uppercase tracking-wider">Locked</span>
+                </div>
+              ))}
+            </div>
+            </div>
+          </aside>
+
+          {/* Aged-paper workbench on a wooden table */}
+          <section
+            ref={workbenchRef}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={dropOnBench}
+            className={`relative flex min-h-0 flex-col overflow-y-auto rounded-xl border-4 border-[#1d0f04] p-4 shadow-[0_6px_20px_rgba(0,0,0,0.65)] transition sm:p-6 ${
+              wrongFlash ? 'border-red-900' : ''
+            }`}
+          >
+            <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+              <rect width="100%" height="100%" fill="#d2b67f" filter="url(#m11-paper)" />
+            </svg>
+            <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.7)]'}`} aria-hidden="true" />
+            {/* Torn-paper dressing: deckled edge, tears, fold creases, age stains */}
+            <svg className="pointer-events-none absolute inset-1.5 z-[5] h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)]" aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="none">
+              <path d={DECKLE} fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.55" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              <line x1="0" y1="62" x2="400" y2="54" stroke="#4a2c12" strokeWidth="3" opacity="0.16" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="64" x2="400" y2="56" stroke="#f7ead0" strokeWidth="1.5" opacity="0.28" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="248" x2="400" y2="256" stroke="#4a2c12" strokeWidth="3" opacity="0.14" vectorEffect="non-scaling-stroke" />
+              <line x1="0" y1="250" x2="400" y2="258" stroke="#f7ead0" strokeWidth="1.5" opacity="0.25" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <div className="pointer-events-none absolute left-[10%] top-[52%] h-28 w-44 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
+            <div className="pointer-events-none absolute bottom-[8%] right-[14%] h-20 w-28 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
+            {/* Coffee-ring stains sunk into the paper */}
+            <div className="pointer-events-none absolute right-10 top-8 h-20 w-20 rounded-full border-[5px] border-[#6b3f12]/20" aria-hidden="true" />
+            <div className="pointer-events-none absolute bottom-10 left-8 h-14 w-14 rounded-full border-4 border-[#6b3f12]/15" aria-hidden="true" />
+            <div className="relative z-10 m-auto flex w-full flex-col items-center justify-center">
+            <span className="mt-1 flex items-center justify-center font-serif text-xl font-black uppercase tracking-[0.25em] text-[#4a2c12]">
+              Workbench
+            </span>
+            <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
+              {[0, 1].map((index) => {
+                const id = slots[index]
+                if (!id) {
+                  return (
+                    <div
+                      key={index}
+                      aria-hidden="true"
+                      onDragOver={(event) => {
+                        event.preventDefault()
+                        event.dataTransfer.dropEffect = 'copy'
+                        setDragOverSlot(index)
+                      }}
+                      onDragLeave={() => setDragOverSlot(null)}
+                      onDrop={(event) => dropOnSlot(event, index)}
+                      className={`grid h-28 w-28 place-items-center rounded-2xl border-2 border-dashed bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] transition sm:h-40 sm:w-40 xl:h-48 xl:w-48 ${
+                        dragOverSlot === index
+                          ? 'border-[#e7b958] ring-4 ring-[#e7b958]/60'
+                          : 'border-[#7a4a1e]/70'
+                      }`}
+                    >
+                      <span className="font-serif text-4xl font-black text-[#7a4a1e]/50">+</span>
+                    </div>
+                  )
+                }
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => pickElement(id)}
+                    draggable={canInteract}
+                    onDragStart={(event) => beginDrag(event, id)}
+                    onDragEnd={endDrag}
+                    onDragOver={(event) => {
+                      event.preventDefault()
+                      event.dataTransfer.dropEffect = 'copy'
+                      setDragOverSlot(index)
+                    }}
+                    onDragLeave={() => setDragOverSlot(null)}
+                    onDrop={(event) => dropOnSlot(event, index)}
+                    aria-label={`Remove ${ELEMENTS[id].name}`}
+                    className={`grid h-28 w-28 cursor-grab place-items-center rounded-2xl border-4 border-solid border-[#8a6a2f] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.3)] saturate-[.35] sepia-[.45] contrast-[.92] brightness-[.97] transition active:cursor-grabbing sm:h-40 sm:w-40 xl:h-48 xl:w-48 ${ELEMENTS[id].tile} ${
+                      dragOverSlot === index ? 'ring-4 ring-[#e7b958]' : ''
+                    } ${wrongFlash ? 'animate-pulse' : ''} ${draggingId === id ? 'opacity-40' : ''}`}
+                  >
+                    <span className="flex flex-col items-center gap-1.5">
+                      <ElementArt id={id} className="h-12 w-12 drop-shadow-lg sm:h-20 sm:w-20 xl:h-24 xl:w-24" />
+                      <span className="font-serif text-xs font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] sm:text-sm">{ELEMENTS[id].name}</span>
+                    </span>
+                  </button>
+                )
+              })}
+              <span className="font-serif text-3xl font-black text-[#4a2c12]/60" aria-hidden="true">=</span>
+              <div ref={resultRef} className="grid h-28 w-28 place-items-center rounded-2xl border-4 border-[#8a6a2f] bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48">
+                {lastDiscovery && (
+                  <span className="flex flex-col items-center gap-1.5 saturate-[.45] sepia-[.4]">
+                    <ElementArt id={lastDiscovery} className="h-12 w-12 drop-shadow-lg sm:h-20 sm:w-20 xl:h-24 xl:w-24" />
+                    <span className="max-w-full truncate px-1 font-serif text-xs font-bold text-[#4a2c12] sm:text-sm">
+                      {ELEMENTS[lastDiscovery].name}
+                    </span>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={combine}
+                disabled={status !== 'playing'}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#3d2410] bg-[#8a5a1c] px-8 py-3 font-serif text-base font-black text-[#f7ead0] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,240,200,0.4)] transition hover:-translate-y-0.5 hover:bg-[#75501a] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Combine
+              </button>
+              <button
+                type="button"
+                onClick={clearSlots}
+                disabled={status !== 'playing'}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#7a4a1e] bg-[#2e1c10]/10 px-5 py-3 font-serif text-sm font-bold text-[#4a2c12] transition hover:bg-[#2e1c10]/20 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Clear
+              </button>
+            </div>
+            <p className="sr-only" aria-live="polite">
+              {message}
+            </p>
+
+            {nextHint && status === 'playing' && (
+              <div className="relative mx-auto mt-3 w-full max-w-3xl rotate-[-0.5deg] overflow-hidden rounded-sm border border-[#6b3f12] bg-[#d2b67f] px-5 py-3 text-center shadow-[0_5px_12px_rgba(0,0,0,0.4)]">
+                <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+                  <rect width="100%" height="100%" fill="#d2b67f" filter="url(#m11-paper)" />
+                </svg>
+                <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_22px_rgba(80,40,10,0.5)]" aria-hidden="true" />
+                <span className="absolute left-1/2 top-0 z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#5d1a1a] bg-[#9c2b2b] shadow" aria-hidden="true" />
+                <p className="relative flex items-center justify-center gap-2 font-serif text-[11px] font-black uppercase tracking-[0.3em] text-[#5f3a10]">
+                  A whisper across time
+                </p>
+                <p className="relative mt-1.5 flex items-start justify-center gap-2 font-serif text-base font-bold leading-7 text-[#3a2410] sm:text-lg">
+                  <span>{nextHint.hint}</span>
+                </p>
+              </div>
+            )}
+            </div>
+          </section>
+        </div>
+
+        {/* Start overlay: a sealed letter from the past */}
+        {status === 'ready' && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
+            <section className="m11-start-card relative w-full max-w-lg overflow-hidden rounded-lg border-4 border-[#1d0f04] bg-[#dcc493] p-6 text-center shadow-2xl sm:p-8">
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="100%" height="100%" fill="#dcc493" filter="url(#m11-paper)" />
+              </svg>
+              <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(101,53,15,0.5)]" aria-hidden="true" />
+              <div className="relative">
+              <div className="absolute -right-2 -top-2 rotate-12">
+                <WaxSeal className="h-12 w-12" />
+              </div>
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-[#5d4210] bg-[#8a5a1c] text-[#f7ead0] shadow-[0_3px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,240,200,0.4)]">
+                <FlaskIcon className="h-8 w-8" />
+              </div>
+              <h2 className="mt-4 font-serif text-2xl font-black text-[#2e1c10]">The Alchemist&apos;s Workbench</h2>
+              <p className="mx-auto mt-3 max-w-md font-serif text-sm leading-6 text-[#4a2c12]">
+                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 10 new
+                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have five.
+              </p>
+              <button
+                type="button"
+                onClick={startGame}
+                className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#3d2410] bg-[#8a5a1c] px-7 py-3 font-serif font-black text-[#f7ead0] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,240,200,0.4)] transition hover:-translate-y-0.5 hover:bg-[#75501a]"
+              >
+                <PlayIcon className="h-[18px] w-[18px]" />
+                Start Alchemy
+              </button>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* End overlay: the verdict, sealed */}
+        {finished && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
+            <section className="m11-end-card relative w-full max-w-md overflow-hidden rounded-lg border-4 border-[#1d0f04] bg-[#dcc493] p-6 text-center shadow-2xl sm:p-8">
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="100%" height="100%" fill="#dcc493" filter="url(#m11-paper)" />
+              </svg>
+              <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(101,53,15,0.5)]" aria-hidden="true" />
+              <div className="relative">
+              {won && !reducedMotion && (
+                <div className="pointer-events-none absolute left-1/2 top-16" aria-hidden="true">
+                  {Array.from({ length: CONFETTI_COUNT }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="m11-confetti absolute h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: i % 3 === 0 ? '#c9a227' : i % 3 === 1 ? '#b87333' : '#f0dfb5',
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className={`mx-auto grid h-16 w-16 place-items-center rounded-full border-2 shadow-[0_3px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,240,200,0.4)] ${won ? 'border-[#5d4210] bg-[#c9a227] text-[#2e1c10]' : 'border-[#450a0a] bg-[#7f1d1d] text-[#f7ead0]'}`}>
+                {won ? <TrophyIcon className="h-8 w-8" /> : <SkullIcon className="h-8 w-8" />}
+              </div>
+              <p className="mt-5 font-serif text-xs font-black uppercase tracking-[0.3em] text-[#8a5a1c]">
+                {won ? 'The stars align' : 'The crucible cools'}
+              </p>
+              <h2 className="mt-2 font-serif text-3xl font-black text-[#2e1c10]">
+                {won ? 'Compass complete!' : 'Out of hearts'}
+              </h2>
+              <p className="mt-3 font-serif text-sm leading-6 text-[#4a2c12]">
+                {won
+                  ? `All ${DISCOVERY_ORDER.length} elements discovered in ${attempts} combinations. The story continues on the success path.`
+                  : `You discovered ${discovered.length} of ${DISCOVERY_ORDER.length} elements. The story continues on the failure path.`}
+              </p>
+              {lastDiscovery && (
+                <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-lg border border-[#120903] bg-[#241407] px-3 py-2 saturate-[.5] sepia-[.35]">
+                  <ElementArt id={lastDiscovery} className="h-8 w-8" />
+                  <span className="font-serif text-xs font-bold text-[#f0dfb5]">Last: {ELEMENTS[lastDiscovery].name}</span>
+                </div>
+              )}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={startGame}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#7a4a1e] bg-[#2e1c10]/10 px-5 py-2.5 font-serif text-sm font-bold text-[#4a2c12] transition hover:bg-[#2e1c10]/20"
+                >
+                  <RetryIcon className="h-4 w-4" />
+                  Play Again
+                </button>
+                <button
+                  type="button"
+                  onClick={continueGame}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#3d2410] bg-[#8a5a1c] px-5 py-2.5 font-serif text-sm font-black text-[#f7ead0] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,240,200,0.4)] transition hover:bg-[#75501a]"
+                >
+                  Continue
+                </button>
+              </div>
+              {continueMessage && (
+                <p className="mt-4 rounded-lg border border-[#7a4a1e] bg-[#2e1c10]/10 px-3 py-2 font-serif text-xs text-[#4a2c12]">{continueMessage}</p>
+              )}
+              </div>
+            </section>
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}
