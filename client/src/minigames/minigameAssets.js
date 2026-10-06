@@ -1,5 +1,9 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
 import MG1B3Fixed from '../assets/M1b/MG_1B_3_fixed.jpeg'
+import m4bPregame from '../assets/m4b/pregame.png'
+import m4bGameBackground from '../assets/m4b/gamebg.png'
+import m4bGameCircle from '../assets/m4b/gamecircle.png'
+import m4bFoundClue from '../assets/m4b/foundclue.png'
 
 export const M1A_ASSETS = {
   book1: assetMap['assets/M1A/BOOK1.png'],
@@ -51,10 +55,10 @@ export const M4A_ASSETS = {
 }
 
 export const M4B_ASSETS = {
-  pregame: assetMap['assets/whirlpool/pregame.png'],
-  gamebg: assetMap['assets/whirlpool/gamebg.png'],
-  gamecircle: assetMap['assets/whirlpool/gamecircle.png'],
-  foundclue: assetMap['assets/whirlpool/foundclue.png'],
+  pregame: m4bPregame,
+  gamebg: m4bGameBackground,
+  gamecircle: m4bGameCircle,
+  foundclue: m4bFoundClue,
 }
 
 export const M4C_ASSETS = {
