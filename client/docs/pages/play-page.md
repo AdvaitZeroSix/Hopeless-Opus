@@ -33,6 +33,24 @@
 > - 2026-10-05 sparrow7559 — `story.js` now uses the shared axios instance, so an
 >   expired access token is refreshed and the request retried instead of silently
 >   dropping to the localStorage fallback; refresh failure redirects to `/login`.
+> - 2026-10-06 sparrow7559 — dialogue is now inked onto the parchment background:
+>   dark ink text with no dark box, each character fading in (`ink-in` keyframes in
+>   `index.css`, disabled under reduced motion). Typewriter timing is unchanged.
+> - 2026-10-06 sparrow7559 — the opening poem (node `01a`) has no dialogue box: its
+>   lines are inked at the top of the page and stack downward one at a time as the
+>   team advances. Other nodes keep the dialogue box. Poem text is bold.
+> - 2026-10-06 sparrow7559 — Enter now advances dialogue as well as Space and Right Arrow.
+> - 2026-10-06 sparrow7559 — story text uses the Ma Shan Zheng brush font (Google Fonts; replaced Black Ops One) and
+>   no longer types out character by character; each line fades in whole (`ink-line`
+>   in `index.css`). The Skip button is therefore no longer shown.
+> - 2026-10-06 sparrow7559 — the dialogue box on all nodes except `01a` is restored to its
+>   original look and typewriter behaviour (Skip button included); only `01a` changed.
+> - 2026-10-06 sparrow7559 — story text uses Monzana Cursive Brush Script, self-hosted at
+>   `client/public/fonts/MonzanaCursiveBrushScript.ttf` (falls back to Ma Shan Zheng). Its
+>   1001Fonts licence is personal use only: commercial use or distribution needs the author's
+>   written permission, so confirm this before the site goes public.
+> - 2026-10-06 sparrow7559 — the opening poem is split into two columns: lines 1–6 on
+>   the left, lines 7–12 on the right. Its font is larger and heavier.
 
 ---
 
