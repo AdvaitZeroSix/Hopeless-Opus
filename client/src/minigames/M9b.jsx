@@ -12,11 +12,16 @@ import {
   RotateCcw,
   UsersRound,
 } from 'lucide-react'
-import forestBackground from '../assets/M9b/forest.png'
-import spriteAtlas from '../assets/M9b/sprites.png'
-import groundTexture from '../assets/M9b/ground.png'
-import additionalElders from '../assets/M9b/additional-elders.png'
-import playerPortrait from '../assets/M9b/player-reference.png'
+import { M9B_ASSETS } from './minigameAssets.js'
+
+const {
+  forestBackground,
+  spriteAtlas,
+  groundTexture,
+  additionalElders,
+  playerPortrait,
+} = M9B_ASSETS
+
 
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7

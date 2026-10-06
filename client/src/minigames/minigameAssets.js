@@ -55,15 +55,53 @@ export const M3_ASSETS = {
 }
 
 export const M4A_ASSETS = {
-  statue: assetMap['assets/vishnu-sanctuary/Gemini_Generated_Image_isw86visw86visw8.png'],
-  sanctuaryBackground: assetMap['assets/vishnu-sanctuary/Gemini_Generated_Image_qfoqwzqfoqwzqfoq.png'],
+  statue: assetMap['assets/M4A/Statue.png'],
+  sanctuaryBackground: assetMap['assets/M4A/Background.png'],
+  bowImage: assetMap['assets/M4A/BowSculpt.png'],
+  swordImage: assetMap['assets/M4A/Swordsculpt.png'],
+  spearImage: assetMap['assets/M4A/SpearSculpt.png'],
+  shieldImage: assetMap['assets/M4A/ShieldSculpt.png'],
+  bowItemImage: assetMap['assets/M4A/bow.png'],
+  swordItemImage: assetMap['assets/M4A/sword.png'],
+  spearItemImage: assetMap['assets/M4A/spear.png'],
+  shieldItemImage: assetMap['assets/M4A/shield.png'],
+  winningImage: assetMap['assets/M4A/Winning.png'],
+  loseVideo: assetMap['assets/M4A/M4A_Lose.mp4'],
+}
+
+export const M5_ASSETS = {
+  lensBlurry: assetMap['assets/M5/lens-blurry.png'],
+  lensClear: assetMap['assets/M5/lens-clear.png'],
+  gameBg: assetMap['assets/M5/gamebg.png'],
+  background: assetMap['assets/M5/Background.jpg'],
+  knob3: assetMap['assets/M5/knob3.png'],
+  knob10: assetMap['assets/M5/knob10.png'],
+  telescopeBg: assetMap['assets/M5/telescope-bg.png'],
+}
+
+export const M6_ASSETS = {
+  backgroundImage: assetMap['assets/M6/MG_6_bg.png'],
+  mainImage: assetMap['assets/M6/MG_6_main.png'],
+  fragments: {
+    1: assetMap['assets/M6/fragment1.jpeg'],
+    2: assetMap['assets/M6/fragment2.jpeg'],
+    3: assetMap['assets/M6/fragment3.jpeg'],
+    4: assetMap['assets/M6/fragment4.png'],
+    5: assetMap['assets/M6/fragment5.png'],
+  },
+}
+
+export const LOADING_ASSETS = {
+  loadingBg: assetMap['assets/loading/loading_bg.jpg'],
+  gearLeft: assetMap['assets/loading/gear_left.png'],
+  gearRight: assetMap['assets/loading/gear_right.png'],
 }
 
 export const M4B_ASSETS = {
-  pregame: m4bPregame,
-  gamebg: m4bGameBackground,
-  gamecircle: m4bGameCircle,
-  foundclue: m4bFoundClue,
+  pregame: assetMap['assets/m4b/pregame.png'] || assetMap['assets/whirlpool/pregame.png'],
+  gamebg: assetMap['assets/m4b/gamebg.png'] || assetMap['assets/whirlpool/gamebg.png'],
+  gamecircle: assetMap['assets/m4b/gamecircle.png'] || assetMap['assets/whirlpool/gamecircle.png'],
+  foundclue: assetMap['assets/m4b/foundclue.png'] || assetMap['assets/whirlpool/foundclue.png'],
 }
 
 // Cloudinary-first with local fallback: once the M9e PNGs are uploaded and
@@ -92,6 +130,98 @@ export const M4C_ASSETS = {
   },
 }
 
+export const M9A_ASSETS = {
+  woodBackground: assetMap['assets/M9A/wood-bg.png'],
+  timeCard: assetMap['assets/M9A/time.png'],
+  knowledgeCard: assetMap['assets/M9A/knowledge.png'],
+  powerCard: assetMap['assets/M9A/power.png'],
+  chaosCard: assetMap['assets/M9A/chaos.png'],
+  destinyCard: assetMap['assets/M9A/destiny.png'],
+  materialCard: assetMap['assets/M9A/material.png'],
+  teachingBack: assetMap['assets/M9A/teaching-back.png'],
+  chosenFrame: assetMap['assets/M9A/chosen-frame.png'],
+  panelFrame: assetMap['assets/M9A/panel-frame.png'],
+}
+
+export const M9B_ASSETS = {
+  forestBackground: assetMap['assets/M9b/forest.png'],
+  spriteAtlas: assetMap['assets/M9b/sprites.png'],
+  groundTexture: assetMap['assets/M9b/ground.png'],
+  additionalElders: assetMap['assets/M9b/additional-elders.png'],
+  playerPortrait: assetMap['assets/M9b/player-reference.png'],
+}
+
+export const M9C_ASSETS = {
+  bowlsImage: assetMap['assets/M9C/shop1bowls.png'],
+  threadsImage: assetMap['assets/M9C/shop2threads.png'],
+  riceImage: assetMap['assets/M9C/shop3rice.png'],
+  woodImage: assetMap['assets/M9C/shop4wood.png'],
+  mirrorsImage: assetMap['assets/M9C/shop5mirrors.png'],
+  spoonsImage: assetMap['assets/M9C/shop6spoons.png'],
+  saltImage: assetMap['assets/M9C/shop7salt.png'],
+  mugsImage: assetMap['assets/M9C/shop8mugs.png'],
+  basketsImage: assetMap['assets/M9C/shop9baskets.png'],
+}
+
+export const M9D_ASSETS = {
+  backgroundImg: assetMap['assets/M9D/background.png'],
+  boatImg: assetMap['assets/M9D/boat.png'],
+  boatsmanImg: assetMap['assets/M9D/BOATSMAN.png'] || assetMap['assets/M9D/boatsman.png'],
+  priestImg: assetMap['assets/M9D/priest.png'],
+  tribalImg: assetMap['assets/M9D/tribal.png'],
+}
+
+export const M9E_ASSETS = {
+  backgroundImage: assetMap['assets/M9e/Background.png'],
+  boardOutline: assetMap['assets/M9e/BoardOutline.png'],
+  headingBarImage: assetMap['assets/M9e/Headingbar.png'],
+  paperImage: assetMap['assets/M9e/PaperBG.png'],
+  lampImage: assetMap['assets/M9e/TopLamp.png'],
+}
+
+export const M9F_ASSETS = {
+  bgImage: assetMap['assets/M9F/bg.png'],
+  movesButtonImg: assetMap['assets/M9F/movesbutton.png'],
+  hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'],
+  resetButtonImg: assetMap['assets/M9F/resetbutton.png'],
+  rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'],
+  bluePot1Img: assetMap['assets/M9F/bluepot1.png'],
+  bluePot2Img: assetMap['assets/M9F/bluepot2.png'],
+  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'],
+  redPot1Img: assetMap['assets/M9F/redpot1.png'],
+  redPot2Img: assetMap['assets/M9F/redpot2.png'],
+  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'],
+  stickImg: assetMap['assets/M9F/stick.png'],
+}
+
+export const M12_ASSETS = {
+  mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
+  floodMeter: assetMap['assets/M12/floodometer final.png'],
+  gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
+}
+
+export const M10_ASSETS = {
+  background: assetMap['assets/M10/M10_bg_no_watermark.jpeg'],
+  balanceEqual: assetMap['assets/M10/M10_scale_balanced.png'],
+  balanceUserHeavier: assetMap['assets/M10/M10_scale_heavy.png'],
+  balanceTargetHeavier: assetMap['assets/M10/M10_scale_light_default.png'],
+  moonWeight: assetMap['assets/M10/M10_wtmoon.png'],
+  diamondWeight: assetMap['assets/M10/M10_wtdiamond.png'],
+  scrollImg: assetMap['assets/M10/M10_rulescroll.png'],
+}
+
+export const M11_ASSETS = {
+  fireflyImg: assetMap['assets/M11/MG_11_firefly.png'],
+  stoneImg: assetMap['assets/M11/MG_11_stone.png'],
+  starImg: assetMap['assets/M11/MG_11_star.png'],
+  stargazerImg: assetMap['assets/M11/MG_11_stargazer.png'],
+  navigationImg: assetMap['assets/M11/MG_11_navigation.png'],
+}
+
+export const ERROR_ASSETS = {
+  catError: assetMap['assets/error404/404cat.png'],
+}
+
 export const MINIGAME_ASSET_URLS = {
   MG1A: Object.values(M1A_ASSETS).filter(Boolean),
   MG1B: Object.values(M1B_ASSETS).filter(Boolean),
@@ -114,10 +244,25 @@ export const MINIGAME_ASSET_URLS = {
     M4C_ASSETS.win,
     ...Object.values(M4C_ASSETS.symbols),
   ].filter(Boolean),
-  MG5: [],
-  MG6: [],
+  MG5: Object.values(M5_ASSETS).filter(Boolean),
+  MG6: [
+    M6_ASSETS.backgroundImage,
+    M6_ASSETS.mainImage,
+    ...Object.values(M6_ASSETS.fragments),
+  ].filter(Boolean),
   MG7: [],
+  M9A: Object.values(M9A_ASSETS).filter(Boolean),
+  MG9A: Object.values(M9A_ASSETS).filter(Boolean),
+  MG9B: Object.values(M9B_ASSETS).filter(Boolean),
+  MG9C: Object.values(M9C_ASSETS).filter(Boolean),
+  MG9D: Object.values(M9D_ASSETS).filter(Boolean),
+  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
+  MG9F: Object.values(M9F_ASSETS).filter(Boolean),
+  MG10: Object.values(M10_ASSETS).filter(Boolean),
+  MG11: Object.values(M11_ASSETS).filter(Boolean),
+  MG12: Object.values(M12_ASSETS).filter(Boolean),
 }
+
 
 /**
  * Preloads a single image and decodes it off-thread to eliminate rendering latency.

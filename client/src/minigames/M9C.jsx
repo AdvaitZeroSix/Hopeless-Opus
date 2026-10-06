@@ -1,15 +1,20 @@
 import { useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 
-import bowlsImage from "../assets/M9C/shop1bowls.png";
-import threadsImage from "../assets/M9C/shop2threads.png";
-import riceImage from "../assets/M9C/shop3rice.png";
-import woodImage from "../assets/M9C/shop4wood.png";
-import mirrorsImage from "../assets/M9C/shop5mirrors.png";
-import spoonsImage from "../assets/M9C/shop6spoons.png";
-import saltImage from "../assets/M9C/shop7salt.png";
-import mugsImage from "../assets/M9C/shop8mugs.png";
-import basketsImage from "../assets/M9C/shop9baskets.png";
+import { M9C_ASSETS } from "./minigameAssets.js";
+
+const {
+  bowlsImage,
+  threadsImage,
+  riceImage,
+  woodImage,
+  mirrorsImage,
+  spoonsImage,
+  saltImage,
+  mugsImage,
+  basketsImage,
+} = M9C_ASSETS;
+
 
 const STARTING_COINS = 2;
 const MAX_EXCHANGES = 10;

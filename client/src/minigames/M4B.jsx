@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
-import pregameImage from '../assets/m4b/pregame.png'
-import gameBackgroundImage from '../assets/m4b/gamebg.png'
-import gameCircleImage from '../assets/m4b/gamecircle.png'
-import foundClueImage from '../assets/m4b/foundclue.png'
+import { M4B_ASSETS } from './minigameAssets.js'
+
+const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
 
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15
 const RING_BOUNDS = [180, 135, 90, 45, 0]
 const ARTWORK_PERIOD = 360
-const SOLVE_TOLERANCE_DEGREES = 8
 
 const SCREEN_CLASS = 'relative isolate min-h-svh w-full overflow-hidden'
 const EYEBROW_CLASS = 'm-0 font-sans text-[0.69rem] font-semibold uppercase leading-[1.4] tracking-[0.24em] text-[#8fddd5]'
@@ -23,7 +21,7 @@ const instructions = [
   'Drag clockwise or anticlockwise to align the scattered pieces into one circular relic.',
   'The local timer runs for fifteen seconds: green, then yellow, then red.',
   'As the local timer falls, the puzzle becomes blurrier and woozier.',
-  'Press OUT before time runs out to return safely. Re-entering keeps your ring progress and restarts the local timer.',
+  'Press OUT before time runs out to return safely. Re-entering reshuffles the circular relic.',
   'If the local timer reaches zero, you lose one life and return to the surface.',
   'Restore the circular relic to win. Lose all three lives, or run out of global time, and the game ends.',
 ]
@@ -200,7 +198,7 @@ function LocalTimer({ seconds }) {
   )
 }
 
-function FlowerPuzzle({ ringAnglesRef, onSolved }) {
+function FlowerPuzzle({ scrambleKey, onSolved }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -210,12 +208,9 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
     const center = 200
     const artworkSize = 414
     const artwork = new Image()
-    if (!ringAnglesRef.current) {
-      const base = Math.random() * ARTWORK_PERIOD
-      const offsets = [0, 57, 143, 238]
-      ringAnglesRef.current = offsets.map((offset) => base + offset)
-    }
-    const angles = ringAnglesRef.current
+    const base = Math.random() * ARTWORK_PERIOD
+    const offsets = [0, 57, 143, 238]
+    const angles = offsets.map((offset) => base + offset)
     let selected = -1
     let dragging = false
     let lastAngle = 0
@@ -331,9 +326,10 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (!dragging) return
       dragging = false
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
-      if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= SOLVE_TOLERANCE_DEGREES)) {
+      if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= 4)) {
         solved = true
         selected = -1
+        delete canvas.dataset.selectedRing
         angles.fill(angles[0])
         draw()
         solveTimer = window.setTimeout(onSolved, 350)
@@ -344,6 +340,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (solved) return
       selected = ringAt(event)
       if (selected < 0) return
+      canvas.dataset.selectedRing = String(selected + 1)
       dragging = true
       lastAngle = pointerAngle(event)
       canvas.setPointerCapture(event.pointerId)
@@ -355,6 +352,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       const nextAngle = pointerAngle(event)
       const delta = ((nextAngle - lastAngle + 540) % 360) - 180
       angles[selected] += delta
+      canvas.dataset.rotation = angles[selected].toFixed(2)
       lastAngle = nextAngle
       draw()
     }
@@ -377,7 +375,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       window.removeEventListener('resize', resize)
       artwork.removeEventListener('load', resize)
     }
-  }, [ringAnglesRef, onSolved])
+  }, [scrambleKey, onSolved])
 
   return (
     <canvas
@@ -396,7 +394,7 @@ function GameScreen({
   onInfo,
   onExit,
   onSolved,
-  ringAnglesRef,
+  scrambleKey,
 }) {
   const danger = 1 - localSeconds / ROUND_SECONDS
   const blur = Math.max(0, danger - 0.18) * 3.8
@@ -419,7 +417,7 @@ function GameScreen({
           }}
         >
           <div className="pointer-events-none absolute -inset-[4.5%] rounded-full border border-dashed border-[#9aebe026] motion-safe:animate-[spin_22s_linear_infinite]" aria-hidden="true" />
-          <FlowerPuzzle ringAnglesRef={ringAnglesRef} onSolved={onSolved} />
+          <FlowerPuzzle scrambleKey={scrambleKey} onSolved={onSolved} />
         </div>
         <LocalTimer seconds={localSeconds} />
       </div>
@@ -435,7 +433,7 @@ function GameScreen({
   )
 }
 
-function EndScreen({ win, onRestart, showRestart = true }) {
+function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
   return (
     <section
       className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${
@@ -463,7 +461,26 @@ function EndScreen({ win, onRestart, showRestart = true }) {
           win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
         }`}>{win ? 'You Win' : 'Game Over'}</h1>
         <p className="mb-8 mt-0 text-[#d6ddd5]">{win ? 'The circular clue is whole again.' : 'The relic remains beneath the turning water.'}</p>
-        {showRestart && <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onRestart}>Play again</button>}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {onContinue && (
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              onClick={onContinue}
+            >
+              Continue
+            </button>
+          )}
+          {showRestart && (
+            <button
+              type="button"
+              className="inline-flex min-w-[140px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-300 transition hover:bg-white/10 hover:text-white"
+              onClick={onRestart}
+            >
+              Play again
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )
@@ -592,17 +609,25 @@ function TransitionLayer({ type }) {
 function M4B({ onComplete }) {
   const [screen, setScreen] = useState('instructions')
   useMinigameOutcome(screen === 'win' ? true : screen === 'gameover' ? false : null, onComplete)
+
+  const handleContinue = (didWin) => {
+    if (onComplete) {
+      onComplete(didWin)
+    } else {
+      window.location.href = '/m4c'
+    }
+  }
+
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
   const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
   const [lives, setLives] = useState(3)
-  const [gameOverReason, setGameOverReason] = useState(null)
+  const [scrambleKey, setScrambleKey] = useState(0)
   const globalDeadline = useRef(null)
   const localDeadline = useRef(null)
   const transitionTimer = useRef(null)
   const localExpired = useRef(false)
-  const ringAnglesRef = useRef(null)
 
   const clearTransitionTimer = useCallback(() => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current)
@@ -630,10 +655,8 @@ function M4B({ onComplete }) {
     setGlobalSeconds(GAME_SECONDS)
     setLocalSeconds(ROUND_SECONDS)
     setLives(3)
-    setGameOverReason(null)
     setInfoOpen(false)
     setTransition(null)
-    ringAnglesRef.current = null
     setScreen('ocean')
   }
 
@@ -644,6 +667,7 @@ function M4B({ onComplete }) {
       localDeadline.current = Date.now() + ROUND_SECONDS * 1000
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
+      setScrambleKey((key) => key + 1)
       setScreen('game')
     })
   }
@@ -665,7 +689,6 @@ function M4B({ onComplete }) {
     localDeadline.current = null
     setInfoOpen(false)
     setTransition(null)
-    setGameOverReason(null)
     setScreen('win')
   }, [clearTransitionTimer])
 
@@ -673,7 +696,6 @@ function M4B({ onComplete }) {
     if (screen !== 'ocean' && screen !== 'game') return undefined
 
     const tick = () => {
-      if (!globalDeadline.current) return
       const remaining = Math.max(0, (globalDeadline.current - Date.now()) / 1000)
       setGlobalSeconds(remaining)
       if (remaining <= 0) {
@@ -682,7 +704,6 @@ function M4B({ onComplete }) {
         localDeadline.current = null
         setInfoOpen(false)
         setTransition(null)
-        setGameOverReason('time')
         setScreen('gameover')
       }
     }
@@ -708,12 +729,10 @@ function M4B({ onComplete }) {
           globalDeadline.current = null
           setInfoOpen(false)
           setTransition(null)
-          setGameOverReason('lives')
           setScreen('gameover')
           return
         }
         setInfoOpen(false)
-        ringAnglesRef.current = null
         runTransition('surface', () => {
           setLocalSeconds(ROUND_SECONDS)
           setScreen('ocean')
@@ -751,17 +770,24 @@ function M4B({ onComplete }) {
             onInfo={() => setInfoOpen((open) => !open)}
             onExit={returnToSurface}
             onSolved={solveGame}
-            ringAnglesRef={ringAnglesRef}
+            scrambleKey={scrambleKey}
           />
         )}
         {screen === 'gameover' && (
           <EndScreen
             win={false}
             onRestart={startGame}
-            showRestart={gameOverReason !== 'lives'}
+            showRestart={lives > 0}
+            onContinue={() => handleContinue(false)}
           />
         )}
-        {screen === 'win' && <EndScreen win onRestart={startGame} />}
+        {screen === 'win' && (
+          <EndScreen
+            win
+            onRestart={startGame}
+            onContinue={() => handleContinue(true)}
+          />
+        )}
       </SceneMotion>
       <TransitionLayer type={transition} />
     </div>

@@ -417,18 +417,18 @@ export default function GameSlide() {
               {/* LEFT CHARACTER: Player 1 / Librarian / Shopkeeper */}
               <div
                 className={`flex items-center gap-3 transition-all duration-300 ${currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper
-                  ? "opacity-100 scale-105 translate-x-0"
-                  : "opacity-45 scale-95 -translate-x-1"
+                  ? "scale-105 translate-x-0"
+                  : "scale-100"
                   }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${currentLineData.isPlayer1
-                    ? "bg-amber-950/90 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)]"
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer1
+                    ? "border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] ring-2 ring-amber-400/40"
                     : currentLineData.isLibrarian
-                      ? "bg-rose-950/90 border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)]"
+                      ? "border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)] ring-2 ring-rose-500/40"
                       : currentLineData.isShopkeeper
-                        ? "bg-emerald-950/90 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]"
-                        : "bg-gray-900/80 border-white/10"
+                        ? "border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)] ring-2 ring-emerald-500/40"
+                        : "border-white/30 shadow-md"
                     }`}
                 >
                   <img
@@ -440,7 +440,7 @@ export default function GameSlide() {
                           : assetMap["characters/player1.jpeg"]
                     }
                     alt={currentLineData.speaker || "Player 1"}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover block"
                   />
                   {(currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper) && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
@@ -448,13 +448,13 @@ export default function GameSlide() {
                 </div>
                 <div className="flex flex-col">
                   <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider ${currentLineData.isLibrarian
+                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isLibrarian
                       ? "text-rose-300"
                       : currentLineData.isShopkeeper
                         ? "text-emerald-300"
                         : currentLineData.isPlayer1
                           ? "text-amber-300"
-                          : "text-gray-400"
+                          : "text-gray-300"
                       }`}
                   >
                     {currentLineData.isLibrarian
@@ -469,20 +469,20 @@ export default function GameSlide() {
               {/* RIGHT CHARACTER: Player 2 */}
               <div
                 className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${currentLineData.isPlayer2
-                  ? "opacity-100 scale-105 translate-x-0"
-                  : "opacity-45 scale-95 translate-x-1"
+                  ? "scale-105 translate-x-0"
+                  : "scale-100"
                   }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${currentLineData.isPlayer2
-                    ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)]"
-                    : "bg-gray-900/80 border-white/10"
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer2
+                    ? "border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)] ring-2 ring-cyan-400/40"
+                    : "border-white/30 shadow-md"
                     }`}
                 >
                   <img
                     src={assetMap["characters/player2.png"]}
                     alt="Player 2"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover block"
                   />
                   {currentLineData.isPlayer2 && (
                     <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
@@ -490,7 +490,7 @@ export default function GameSlide() {
                 </div>
                 <div className="flex flex-col items-end">
                   <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-400"
+                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-300"
                       }`}
                   >
                     Player 2

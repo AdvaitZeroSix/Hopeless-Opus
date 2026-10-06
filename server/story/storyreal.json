@@ -695,10 +695,10 @@
   {
     "storyID": "1401b",
     "text": [
-      "(The lock clicks. Then another, sharper this time.)",
-      "PLAYER 1: Wait... listen.",
-      "(The door gives way, swinging open on its own weight.)",
-      "PLAYER 2: It opened. We're actually in, after all that."
+      "(The lock clicks. Then another, sharper this time.",
+      "PLAYER 1: Wait... listen.)",
+      "(The door gives way, swinging open on its own weight.",
+      "PLAYER 2: It opened. We're actually in, after all that.)"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033269/hopeless_opus/story/13_restricted.png",
     "backgroundMusic": null,
@@ -3644,7 +3644,9 @@
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
     "backgroundMusic": null,
-    "nextID": [],
+    "nextID": [
+      "2_1001"
+    ],
     "levelEnd": true,
     "choice": [],
     "characters": [

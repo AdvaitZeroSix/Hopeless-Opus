@@ -9,7 +9,7 @@ export default defineConfig({
     // Same-origin API calls in dev: no CORS, and works when the dev server is
     // opened over the LAN (`vite --host`). Target matches PORT in server/.env.
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': 'http://localhost:5000',
     },
   },
 })
