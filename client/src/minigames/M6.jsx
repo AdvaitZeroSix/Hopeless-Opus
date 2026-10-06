@@ -1,29 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import backgroundImage from "../assets/M6/MG_6_bg.png";
+import { M6_ASSETS } from "./minigameAssets.js";
 
-const fragmentFiles = import.meta.glob(
-  "../assets/M6/fragment*.{png,jpg,jpeg,webp}",
-  { eager: true, import: "default" }
-);
-
-const mainFiles = import.meta.glob(
-  "../assets/M6/MG_6_main*.{png,jpg,jpeg,webp}",
-  { eager: true, import: "default" }
-);
-
-const getFragment = (n) => {
-  const key = Object.keys(fragmentFiles).find((k) =>
-    new RegExp(`/fragment${n}\\.(png|jpe?g|webp)$`, "i").test(k)
-  );
-  if (!key) console.warn(`M6: fragment${n} image not found`);
-  return key ? fragmentFiles[key] : undefined;
-};
-
-const MAIN_SRC = Object.keys(mainFiles).length
-  ? mainFiles[Object.keys(mainFiles)[0]]
-  : undefined;
-if (!MAIN_SRC) console.warn("M6: MG_6_main* image not found");
+const backgroundImage = M6_ASSETS.backgroundImage;
+const getFragment = (n) => M6_ASSETS.fragments[n];
+const MAIN_SRC = M6_ASSETS.mainImage;
 
 const loadImg = (src) =>
   new Promise((resolve) => {

@@ -1,11 +1,8 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import lensBlurry from "../assets/M5/lens-blurry.png";
-import lensClear from "../assets/M5/lens-clear.png";
-import gameBg from "../assets/M5/gamebg.png";
-import background from "../assets/M5/Background.jpg";
-import knob3 from "../assets/M5/knob3.png";
-import knob10 from "../assets/M5/knob10.png";
+import { M5_ASSETS } from "./minigameAssets.js";
+
+const { lensBlurry, lensClear, gameBg, background, knob3, knob10 } = M5_ASSETS;
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";

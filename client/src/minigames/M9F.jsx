@@ -37,15 +37,19 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 
 // ---------- Asset imports ----------
 
-import bgImage from "../assets/M9F/bg.png";
-import movesButtonImg from "../assets/M9F/movesbutton.png";
-import hintsButtonImg from "../assets/M9F/hintsbutton.png";
-import resetButtonImg from "../assets/M9F/resetbutton.png";
-import rotateButtonImg from "../assets/M9F/rotatebutton.png";
+import { M9F_ASSETS } from "./minigameAssets.js";
 
-import bluePotImg from "../assets/M9F/bluepot2.png";
-import redPotImg from "../assets/M9F/redpot2.png";
-import stickImg from "../assets/M9F/stick.png";
+const {
+  bgImage,
+  movesButtonImg,
+  hintsButtonImg,
+  resetButtonImg,
+  rotateButtonImg,
+  bluePotImg,
+  redPotImg,
+  stickImg,
+} = M9F_ASSETS;
+
 
 // ---------- Static config ----------
 

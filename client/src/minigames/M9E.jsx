@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import backgroundImage from "../assets/M9e/Background.png";
-import boardOutline from "../assets/M9e/BoardOutline.png";
-import headingBarImage from "../assets/M9e/Headingbar.png";
-import paperImage from "../assets/M9e/PaperBG.png";
-import lampImage from "../assets/M9e/TopLamp.png";
+import { M9E_ASSETS } from "./minigameAssets.js";
+
+const {
+  backgroundImage,
+  boardOutline,
+  headingBarImage,
+  paperImage,
+  lampImage,
+} = M9E_ASSETS;
+
 
 // ---------------------------------------------------------------------------
 // M9E - The Missing Relic (case-investigation prototype)

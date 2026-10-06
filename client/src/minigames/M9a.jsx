@@ -1,16 +1,21 @@
 import { useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { Check, Heart, RotateCcw, Sparkles } from "lucide-react";
-import woodBackground from "../assets/M9A/wood-bg.png";
-import timeCard from "../assets/M9A/time.png";
-import knowledgeCard from "../assets/M9A/knowledge.png";
-import powerCard from "../assets/M9A/power.png";
-import chaosCard from "../assets/M9A/chaos.png";
-import destinyCard from "../assets/M9A/destiny.png";
-import materialCard from "../assets/M9A/material.png";
-import teachingBack from "../assets/M9A/teaching-back.png";
-import chosenFrame from "../assets/M9A/chosen-frame.png";
-import panelFrame from "../assets/M9A/panel-frame.png";
+import { M9A_ASSETS } from "./minigameAssets.js";
+
+const {
+  woodBackground,
+  timeCard,
+  knowledgeCard,
+  powerCard,
+  chaosCard,
+  destinyCard,
+  materialCard,
+  teachingBack,
+  chosenFrame,
+  panelFrame,
+} = M9A_ASSETS;
+
 
 const CARDS = [
   {

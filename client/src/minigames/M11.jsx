@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import fireflyImg from '../assets/M11/MG_11_firefly.png'
-import stoneImg from '../assets/M11/MG_11_stone.png'
-import starImg from '../assets/M11/MG_11_star.png'
-import stargazerImg from '../assets/M11/MG_11_stargazer.png'
-import navigationImg from '../assets/M11/MG_11_navigation.png'
+import { M11_ASSETS } from './minigameAssets.js'
+
+const {
+  fireflyImg,
+  stoneImg,
+  starImg,
+  stargazerImg,
+  navigationImg,
+} = M11_ASSETS
+
 
 const MAX_LIVES = 5
 

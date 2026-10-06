@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
-import statueAsset from '../assets/M4A/Statue.png'
-import sanctuaryBackgroundAsset from '../assets/M4A/Background.png'
-import bowImage from '../assets/M4A/BowSculpt.png'
-import swordImage from '../assets/M4A/Swordsculpt.png'
-import spearImage from '../assets/M4A/SpearSculpt.png'
-import shieldImage from '../assets/M4A/ShieldSculpt.png'
-import bowItemImage from '../assets/M4A/bow.png'
-import swordItemImage from '../assets/M4A/sword.png'
-import spearItemImage from '../assets/M4A/spear.png'
-import shieldItemImage from '../assets/M4A/shield.png'
-import winningImage from '../assets/M4A/Winning.png'
-import loseVideo from '../assets/M4A/M4A_Lose.mp4'
+import { M4A_ASSETS } from './minigameAssets.js'
+
+const {
+  statue: statueAsset,
+  sanctuaryBackground: sanctuaryBackgroundAsset,
+  bowImage,
+  swordImage,
+  spearImage,
+  shieldImage,
+  bowItemImage,
+  swordItemImage,
+  spearItemImage,
+  shieldItemImage,
+  winningImage,
+  loseVideo,
+} = M4A_ASSETS
+
 
 const weapons = [
   { id: 'weapon-bow', name: 'Bow', short: 'Bow', image: bowItemImage, reference: 'Bow of the warrior.' },

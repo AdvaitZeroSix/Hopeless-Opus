@@ -1,10 +1,15 @@
 import { useState, useMemo, useEffect } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import backgroundImg from "../assets/M9D/background.png";
-import boatImg from "../assets/M9D/boat.png";
-import boatsmanImg from "../assets/M9D/boatsman.png";
-import priestImg from "../assets/M9D/priest.png";
-import tribalImg from "../assets/M9D/tribal.png";
+import { M9D_ASSETS } from "./minigameAssets.js";
+
+const {
+  backgroundImg,
+  boatImg,
+  boatsmanImg,
+  priestImg,
+  tribalImg,
+} = M9D_ASSETS;
+
 
 /*
   M9D — river crossing at sunset (v2 rewrite).
