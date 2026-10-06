@@ -1,4 +1,14 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import MG1B3Fixed from '../assets/M1b/MG_1B_3_fixed.jpeg'
+import m4bPregame from '../assets/m4b/pregame.png'
+import m4bGameBackground from '../assets/m4b/gamebg.png'
+import m4bGameCircle from '../assets/m4b/gamecircle.png'
+import m4bFoundClue from '../assets/m4b/foundclue.png'
+import m9eBackgroundLocal from '../assets/M9e/Background.png'
+import m9eBoardOutlineLocal from '../assets/M9e/BoardOutline.png'
+import m9eHeadingBarLocal from '../assets/M9e/Headingbar.png'
+import m9ePaperBGLocal from '../assets/M9e/PaperBG.png'
+import m9eTopLampLocal from '../assets/M9e/TopLamp.png'
 
 export const M1A_ASSETS = {
   book1: assetMap['assets/M1A/BOOK1.png'],
@@ -13,7 +23,7 @@ export const M1A_ASSETS = {
 export const M1B_ASSETS = {
   MG1B1: assetMap['assets/M1b/MG_1B_1 (1).png'],
   MG1B2: assetMap['assets/M1b/MG_1B_2 (1).png'],
-  MG1B3: assetMap['assets/M1b/MG_1B_3 (1).png'],
+  MG1B3: MG1B3Fixed,
   Creepy1: assetMap['assets/M1b/MG_1B_creepy1.jpeg'],
   Creepy2: assetMap['assets/M1b/MG_1B_creepy2.png'],
 }
@@ -92,6 +102,16 @@ export const M4B_ASSETS = {
   gamebg: assetMap['assets/m4b/gamebg.png'] || assetMap['assets/whirlpool/gamebg.png'],
   gamecircle: assetMap['assets/m4b/gamecircle.png'] || assetMap['assets/whirlpool/gamecircle.png'],
   foundclue: assetMap['assets/m4b/foundclue.png'] || assetMap['assets/whirlpool/foundclue.png'],
+}
+
+// Cloudinary-first with local fallback: once the M9e PNGs are uploaded and
+// mapped in cloudinaryAssetMap.json, the CDN URLs serve automatically.
+export const M9E_ASSETS = {
+  background: assetMap['assets/M9e/Background.png'] || m9eBackgroundLocal,
+  boardOutline: assetMap['assets/M9e/BoardOutline.png'] || m9eBoardOutlineLocal,
+  headingBar: assetMap['assets/M9e/Headingbar.png'] || m9eHeadingBarLocal,
+  paperBG: assetMap['assets/M9e/PaperBG.png'] || m9ePaperBGLocal,
+  topLamp: assetMap['assets/M9e/TopLamp.png'] || m9eTopLampLocal,
 }
 
 export const M4C_ASSETS = {
@@ -216,6 +236,7 @@ export const MINIGAME_ASSET_URLS = {
   MG3: Object.values(M3_ASSETS).filter(Boolean),
   MG4A: Object.values(M4A_ASSETS).filter(Boolean),
   MG4B: Object.values(M4B_ASSETS).filter(Boolean),
+  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
   MG4C: [
     M4C_ASSETS.sudokuGrid,
     M4C_ASSETS.sudokuBackground,

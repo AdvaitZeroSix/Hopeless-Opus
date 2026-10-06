@@ -2,13 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { M9E_ASSETS } from "./minigameAssets.js";
 
 const {
-  backgroundImage,
+  background: backgroundImage,
   boardOutline,
-  headingBarImage,
-  paperImage,
-  lampImage,
+  headingBar: headingBarImage,
+  paperBG: paperImage,
+  topLamp: lampImage,
 } = M9E_ASSETS;
-
 
 // ---------------------------------------------------------------------------
 // M9E - The Missing Relic (case-investigation prototype)
@@ -60,8 +59,8 @@ const CARDS = {
   L1: { id: "L1", category: "location", title: "Soma in the Courtyard", body: "Soma was seen tending the courtyard lamps after sealing the sanctum." },
   L2: { id: "L2", category: "location", title: "Devan at the Shrine", body: "Devan's unfinished tools remained beside his work at the eastern shrine." },
   L3: { id: "L3", category: "location", title: "Varda at the Market", body: "The merchant was seen at the market after the seventh bell." },
-  L4: { id: "L4", category: "location", title: "Shrine Attendant", body: "\u201CDevan remained at the eastern shrine when the seventh bell rang.\u201D" },
-  L5: { id: "L5", category: "location", title: "Potter's Testimony", body: "\u201CI noticed Varda near the temple earlier that afternoon.\u201D" },
+  L4: { id: "L4", category: "contradiction", title: "Shrine Attendant", body: "\u201CDevan remained at the eastern shrine when the seventh bell rang.\u201D" },
+  L5: { id: "L5", category: "contradiction", title: "Potter's Testimony", body: "\u201CI noticed Varda near the temple earlier that afternoon.\u201D" },
   E1: { id: "E1", category: "contradiction", title: "Varda's Claim", body: "\u201CI left before the seventh bell and went directly to the market.\u201D" },
   E2: { id: "E2", category: "contradiction", title: "The Marketkeeper", body: "\u201CThe merchant reached my stall only after the seventh bell.\u201D" },
   E3: { id: "E3", category: "contradiction", title: "Red Stone Dust", body: "Fine red stone dust was found around the relic pedestal and the eastern shrine." },
@@ -135,6 +134,17 @@ function checkSections(placements) {
   return { timelineComplete, locationsComplete, contradictionComplete, methodComplete };
 }
 
+function isCorrectPlacement(cardId, section, slot) {
+  if (section === "timeline") return TIMELINE_EXPECTED[slot] === cardId;
+  if (section === "contradiction") return CONTRA_EXPECTED[slot] === cardId;
+  if (section === "locations") {
+    const row = LOCATION_ROWS.find((r) => r.suspect === slot);
+    return !!row && row.expected === cardId;
+  }
+  if (section === "method") return METHOD_EXPECTED.includes(cardId);
+  return false;
+}
+
 export default function M9E({ onComplete }) {
   const [placements, setPlacements] = useState(emptyPlacements);
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
@@ -150,6 +160,8 @@ export default function M9E({ onComplete }) {
   const [culpritLocked, setCulpritLocked] = useState(false);
   const [entryMethod, setEntryMethod] = useState(null);
   const [solved, setSolved] = useState(false);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const reportedRef = useRef(false);
 
   const status = useMemo(() => checkSections(placements), [placements]);
@@ -183,6 +195,7 @@ export default function M9E({ onComplete }) {
         game: "M9E",
         culprit,
         entryMethod,
+        wrongAttempts,
         placements: {
           timeline: [...placements.timeline],
           locations: { ...placements.locations },
@@ -191,7 +204,7 @@ export default function M9E({ onComplete }) {
         },
       });
     }
-  }, [solved, culprit, entryMethod, placements, onComplete]);
+  }, [solved, culprit, entryMethod, placements, wrongAttempts, onComplete]);
 
   const removeFromSlots = (prev, cardId) => {
     const next = {
@@ -212,6 +225,9 @@ export default function M9E({ onComplete }) {
     if (!unlocked[section]) {
       setGuard("Not yet. Finish the earlier sections first.");
       return;
+    }
+    if (!isCorrectPlacement(cardId, section, slot)) {
+      setWrongAttempts((n) => n + 1);
     }
     setPlacements((prev) => {
       const cleared = removeFromSlots(prev, cardId);
@@ -274,6 +290,7 @@ export default function M9E({ onComplete }) {
       setCulpritLocked(true);
       setGuard("Varda. The Guard nods grimly. Now, how did he enter?");
     } else {
+      setWrongAttempts((n) => n + 1);
       setGuard(`${name}? The evidence refuses to fit. Reconsider: whose alibi broke?`);
     }
   };
@@ -285,6 +302,7 @@ export default function M9E({ onComplete }) {
       setSolved(true);
       setGuard("Case solved. The Guard clasps your shoulder. The Acharya lead is revealed.");
     } else {
+      setWrongAttempts((n) => n + 1);
       setGuard("No. The sanctum was sealed and unforced. Think: what path needs no key?");
     }
   };
@@ -321,6 +339,15 @@ export default function M9E({ onComplete }) {
 
       {/* Board: the frame PNG sits on top; panel offsets are measured from its 721x346 interior. */}
       <div className="relative m-auto aspect-[721/346] w-[min(96vw,calc(90vh*2.0838))] min-w-[1080px] shrink-0">
+        {/* Wrong-attempt counter: top right */}
+        <div
+          aria-live="polite"
+          aria-label={`Wrong attempts: ${wrongAttempts}`}
+          className="absolute right-[0.5%] top-[1%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+        >
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
+          <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+        </div>
         {/* ------------------------- Suspects (top left) ------------------------- */}
         <section aria-label="Suspects" className={`absolute left-[2.64%] top-[5.49%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
           <HeadingBar className="mx-auto w-[72%]">Suspects</HeadingBar>
@@ -505,6 +532,39 @@ export default function M9E({ onComplete }) {
           <p className="m-0 mt-1 font-serif text-base leading-snug text-[#eed9ab]">{guard}</p>
         </div>
       </div>
+
+      {showIntro && (
+        <div role="dialog" aria-modal="true" aria-labelledby="m9e-how-title" className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4">
+          <div className={`w-[min(36rem,calc(100vw-2rem))] border-2 border-[#8a6a3d] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Temple Guard briefing</p>
+            <h2 id="m9e-how-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">How to play</h2>
+            <ul className="m-0 mt-3 list-disc space-y-2 pl-5 font-serif text-[15px] leading-snug text-[#eed9ab] marker:text-[#8a6a3d]">
+              <li>Someone stole the temple relic. Rebuild the case board section by section: Timeline, then Locations, then Contradiction, then Methods. Each finished section unlocks the next.</li>
+              <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
+              <li>When all four sections are complete, name the thief and tell how he entered the sanctum.</li>
+              <li>Every wrong placement and every wrong deduction is counted and shown at the top right as Wrong. There is no other penalty — reason carefully.</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowIntro(false)}
+              className="mt-5 w-full cursor-pointer border-2 border-[#8a6a3d] bg-[#33220f] px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition hover:brightness-125"
+            >
+              Start investigating
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!showIntro && (
+        <button
+          type="button"
+          onClick={() => setShowIntro(true)}
+          aria-label="Show instructions"
+          className="fixed bottom-4 left-4 z-40 cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition hover:brightness-125"
+        >
+          Instructions
+        </button>
+      )}
     </main>
   );
 }
