@@ -112,6 +112,11 @@ export const M9E_ASSETS = {
   headingBar: assetMap['assets/M9e/Headingbar.png'] || m9eHeadingBarLocal,
   paperBG: assetMap['assets/M9e/PaperBG.png'] || m9ePaperBGLocal,
   topLamp: assetMap['assets/M9e/TopLamp.png'] || m9eTopLampLocal,
+  backgroundImage: assetMap['assets/M9e/Background.png'],
+  boardOutline: assetMap['assets/M9e/BoardOutline.png'],
+  headingBarImage: assetMap['assets/M9e/Headingbar.png'],
+  paperImage: assetMap['assets/M9e/PaperBG.png'],
+  lampImage: assetMap['assets/M9e/TopLamp.png'],
 }
 
 export const M4C_ASSETS = {
@@ -169,14 +174,6 @@ export const M9D_ASSETS = {
   boatsmanImg: assetMap['assets/M9D/BOATSMAN.png'] || assetMap['assets/M9D/boatsman.png'],
   priestImg: assetMap['assets/M9D/priest.png'],
   tribalImg: assetMap['assets/M9D/tribal.png'],
-}
-
-export const M9E_ASSETS = {
-  backgroundImage: assetMap['assets/M9e/Background.png'],
-  boardOutline: assetMap['assets/M9e/BoardOutline.png'],
-  headingBarImage: assetMap['assets/M9e/Headingbar.png'],
-  paperImage: assetMap['assets/M9e/PaperBG.png'],
-  lampImage: assetMap['assets/M9e/TopLamp.png'],
 }
 
 export const M9F_ASSETS = {
