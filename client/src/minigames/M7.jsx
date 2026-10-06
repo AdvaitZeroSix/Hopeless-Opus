@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
 const RINGS = 6;
 const SECTORS = 14;
@@ -833,8 +834,7 @@ export default function M7({ onComplete }) {
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage:
-            "url('/spbackground.png')",
+          backgroundImage: `url('${assetMap["spbackground.png"]}')`,
         }}
       />
 
