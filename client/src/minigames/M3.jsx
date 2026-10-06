@@ -285,10 +285,15 @@ export default function KnightPuzzleGame({ onComplete }) {
 
   // NEW: Collect only the specific landing coordinates from PATHS for alive pieces, excluding their current spot.
   const currentPathSquares = new Set();
-  Object.keys(PATHS).forEach((pieceKey) => {
+  const currentNextSquares = new Set();
+  Object.entries(PATHS).forEach(([pieceKey, path]) => {
     if (!captured[pieceKey]) {
       const currentPos = currentEnemyPieces[pieceKey];
-      PATHS[pieceKey].forEach((pos) => {
+      const nextTurnIndex = (enemyTurn + 1) % path.length;
+      const nextPos = path[nextTurnIndex];
+      currentNextSquares.add(`${nextPos[0]},${nextPos[1]}`);
+
+      path.forEach((pos) => {
         // Add to set if it's not the exact coordinate the piece is currently on
         if (
           !currentPos
@@ -387,55 +392,36 @@ export default function KnightPuzzleGame({ onComplete }) {
             </button>
 
             <div className="flex flex-col items-center">
-              <span className="text-[0.7rem] uppercase tracking-[0.22em] text-[#c49853] font-bold">
-                ✦ Temple Vault Challenge ✦
-              </span>
-              <h2 className="m-0 mt-1 text-[2.1rem] text-[#E6C280] font-normal tracking-wide [text-shadow:2px_2px_4px_rgba(0,0,0,0.8)]">
+              <span className="text-[0.75rem] uppercase tracking-[0.2em] text-[#c49853] font-bold">
                 Knight&apos;s Passage
+              </span>
+              <h2 className="m-0 mt-1 text-[2rem] text-[#E6C280] font-normal tracking-wide [text-shadow:2px_2px_4px_rgba(0,0,0,0.8)]">
+                Game Instructions
               </h2>
               <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-[#c49853] to-transparent mt-2" />
             </div>
 
-            <div className="text-left text-[#d7ccc8] text-[0.95rem] leading-[1.55] flex flex-col gap-2.5 my-1">
-              <div className="flex items-start gap-3 bg-[#2a1813]/70 p-3 rounded border border-[#5d4037]/60 shadow-[inset_0_0_8px_rgba(0,0,0,0.5)]">
-                <span className="text-[#E6C280] text-[1.2rem] leading-none shrink-0 mt-0.5">♘</span>
-                <div>
-                  <strong className="text-[#f1dfae] block text-[0.92rem]">The Sacred Steed:</strong>
-                  <span>Move your white Knight in standard L-shapes (2 squares in one direction, 1 square perpendicular) from bottom-left to top-right.</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 bg-[#2a1813]/70 p-3 rounded border border-[#5d4037]/60 shadow-[inset_0_0_8px_rgba(0,0,0,0.5)]">
-                <span className="text-[#f44336] text-[1.1rem] leading-none shrink-0 mt-0.5">⚠</span>
-                <div>
-                  <strong className="text-[#f1dfae] block text-[0.92rem]">Guarded Paths:</strong>
-                  <span>Avoid squares under attack by patrolling dark Rooks and the Bishop. White dotted paths reveal their patrol routes.</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 bg-[#2a1813]/70 p-3 rounded border border-[#5d4037]/60 shadow-[inset_0_0_8px_rgba(0,0,0,0.5)]">
-                <span className="text-[#E6C280] text-[1.1rem] leading-none shrink-0 mt-0.5">⚔</span>
-                <div>
-                  <strong className="text-[#f1dfae] block text-[0.92rem]">Capture Foes:</strong>
-                  <span>You can eliminate patrolling enemy pieces by landing directly upon their current square.</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 bg-[#2a1813]/70 p-3 rounded border border-[#5d4037]/60 shadow-[inset_0_0_8px_rgba(0,0,0,0.5)]">
-                <span className="text-[#e89d9d] text-[1.2rem] leading-none shrink-0 mt-0.5">🪷</span>
-                <div>
-                  <strong className="text-[#f1dfae] block text-[0.92rem]">The Celestial Lotus:</strong>
-                  <span>Reach the blooming Lotus at square h8 (top-right) to unlock the sanctuary and claim victory.</span>
-                </div>
-              </div>
-            </div>
+            <ul className="list-disc pl-5 text-left text-[#d7ccc8] text-[0.96rem] leading-[1.65] flex flex-col gap-2.5 my-2">
+              <li>
+                The goal of the game is to get the white knight to the lotus at the top right of the board.
+              </li>
+              <li>
+                The rooks and bishops patrol along fixed paths.
+              </li>
+              <li>
+                While making a move, ensure that you avoid the line of sight of the pieces in both their current positions and their next positions.
+              </li>
+              <li>
+                The next position is highlighted in red, while the remaining white dots show the other patrol posts of the pieces.
+              </li>
+            </ul>
 
             <button
               type="button"
               className="mt-2 w-full cursor-pointer bg-[linear-gradient(180deg,#c99b50,#8a5c28)] hover:bg-[linear-gradient(180deg,#dcaf60,#9e6c32)] text-[#1a0f0b] font-bold py-3 px-6 text-[1rem] tracking-[1.5px] uppercase rounded border border-[#e3bd6d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
               onClick={() => setShowInstructions(false)}
             >
-              Begin Passage →
+              Start Game
             </button>
           </div>
         </div>
@@ -546,12 +532,15 @@ export default function KnightPuzzleGame({ onComplete }) {
                         />
                       );
                     })}
+                    {/* Draw Big Red Dot on the Next Spot */}
                     <circle
                       cx={path[nextTurnIndex][0] * 12.5 + 6.25}
                       cy={(7 - path[nextTurnIndex][1]) * 12.5 + 6.25}
-                      r="1.7"
-                      fill="white"
-                      opacity="0.85"
+                      r="2.6"
+                      fill="#ef4444"
+                      stroke="#ffffff"
+                      strokeWidth="0.4"
+                      opacity="1"
                     />
                   </g>
                 );
@@ -571,7 +560,9 @@ export default function KnightPuzzleGame({ onComplete }) {
                   (activeRa && activeRa[0] === x && activeRa[1] === y)
                   || (activeRb && activeRb[0] === x && activeRb[1] === y)
                   || (activeB && activeB[0] === x && activeB[1] === y);
-                const isPathSquare = currentPathSquares.has(`${x},${y}`);
+                const isPathSquare =
+                  currentPathSquares.has(`${x},${y}`)
+                  && !currentNextSquares.has(`${x},${y}`);
 
                 return (
                   <div
