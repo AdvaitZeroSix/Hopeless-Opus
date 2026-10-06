@@ -366,11 +366,10 @@ export default function BeamBalanceGame({ onComplete }) {
     type === "moon" ? IMAGE_ASSETS.moonWeight : IMAGE_ASSETS.diamondWeight;
 
   return (
-    // OUTER SCREEN: fills any device. Letterbox bars get a blurred copy of the
-    // background so there are no ugly empty edges.
+    // OUTER SCREEN: fills any device with the full background image without blur bars.
     <div className="relative h-dvh w-screen overflow-hidden flex items-center justify-center bg-black select-none">
       <div
-        className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-60"
+        className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${IMAGE_ASSETS.background})` }}
       />
 
@@ -393,15 +392,15 @@ export default function BeamBalanceGame({ onComplete }) {
       )}
 
       {/* STAGE: largest box of the fixed aspect ratio that fits the screen.
-          container-type: size makes "cqw" units = % of THIS box's width. */}
+          container-type: size makes "cqw" units = % of THIS box's width.
+          Contains only the interactive game elements; background spans fullscreen. */}
       <div
         ref={stageRef}
-        className={`relative bg-cover bg-center ${drag ? "cursor-grabbing" : ""}`}
+        className={`relative ${drag ? "cursor-grabbing" : ""}`}
         style={{
           width: `min(100vw, calc(100dvh * ${STAGE_ASPECT}))`,
           height: `min(100dvh, calc(100vw / ${STAGE_ASPECT}))`,
           containerType: "size",
-          backgroundImage: `url(${IMAGE_ASSETS.background})`,
         }}
       >
         {/* Correct / Incorrect Messages */}
@@ -430,7 +429,7 @@ export default function BeamBalanceGame({ onComplete }) {
             className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
             style={BUTTON_STYLE}
           >
-            Clue
+            Instructions
           </button>
         </div>
 
