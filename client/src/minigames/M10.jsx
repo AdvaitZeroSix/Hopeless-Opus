@@ -74,15 +74,10 @@ const SNAP_TARGET_OFFSET = { x: 0, y: 0 };
 // The tray lays out 4 + 3 + 1 weights (see getTrayPosition).
 const MAX_TRAY_WEIGHTS = 8;
 
-// Buttons / banner scale with the stage (laptop/desktop sizes only).
+// Buttons scale with the stage (laptop/desktop sizes only).
 const BUTTON_STYLE = {
   fontSize: "max(13px, 1.3cqw)",
   padding: "max(8px, 0.8cqw) max(16px, 2cqw)",
-};
-const BANNER_STYLE = {
-  fontSize: "max(16px, 2cqw)",
-  padding: "max(10px, 1cqw) max(20px, 3cqw)",
-  whiteSpace: "nowrap",
 };
 
 // Desktop-only guard: phones / tablets / tiny windows see a notice instead.
@@ -186,6 +181,7 @@ export default function BeamBalanceGame({ onComplete }) {
   const [balanceState, setBalanceState] = useState("targetHeavier");
   const [hasWon, setHasWon] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
+  const [checkKey, setCheckKey] = useState(0);
 
   const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
@@ -315,6 +311,7 @@ export default function BeamBalanceGame({ onComplete }) {
 
     const totalUserWeight = mCount * MOON_VALUE + dCount * DIAMOND_VALUE;
     setHasChecked(true);
+    setCheckKey((k) => k + 1);
 
     if (totalUserWeight === TARGET_WEIGHT) {
       setBalanceState("equal");
@@ -335,6 +332,7 @@ export default function BeamBalanceGame({ onComplete }) {
     setBalanceState("targetHeavier");
     setHasWon(false);
     setHasChecked(false);
+    setCheckKey(0);
   };
 
   const getCurrentBalanceImage = () => {
@@ -368,10 +366,53 @@ export default function BeamBalanceGame({ onComplete }) {
   return (
     // OUTER SCREEN: fills any device with the full background image without blur bars.
     <div className="relative h-dvh w-screen overflow-hidden flex items-center justify-center bg-black select-none">
+      <style>{`
+        @keyframes scale-tip-shake {
+          0% { transform: translate(-50%, -50%) rotate(0deg); }
+          15% { transform: translate(-50%, -50%) rotate(-4deg) translateY(-4px); }
+          35% { transform: translate(-50%, -50%) rotate(3.2deg) translateY(3px); }
+          55% { transform: translate(-50%, -50%) rotate(-2deg) translateY(-2px); }
+          75% { transform: translate(-50%, -50%) rotate(1deg) translateY(1px); }
+          100% { transform: translate(-50%, -50%) rotate(0deg) translateY(0); }
+        }
+        @keyframes tray-shake {
+          0% { transform: rotate(0deg); }
+          15% { transform: rotate(-4deg) translateY(-4px); }
+          35% { transform: rotate(3.2deg) translateY(3px); }
+          55% { transform: rotate(-2deg) translateY(-2px); }
+          75% { transform: rotate(1deg) translateY(1px); }
+          100% { transform: rotate(0deg) translateY(0); }
+        }
+        @keyframes banner-drop {
+          0% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
+          60% { opacity: 1; transform: translate(-50%, 4px) scale(1.03); }
+          100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        @keyframes float-particle {
+          0% { transform: translateY(0) scale(0.6); opacity: 0; }
+          25% { opacity: 1; }
+          75% { opacity: 0.85; }
+          100% { transform: translateY(-75px) scale(1.25); opacity: 0; }
+        }
+        @keyframes fail-vignette {
+          0% { opacity: 0; }
+          25% { opacity: 0.85; }
+          100% { opacity: 0; }
+        }
+      `}</style>
+
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${IMAGE_ASSETS.background})` }}
       />
+
+      {/* Loss/Warning Flash Vignette */}
+      {hasChecked && !hasWon && (
+        <div
+          key={`fail-flash-${checkKey}`}
+          className="pointer-events-none absolute inset-0 z-40 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(225,29,72,0.38)_100%)] animate-[fail-vignette_0.85s_ease-out_both]"
+        />
+      )}
 
       {/* INFO OVERLAY MODAL */}
       {isInfoOpen && (
@@ -403,19 +444,112 @@ export default function BeamBalanceGame({ onComplete }) {
           containerType: "size",
         }}
       >
-        {/* Correct / Incorrect Messages */}
-        {hasChecked && (
+        {/* Loss Banner with helpful status feedback */}
+        {hasChecked && !hasWon && (
           <div
-            className={`absolute left-1/2 transform -translate-x-1/2 rounded-sm font-serif font-bold shadow-[0_0_20px_rgba(0,0,0,0.8)] transition-all duration-300 z-50 border-2 tracking-wide ${
-              hasWon
-                ? "bg-[#4a2e15]/95 text-[#fcd34d] border-[#b45309] animate-pulse"
-                : "bg-[#291e1a]/95 text-[#fca5a5] border-[#7f1d1d]"
-            }`}
-            style={{ top: "10cqw", ...BANNER_STYLE }}
+            key={`fail-banner-${checkKey}`}
+            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl border-2 border-[#991b1b]/80 shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(185,28,28,0.35)] bg-gradient-to-b from-[#1c0c0e]/98 via-[#2a1115]/98 to-[#17090b]/98 px-8 sm:px-12 py-4 sm:py-5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+            style={{
+              top: "6.5cqw",
+              fontFamily: "'Cinzel', serif",
+            }}
           >
-            {hasWon
-              ? "Perfect Balance Achieved."
-              : "The scale tips. Adjust your weights."}
+            {/* Inner textured filigree border */}
+            <div className="absolute inset-1.5 rounded-xl border border-[#dc2626]/25 pointer-events-none shadow-[inset_0_0_20px_rgba(185,28,28,0.2)]" />
+
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <span className="text-[#f87171] text-xs opacity-75">❖</span>
+              <span className="text-[11px] sm:text-xs tracking-[0.35em] uppercase font-bold text-[#f87171]/90">
+                Imbalance Detected
+              </span>
+              <span className="text-[#f87171] text-xs opacity-75">❖</span>
+            </div>
+
+            <h3 className="text-lg sm:text-2xl font-bold tracking-[0.16em] uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#ffe4e6] via-[#fecdd3] to-[#ffe4e6] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              {balanceState === "userHeavier"
+                ? "Scale Overburdened"
+                : "Counterweight Prevails"}
+            </h3>
+
+            <p className="text-sm sm:text-base font-medium tracking-[0.05em] text-[#fed7aa] mt-2 max-w-lg leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+              {balanceState === "userHeavier"
+                ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
+                : "The counterweight drops — your tray is too light. Add more weight to the tray."}
+            </p>
+          </div>
+        )}
+
+        {/* Win Celestial Halo & Aura */}
+        {hasWon && (
+          <div
+            className="pointer-events-none absolute z-20 flex items-center justify-center"
+            style={{
+              top: UI_POSITIONS.beamBalance.top,
+              left: UI_POSITIONS.beamBalance.left,
+              width: "55cqw",
+              height: "35cqw",
+              transform: "translate(-50%, -50%)",
+            }}
+          >
+            <div className="absolute w-[46cqw] h-[46cqw] rounded-full border-2 border-amber-400/40 animate-ping [animation-duration:2.8s]" />
+            <div className="absolute w-[36cqw] h-[36cqw] rounded-full border border-yellow-300/35 animate-ping [animation-duration:3.4s] [animation-delay:600ms]" />
+            <div className="absolute w-[52cqw] h-[52cqw] rounded-full border border-dashed border-amber-400/30 animate-[spin_24s_linear_infinite]" />
+            <div className="absolute w-[42cqw] h-[42cqw] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.35)_0%,rgba(217,119,6,0.12)_50%,transparent_75%)] animate-pulse" />
+          </div>
+        )}
+
+        {/* Win Floating Sparkles / Stardust */}
+        {hasWon && (
+          <div className="pointer-events-none absolute inset-0 z-35 overflow-hidden">
+            {Array.from({ length: 28 }).map((_, i) => {
+              const left = 14 + (i * 2.7) + ((i % 5) * 1.8);
+              const top = 36 + ((i % 4) * 5.5);
+              const delay = (i * 0.1).toFixed(2);
+              const size = 3 + (i % 4) * 2;
+              return (
+                <div
+                  key={`sparkle-${i}`}
+                  className="absolute rounded-full bg-gradient-to-t from-amber-400 to-yellow-200 shadow-[0_0_10px_#f59e0b]"
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    animation: `float-particle 2.4s ease-out infinite`,
+                    animationDelay: `${delay}s`,
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Win Heraldic Victory Banner */}
+        {hasWon && (
+          <div
+            key={`win-banner-${checkKey}`}
+            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl px-8 sm:px-10 py-4 sm:py-5 flex flex-col items-center text-center border-2 border-[#d4af37] bg-[#cf4444] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] animate-[banner-drop_0.5s_cubic-bezier(0.16,1,0.3,1)_both]"
+            style={{
+              top: "7cqw",
+              fontFamily: "'Cinzel', serif",
+            }}
+          >
+            {/* Inner golden border with matte finish */}
+            <div className="absolute inset-1.5 rounded-lg border border-[#fde047]/60 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[#fef08a] text-sm drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">✦</span>
+              <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+                Sacred Equilibrium
+              </span>
+              <span className="text-[#fef08a] text-sm drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">✦</span>
+            </div>
+            <h3 className="text-lg sm:text-2xl font-bold tracking-[0.14em] uppercase text-[#fffbeb] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]">
+              Perfect Balance Achieved
+            </h3>
+            <p className="text-xs sm:text-sm font-medium text-[#fef3c7] mt-1.5 max-w-md leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+              The divine scales rest in harmony. Unlocking chamber...
+            </p>
           </div>
         )}
 
@@ -440,42 +574,61 @@ export default function BeamBalanceGame({ onComplete }) {
         >
           <button
             onClick={handleCheck}
-            className="bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all"
+            className="bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Check Balance
           </button>
           <button
             onClick={handleReset}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
+            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Reset
           </button>
         </div>
 
-        {/* Beam Balance Image */}
+        {/* Beam Balance Image with Mechanical Shake or Golden Bloom */}
         <div
+          key={`beam-${checkKey}`}
           className="absolute flex items-center justify-center transition-all"
           style={{
             top: UI_POSITIONS.beamBalance.top,
             left: UI_POSITIONS.beamBalance.left,
             width: UI_POSITIONS.beamBalance.width,
             transform: "translate(-50%, -50%)",
+            animation:
+              hasChecked && !hasWon
+                ? "scale-tip-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
+                : "none",
           }}
         >
           <img
             src={getCurrentBalanceImage()}
             alt="Beam Balance"
             draggable={false}
-            className={`w-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ${
-              isOverBalance ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]" : ""
+            className={`w-full object-contain transition-all duration-500 ${
+              hasWon
+                ? "drop-shadow-[0_0_35px_rgba(251,191,36,0.9)] brightness-110"
+                : isOverBalance
+                  ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]"
+                  : "drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)]"
             }`}
           />
         </div>
 
-        {/* Weights placed ON the balance */}
-        <div className="pointer-events-none absolute inset-0">
+        {/* Weights placed ON the balance (synchronized with balance tilt and shake) */}
+        <div
+          key={`tray-weights-${checkKey}`}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            transformOrigin: "30% 50%",
+            animation:
+              hasChecked && !hasWon
+                ? "tray-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
+                : "none",
+          }}
+        >
           {placedWeights.map((weight, index) => {
             const pos = getTrayPosition(index, balanceState, placedWeights);
             return (
@@ -484,7 +637,11 @@ export default function BeamBalanceGame({ onComplete }) {
                 src={weightSrc(weight.type)}
                 alt={`Placed ${weight.type}`}
                 draggable={false}
-                className="absolute object-contain transition-all duration-500 ease-in-out drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
+                className={`absolute object-contain transition-all duration-500 ease-in-out ${
+                  hasWon
+                    ? "drop-shadow-[0_0_15px_rgba(251,191,36,0.8)] brightness-110"
+                    : "drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
+                }`}
                 style={{
                   width: UI_POSITIONS.weights.traySize,
                   top: pos.top,
