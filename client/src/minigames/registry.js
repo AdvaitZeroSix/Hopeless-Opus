@@ -22,6 +22,7 @@ export const MINIGAMES = {
   MG7: { route: '/m7', Component: lazy(() => import('./M7.jsx')) },
   MG9E: { route: '/m9e', Component: lazy(() => import('./M9E.jsx')) },
   M9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
+  MG9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
   MG9B: { route: '/m9b', Component: lazy(() => import('./M9b.jsx')) },
   MG9D: { route: '/m9d', Component: lazy(() => import('./M9D.jsx')) },
   MG12: { route: '/m12', Component: lazy(() => import('./M12.jsx')) },
@@ -42,7 +43,8 @@ export const NEXT_MINIGAME_ROUTES = {
   MG4C: '/m5',
   MG5: '/m6',
   MG6: '/m7',
-  MG7: '/play',
+  MG7: '/m8',
+  MG8: '/m9a',
   M9A: '/m9b',
   MG9A: '/m9b',
   MG9B: '/m9c',
@@ -51,12 +53,13 @@ export const NEXT_MINIGAME_ROUTES = {
   MG9E: '/m9f',
   MG9F: '/m10',
   MG10: '/m11',
-  MG11: '/play',
+  MG11: '/m12',
+  MG12: '/play',
 }
 
 export const minigameFor = (storyId) => {
-  const upper = (storyId || '').toUpperCase()
-  return MINIGAMES[upper] || (upper === 'MG9A' ? MINIGAMES.M9A : null)
+  const clean = (storyId || '').toUpperCase().replace(/^2_/, '')
+  return MINIGAMES[clean] || (clean === 'MG9A' ? MINIGAMES.M9A : null)
 }
 
 /** Direct-play key lookup: "/m1a" -> "MG1A" */

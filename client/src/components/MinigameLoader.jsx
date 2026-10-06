@@ -19,9 +19,16 @@ const TITLE_MAP = {
   MG6: "Sequence Lock",
   MG8: "The Cipher Wheel",
   MG7: "Labyrinth of Lights",
-  MG12: "The Stepwell Maze",
-  MG11: "The Celestial Compass",
+  M9A: "The Cardinal Principles",
+  MG9A: "The Cardinal Principles",
+  MG9B: "The Elder Path",
   MG9C: "The Merchant's Web",
+  MG9D: "The River Crossing",
+  MG9E: "The Investigator's Board",
+  MG9F: "Tower of Vessels",
+  MG10: "The Celestial Scale",
+  MG11: "The Celestial Compass",
+  MG12: "The Stepwell Maze",
 }
 
 const DESCRIPTIONS = {
@@ -36,8 +43,17 @@ const DESCRIPTIONS = {
   MG5: 'Align the prism mirrors to illuminate the beacon.',
   MG6: 'Crack the chronological frequency sequence.',
   MG7: 'Chart the path through the blinding maze of light.',
-  MG11: 'Align the stars and chart your celestial navigation.',
+  MG8: 'Decipher the rotating cipher mechanism of the stepwell.',
+  M9A: 'Understand the cardinal principles and ancient philosophies.',
+  MG9A: 'Understand the cardinal principles and ancient philosophies.',
+  MG9B: 'Walk the sacred path and seek counsel of the elders.',
   MG9C: 'Trade wisely with the merchants to acquire the relic.',
+  MG9D: 'Cross the turbulent river safely with the priests.',
+  MG9E: 'Connect the clues on the board to identify the relic thief.',
+  MG9F: 'Stack and arrange the sacred vessels into harmony.',
+  MG10: 'Balance the weights upon the celestial scales.',
+  MG11: 'Align the stars and chart your celestial navigation.',
+  MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
@@ -157,7 +173,8 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  * Preloads and off-thread decodes all Cloudinary image assets before revealing the game.
  */
 export default function MinigameLoader({ id, onComplete }) {
-  const key = (id || '').toUpperCase()
+  const rawKey = (id || '').toUpperCase()
+  const key = rawKey.replace(/^2_/, '')
   const game = minigameFor(key)
   const Component = game?.Component
   const puzzleTitle = TITLE_MAP[key] || key
