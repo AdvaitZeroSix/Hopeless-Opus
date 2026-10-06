@@ -41,12 +41,6 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 // ---------- Asset imports ----------
 
 import { M9F_ASSETS } from "./minigameAssets.js";
-import bluePot1Img from "../assets/M9F/bluepot1.png";
-import redPot1Img from "../assets/M9F/redpot1.png";
-import bluePot2Img from "../assets/M9F/bluepot2.png";
-import redPot2Img from "../assets/M9F/redpot2.png";
-import bluePot3Img from "../assets/M9F/bluepot3_bottom.png";
-import redPot3Img from "../assets/M9F/redpot3_bottom.png";
 
 const {
   bgImage,
@@ -54,6 +48,12 @@ const {
   hintsButtonImg,
   resetButtonImg,
   rotateButtonImg,
+  bluePot1Img,
+  bluePot2Img,
+  bluePot3Img,
+  redPot1Img,
+  redPot2Img,
+  redPot3Img,
   stickImg,
 } = M9F_ASSETS;
 

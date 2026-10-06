@@ -1,8 +1,4 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
-import m4bPregame from '../assets/m4b/pregame.png'
-import m4bGameBackground from '../assets/m4b/gamebg.png'
-import m4bGameCircle from '../assets/m4b/gamecircle.png'
-import m4bFoundClue from '../assets/m4b/foundclue.png'
 
 export const M1A_ASSETS = {
   book1: assetMap['assets/M1A/BOOK1.png'],
@@ -92,10 +88,10 @@ export const LOADING_ASSETS = {
 }
 
 export const M4B_ASSETS = {
-  pregame: m4bPregame,
-  gamebg: m4bGameBackground,
-  gamecircle: m4bGameCircle,
-  foundclue: m4bFoundClue,
+  pregame: assetMap['assets/m4b/pregame.png'] || assetMap['assets/whirlpool/pregame.png'],
+  gamebg: assetMap['assets/m4b/gamebg.png'] || assetMap['assets/whirlpool/gamebg.png'],
+  gamecircle: assetMap['assets/m4b/gamecircle.png'] || assetMap['assets/whirlpool/gamecircle.png'],
+  foundclue: assetMap['assets/m4b/foundclue.png'] || assetMap['assets/whirlpool/foundclue.png'],
 }
 
 export const M4C_ASSETS = {
@@ -169,9 +165,19 @@ export const M9F_ASSETS = {
   hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'],
   resetButtonImg: assetMap['assets/M9F/resetbutton.png'],
   rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'],
-  bluePotImg: assetMap['assets/M9F/bluepot2.png'],
-  redPotImg: assetMap['assets/M9F/redpot2.png'],
+  bluePot1Img: assetMap['assets/M9F/bluepot1.png'],
+  bluePot2Img: assetMap['assets/M9F/bluepot2.png'],
+  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'],
+  redPot1Img: assetMap['assets/M9F/redpot1.png'],
+  redPot2Img: assetMap['assets/M9F/redpot2.png'],
+  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'],
   stickImg: assetMap['assets/M9F/stick.png'],
+}
+
+export const M12_ASSETS = {
+  mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
+  floodMeter: assetMap['assets/M12/floodometer final.png'],
+  gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
 }
 
 export const M10_ASSETS = {
@@ -233,6 +239,7 @@ export const MINIGAME_ASSET_URLS = {
   MG9F: Object.values(M9F_ASSETS).filter(Boolean),
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
+  MG12: Object.values(M12_ASSETS).filter(Boolean),
 }
 
 
