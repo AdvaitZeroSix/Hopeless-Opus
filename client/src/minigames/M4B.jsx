@@ -777,7 +777,7 @@ function M4B({ onComplete }) {
           <EndScreen
             win={false}
             onRestart={startGame}
-            showRestart={gameOverReason !== 'lives'}
+            showRestart={lives > 0}
             onContinue={() => handleContinue(false)}
           />
         )}
