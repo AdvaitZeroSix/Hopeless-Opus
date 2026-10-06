@@ -263,8 +263,8 @@ const ELEMENTS = {
   lighthouse: { name: 'Lighthouse', tile: 'bg-stone-950', ring: 'border-sky-200/60' },
   stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
   telescope: { name: 'Telescope', tile: 'bg-stone-950', ring: 'border-slate-200/60' },
-  constellation: { name: 'Constellation', tile: 'bg-indigo-950', ring: 'border-indigo-200/50' },
-  navigation: { name: 'Navigation', tile: 'bg-amber-700', ring: 'border-amber-100/70' },
+  constellation: { name: 'Constellation', tile: 'bg-stone-950', ring: 'border-indigo-200/50' },
+  navigation: { name: 'Navigation', tile: 'bg-stone-950', ring: 'border-amber-100/70' },
   compass: { name: 'Celestial Compass', tile: 'bg-stone-950', ring: 'border-yellow-100/80' },
 }
 
