@@ -2,13 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { createPortal } from "react-dom";
 
-import book1 from "../assets/M1A/book1.png";
-import book2 from "../assets/M1A/book2.png";
-import diamond from "../assets/M1A/diamond.png";
-import lotus from "../assets/M1A/lotus.png";
-import moon from "../assets/M1A/moon.png";
-import ring from "../assets/M1A/ring.png";
-import star from "../assets/M1A/star.png";
+import { M1A_ASSETS } from "./minigameAssets.js";
+
+const { book1, book2, diamond, lotus, moon, ring, star } = M1A_ASSETS;
 
 const symbolImages = {
   diamond,
@@ -85,7 +81,7 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
       data-hint-modal
       role="presentation"
       onMouseDown={onClose}
-      className="fixed inset-0 z-10 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
     >
       <section
         className="relative w-full max-w-[470px] rounded-[7px] border border-[#c49853] bg-[radial-gradient(ellipse,#f1dfae,#c9a971)] p-8 text-[#402917] shadow-[0_20px_70px_#000,inset_0_0_30px_#8b6434]"
@@ -119,16 +115,15 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
               <button
                 key={hint}
                 type="button"
-                className={`min-h-[94px] w-full rounded border border-[#87562c] p-4 text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] transition-[transform,background] duration-200 ${isUnlocked
-                  ? "cursor-default bg-[#e5cd98] text-left leading-[1.4] text-[#432b17] shadow-[inset_0_0_12px_#906c42]"
-                  : "cursor-pointer bg-[linear-gradient(120deg,#40201d,#6b3329)] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
-                  }`}
-                onClick={() =>
-                  !isUnlocked && onUnlock(riddle.id, index)
-                }
+                className={`min-h-[94px] w-full rounded border p-4 transition-[transform,background] duration-200 ${
+                  isUnlocked
+                    ? "cursor-default border-[#8a6a3a] bg-[#f6e9c4] text-left text-[1.02rem] font-medium leading-[1.5] text-[#2e1b0c] shadow-[inset_0_0_10px_#c9a56a]"
+                    : "cursor-pointer border-[#87562c] bg-[linear-gradient(120deg,#40201d,#6b3329)] text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
+                }`}
+                onClick={() => !isUnlocked && onUnlock(riddle.id, index)}
               >
                 {isUnlocked ? (
-                  <span className="motion-safe:animate-[reveal_0.35s_ease]">
+                  <span className="block motion-safe:animate-[reveal_0.35s_ease]">
                     {hint}
                   </span>
                 ) : (
