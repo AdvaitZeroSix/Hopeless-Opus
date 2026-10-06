@@ -8,10 +8,12 @@ import {
   getStoryNode,
   advanceStoryNoAuth,
   syncStoriesDirect,
+  getRuntimeStatus,
 } from "../controllers/storyController.js";
 import { protect, restrictTo } from "../middlewares/protect.js";
 
 const router = express.Router();
+router.get("/status", getRuntimeStatus);
 
 // Public story preview & run routes (No authentication required)
 router.get("/all", getAllStories);

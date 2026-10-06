@@ -9,50 +9,8 @@ import {
 import MinigameLoader from "./MinigameLoader";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
-
-// Narrative resolution map for minigames between dialogues
-const MINIGAME_RESOLUTION_MAP = {
-  MG1A: { win: "1101a", fail: "1101b" },
-  M1A: { win: "1101a", fail: "1101b" },
-  MG1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1b: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  MG1C: { direct: "1101b" },
-  MG2: { win: "2401a", fail: "2401b" },
-  M2: { win: "2401a", fail: "2401b" },
-  MG3: { win: "3701a", fail: "3701c" },
-  M3: { win: "3701a", fail: "3701c" },
-  MG4A: { win: "4001a", fail: "4001b" },
-  M4A: { win: "4001a", fail: "4001b" },
-  MG4B: { win: "3901c", fail: "3901c" },
-  M4B: { win: "3901c", fail: "3901c" },
-  MG4C: { win: "4001c", fail: "4001c" },
-  M4C: { win: "4001c", fail: "4001c" },
-  M4c: { win: "4001c", fail: "4001c" },
-  MG5: { win: "4301a", fail: "4301b" },
-  M5: { win: "4301a", fail: "4301b" },
-  MG6: { win: "5201", fail: "5201" },
-  M6: { win: "5201", fail: "5201" },
-  MG7: { win: "5301", fail: "5301" },
-  M7: { win: "5301", fail: "5301" },
-  WHIRLPOOL: { win: "3901c", fail: "3901c" },
-  Whirlpool: { win: "3901c", fail: "3901c" },
-};
+import { useQuery } from "@tanstack/react-query";
+import { runtimeStatus } from "../features/admin/api.js";
 
 import { minigameFor } from "../minigames/registry.js";
 import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
@@ -66,6 +24,9 @@ import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
  * picks the next node or holds the story graph.
  */
 export default function GameSlide() {
+  const controls = useQuery({ queryKey: ["runtime-status"], queryFn: runtimeStatus, refetchInterval: 5000 });
+  const paused = Boolean(controls.data?.paused);
+  const revision = controls.data?.revision ?? 0;
   const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
@@ -105,28 +66,28 @@ export default function GameSlide() {
   // Resume where the team left off.
   useEffect(() => {
     loadCurrentStory()
-      .then(show)
-      .catch((err) => setError(err.message))
+      .then((next) => { setError(""); return show(next); })
+      .catch((err) => setError(err.response?.data?.message || err.message))
       .finally(() => setBusy(false));
-  }, [show]);
+  }, [show, revision]);
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
   // minigame node. The server decides where that leads.
   const advance = useCallback(
     async (fromId, options) => {
-      if (busy) return;
+      if (busy || paused) return;
       setBusy(true);
       setError("");
       try {
         const result = await advanceStory(fromId, options);
         await show(result.minigameId ? { storyID: result.minigameId } : result.story);
       } catch (err) {
-        setError(err.message);
+        setError(err.response?.data?.message || err.message);
       } finally {
         setBusy(false);
       }
     },
-    [busy, show]
+    [busy, show, paused]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
@@ -178,34 +139,31 @@ export default function GameSlide() {
 
   // Typewriter effect driven by currentLineIndex
   useEffect(() => {
-    if (!story || !story.text || activeMinigame) return;
+    if (!story || !story.text || activeMinigame || paused) return;
 
     const targetText = currentLineData.dialogue;
-    setDisplayedText("");
-    setIsLineComplete(false);
-
-    // The opening poem (01a) fades each line in whole instead of typing it out
-    if (story.storyID === "01a") {
-      setDisplayedText(targetText);
-      setIsLineComplete(true);
-      return;
-    }
-
-    let charIndex = 0;
-    const speed = targetText.length > 100 ? 12 : 18;
-
-    const typingInterval = setInterval(() => {
-      charIndex++;
-      setDisplayedText(targetText.substring(0, charIndex));
-
-      if (charIndex >= targetText.length) {
-        clearInterval(typingInterval);
+    let typingInterval;
+    const frame = requestAnimationFrame(() => {
+      setDisplayedText("");
+      setIsLineComplete(false);
+      if (story.storyID === "01a") {
+        setDisplayedText(targetText);
         setIsLineComplete(true);
+        return;
       }
-    }, speed);
-
-    return () => clearInterval(typingInterval);
-  }, [story, currentLineIndex, currentLineData, activeMinigame]);
+      let charIndex = 0;
+      const speed = targetText.length > 100 ? 12 : 18;
+      typingInterval = setInterval(() => {
+        charIndex++;
+        setDisplayedText(targetText.substring(0, charIndex));
+        if (charIndex >= targetText.length) {
+          clearInterval(typingInterval);
+          setIsLineComplete(true);
+        }
+      }, speed);
+    });
+    return () => { cancelAnimationFrame(frame); clearInterval(typingInterval); };
+  }, [story, currentLineIndex, currentLineData, activeMinigame, paused]);
 
   // Complete current line instantly (Skip typewriter)
   const skipCurrentLine = useCallback(() => {
@@ -216,7 +174,7 @@ export default function GameSlide() {
 
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame) return;
+    if (!story || !story.text || activeMinigame || paused) return;
 
     // 1. If typewriter is still typing, finish line instantly
     if (!isLineComplete) {
@@ -237,7 +195,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -287,6 +245,7 @@ export default function GameSlide() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
+      {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video

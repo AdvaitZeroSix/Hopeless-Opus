@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+const blacklistEntry = new Schema({
+  active: { type: Boolean, default: false },
+  reason: { type: String, default: "", maxlength: 1000 },
+  updatedAt: Date,
+  updatedBy: { type: Schema.Types.ObjectId, ref: "User" },
+}, { _id: false });
+
 const UserSchema = new Schema({
   teamId: {
     type: String,
@@ -72,6 +79,13 @@ const UserSchema = new Schema({
     type: String,
     enum: ["user", "admin"],
     default: "user",
+  },
+
+  mustChangePassword: { type: Boolean, default: false },
+  blacklist: {
+    team: { type: blacklistEntry, default: () => ({}) },
+    teamLeader: { type: blacklistEntry, default: () => ({}) },
+    player2: { type: blacklistEntry, default: () => ({}) },
   },
 
   currentStoryId: {

@@ -1,8 +1,8 @@
 # User Model
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-16
-> **Status**: Implemented (schema only — no controllers/services yet)
+> **Date modified**: 2026-10-07
+> **Status**: Implemented (auth, progress and moderation)
 > **Classification**: backend data model reference
 > **Summary**: One document per competing **team** (one or two players). Holds
 > registration details, the hashed password, the team's role, and its
@@ -15,6 +15,8 @@
 > - Related model: [Story](./story.md) (`currentStoryId` → `Story.storyID`)
 >
 > **Change log:**
+> - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
+> - 2026-10-06 sashamakam — shared recovery, member identity and bounded blacklist entries.
 > - 2026-09-09 sparrow7559 — first version, documents `user.js` as written.
 > - 2026-09-16 sparrow7559 — documents `points`/`inventory` fields and the
 >   `role` enum added to the schema; corrects `currentStoryId` default to
@@ -43,6 +45,10 @@ option is set, so there are no `createdAt` / `updatedAt` fields.
 | `currentStoryId` | String | no | — | `"01a"` | FK → `Story.storyID`; the team's current node. **Server-only** |
 | `globalStartTime` | Number | no | — | `null` | Epoch ms when the team's run began; drives the global countdown. **Server-only** |
 | `sessionId` | String | no | — | `""` | Opaque current-session marker (single active session per team) |
+| `mustChangePassword` | Boolean | no | — | false | Require shared-password change before play |
+| `blacklist` | Fixed subdocuments | no | — | inactive | team/teamLeader/player2; see 3.5 |
+| `resetPasswordToken` | String | no | — | null | Hashed email recovery token; never returned |
+| `resetPasswordExpires` | Date | no | — | null | Email recovery expiry |
 | `points` | Number | no | — | `0` | Team's score. **Server-only** — never accepted from a request body |
 | `inventory` | Object | no | — | `{}` | Free-form collected items/flags. **Server-only** — never accepted from a request body |
 
@@ -108,3 +114,9 @@ score-bearing user fields. The schema now has `points` and `inventory`
 directly on `User` (server-only); `money` and `health` are still absent — add
 them here only when the economy layer needs them, and document them in this
 file in the same PR.
+
+### 3.5 Shared credentials and blacklist
+
+Both member emails use one team password. Tokens carry the signed-in member. One active session per team remains. Admin resets generate and email one shared temporary password to both members, store its bcrypt hash, revoke sessions/recovery tokens and require a password change. Admin checkpoint moves validate existing nodes and revoke sessions without changing points/inventory. Confirmed team deletion permanently removes this record and its flags/game sessions; audit entries remain. Verified password changes clear that requirement and revoke old sessions. These operational fields are not writable through profile updates.
+
+blacklist.team, .teamLeader and .player2 each have no subdocument _id and contain: active Boolean default false; reason String default empty/max1000; updatedAt Date; updatedBy ObjectId→User. These fixed-size entries are server-owned; no new index is added. Missing old entries are unrestricted. Team active blocks both emails; member active blocks that email and ambiguous Team ID sign-in. Histories are in separate flag/audit collections.

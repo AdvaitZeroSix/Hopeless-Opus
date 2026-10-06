@@ -12,6 +12,7 @@
 
 | Doc | Covers |
 |---|---|
+| [`admin.md`](./admin.md) | Protected dashboard, moderation and analytics coverage |
 | [`client-overview.md`](./client-overview.md) | The `client/` folder as it stands today — stack, structure, entry point, how a minigame is currently rendered, what is still scaffold |
 | [`auth.md`](./auth.md) | Login, signup, and three-step password recovery UI |
 | [`pages/play-page.md`](./pages/play-page.md) | The `/play` visual novel — Play button, checkpoint resume, branch choices, and the `MG*` minigame hand-off |

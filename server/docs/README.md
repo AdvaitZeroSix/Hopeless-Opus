@@ -17,6 +17,7 @@ top-level [`../../docs/`](../../docs/) planning folder, not here).
 
 | Folder | Contents |
 |---|---|
+| [`admin.md`](./admin.md) | Admin operations, provisioning and tests |
 | [`models/`](./models/) | One doc per Mongoose model — fields, types, defaults, constraints, indexes, and how each ties into the anti-cheat rules |
 
 More folders get added as the server grows (`api/` for the endpoint contract —
@@ -37,3 +38,15 @@ each, one focused doc per unit.
 A model, route, controller, or service change is not finished until the doc that
 describes it is updated in the **same PR**. See
 [`../AGENTS.md`](../AGENTS.md) → **Doc–Code Sync Rule**.
+
+## Admin password email configuration
+
+Set these in `server/.env`; see [admin.md](./admin.md) for reset behavior and failure handling.
+
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | Resend API key; required for admin password emails |
+| `EMAIL_FROM` | A verified Resend sender address; required for admin password emails |
+| `CORS_ORIGINS` | First allowed origin supplies the emailed login URL; defaults to `http://localhost:5173` |
+
+If either password email setting is absent, reset returns an explicit error without replacing the password.
