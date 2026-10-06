@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-07
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-07 sparrow7559 — compacted the gameplay board so the prompt, six source cards, answer frame, feedback, and controls remain inside one viewport without page scrolling.
 > - 2026-10-05 sparrow7559 — renamed the fourth principle to Power, allowed immediate chosen-card reveals, and applied the supplied tarot, wood, frame, and panel artwork.
 > - 2026-10-03 sparrow7559 — kept revealed chosen cards face-up while hovered by removing the conflicting 3D hover filter.
 > - 2026-09-18 sparrow7559 — registered `/m9a` through the current lazy-loaded minigame registry.
@@ -95,6 +96,8 @@ validate completion.
   still requires three selected and revealed cards.
 - M9a is styled entirely with Tailwind utility classes inside `M9a.jsx`; it has
   no separate stylesheet.
+- The gameplay screen is height-constrained to one viewport and uses a six-card
+  row plus viewport-relative answer-frame sizing to avoid page scrolling.
 - Artwork lives in `client/src/assets/M9A/`: the wood texture is the page
   background, the named tarot art supplies the six card faces, the blank tarot
   is the teaching side, the three-slot frame is the answer box, and the ornate
