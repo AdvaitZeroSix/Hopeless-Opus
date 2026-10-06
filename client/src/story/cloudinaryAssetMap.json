@@ -243,8 +243,8 @@
   "assets/whirlpool/gamecircle.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033714/hopeless_opus/assets/whirlpool/gamecircle.png",
   "assets/whirlpool/pregame.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033716/hopeless_opus/assets/whirlpool/pregame.png",
   "characters/librarian.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791202132/hopeless_opus/characters/librarian.png",
-  "characters/player1.jpeg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791202134/hopeless_opus/characters/player1.jpg",
-  "characters/player2.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791202136/hopeless_opus/characters/player2.png",
+  "characters/player1.jpeg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791308091/hopeless_opus/characters/player1_new.png",
+  "characters/player2.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791308093/hopeless_opus/characters/player2_new.png",
   "characters/shopkeeper.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791202140/hopeless_opus/characters/shopkeeper.png",
   "assets/M4A/Background.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791290465/hopeless_opus/assets/M4A/Background.png",
   "assets/M4A/bow.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791290468/hopeless_opus/assets/M4A/bow.png",
@@ -352,5 +352,7 @@
   "assets/M9F/bluepot1.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791294531/hopeless_opus/assets/M9F/bluepot1.png",
   "assets/M9F/bluepot3_bottom.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791294532/hopeless_opus/assets/M9F/bluepot3_bottom.png",
   "assets/M9F/redpot1.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791294533/hopeless_opus/assets/M9F/redpot1.png",
-  "assets/M9F/redpot3_bottom.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791294534/hopeless_opus/assets/M9F/redpot3_bottom.png"
+  "assets/M9F/redpot3_bottom.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791294534/hopeless_opus/assets/M9F/redpot3_bottom.png",
+  "characters/player1.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791308091/hopeless_opus/characters/player1_new.png",
+  "characters/player2.jpeg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791308093/hopeless_opus/characters/player2_new.png"
 }
