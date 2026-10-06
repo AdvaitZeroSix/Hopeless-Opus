@@ -73,6 +73,14 @@ export const M4C_ASSETS = {
   },
 }
 
+// TODO: swap these placeholders for dedicated M16 art once it exists.
+export const M16_ASSETS = {
+  background: M4C_ASSETS.sudokuBackground,
+  hallway: M4C_ASSETS.hallway,
+  win: M4C_ASSETS.win,
+  failVideo: M4C_ASSETS.failVideo,
+}
+
 export const MINIGAME_ASSET_URLS = {
   MG1A: Object.values(M1A_ASSETS).filter(Boolean),
   MG1B: Object.values(M1B_ASSETS).filter(Boolean),
@@ -97,6 +105,7 @@ export const MINIGAME_ASSET_URLS = {
   MG5: [],
   MG6: [],
   MG7: [],
+  MG16: Object.values(M16_ASSETS).filter(Boolean),
 }
 
 /**
