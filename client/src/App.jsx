@@ -8,6 +8,7 @@ import ContactUs from "./pages/contactus.jsx";
 import Rules from "./pages/Rules.jsx";
 import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 import Profile from "./pages/Profile.jsx";
 
 // There is no router: the path is fixed for the lifetime of the page, so both
@@ -46,6 +47,7 @@ function App() {
   if (path === "/signup" || path === "/register") {
     return <AuthPage initialMode="signup" />;
   }
+  if (path.startsWith('/reset-password/')) return <ResetPassword />;
 
   return <Home />;
 }

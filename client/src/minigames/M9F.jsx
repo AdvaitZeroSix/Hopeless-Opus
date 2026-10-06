@@ -4,21 +4,24 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 /**
  * Tower of Hanoi — Color Twist
  * -----------------------------
- * ASSETS USED (all flat inside `src/assets/M9E/` — adjust the
- * "../assets/M9E/" prefix below if this component lives somewhere else):
+ * ASSETS USED (all flat inside `src/assets/M9F/` — adjust the
+ * "../assets/M9F/" prefix below if this component lives somewhere else):
  *
- *   src/assets/M9E/bg.png            - background scene
- *   src/assets/M9E/movesbutton.png   - "MOVES:" pill (text baked in)
- *   src/assets/M9E/hintsbutton.png   - "HINTS" pill (text baked in)
- *   src/assets/M9E/resetbutton.png   - "RESET" pill (text baked in)
- *   src/assets/M9E/rotatebutton.png  - "ROTATE" pill (text baked in)
- *   src/assets/M9E/bluepot2.png      - the single blue pot artwork
- *   src/assets/M9E/redpot2.png       - the single pink/red pot artwork
- *   src/assets/M9E/stick.png         - a single wooden peg (reused x3)
+ *   src/assets/M9F/bg.png                - background scene
+ *   src/assets/M9F/movesbutton.png       - "MOVES:" pill (text baked in)
+ *   src/assets/M9F/hintsbutton.png       - "HINTS" pill (text baked in)
+ *   src/assets/M9F/resetbutton.png       - "RESET" pill (text baked in)
+ *   src/assets/M9F/rotatebutton.png      - "ROTATE" pill (text baked in)
+ *   src/assets/M9F/bluepot1.png          - small pot, blue side
+ *   src/assets/M9F/redpot1.png           - small pot, pink/red side
+ *   src/assets/M9F/bluepot2.png          - medium pot, blue side
+ *   src/assets/M9F/redpot2.png           - medium pot, pink/red side
+ *   src/assets/M9F/bluepot3_bottom.png   - large pot, blue side
+ *   src/assets/M9F/redpot3_bottom.png    - large pot, pink/red side
+ *   src/assets/M9F/stick.png             - a single wooden peg (reused x3)
  *
- * There is only ONE pot image per color — small / medium / large are
- * just that same image rendered at three different sizes (see
- * DISK_SIZE below), as requested.
+ * Each pot size now has its own artwork per color (see POT_IMAGE below),
+ * indexed [color][disk] where disk 0 = small, 1 = medium, 2 = large.
  *
  * Game rules
  * -----------
@@ -38,6 +41,12 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 // ---------- Asset imports ----------
 
 import { M9F_ASSETS } from "./minigameAssets.js";
+import bluePot1Img from "../assets/M9F/bluepot1.png";
+import redPot1Img from "../assets/M9F/redpot1.png";
+import bluePot2Img from "../assets/M9F/bluepot2.png";
+import redPot2Img from "../assets/M9F/redpot2.png";
+import bluePot3Img from "../assets/M9F/bluepot3_bottom.png";
+import redPot3Img from "../assets/M9F/redpot3_bottom.png";
 
 const {
   bgImage,
@@ -45,22 +54,18 @@ const {
   hintsButtonImg,
   resetButtonImg,
   rotateButtonImg,
-  bluePotImg,
-  redPotImg,
   stickImg,
 } = M9F_ASSETS;
-
 
 // ---------- Static config ----------
 
 const DISK_COUNT = 3;
 const DISK_LABELS = ["Small", "Medium", "Large"];
 
-// Same pot artwork, three different widths (height follows automatically).
-// The PNG canvas is ~1.8x wider than the visible pot (transparent padding on
-// both sides), so these are CANVAS widths. Visible pot widths come out at
-// roughly 85px (small), 120px (medium) and 155px (large).
-// To resize, scale all three together.
+// Rendered CANVAS width per pot size (height follows automatically).
+// Blue and pink art of the same size always share the same width, so a
+// pot never changes size when it is rotated. To resize, scale all three
+// together.
 const DISK_SIZE = [
   "w-[155px]", // small
   "w-[220px]", // medium
@@ -72,10 +77,16 @@ const INITIAL_TOWER_OF = [0, 0, 0];
 const INITIAL_COLOR = ["blue", "blue", "blue"];
 
 const GOAL_TOWER_OF = [2, 2, 2];
-const GOAL_COLOR = ["pink", "blue", "pink"];
-
-// there's only one image per color — every disk size reuses it
-const POT_IMAGE = { blue: bluePotImg, pink: redPotImg };
+const GOAL_COLORS = [
+  ["pink", "blue", "pink"],
+  ["blue", "pink", "blue"],
+];
+// One image per color AND size: POT_IMAGE[color][disk]
+// (disk 0 = small, 1 = medium, 2 = large)
+const POT_IMAGE = {
+  blue: [bluePot1Img, bluePot2Img, bluePot3Img],
+  pink: [redPot1Img, redPot2Img, redPot3Img],
+};
 
 // ---------- Pure game-state helpers (shared by the game and the solver) ----------
 
@@ -98,11 +109,15 @@ function canPlace(towerOf, color, disk, toTower) {
 }
 
 function isGoal(towerOf, color) {
+  // All pots must be on Tower 3
   for (let d = 0; d < DISK_COUNT; d++) {
-    if (towerOf[d] !== GOAL_TOWER_OF[d]) return false;
-    if (color[d] !== GOAL_COLOR[d]) return false;
+    if (towerOf[d] !== 2) return false;
   }
-  return true;
+
+  // Either pink-blue-pink OR blue-pink-blue
+  return GOAL_COLORS.some((goalColor) =>
+    goalColor.every((c, d) => color[d] === c)
+  );
 }
 
 function stateKey(towerOf, color) {
@@ -113,8 +128,7 @@ function stateKey(towerOf, color) {
 // current state to the goal. Returns just the NEXT action (for Hints).
 function findNextHintAction(towerOf, color) {
   const startKey = stateKey(towerOf, color);
-  const goalKey = stateKey(GOAL_TOWER_OF, GOAL_COLOR);
-  if (startKey === goalKey) return null;
+  if (isGoal(towerOf, color)) return null;
 
   const visited = new Set([startKey]);
   const queue = [{ towerOf, color, firstAction: null }];
@@ -347,7 +361,7 @@ export default function TowerOfHanoi({ onComplete }) {
                     return (
                       <img
                         key={d}
-                        src={POT_IMAGE[color[d]]}
+                        src={POT_IMAGE[color[d]][d]}
                         alt={`${DISK_LABELS[d]} pot — ${color[d]}${isHeld ? " (in hand)" : ""}`}
                         title={`${DISK_LABELS[d]} pot — showing ${color[d]}${isHeld ? " (in hand)" : ""}`}
                         className={`relative z-10 -mb-3 max-w-none h-auto select-none pointer-events-none drop-shadow-lg transition-transform ${DISK_SIZE[d]} ${
