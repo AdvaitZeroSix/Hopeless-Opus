@@ -18,6 +18,7 @@
 | M2 | The Buried Verse | [`M2.jsx`](../../src/minigames/M2.jsx) | `/m2` and `/poem` | [M2-poem-encryption.md](./M2-poem-encryption.md) |
 | M4c | Temple Shape Grid | [`M4c.jsx`](../../src/minigames/M4c.jsx) | *(not wired)* | [M4c-temple-shape-grid.md](./M4c-temple-shape-grid.md) |
 | M5 | The Lighthouse Signal | [`M5.jsx`](../../src/minigames/M5.jsx) | `M5` | [M5-lighthouse-signal.md](./M5-lighthouse-signal.md) |
+| M12 | The Stepwell Maze | [`M12.jsx`](../../src/minigames/M12.jsx) | `M12` | [M12-stepwell-maze.md](./M12-stepwell-maze.md) |
 | M9a | The Six Teachings | [`M9a.jsx`](../../src/minigames/M9a.jsx) | `/m9a` | [M9a-six-teachings.md](./M9a-six-teachings.md) |
 | M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
 | M11 | Little Alchemy: The Celestial Compass | [`M11.jsx`](../../src/minigames/M11.jsx) | `/m11` | [M11-little-alchemy.md](./M11-little-alchemy.md) |
