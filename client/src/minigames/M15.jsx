@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const solvedPuzzle = [1, 2, 3, 4, 5, 6, 7, 8, 0];
 
@@ -16,7 +16,7 @@ function createShuffledPuzzle() {
   let puzzle = [...solvedPuzzle];
   let previousEmpty = -1;
 
-  // Make 100 legal moves so the puzzle stays solvable
+  // Make 100 legal moves so the puzzle always stays solvable
   for (let i = 0; i < 100; i++) {
     const emptyIndex = puzzle.indexOf(0);
 
@@ -49,27 +49,14 @@ function createShuffledPuzzle() {
 
 function App() {
   const [puzzle, setPuzzle] = useState(createShuffledPuzzle);
-  const [moves, setMoves] = useState(0);
-  const [time, setTime] = useState(0);
-  const [gameStarted, setGameStarted] = useState(false);
   const [won, setWon] = useState(false);
-
-  // Timer
-  useEffect(() => {
-    if (!gameStarted || won) return;
-
-    const interval = setInterval(() => {
-      setTime((prev) => prev + 1);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [gameStarted, won]);
 
   function moveTile(index) {
     if (won) return;
 
     const emptyIndex = puzzle.indexOf(0);
 
+    // Only allow tiles next to the empty space
     if (!isAdjacent(index, emptyIndex)) {
       return;
     }
@@ -82,13 +69,8 @@ function App() {
     ];
 
     setPuzzle(newPuzzle);
-    setMoves((prev) => prev + 1);
 
-    if (!gameStarted) {
-      setGameStarted(true);
-    }
-
-    // Check win
+    // Check if solved
     if (
       newPuzzle.every(
         (value, index) => value === solvedPuzzle[index]
@@ -100,17 +82,11 @@ function App() {
 
   function shufflePuzzle() {
     setPuzzle(createShuffledPuzzle());
-    setMoves(0);
-    setTime(0);
-    setGameStarted(false);
     setWon(false);
   }
 
   function resetPuzzle() {
     setPuzzle([...solvedPuzzle]);
-    setMoves(0);
-    setTime(0);
-    setGameStarted(false);
     setWon(false);
   }
 
@@ -129,33 +105,6 @@ function App() {
           <p className="text-slate-400 mt-3">
             Arrange the tiles from 1 to 8
           </p>
-
-        </div>
-
-
-        {/* Stats */}
-        <div className="flex justify-between mb-4">
-
-          <div className="bg-slate-900 border border-slate-800 rounded-xl px-5 py-3">
-            <p className="text-xs text-slate-500 uppercase">
-              Moves
-            </p>
-
-            <p className="text-xl font-bold">
-              {moves}
-            </p>
-          </div>
-
-
-          <div className="bg-slate-900 border border-slate-800 rounded-xl px-5 py-3 text-right">
-            <p className="text-xs text-slate-500 uppercase">
-              Time
-            </p>
-
-            <p className="text-xl font-bold">
-              {time}s
-            </p>
-          </div>
 
         </div>
 
@@ -205,7 +154,7 @@ function App() {
 
 
         {/* Win message */}
-        <div className="h-12 flex items-center justify-center">
+        <div className="h-14 flex items-center justify-center">
 
           {won && (
             <p className="text-green-400 font-bold text-lg">
@@ -216,7 +165,7 @@ function App() {
         </div>
 
 
-        {/* Controls */}
+        {/* Buttons */}
         <div className="grid grid-cols-2 gap-3">
 
           <button
@@ -230,7 +179,6 @@ function App() {
           >
             🔀 Shuffle
           </button>
-
 
           <button
             onClick={resetPuzzle}
