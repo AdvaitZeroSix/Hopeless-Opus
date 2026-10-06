@@ -2881,10 +2881,14 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306632/hopeless_opus/story/phase2/2_3G.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_4n"
+      "2_201",
+      "2_4a"
     ],
-    "levelEnd": false,
-    "choice": [],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find a source of energy to power it."
+    ],
     "characters": [
       null,
       "Alchemist",
@@ -2911,10 +2915,14 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306637/hopeless_opus/story/phase2/2_3G_2.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_4n"
+      "2_201",
+      "2_4a"
     ],
-    "levelEnd": false,
-    "choice": [],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find a source of energy to power it."
+    ],
     "characters": [
       "Alchemist",
       "Player 2",
@@ -2929,13 +2937,11 @@
   {
     "storyID": "2_4a",
     "text": [
-      "PLAYER 2: Materials, knowledge, power.",
-      "PLAYER 2: I have got enough notes to know the Yantra needs all three.",
-      "PLAYER 2: If I cannot build it yet, I can at least figure out what makes it run.",
-      "She flips through several pages until she finds a diagram showing the Kamal Yantra surrounded by strange markings.",
-      "PLAYER 2: There is something about the power source...",
-      "PLAYER 2: “Flow. Origin. Movement.”",
-      "PLAYER 2: That is not exactly helpful."
+      "PLAYER 2 : Materials... done. One part of the Yantra is already in my hands.",
+      "PLAYER 2:\nBut knowing what it needs isn't enough. I need to know how to make it run.",
+      "She searches through the notes until a familiar diagram catches her eye.",
+      "PLAYER 2:\nPower source...",
+      "PLAYER 2:\nThere has to be a way to make this thing move."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306812/hopeless_opus/story/phase2/2_4a.png",
     "backgroundMusic": null,
@@ -2947,9 +2953,7 @@
     "characters": [
       "Player 2",
       "Player 2",
-      "Player 2",
       null,
-      "Player 2",
       "Player 2",
       "Player 2"
     ]
@@ -3403,7 +3407,7 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306864/hopeless_opus/story/phase2/2_4L.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_4n"
+      "2_4m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3419,6 +3423,40 @@
       null,
       "Player 2",
       null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4m",
+    "text": [
+      "She lays the manuscripts out again, this time separating the diagrams from the notes.",
+      "PLAYER 2: The power is figured out.",
+      "PLAYER 2: Now I need the actual thing.",
+      "PLAYER 2: I can start finding the materials...",
+      "PLAYER 2: Oooor I can find someone who actually knows how this thing is supposed to be made.",
+      "She gathers everything and gets to her feet.",
+      "PLAYER 2: Either way, I don't have time to waste.",
+      "PLAYER 2: Materials first... or knowledge?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_201",
+      "2_3A"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find someone who knows how to make it."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
       "Player 2",
       null,
       "Player 2",
