@@ -65,6 +65,34 @@ import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
  * choice or minigame result through `nextID` and saves it. The client never
  * picks the next node or holds the story graph.
  */
+function normalizeStoryNode(node) {
+  if (!node || !Array.isArray(node.text)) return node;
+  const normalizedText = [];
+  const normalizedCharacters = [];
+  for (let i = 0; i < node.text.length; i++) {
+    const line = node.text[i] || "";
+    const char = node.characters?.[i] || null;
+    const speakerOnly = line.match(/^([A-Za-z0-9\s_]+):\s*$/);
+    if (speakerOnly && i + 1 < node.text.length) {
+      const nextLine = (node.text[i + 1] || "").trim();
+      const nextHasSpeaker = nextLine.match(/^([A-Za-z0-9\s_]+):\s*(.*)$/s);
+      if (!nextHasSpeaker) {
+        normalizedText.push(`${speakerOnly[1]}: ${nextLine}`);
+        normalizedCharacters.push(speakerOnly[1]);
+        i++; // Merged with next line
+        continue;
+      }
+    }
+    normalizedText.push(line);
+    normalizedCharacters.push(char);
+  }
+  return {
+    ...node,
+    text: normalizedText,
+    characters: normalizedCharacters,
+  };
+}
+
 export default function GameSlide() {
   const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
@@ -92,7 +120,7 @@ export default function GameSlide() {
     }
 
     setActiveMinigame(null);
-    setStory(current || null);
+    setStory(normalizeStoryNode(current) || null);
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
@@ -262,7 +290,10 @@ export default function GameSlide() {
 
   // Minigame finished: the server picks the win or lose branch of the MG* node
   const handleMinigameComplete = useCallback(
-    (success) => advance(activeMinigame, { success }),
+    (success) => {
+      const isWin = typeof success === "boolean" ? success : Boolean(success?.solved ?? success?.success ?? success);
+      advance(activeMinigame, { success: isWin });
+    },
     [advance, activeMinigame]
   );
 
