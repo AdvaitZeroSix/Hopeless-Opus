@@ -5,6 +5,14 @@ import stoneImg from '../assets/M11/MG_11_stone.png'
 import starImg from '../assets/M11/MG_11_star.png'
 import stargazerImg from '../assets/M11/MG_11_stargazer.png'
 import navigationImg from '../assets/M11/MG_11_navigation.png'
+import lightImg from '../assets/M11/MG_11_light.png'
+import energyImg from '../assets/M11/MG_11_energy.png'
+import crystalImg from '../assets/M11/MG_11_crystal.png'
+import lanternImg from '../assets/M11/MG_11_lantern.png'
+import lighthouseImg from '../assets/M11/MG_11_lighthouse.png'
+import telescopeImg from '../assets/M11/MG_11_telescope.png'
+import compassImg from '../assets/M11/MG_11_compass.png'
+import sparkImg from '../assets/M11/MG_11_spark.png'
 
 const MAX_LIVES = 5
 
@@ -100,25 +108,23 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'light':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="9" fill="#fde047" />
-          <circle cx="24" cy="24" r="5.5" fill="#fefce8" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const a = (i * Math.PI) / 4
-            const x1 = 24 + Math.cos(a) * 12
-            const y1 = 24 + Math.sin(a) * 12
-            const x2 = 24 + Math.cos(a) * 17
-            const y2 = 24 + Math.sin(a) * 17
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
-          })}
-        </svg>
+        <img
+          src={lightImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'energy':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="27,4 12,27 22,27 20,44 36,20 25,20" fill="#facc15" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
-          <polygon points="27,4 22,14 26,14 20,24 24,15 20,15" fill="#fefce8" opacity="0.8" />
-        </svg>
+        <img
+          src={energyImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'star':
       return (
@@ -132,25 +138,23 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'crystal':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="24,3 36,16 32,42 16,42 12,16" fill="#67e8f9" stroke="#0e7490" strokeWidth="1.5" />
-          <polygon points="24,3 30,16 24,42 18,16" fill="#a5f3fc" />
-          <polygon points="24,3 36,16 30,16" fill="#ecfeff" />
-          <polygon points="24,3 12,16 18,16" fill="#cffafe" />
-          <line x1="18" y1="24" x2="30" y2="24" stroke="#0e7490" strokeWidth="1" opacity="0.5" />
-        </svg>
+        <img
+          src={crystalImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'spark':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, i) => {
-            const a = (i * Math.PI) / 3 + 0.26
-            const x = 24 + Math.cos(a) * 13
-            const y = 24 + Math.sin(a) * 13
-            return <circle key={i} cx={x} cy={y} r="3.4" fill="#fdba74" />
-          })}
-          <polygon points="26,12 18,26 24,26 22,38 32,23 25,23" fill="#f97316" stroke="#7c2d12" strokeWidth="1" />
-        </svg>
+        <img
+          src={sparkImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'firefly':
       return (
@@ -164,28 +168,23 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'lantern':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <rect x="20" y="4" width="8" height="4" rx="1.5" fill="#92400e" />
-          <line x1="24" y1="8" x2="24" y2="11" stroke="#92400e" strokeWidth="2" />
-          <path d="M14 12 H34 L38 40 H10 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
-          <path d="M18 15 H30 L32.5 37 H15.5 Z" fill="#fef3c7" />
-          <ellipse cx="24" cy="28" rx="4.5" ry="7" fill="#f97316" />
-          <ellipse cx="24" cy="29" rx="2.2" ry="3.6" fill="#fde047" />
-          <rect x="10" y="40" width="28" height="4" rx="2" fill="#92400e" />
-        </svg>
+        <img
+          src={lanternImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'lighthouse':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="24,2 40,14 38,12 24,5 10,12 8,14" fill="#fde047" opacity="0.55" />
-          <polygon points="24,4 38,13 34,15 24,8 14,15 10,13" fill="#fef9c3" opacity="0.8" />
-          <path d="M18 14 H30 L33 40 H15 Z" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
-          <rect x="17" y="20" width="14" height="5" fill="#ef4444" />
-          <rect x="16" y="29" width="16" height="5" fill="#ef4444" />
-          <rect x="19" y="8" width="10" height="6" rx="1" fill="#1f2937" />
-          <circle cx="24" cy="11" r="2.4" fill="#fde047" />
-          <polygon points="10,40 38,40 42,46 6,46" fill="#64748b" />
-        </svg>
+        <img
+          src={lighthouseImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'stargazer':
       return (
@@ -199,18 +198,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'telescope':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <line x1="20" y1="32" x2="14" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <line x1="28" y1="32" x2="34" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <line x1="24" y1="32" x2="24" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <g transform="rotate(-25 24 20)">
-            <rect x="10" y="15" width="24" height="10" rx="3" fill="#334155" />
-            <rect x="32" y="13" width="8" height="14" rx="2" fill="#94a3b8" />
-            <rect x="6" y="17" width="6" height="6" rx="1" fill="#0ea5e9" />
-            <rect x="14" y="15" width="4" height="10" fill="#f59e0b" />
-          </g>
-          <polygon points="40,4 41,6.5 43.7,6.6 41.6,8.2 42.3,10.8 40,9.3 37.7,10.8 38.4,8.2 36.3,6.6 39,6.5" fill="#fde047" />
-        </svg>
+        <img
+          src={telescopeImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'constellation':
       return (
@@ -239,25 +233,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'compass':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="19" fill="#1e1b4b" stroke="#facc15" strokeWidth="2" />
-          <circle cx="24" cy="24" r="14" fill="#312e81" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const a = (i * Math.PI) / 4
-            return (
-              <circle
-                key={i}
-                cx={24 + Math.cos(a) * 14}
-                cy={24 + Math.sin(a) * 14}
-                r="1.3"
-                fill="#fefce8"
-              />
-            )
-          })}
-          <polygon points="24,12 27.5,24 24,36 20.5,24" fill="#fde047" />
-          <polygon points="12,24 24,20.5 36,24 24,27.5" fill="#93c5fd" />
-          <circle cx="24" cy="24" r="3.2" fill="#fefce8" stroke="#facc15" strokeWidth="1.4" />
-        </svg>
+        <img
+          src={compassImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     default:
       return (
@@ -271,19 +253,19 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
 
 const ELEMENTS = {
   stone: { name: 'Stone', tile: 'bg-stone-950', ring: 'border-slate-300/60' },
-  light: { name: 'Light', tile: 'bg-yellow-500', ring: 'border-amber-200/70' },
-  energy: { name: 'Energy', tile: 'bg-orange-600', ring: 'border-orange-200/60' },
+  light: { name: 'Light', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
+  energy: { name: 'Energy', tile: 'bg-stone-950', ring: 'border-orange-200/60' },
   star: { name: 'Star', tile: 'bg-stone-950', ring: 'border-indigo-200/60' },
-  crystal: { name: 'Crystal', tile: 'bg-cyan-500', ring: 'border-cyan-200/70' },
-  spark: { name: 'Spark', tile: 'bg-orange-500', ring: 'border-orange-200/70' },
+  crystal: { name: 'Crystal', tile: 'bg-stone-950', ring: 'border-cyan-200/70' },
+  spark: { name: 'Spark', tile: 'bg-stone-950', ring: 'border-orange-200/70' },
   firefly: { name: 'Firefly', tile: 'bg-stone-950', ring: 'border-lime-200/60' },
-  lantern: { name: 'Lantern', tile: 'bg-amber-600', ring: 'border-amber-200/70' },
-  lighthouse: { name: 'Lighthouse', tile: 'bg-sky-600', ring: 'border-sky-200/60' },
+  lantern: { name: 'Lantern', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
+  lighthouse: { name: 'Lighthouse', tile: 'bg-stone-950', ring: 'border-sky-200/60' },
   stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
-  telescope: { name: 'Telescope', tile: 'bg-slate-700', ring: 'border-slate-200/60' },
+  telescope: { name: 'Telescope', tile: 'bg-stone-950', ring: 'border-slate-200/60' },
   constellation: { name: 'Constellation', tile: 'bg-indigo-950', ring: 'border-indigo-200/50' },
   navigation: { name: 'Navigation', tile: 'bg-amber-700', ring: 'border-amber-100/70' },
-  compass: { name: 'Celestial Compass', tile: 'bg-yellow-600', ring: 'border-yellow-100/80' },
+  compass: { name: 'Celestial Compass', tile: 'bg-stone-950', ring: 'border-yellow-100/80' },
 }
 
 /* Discovery order (linear chain). */

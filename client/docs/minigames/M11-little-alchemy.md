@@ -7,20 +7,32 @@
 > **Summary**: A Little-Alchemy-style discovery game set in a vintage alchemist's workshop — a wooden specimen box
 > of elements on the left, an aged-paper workbench on the right with torn
 > deckled edges and coffee-ring stains. Start with 4 basic elements, combine pairs to discover 10 new elements
-> ending in the Celestial Compass. Five hearts; each unknown mixture costs one heart. Inline SVG plus two
-> painted PNGs (Stone, Firefly, Star, Stargazer, Navigation — dark-ground art on near-black tiles); GSAP candlelit motion.
+> ending in the Celestial Compass. Five hearts; each unknown mixture costs one heart. Painted PNG art for 13 of the
+> 14 elements (only Constellation stays inline SVG); dark-ground PNGs sit on near-black tiles; GSAP candlelit motion.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M11.jsx`](../../src/minigames/M11.jsx)
 > - Artwork: [`MG_11_stone.png`](../../../src/assets/M11/MG_11_stone.png) (Stone),
->   [`MG_11_firefly.png`](../../../src/assets/M11/MG_11_firefly.png) (Firefly),
+>   [`MG_11_light.png`](../../../src/assets/M11/MG_11_light.png) (Light),
+>   [`MG_11_energy.png`](../../../src/assets/M11/MG_11_energy.png) (Energy),
 >   [`MG_11_star.png`](../../../src/assets/M11/MG_11_star.png) (Star),
+>   [`MG_11_crystal.png`](../../../src/assets/M11/MG_11_crystal.png) (Crystal),
+>   [`MG_11_spark.png`](../../../src/assets/M11/MG_11_spark.png) (Spark),
+>   [`MG_11_firefly.png`](../../../src/assets/M11/MG_11_firefly.png) (Firefly),
+>   [`MG_11_lantern.png`](../../../src/assets/M11/MG_11_lantern.png) (Lantern),
+>   [`MG_11_lighthouse.png`](../../../src/assets/M11/MG_11_lighthouse.png) (Lighthouse),
 >   [`MG_11_stargazer.png`](../../../src/assets/M11/MG_11_stargazer.png) (Stargazer),
->   [`MG_11_navigation.png`](../../../src/assets/M11/MG_11_navigation.png) (Navigation) — painted PNGs,
->   dark-ground ones on near-black tiles, everything else inline SVG
+>   [`MG_11_telescope.png`](../../../src/assets/M11/MG_11_telescope.png) (Telescope),
+>   [`MG_11_navigation.png`](../../../src/assets/M11/MG_11_navigation.png) (Navigation),
+>   [`MG_11_compass.png`](../../../src/assets/M11/MG_11_compass.png) (Compass) — painted PNGs,
+>   dark-ground ones on near-black tiles, only Constellation stays inline SVG
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m11`, `MG11`)
 >
 > **Change log:**
+> - 2026-10-07 — Spark switched to painted PNG asset (object-contain, near-black tile); Constellation is the last
+>   remaining inline SVG.
+> - 2026-10-07 — Light, Energy, Crystal, Lantern, Lighthouse, Telescope, Compass switched to painted PNG assets
+>   (object-contain, near-black tiles); Spark and Constellation remain inline SVG.
 > - 2026-10-05 — specimen box wood brightened a touch.
 > - 2026-10-05 — Star, Stargazer, Navigation use painted PNG assets (dark tiles for the black-ground ones).
 > - 2026-10-05 — Stone and Firefly use painted PNG assets on dark specimen tiles; rest stays inline SVG.
@@ -66,13 +78,13 @@ box of element drawers on the left (inline-SVG wood grain, plank seams, brass co
 and an aged-paper workbench on the right (layered paper grain with blotches, laid fibers, coffee-ring stains,
 burnt-edge vignette, torn deckled edge, fold creases).
 The player owns a palette of elements (specimen box) and a two-slot workbench. Picking two discovered elements
-and pressing Combine either unlocks the next element in the fixed 10-step chain or costs one heart. Art is inline
-SVG (`ElementArt`, a local `MiniIcon` set, and a sealing-wax `WaxSeal` — no icon library, no emoji, no separate
-CSS) plus painted PNGs (Stone, Firefly, Star, Stargazer, Navigation). Wood and paper textures are `feTurbulence` SVG filters over solid base
-colors. Element tiles are
-aged down with sepia + desaturation. Wood and paper textures are `feTurbulence` SVG filters over solid base
-colors. Type is serif for that old-journal feel. The beam header holds bouncing hearts (true-centered) and an
-`n/14 elements found` script; the workbench title, Combine/Clear buttons, and whisper note are text-only. Candlelit motion (warm dust, ember glow, faint chart rings) runs on GSAP transform/opacity tweens; success, failure, and victory moments get their own GSAP
+and pressing Combine either unlocks the next element in the fixed 10-step chain or costs one heart. Art is painted
+PNGs for 13 of the 14 elements (only Constellation stays inline SVG, plus a local `MiniIcon` set and a
+sealing-wax `WaxSeal` — no icon library, no emoji, no separate CSS). Wood and paper textures are `feTurbulence`
+SVG filters over solid base colors. Element tiles are aged down with sepia + desaturation. Type is serif for that
+old-journal feel. The beam header holds bouncing hearts (true-centered) and an `n/14 elements found` script; the
+workbench title, Combine/Clear buttons, and whisper note are text-only. Candlelit motion (warm dust, ember glow,
+faint chart rings) runs on GSAP transform/opacity tweens; success, failure, and victory moments get their own GSAP
 feedback (tile stagger, result pop, workbench shake, gold/copper/parchment confetti). All motion is skipped
 when `prefers-reduced-motion` is set.
 
