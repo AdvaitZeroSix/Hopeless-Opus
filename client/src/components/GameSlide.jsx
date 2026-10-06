@@ -184,6 +184,13 @@ export default function GameSlide() {
     setDisplayedText("");
     setIsLineComplete(false);
 
+    // The opening poem (01a) fades each line in whole instead of typing it out
+    if (story.storyID === "01a") {
+      setDisplayedText(targetText);
+      setIsLineComplete(true);
+      return;
+    }
+
     let charIndex = 0;
     const speed = targetText.length > 100 ? 12 : 18;
 
@@ -237,7 +244,7 @@ export default function GameSlide() {
     const handleKeyDown = (e) => {
       if (activeMinigame) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-      if (e.code === "Space" || e.code === "ArrowRight") {
+      if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
         e.preventDefault();
         advanceDialogue();
       }
@@ -262,6 +269,9 @@ export default function GameSlide() {
   // The <audio>/<video> `muted` props follow this; no story node has music yet,
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
+
+  // The opening poem (node 01a) is shown without the dialogue box
+  const isPoem = story?.storyID === "01a";
 
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
@@ -353,6 +363,29 @@ export default function GameSlide() {
         ) : !story ? (
           <div className="w-full max-w-5xl mx-auto mb-[20vh] text-center font-serif text-lg text-amber-200">
             {error || (busy ? "Opening the ledger…" : "The end — for now.")}
+          </div>
+        ) : isPoem ? (
+          /* Opening poem: no dialogue box; lines are inked onto the top of the page and stack downward */
+          <div onClick={advanceDialogue} className="absolute inset-x-0 top-16 md:top-24 pl-20 pr-6 md:pl-64 md:pr-12 cursor-pointer ink-font text-3xl md:text-5xl font-bold leading-relaxed text-[#2b1d0e] [-webkit-text-stroke:0.6px_#2b1d0e]">
+            {/* First half of the poem on the left, second half on the right */}
+            <div className="grid grid-cols-2 gap-8 md:gap-16">
+              {[0, Math.ceil(story.text.length / 2)].map((start) => (
+                <div key={start} className="text-left">
+                  {story.text.slice(start, start + Math.ceil(story.text.length / 2)).map((line, k) => {
+                    const i = start + k;
+                    if (i > currentLineIndex) return null;
+                    return (
+                      <p key={i} className="min-h-[1.6em] ink-line">
+                        {i === currentLineIndex ? displayedText : line}
+                      </p>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 font-mono text-[11px] text-[#5a4630]">
+              {isLineComplete ? "Click or Press Space to advance ▼" : "..."}
+            </p>
           </div>
         ) : (
           /* Standard Dialogue Presentation */
