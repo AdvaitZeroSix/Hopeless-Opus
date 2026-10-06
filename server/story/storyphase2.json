@@ -930,7 +930,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013h"
+      "1014a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1614,13 +1614,123 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013h"
+      "1014a"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
       "Shishya",
+      null
+    ]
+  },
+  {
+    "storyID": "1014a",
+    "text": [
+      "Player 1 slowly regains consciousness on the chamber floor. His ears ring as he looks around.",
+      "PLAYER 1: “...What happened?”",
+      "PLAYER 1: “Where is it?”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1014b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1014b",
+    "text": [
+      "He stumbles to his feet and searches the chamber. Nothing remains of the lotus fragments.",
+      "PLAYER 1: “No... no, no, no.”",
+      "He looks down at the book still clutched in his hand.",
+      "PLAYER 1: She actually went through a time machine?",
+      "(He checks the chamber again, desperately looking for anything.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1014c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "1014c",
+    "text": [
+      "Player 1 climbs out of the chamber. The Student Plaza is almost unrecognizable in the pale light of dawn.",
+      "PLAYER 1: How long was I out?",
+      "He looks toward the empty plaza.",
+      "PLAYER 1: She's somewhere in 1564...",
+      "PLAYER 1: She is stranded there....I need to get her back anyhow.."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1014d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1014d",
+    "text": [
+      "He looks back at the book, replaying everything that happened.",
+      "PLAYER 1: The book. The clues. The machine...",
+      "He pauses.",
+      "PLAYER 1: It all started in the library.",
+      "His expression hardens.",
+      "PLAYER 1: If there's an answer...any kind of lead... that's where I'll find it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1014e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "1014e",
+    "text": [
+      "Player 1 resolves to uncover the truth and find a way to bring Player 2 back."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1013h"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
@@ -2314,14 +2424,14 @@
     "text": [
       "Player 2 sits with the information she has gathered, trying to make sense of the diagrams and symbols.",
       "PLAYER 2: I have the instructions.",
-      "PLAYER 2: I just do not understand them.",
+      "PLAYER 2: I just don't understand them.",
       "She turns another page.",
       "PLAYER 2: Every answer leads to another question.",
-      "She notices repeated references to time, motion and something described only as a way to alter the distance between moments.",
-      "PLAYER 2: Time is not just part of this.",
-      "PLAYER 2: It is the whole damn point.",
-      "She scans the page again.",
-      "PLAYER 2: If I want to build the Yantra, I need someone who actually understands this."
+      "PLAYER 2: Materials... done. One part of the Yantra is already in my hands.",
+      "PLAYER 2: But knowing what it needs isn't enough. I need to know how to make it run.",
+      "She searches through the notes until a familiar diagram catches her eye.",
+      "PLAYER 2: Power source...",
+      "PLAYER 2: There has to be a way to make this thing move."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -2336,10 +2446,10 @@
       "Player 2",
       null,
       "Player 2",
-      null,
       "Player 2",
       "Player 2",
       null,
+      "Player 2",
       "Player 2"
     ]
   },
@@ -2771,7 +2881,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3H"
+      "4n"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2801,7 +2911,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3H"
+      "4n"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2814,34 +2924,6 @@
       "Alchemist",
       "Player 2",
       "Alchemist"
-    ]
-  },
-  {
-    "storyID": "3H",
-    "text": [
-      "Player 2 rolls the scroll back up, finally holding the knowledge she came for.",
-      "PLAYER 2: Knowledge... done.",
-      "She looks down at the scroll, then toward the city beyond the laboratory.",
-      "PLAYER 2: Now I need the other half.",
-      "PLAYER 2: Power... or materials?"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "4a",
-      "201"
-    ],
-    "levelEnd": true,
-    "choice": [
-      "ACQUIRE THE POWER - Find a way to provide the energy required to operate the Kamal Yantra.",
-      "FIND THE MATERIALS - Track down everything needed to physically construct the Kamal Yantra."
-    ],
-    "characters": [
-      null,
-      "Player 2",
-      null,
-      "Player 2",
-      "Player 2"
     ]
   },
   {
@@ -3346,33 +3428,19 @@
   {
     "storyID": "4n",
     "text": [
-      "She lays the manuscripts out again, this time separating the diagrams from the notes.",
-      "PLAYER 2: The power is figured out.",
-      "PLAYER 2: Now I need the actual thing.",
-      "PLAYER 2: I can start finding the materials...",
-      "PLAYER 2: Oooor I can find someone who actually knows how this thing is supposed to be made.",
-      "She gathers everything and gets to her feet.",
-      "PLAYER 2: Either way, I do not have time to waste.",
-      "PLAYER 2: Materials first... or knowledge?"
+      "PLAYER 2: Materials. Knowledge. Power.",
+      "PLAYER 2: I have everything now. I finally understand it.",
+      "PLAYER 2: After everything it took to get here... I can finally build the Kamal Yantra.",
+      "PLAYER 2: I’m going home."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
-    "nextID": [
-      "201",
-      "3A"
-    ],
+    "nextID": [],
     "levelEnd": true,
-    "choice": [
-      "I can start finding the materials to physically construct the Kamal Yantra.",
-      "Or I can find someone who actually knows how this thing is supposed to be made."
-    ],
+    "choice": [],
     "characters": [
-      null,
       "Player 2",
       "Player 2",
-      "Player 2",
-      "Player 2",
-      null,
       "Player 2",
       "Player 2"
     ]
