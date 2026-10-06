@@ -28,7 +28,8 @@
 >   dark-ground ones on near-black tiles, only Constellation stays inline SVG
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m11`, `MG11`)
 >
-> **Change log:**
+> - 2026-10-07 — Instructions button top-left on the beam bar with a sealed-letter rules overlay (Esc closes);
+>   Workbench title enlarged and centred with flanking rules.
 > - 2026-10-07 — Spark switched to painted PNG asset (object-contain, near-black tile); Constellation is the last
 >   remaining inline SVG.
 > - 2026-10-07 — Light, Energy, Crystal, Lantern, Lighthouse, Telescope, Compass switched to painted PNG assets

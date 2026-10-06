@@ -375,6 +375,7 @@ export default function M11({ onComplete }) {
   const [attempts, setAttempts] = useState(0)
   const [continueMessage, setContinueMessage] = useState('')
   const [popup, setPopup] = useState(null)
+  const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [dragOverSlot, setDragOverSlot] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
 
@@ -674,6 +675,13 @@ export default function M11({ onComplete }) {
   useEffect(() => {
     if (status !== 'playing') return undefined
     const onKey = (event) => {
+      if (instructionsOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          setInstructionsOpen(false)
+        }
+        return
+      }
       if (popup) {
         if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
           event.preventDefault()
@@ -690,7 +698,7 @@ export default function M11({ onComplete }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [combine, clearSlots, status, popup])
+  }, [combine, clearSlots, status, popup, instructionsOpen])
 
   const continueGame = () => {
     if (onComplete) {
@@ -839,7 +847,15 @@ export default function M11({ onComplete }) {
           <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-70" aria-hidden="true" preserveAspectRatio="none">
             <rect width="100%" height="100%" fill="#3a2412" filter="url(#m11-wood)" />
           </svg>
-          <span className="relative h-1.5 w-1.5 justify-self-start rounded-full bg-[#c9a227]" aria-hidden="true" />
+          <span className="relative justify-self-start" aria-hidden="true">
+            <button
+              type="button"
+              onClick={() => setInstructionsOpen(true)}
+              className="rounded-lg border border-[#c9a227] bg-[#241407] px-4 py-1.5 font-serif text-sm font-black uppercase tracking-[0.2em] text-[#e8cf9a] shadow-[0_2px_6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,235,190,0.2)] transition hover:-translate-y-0.5 hover:bg-[#3a2412]"
+            >
+              Instructions
+            </button>
+          </span>
           <div className="m11-hearts relative flex items-center justify-center gap-2" role="img" aria-label={`${livesRemaining} of ${MAX_LIVES} hearts left`}>
             {Array.from({ length: MAX_LIVES }).map((_, i) => (
               <HeartIcon
@@ -927,9 +943,13 @@ export default function M11({ onComplete }) {
             <div className="pointer-events-none absolute right-10 top-8 h-20 w-20 rounded-full border-[5px] border-[#6b3f12]/20" aria-hidden="true" />
             <div className="pointer-events-none absolute bottom-10 left-8 h-14 w-14 rounded-full border-4 border-[#6b3f12]/15" aria-hidden="true" />
             <div className="relative z-10 m-auto flex w-full flex-col items-center justify-center">
-            <span className="mt-1 flex items-center justify-center font-serif text-xl font-black uppercase tracking-[0.25em] text-[#4a2c12]">
-              Workbench
-            </span>
+            <div className="mt-1 flex items-center justify-center gap-4">
+              <span className="h-px w-16 bg-[#4a2c12]/60 sm:w-28" aria-hidden="true" />
+              <span className="flex items-center justify-center text-center font-serif text-3xl font-black uppercase tracking-[0.2em] text-[#4a2c12] sm:text-4xl">
+                Workbench
+              </span>
+              <span className="h-px w-16 bg-[#4a2c12]/60 sm:w-28" aria-hidden="true" />
+            </div>
             <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
               {[0, 1].map((index) => {
                 const id = slots[index]
@@ -1035,6 +1055,54 @@ export default function M11({ onComplete }) {
             </div>
           </section>
         </div>
+
+        {/* Instructions overlay: a sealed letter explaining the craft */}
+        {instructionsOpen && (
+          <div
+            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/85 p-4 backdrop-blur-sm sm:absolute sm:z-30"
+            role="presentation"
+            onMouseDown={() => setInstructionsOpen(false)}
+          >
+            <section
+              className="relative w-full max-w-lg overflow-hidden rounded-lg border-4 border-[#1d0f04] bg-[#dcc493] p-6 text-left shadow-2xl sm:p-8"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="m11-instructions-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="100%" height="100%" fill="#dcc493" filter="url(#m11-paper)" />
+              </svg>
+              <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(101,53,15,0.5)]" aria-hidden="true" />
+              <div className="relative">
+                <div className="absolute -right-2 -top-2 rotate-12">
+                  <WaxSeal className="h-12 w-12" />
+                </div>
+                <h2 id="m11-instructions-title" className="pr-12 text-center font-serif text-2xl font-black text-[#2e1c10]">
+                  How to Work the Bench
+                </h2>
+                <ol className="mt-4 list-decimal space-y-2 pl-5 font-serif text-sm leading-6 text-[#4a2c12]">
+                  <li>Pick <strong>two discovered elements</strong> from the specimen box — click to place, or drag them onto the bench slots.</li>
+                  <li>Press <strong>Combine</strong> (<strong>Enter</strong>). A true pairing discovers a new element; a false one costs <strong>one heart</strong>.</li>
+                  <li>You hold <strong>five hearts</strong>. Spend them all and the crucible cools.</li>
+                  <li>The <strong>whisper across time</strong> beneath the bench always hints at the next undiscovered step — never the recipe itself.</li>
+                  <li>Follow the chain of 10 discoveries to forge the <strong>Celestial Compass</strong>.</li>
+                </ol>
+                <p className="mt-3 font-serif text-xs italic text-[#5f3a10]">
+                  Click a filled slot to lift an element off. Esc clears the bench — or closes this letter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setInstructionsOpen(false)}
+                  autoFocus
+                  className="mt-5 w-full rounded-lg border border-[#3d2410] bg-[#8a5a1c] px-6 py-3 font-serif font-black uppercase tracking-[0.2em] text-[#f7ead0] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,240,200,0.4)] transition hover:bg-[#75501a]"
+                >
+                  Back to the bench (Esc)
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
 
         {/* Start overlay: a sealed letter from the past */}
         {status === 'ready' && (
