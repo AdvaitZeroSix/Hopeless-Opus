@@ -4,18 +4,20 @@ import { minigameFor } from '../minigames/registry.js'
 import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
 
 const TITLE_MAP = {
-  MG1A: 'The Locked Volume',
-  MG1B: 'Restricted Archive',
-  MG1BD: 'Restricted Archive',
-  MG2: 'Fragment Assembly',
-  MG3: 'Bridge Network',
-  MG4A: 'Vishnu Sanctuary',
-  MG4B: 'The Drowned Bloom',
-  MG4C: 'Temple Shape Grid',
-  MG5: 'The Lighthouse Signal',
-  MG6: 'Sequence Lock',
-  MG7: 'Labyrinth of Lights',
-  MG11: 'The Celestial Compass',
+  MG1A: "The Locked Volume",
+  MG1B: "Restricted Archive",
+  MG1BD: "Restricted Archive",
+  MG2: "Fragment Assembly",
+  MG3: "Bridge Network",
+  MG4A: "Vishnu Sanctuary",
+  MG4B: "The Drowned Bloom",
+  MG4C: "Temple Shape Grid",
+  MG5: "The Lighthouse Signal",
+  MG6: "Sequence Lock",
+  MG8: "The Cipher Wheel",
+  MG7: "Labyrinth of Lights",
+  MG12: "The Stepwell Maze",
+  MG11: "The Celestial Compass",
   MG9C: "The Merchant's Web",
 }
 
