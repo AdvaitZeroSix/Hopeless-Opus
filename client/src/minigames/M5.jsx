@@ -25,10 +25,7 @@ const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
     {
       state: "on",
       symbol,
-      duration:
-        symbol === "."
-          ? UNIT_MS
-          : UNIT_MS * 3,
+      duration: symbol === "." ? UNIT_MS : UNIT_MS * 3,
     },
     ...(symbolIndex < letter.length - 1
       ? [{ state: "off", duration: UNIT_MS }]
@@ -55,12 +52,8 @@ function Knob({ value, onStep, image, disabled }) {
 
     return (
       (Math.atan2(
-        event.clientY -
-          box.top -
-          box.height / 2,
-        event.clientX -
-          box.left -
-          box.width / 2,
+        event.clientY - box.top - box.height / 2,
+        event.clientX - box.left - box.width / 2,
       ) *
         180) /
       Math.PI
@@ -316,25 +309,33 @@ function StoneBeamView({ onPulse }) {
 function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
+  const [hasGuessed, setHasGuessed] = useState(false);
 
   const confirm = (event) => {
     event.preventDefault();
 
+    // Only one guess is allowed.
+    if (hasGuessed) return;
+
     const success =
       answer.trim().toUpperCase() === MORSE_WORD;
 
+    setHasGuessed(true);
     setResult(
       success
         ? "success"
         : "failure",
     );
 
+    // Correct answer = win.
+    // Wrong answer = lose and skip the game.
     onComplete?.(success);
   };
 
   const reset = () => {
     setAnswer("");
     setResult("idle");
+    setHasGuessed(false);
     onReset();
   };
 
@@ -351,18 +352,20 @@ function MorseInputForm({ onReset, onComplete }) {
         <div className="mt-1 flex gap-2">
           <input
             id="morse-answer"
-            className="min-w-0 flex-1 border border-[#9d9170] bg-[#08141d] px-3 py-2 text-[#f7e4b2] outline-none focus:border-[#f2cb71]"
+            className="min-w-0 flex-1 border border-[#9d9170] bg-[#08141d] px-3 py-2 text-[#f7e4b2] outline-none focus:border-[#f2cb71] disabled:cursor-default disabled:opacity-60"
             value={answer}
             onChange={(event) =>
               setAnswer(event.target.value)
             }
             placeholder="Enter the signal"
             autoComplete="off"
+            disabled={hasGuessed}
           />
 
           <button
-            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216]"
+            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] disabled:cursor-default disabled:opacity-50"
             type="submit"
+            disabled={hasGuessed}
           >
             Confirm
           </button>
@@ -379,7 +382,7 @@ function MorseInputForm({ onReset, onComplete }) {
         >
           {result === "success"
             ? "The stone answers. The path is open."
-            : "The sea keeps its secret. Read the signal again."}
+            : "The signal fades. The path remains closed."}
         </p>
       )}
 
@@ -450,7 +453,9 @@ function TelescopeScene({ onComplete }) {
       {/* Game content */}
       <section className="relative z-[3] mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center justify-center">
         {/* Morse readout, synced with the light */}
-        {clear && <MorseReadout pulse={pulse} />}
+        {clear && (
+          <MorseReadout pulse={pulse} />
+        )}
 
         {/* Lens */}
         <div className="relative aspect-square w-[300px] shrink-0 overflow-hidden rounded-full shadow-[0_12px_45px_#000b]">
@@ -526,7 +531,7 @@ function TelescopeScene({ onComplete }) {
           </>
         )}
 
-        {/* Morse stage */}
+        {/* Signal stage */}
         {clear && (
           <div className="mt-5 w-full">
             <MorseInputForm
@@ -674,9 +679,7 @@ function LighthouseScene({ onNext }) {
 
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
-                <strong>
-                  Adjust the lens:
-                </strong>{" "}
+                <strong>Adjust the lens:</strong>{" "}
                 drag either knob like a dial.
                 Knob I changes the blur by 7
                 per rotation step, while Knob
@@ -688,25 +691,26 @@ function LighthouseScene({ onNext }) {
               </li>
 
               <li>
-                <strong>
-                  Watch the beam:
-                </strong>{" "}
+                <strong>Watch the signal:</strong>{" "}
                 once the lens clears, observe
-                the lighthouse signal. Short
-                flashes are Morse dots, long
-                flashes are dashes, and the
-                pauses separate symbols and
-                letters.
+                the lighthouse flashes. Short
+                flashes and long flashes form a
+                sequence, while the pauses
+                separate symbols and letters.
+                Read the full sequence carefully
+                and work out the word being sent.
               </li>
 
               <li>
-                <strong>
-                  Answer the signal:
-                </strong>{" "}
-                decode the Morse message,
-                type it into the input field,
-                and press Confirm to open the
-                path.
+                <strong>Answer the word:</strong>{" "}
+                type the word you believe the
+                lighthouse is sending into the
+                input field and press Confirm.
+                You have only one chance to enter
+                the word. A correct answer means
+                you win and the story continues.
+                A wrong answer means you lose,
+                and the game is skipped.
               </li>
             </ol>
           </section>
