@@ -1,1248 +1,146 @@
-# Minigame 9E — Case Investigation
+# M9E — The Missing Relic (Case Investigation)
+
+> **Author**: Hopeless Opus team
+> **Date modified**: 2026-10-05
+> **Status**: Implemented (frontend prototype)
+> **Classification**: minigame reference
+> **Summary**: A detective-style investigation puzzle. Rebuild the case board section by section (Timeline →
+> Locations → Contradiction → Methods), then name the thief (Varda) and his entry (Hidden Passage). Wrong
+> placements and wrong deductions increment a Wrong counter shown top-right; a How-to-play briefing opens at
+> start and can be reopened anytime.
+>
+> **References — files this doc documents or depends on:**
+> - Minigame: [`client/src/minigames/M9E.jsx`](../../src/minigames/M9E.jsx)
+> - Assets: [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js) (`M9E_ASSETS`,
+>   Cloudinary-first with local fallback) + [`client/src/assets/M9e/`](../../../src/assets/M9e/) (5 PNGs)
+> - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9e`, `MG9E`)
+>
+> **Change log:**
+> - 2026-10-05 — added Wrong counter, intro briefing + Instructions button; L4/L5 moved to Contradictions tab.
+> - 2026-10-05 — M9E assets mapped through `minigameAssets.js` (Cloudinary-first, local fallback).
+> - 2026-10-05 — renamed M9F → M9E (component, route, assets, doc).
+
+---
 
 ## 1. Overview
 
-Minigame 9E is a detective-style investigation puzzle that takes place as part of the larger event storyline.
+The player is a Temple Guard investigating a stolen temple relic. Drag (or tap-tap) evidence cards from the
+tray onto fixed board slots across four gated sections. Finishing all four unlocks the final accusation:
+name the culprit, then the entry method. There is no failure state; incorrect attempts just raise the Wrong
+counter. Solving reports a solution payload via `onComplete` so the server stays authoritative — no backend,
+no score, local React state only.
 
-The player takes the role of a Temple Guard investigating the disappearance of a valuable temple relic.
+## 2. The case and its solution
 
-The player is presented with:
+- **Culprit:** Varda (travelling merchant). **Method:** Hidden Passage (behind the eastern shrine; the sealed,
+  unforced sanctum door rules out key/forced entry).
+- **Solution:** Timeline T1→T2→T3→T4 · Soma→L1, Varda→L3, Devan→L2 · Claim E1 + Evidence E2 (alibi contradiction:
+  Varda) · Methods M1+M2 (thief needed no key) → accuse Varda → Hidden Passage → case solved → Guard trusts
+  player → Acharya lead is revealed.
 
-* 3 suspects
-* A collection of evidence/information cards
-* Timeline information
-* Location information
-* Contradictory statements
-* Method clues
-* Several unused/red-herring cards
+## 3. Core loop and progression
 
-The player must analyze the available information and drag the relevant cards into the correct fixed positions on an investigation board.
+Read cards → place on board → Guard feedback → complete all four sections → accusation → method → solved →
+main storyline. Sections gate strictly in order (Timeline → Locations → Contradiction → Methods); locked
+slots reject drops with "Not yet. Finish the earlier sections first." Solved sections freeze their cards
+in place. Placed cards can otherwise be tapped/activated to return them to the tray.
 
-The investigation is divided into four logical stages:
+## 4. Screen layout
 
-1. Timeline
-2. Who Was Where?
-3. Find the Contradiction
-4. How Was It Done?
+One framed board (fixed `721/346` aspect, `min-w-[1080px]`, horizontal scroll on small screens, page itself
+scrolls): Suspects top-left, paged evidence tray bottom-left, cork investigation board right (Timeline row,
+Soma/Devan/Varda location notes, centre Final Deduction card, Claim/Evidence boxes, Methods box, red-string
+SVG links). Chrome: Guard feedback popup bottom-right, **Wrong counter top-right**, lamp art top-left,
+How-to-play briefing over everything at start, Instructions button bottom-left afterwards.
 
-Once these sections are correctly completed, the player can make the final accusation.
+## 5. Suspects (permanent reference cards)
 
-The player then identifies:
+| ID | Name | Role | Statement | Claims |
+|---|---|---|---|---|
+| S1 | Soma | Temple Keeper | Sealed the sanctum after evening rites, tended courtyard lamps | Temple Courtyard |
+| S2 | Varda | Travelling Merchant | Left before the seventh bell, went directly to the market | City Market |
+| S3 | Devan | Temple Sculptor | Stayed at the eastern shrine until the seventh bell | Eastern Shrine |
 
-1. Who stole the relic?
-2. How did the culprit enter the sanctum?
+Pager cycles S1→S2→S3. Varda's notes (visited temple that afternoon; relic valuable to him) plus Soma's
+sanctum key are shown on their cards.
 
-The correct final deduction allows the main storyline to continue.
+## 6. Evidence cards by tray tab
 
----
+Tray tabs page through the four categories; cards are shuffled on load (Fisher-Yates, never solution order)
+and filter out once placed. Any card can be dropped on any unlocked slot — wrong ones just don't validate.
+Keyboard: focused slots accept Enter/Space (place selected card, or return a placed one).
 
-## 2. Current Case
+| ID | Tab | Title | Body |
+|---|---|---|---|
+| T1 | Timeline | The Evening Rites | Final rites ended shortly before the sixth hour |
+| T2 | Timeline | The Sanctum Sealed | At the sixth hour the Keeper sealed the sanctum, relic within |
+| T3 | Timeline | The Seventh Bell | At the seventh hour the great bell sounded |
+| T4 | Timeline | The Merchant Arrives | Marketkeeper: Varda reached his stall only after the seventh bell |
+| T5 | Timeline | The Evening Procession | A procession passed through the eastern quarter (unused) |
+| T6 | Timeline | The Courtyard Lamps | Courtyard lit with lamps after rites (unused) |
+| L1 | Locations | Soma in the Courtyard | Soma tending courtyard lamps → **Soma's slot** |
+| L2 | Locations | Devan at the Shrine | His unfinished tools lay by his eastern-shrine work → **Devan's slot** |
+| L3 | Locations | Varda at the Market | Seen at the market after the seventh bell → **Varda's slot** |
+| E1 | Contradictions | Varda's Claim | "I left before the seventh bell and went directly to the market." → **Claim slot** |
+| E2 | Contradictions | The Marketkeeper | "The merchant reached my stall only after the seventh bell." → **Evidence slot** |
+| E3 | Contradictions | Red Stone Dust | Dust at pedestal and eastern shrine (unused) |
+| E4 | Contradictions | Torn Cloth | Dark fabric matching Varda's cloak (unused) |
+| L4 | Contradictions | Shrine Attendant | "Devan remained at the eastern shrine when the seventh bell rang." (unused; supports Devan) |
+| L5 | Contradictions | Potter's Testimony | "I noticed Varda near the temple earlier that afternoon." (unused) |
+| M1 | Methods | The Locked Sanctum | Door showed no forced entry (either method slot) |
+| M2 | Methods | The Hidden Passage | Old passage behind the eastern shrine needs no key (either method slot) |
 
-Case: The Missing Relic
+Red herrings (never required): T5, T6, E3, E4, L4, L5. The tray keeps showing unused cards all game.
 
-The exact broader storyline surrounding the case may be expanded later by the story team.
+## 7. Validation
 
-The current documented solution is:
+- **Timeline** (4 positional slots): `T1→T2→T3→T4` ⇒ reveal "Evening Rites → Sanctum Sealed → Seventh Bell → Varda reaches Market".
+- **Locations** (3 rows): Soma→L1, Varda→L3, Devan→L2.
+- **Contradiction** (2 slots): E1 + E2 ⇒ reveal "ALIBI CONTRADICTION: VARDA".
+- **Methods** (2 slots, order-free set): M1 + M2 ⇒ reveal "THE THIEF DID NOT NEED THE KEY".
+- **Accusation:** all four complete ⇒ pick culprit (only Varda locks) ⇒ pick method (only Hidden Passage solves).
+- Guard narrates each completion ("That fits…", "ALIBI CONTRADICTION: VARDA…"); wrong-but-full sections get
+  "Something doesn't add up here. Check the statements again." The Guard guides, never reveals cards.
 
-* Culprit: Varda
-* Method of entry: Hidden Passage
+## 8. Wrong attempts, briefing, Instructions button
 
-The case is solved by establishing Varda's contradictory alibi and discovering that the sanctum could be entered without the sanctum key.
+- `wrongAttempts` (React state, starts 0) increments on every incorrect card placement (static slot check, so
+  no extra renders or logic changes), every wrong culprit pick, and every wrong method pick. Correct actions
+  never count; locked-slot taps don't count.
+- Displayed large at the board's top-right ("Wrong" + serif count, `aria-live`). Included in the payload as
+  `wrongAttempts`. No other penalty.
+- A How-to-play briefing (goal, section order, drag/tap controls, accusation, Wrong counter) opens over the
+  board on mount and blocks interaction until "Start investigating" is pressed. The Instructions button
+  (bottom-left, same dark/brass language) reopens it anytime.
 
----
+## 9. Solution payload and assets
 
-## 3. Player Role
-
-The player is the Temple Guard.
-
-The Temple Guard acts as the player's guide throughout the investigation.
-
-The Guard should:
-
-* Explain the investigation
-* Give basic guidance
-* React to incorrect placements
-* Confirm correct progress
-* Help the player understand when something needs to be reconsidered
-* Introduce the final accusation stage
-* React when the case is solved
-
-The Guard should not directly solve the case for the player.
-
-The player must perform the deductions themselves.
-
----
-
-## 4. Core Gameplay Loop
-
-The gameplay loop is:
-
-```text
-Read information
-      ↓
-Examine available cards
-      ↓
-Compare statements and evidence
-      ↓
-Drag relevant card onto board
-      ↓
-Continue investigating
-      ↓
-Complete all four sections
-      ↓
-Final accusation
-      ↓
-Identify culprit
-      ↓
-Identify method
-      ↓
-Case solved
-      ↓
-Continue main storyline
+```js
+onComplete?.({ game: "M9E", culprit, entryMethod, wrongAttempts,
+  placements: { timeline: [...], locations: {...}, contradiction: [...], method: [...] } })
 ```
 
-There is no permanent failure state.
-
-If the player makes an incorrect placement, they can continue trying until the correct solution is reached.
-
----
-
-# 5. Screen Layout
-
-The prototype renders one framed wall board (`BoardOutline.png`) with no top
-title header: Suspects (top left) and the paged evidence tray (bottom left),
-and a cork investigation board (right) laid out like the reference mockup —
-Timeline row of pinned paper notes, Soma/Devan/Varda location notes, the
-Final Deduction card pinned in the centre, Suspect's Claim / Contradicting
-Evidence boxes and a Methods box. Guard feedback appears in a dialogue popup
-at the bottom right. Solved sections keep their cards visible but frozen.
-
-## Left Side — Evidence Tray
-
-The left side contains the available cards.
-
-Cards are displayed in an evidence tray.
-
-The evidence tray contains:
-
-* Suspect information
-* Timeline cards
-* Location cards
-* Contradiction/evidence cards
-* Method cards
-* Red herrings
-* Unused evidence
-
-The 3 suspect cards remain permanently visible as reference cards.
-
-The remaining cards are shuffled in the evidence tray on load (Fisher-Yates, so they never start in solution order).
-
-The player can drag cards from the evidence tray onto valid board slots.
-
----
-
-## Right Side — Investigation Board
-
-The right side contains a detective-style investigation board.
-
-The board should visually resemble a physical case board containing:
-
-* Cards
-* Photos/placeholders
-* Sections
-* Connections
-* Red-thread-style connections between related information
-
-For the prototype, actual final artwork is not required.
-
-Use:
-
-* Placeholder cards
-* Placeholder images
-* CSS-based board
-* Simple borders
-* Basic labels
-* Temporary thread/connection visuals
-
-The design team will provide the final graphical assets later.
-
----
-
-# 6. Investigation Board Sections
-
-The board contains four main sections.
-
-```text
-┌──────────────────────────────────────────┐
-│              INVESTIGATION BOARD         │
-│                                          │
-│  1. TIMELINE                             │
-│  [ 1 ] → [ 2 ] → [ 3 ] → [ 4 ]          │
-│                                          │
-│  2. WHO WAS WHERE?                       │
-│  SOMA   → [ LOCATION ]                   │
-│  VARDA  → [ LOCATION ]                   │
-│  DEVAN  → [ LOCATION ]                   │
-│                                          │
-│  3. FIND THE CONTRADICTION               │
-│  [ SUSPECT CLAIM ]                       │
-│          ↓                               │
-│  [ CONTRADICTING EVIDENCE ]              │
-│                                          │
-│  4. HOW WAS IT DONE?                     │
-│  [ METHOD CLUE 1 ] + [ METHOD CLUE 2 ]   │
-│                                          │
-└──────────────────────────────────────────┘
-```
-
-The exact visual design can change later.
-
-The logical structure should remain unchanged.
-
----
-
-# 7. Suspect Cards
-
-There are three suspects.
-
-## S1 — Soma
-
-Role: Temple Keeper
-
-Statement:
-
-> "I sealed the sanctum after the evening rites and went to tend the lamps in the courtyard."
-
-Claimed location:
-
-Temple Courtyard
-
-Known information:
-
-* Possesses the sanctum key.
-
----
-
-## S2 — Varda
-
-Role: Travelling Merchant
-
-Statement:
-
-> "I departed before the seventh bell and went directly to the market."
-
-Claimed location:
-
-City Market
-
-Known information:
-
-* Had visited the temple earlier that afternoon.
-* The relic is extremely valuable to him.
-
----
-
-## S3 — Devan
-
-Role: Temple Sculptor
-
-Statement:
-
-> "I remained at the eastern shrine until the seventh bell, finishing my work."
-
-Claimed location:
-
-Eastern Shrine
-
-The suspect cards remain permanently visible and act as reference information during the investigation.
-
----
-
-# 8. Evidence Cards
-
-The player receives 17 cards in total.
-
-The 3 suspect cards remain permanently visible.
-
-The remaining investigation cards are placed in the evidence tray in shuffled order.
-
-The cards are divided into four categories.
-
----
-
-## 8.1 Timeline Cards
-
-### T1 — The Evening Rites
-
-The final temple rites concluded shortly before the sixth hour.
-
-### T2 — The Sanctum Sealed
-
-At the sixth hour, the Temple Keeper sealed the sanctum.
-
-The relic was still within.
-
-### T3 — The Seventh Bell
-
-At the seventh hour, the great temple bell sounded across the city.
-
-### T4 — The Merchant Arrives
-
-The marketkeeper recalls Varda arriving at his stall only after the seventh bell.
-
-### T5 — The Evening Procession
-
-A ceremonial procession passed through the eastern quarter that evening.
-
-Status:
-
-Unused.
-
-### T6 — The Courtyard Lamps
-
-The temple courtyard was illuminated with lamps after the evening rites.
-
-Status:
-
-Unused.
-
----
-
-# 9. Location / Where-Was-Who Cards
-
-### L1 — Soma in the Courtyard
-
-Soma was seen tending the courtyard lamps after sealing the sanctum.
-
-Correct placement:
-
-Soma → Temple Courtyard
-
-### L2 — Devan at the Shrine
-
-Devan's unfinished tools remained beside his work at the eastern shrine.
-
-Correct placement:
-
-Devan → Eastern Shrine
-
-### L3 — Varda at the Market
-
-The merchant was seen at the market after the seventh bell.
-
-Correct placement:
-
-Varda → City Market
-
-### L4 — Shrine Attendant
-
-Statement:
-
-> "Devan remained at the eastern shrine when the seventh bell rang."
-
-Purpose:
-
-Supporting evidence for:
-
-Devan → Eastern Shrine → Seventh Bell
-
-Status:
-
-Supporting evidence.
-
-It is not one of the primary location placements.
-
-### L5 — Potter's Testimony
-
-Statement:
-
-> "I noticed Varda near the temple earlier that afternoon."
-
-Purpose:
-
-Establishes that Varda was at the temple earlier that afternoon.
-
-Status:
-
-Unused.
-
----
-
-# 10. Contradiction / Evidence Cards
-
-### E1 — Varda's Claim
-
-Statement:
-
-> "I left before the seventh bell and went directly to the market."
-
-### E2 — The Marketkeeper
-
-Statement:
-
-> "The merchant reached my stall only after the seventh bell."
-
-These two cards create the central contradiction.
-
-Correct relationship:
-
-```text
-Varda's Claim
-      ↓
-"I left before the seventh bell..."
-      ↓
-Marketkeeper
-      ↓
-Varda arrived after the seventh bell
-      ↓
-ALIBI CONTRADICTION — VARDA
-```
-
----
-
-## 10.1 Red Herring — E3
-
-### E3 — Red Stone Dust
-
-Fine red stone dust was found around the relic pedestal.
-
-The same dust was found around the eastern shrine.
-
-Status:
-
-Unused / Red Herring.
-
-The player should not need this card to solve the case.
-
----
-
-## 10.2 Red Herring — E4
-
-### E4 — Torn Cloth
-
-A fragment of dark fabric matching Varda's cloak was found near the sanctum.
-
-Status:
-
-Unused / Red Herring.
-
-The player should not need this card to solve the case.
-
----
-
-# 11. Method Cards
-
-### M1 — The Locked Sanctum
-
-The sanctum door showed no signs of forced entry.
-
-### M2 — The Hidden Passage
-
-Behind the eastern shrine lies an old passage leading toward the rear of the sanctum.
-
-It allows entry without the sanctum key.
-
-Correct relationship:
-
-```text
-Locked Sanctum
-      +
-Hidden Passage
-      ↓
-THE THIEF DID NOT NEED THE KEY
-```
-
----
-
-# 12. Timeline Mechanics
-
-The timeline section contains four fixed slots.
-
-```text
-[ SLOT 1 ] → [ SLOT 2 ] → [ SLOT 3 ] → [ SLOT 4 ]
-```
-
-Correct placement:
-
-```text
-SLOT 1 → T1 — Evening Rites
-
-SLOT 2 → T2 — Sanctum Sealed
-
-SLOT 3 → T3 — Seventh Bell
-
-SLOT 4 → T4 — Merchant Arrives
-```
-
-Final timeline:
-
-```text
-Evening Rites
-      ↓
-Sanctum Sealed
-      ↓
-Seventh Bell
-      ↓
-Varda reaches Market
-```
-
-T5 and T6 remain in the evidence tray.
-
-The player does not need to place them.
-
----
-
-# 13. Who Was Where? Mechanics
-
-This section contains three fixed location slots.
-
-```text
-SOMA  → [ LOCATION ]
-VARDA → [ LOCATION ]
-DEVAN → [ LOCATION ]
-```
-
-Correct placements:
-
-```text
-SOMA  → L1 — Temple Courtyard
-
-VARDA → L3 — City Market
-
-DEVAN → L2 — Eastern Shrine
-```
-
-L4 can be used as supporting evidence for Devan's location and timeline.
-
-L5 remains unused.
-
----
-
-# 14. Contradiction Mechanics
-
-The contradiction section contains two fixed slots.
-
-```text
-SUSPECT'S CLAIM
-      ↓
-CONTRADICTING EVIDENCE
-```
-
-Correct placement:
-
-```text
-SLOT 1 → E1 — Varda's Claim
-
-SLOT 2 → E2 — Marketkeeper
-```
-
-When both cards are correctly placed, the board should reveal:
-
-```text
-ALIBI CONTRADICTION — VARDA
-```
-
-This is the key deduction of the case.
-
-The player should understand that Varda claimed to have already gone to the market before the seventh bell, while the Marketkeeper states that Varda only arrived after the seventh bell.
-
----
-
-# 15. Method Mechanics
-
-The method section contains two fixed slots.
-
-```text
-[ METHOD CLUE 1 ] + [ METHOD CLUE 2 ]
-```
-
-Correct placement:
-
-```text
-M1 — Locked Sanctum
-+
-M2 — Hidden Passage
-```
-
-After both are placed, reveal:
-
-```text
-THE THIEF DID NOT NEED THE KEY
-```
-
-Supporting explanation:
-
-The sanctum had no signs of forced entry, while the hidden passage provided an alternative entrance that did not require the sanctum key.
-
----
-
-# 16. Drag and Drop Rules
-
-All board slots are fixed.
-
-The player cannot freely rearrange cards anywhere on the board.
-
-Cards should be draggable from the evidence tray.
-
-When dragging a card:
-
-* Valid board slots should visually indicate that they can receive a card.
-* The card should follow the cursor.
-* Dropping onto a valid slot should place the card in that slot.
-* Dropping elsewhere should return the card to the evidence tray.
-
-Cards already placed correctly should remain on the board.
-
-The player should be able to reconsider and move cards if required by the prototype logic.
-
----
-
-# 17. Validation System
-
-The prototype should maintain a simple case-state system.
-
-Example:
-
-```javascript
-caseState = {
-  timelineComplete: false,
-  locationsComplete: false,
-  contradictionComplete: false,
-  methodComplete: false,
-  accusationUnlocked: false,
-  culprit: null,
-  entryMethod: null,
-  solved: false
-}
-```
-
-Each board section should have its own validation logic.
-
----
-
-## 17.1 Timeline Validation
-
-Expected:
-
-```text
-T1 → T2 → T3 → T4
-```
-
-If the correct cards are placed in the correct slots:
-
-```text
-timelineComplete = true
-```
-
-Otherwise:
-
-```text
-timelineComplete = false
-```
-
----
-
-## 17.2 Location Validation
-
-Expected:
-
-```text
-Soma → L1
-Varda → L3
-Devan → L2
-```
-
-When all three are correct:
-
-```text
-locationsComplete = true
-```
-
----
-
-## 17.3 Contradiction Validation
-
-Expected:
-
-```text
-E1 → E2
-```
-
-When both are correctly placed:
-
-```text
-contradictionComplete = true
-```
-
-The board reveals:
-
-```text
-ALIBI CONTRADICTION — VARDA
-```
-
----
-
-## 17.4 Method Validation
-
-Expected:
-
-```text
-M1 + M2
-```
-
-When both are correctly placed:
-
-```text
-methodComplete = true
-```
-
-The board reveals:
-
-```text
-THE THIEF DID NOT NEED THE KEY
-```
-
----
-
-# 18. Guard Feedback
-
-The Guard is the primary feedback mechanism.
-
-The player should not receive a game-over screen for incorrect deductions.
-
-Instead, incorrect actions trigger Guard feedback.
-
-Example incorrect feedback:
-
-> "Something doesn't add up here. Check the statements again."
-
-Example correct feedback:
-
-> "That fits. Keep going."
-
-The exact final dialogue can be replaced by the narrative/design team later.
-
-The Guard should not explicitly reveal the correct card unless required by the final narrative.
-
-The purpose of the Guard is to guide, not solve.
-
----
-
-# 19. Progression
-
-The four investigation sections should become progressively available.
-
-Recommended flow:
-
-```text
-Start
- ↓
-Timeline
- ↓
-Who Was Where?
- ↓
-Find the Contradiction
- ↓
-How Was It Done?
- ↓
-Final Deduction
-```
-
-However, the implementation may allow the player to inspect cards and work between sections where appropriate.
-
-The player cannot progress to the final accusation until all four investigation sections have been correctly completed.
-
----
-
-# 20. Final Deduction
-
-Once all four investigation sections are complete, unlock:
-
-```text
-WHO STOLE THE RELIC?
-```
-
-Provide three choices:
-
-```text
-[ SOMA ]   [ VARDA ]   [ DEVAN ]
-```
-
-Correct answer:
-
-```text
-VARDA
-```
-
-Incorrect answers should not end the game.
-
-The player can try again.
-
----
-
-# 21. Entry Method Deduction
-
-After correctly identifying Varda, unlock:
-
-```text
-HOW DID HE ENTER?
-```
-
-Provide three choices:
-
-```text
-[ KEY ]
-[ FORCED ENTRY ]
-[ HIDDEN PASSAGE ]
-```
-
-Correct answer:
-
-```text
-HIDDEN PASSAGE
-```
-
-Incorrect answers allow the player to try again.
-
----
-
-# 22. Case Solved State
-
-When both final answers are correct:
-
-```text
-CULPRIT → VARDA
-
-ENTRY → HIDDEN PASSAGE
-```
-
-Display a case-solved state.
-
-The Guard reacts to the successful deduction.
-
-The case then hands control back to the main storyline.
-
-The documented story continuation is:
-
-```text
-Case solved
-    ↓
-Guard trusts Player
-    ↓
-Acharya lead is revealed
-```
-
-The exact presentation of this transition can be replaced or expanded by the story team.
-
----
-
-# 23. Red Herrings
-
-Red herrings are intentionally included to make the investigation feel authentic without making the puzzle excessively difficult.
-
-The current documented distractions are:
-
-```text
-T5 — Evening Procession
-T6 — Courtyard Lamps
-L5 — Potter's Testimony
-E3 — Red Stone Dust
-E4 — Torn Cloth
-```
-
-The player receives these cards but does not need to place them to solve the case.
-
-The prototype must therefore support unused cards.
-
-Do not force every card into a board slot.
-
-The evidence tray should continue to contain unused cards throughout the investigation.
-
----
-
-# 24. UX Requirements
-
-The prototype should prioritize clarity and ease of use.
-
-Requirements:
-
-* Clear distinction between evidence tray and investigation board.
-* Cards should be visually recognizable.
-* Evidence cards, suspect cards, and board slots are the visual focus and are
-  sized large; both columns scroll internally so everything stays reachable.
-* Guard feedback appears as a bottom-right dialogue popup with
-  live-region semantics, never as a top bar.
-* Dragging should feel responsive.
-* Drop zones should be obvious.
-* Correct placements should be visually acknowledged.
-* Incorrect placements should not punish the player permanently.
-* Completed sections should have a clear visual state.
-* Final accusation should only unlock after completing the investigation.
-* The player should always understand what they are currently investigating.
-
-The game is intended to be relatively easy.
-
-The challenge should come from connecting the information rather than difficult controls.
-
----
-
-# 25. Prototype Visual Direction
-
-Final graphics are not required at this stage.
-
-Use placeholders for:
-
-* Suspect portraits
-* Evidence images
-* Locations
-* Documents
-* Board background
-* Red threads
-* Icons
-* Guard character
-
-The prototype should establish:
-
-* Layout
-* Interaction
-* Game logic
-* State transitions
-* Drag-and-drop behavior
-* Feedback
-* Progression
-
-The design team will later replace the placeholders with final graphical assets.
-
----
-
-# 26. Red Thread System
-
-The final visual design should use a detective-board style red thread system.
-
-For the prototype, this can be implemented simply.
-
-Possible implementation:
-
-```text
-Card A ───────── Card B
-```
-
-using:
-
-* CSS lines
-* SVG lines
-* absolutely positioned connection elements
-
-The exact visual implementation can be changed later.
-
-The logical relationship between cards is more important than the visual thread during prototyping.
-
-Important connections include:
-
-```text
-Timeline cards → Timeline sequence
-
-Suspect → Location
-
-Varda's Claim → Marketkeeper
-
-Locked Sanctum → Hidden Passage
-```
-
----
-
-# 27. Suggested Component Structure
-
-The prototype should be built in React using JSX.
-
-Suggested structure:
-
-```text
-src/
-│
-├── minigames/
-│   └── M9E/
-│       ├── M9E.jsx
-│       ├── M9E.css
-│       │
-│       ├── components/
-│       │   ├── EvidenceTray.jsx
-│       │   ├── EvidenceCard.jsx
-│       │   ├── InvestigationBoard.jsx
-│       │   ├── TimelineSection.jsx
-│       │   ├── LocationSection.jsx
-│       │   ├── ContradictionSection.jsx
-│       │   ├── MethodSection.jsx
-│       │   ├── SuspectCard.jsx
-│       │   ├── Guard.jsx
-│       │   └── AccusationPanel.jsx
-│       │
-│       └── data/
-│           └── caseData.js
-```
-
-This is a suggested structure and may be adjusted to match the existing Hopeless Opus codebase.
-
----
-
-# 28. Case Data Structure
-
-Case information should be separated from UI logic as much as possible.
-
-Example:
-
-```javascript
-const suspects = [
-  {
-    id: "S1",
-    name: "Soma",
-    role: "Temple Keeper",
-    statement: "...",
-    claimedLocation: "Temple Courtyard"
-  },
-  {
-    id: "S2",
-    name: "Varda",
-    role: "Travelling Merchant",
-    statement: "...",
-    claimedLocation: "City Market"
-  },
-  {
-    id: "S3",
-    name: "Devan",
-    role: "Temple Sculptor",
-    statement: "...",
-    claimedLocation: "Eastern Shrine"
-  }
-];
-```
-
-Evidence should similarly use IDs.
-
-Example:
-
-```javascript
-const evidence = [
-  {
-    id: "T1",
-    category: "timeline",
-    title: "The Evening Rites",
-    description: "..."
-  }
-];
-```
-
-This allows the story team to change the case content without rewriting the main UI.
-
----
-
-# 29. Game State
-
-The game should track at minimum:
-
-```text
-Current investigation stage
-Cards currently placed
-Cards remaining in evidence tray
-Completed sections
-Guard feedback state
-Accusation state
-Selected culprit
-Selected entry method
-Case solved state
-```
-
-The game should not require a backend for the prototype unless the larger project requires one.
-
-Local React state should be sufficient for the minigame.
-
----
-
-# 30. Completion Logic
-
-Overall completion condition:
-
-```javascript
-if (
-  timelineComplete &&
-  locationsComplete &&
-  contradictionComplete &&
-  methodComplete
-) {
-  unlockAccusation();
-}
-```
-
-Then:
-
-```javascript
-if (culprit === "VARDA") {
-  unlockEntryMethod();
-}
-```
-
-Finally:
-
-```javascript
-if (
-  culprit === "VARDA" &&
-  entryMethod === "HIDDEN_PASSAGE"
-) {
-  caseSolved = true;
-}
-```
-
----
-
-# 31. Important Implementation Constraints
-
-The prototype should:
-
-* Use React.
-* Use JSX.
-* Follow the existing project's coding conventions.
-* Avoid introducing TypeScript unless the existing project requires it.
-* Keep case data separate from visual components where practical.
-* Avoid hardcoding visual assets that will later be replaced.
-* Make the board sections reusable.
-* Keep the final design flexible enough for the design team's assets.
-* Avoid implementing unnecessary backend functionality.
-* Keep the game self-contained within Minigame 9E.
-
----
-
-# 32. Asset Placeholders
-
-The following assets will eventually be supplied by the design team:
-
-```text
-Temple Guard character
-Soma portrait
-Varda portrait
-Devan portrait
-
-Evidence card graphics
-Timeline graphics
-Location graphics
-Method graphics
-
-Investigation board background
-Red thread graphics
-UI icons
-Buttons
-Final case-solved screen
-```
-
-Until those assets are available, use simple placeholder elements.
-
----
-
-# 33. Future Design Integration
-
-The implementation should be designed so that the following can be changed without rewriting the core game logic:
-
-* Card artwork
-* Suspect portraits
-* Board background
-* Fonts
-* Colors
-* Button styles
-* Guard artwork
-* Animations
-* Red thread appearance
-* Evidence card appearance
-* Section styling
-
-The design team should be able to replace placeholder assets independently from the underlying case logic.
-
----
-
-# 34. Complete Solution Reference
-
-The intended solution is:
-
-## Timeline
-
-```text
-T1 → T2 → T3 → T4
-```
-
-```text
-Evening Rites
-→ Sanctum Sealed
-→ Seventh Bell
-→ Varda reaches Market
-```
-
-## Locations
-
-```text
-Soma → Temple Courtyard
-Varda → City Market
-Devan → Eastern Shrine
-```
-
-## Contradiction
-
-```text
-E1 → E2
-
-Varda's Claim
-→ Marketkeeper's Evidence
-→ Alibi Contradiction — Varda
-```
-
-## Method
-
-```text
-M1 + M2
-
-Locked Sanctum
-+
-Hidden Passage
-→ Thief did not need the key
-```
-
-## Final Deduction
-
-```text
-Culprit:
-VARDA
-
-Entry Method:
-HIDDEN PASSAGE
-```
-
-## Story Continuation
-
-```text
-Case Solved
-→ Guard trusts Player
-→ Acharya lead is revealed
-```
-
----
-
-# 35. Prototype Definition of Done
-
-The prototype is considered complete when a player can:
-
-1. Enter Minigame 9E.
-2. See the evidence tray.
-3. See the three permanent suspect cards.
-4. Inspect the available evidence.
-5. Drag cards onto fixed board slots.
-6. Complete the timeline.
-7. Complete the location section.
-8. Establish Varda's contradiction.
-9. Establish the hidden-passage method.
-10. Receive Guard feedback.
-11. Make the final accusation.
-12. Select Varda as the culprit.
-13. Select Hidden Passage as the entry method.
-14. Reach the case-solved state.
-15. Continue to the next part of the main storyline.
-
-The prototype does not require final graphics.
-
-The primary objective of this development stage is to prove that the investigation logic, interaction model, progression, and player experience work correctly.
+Artwork (`Background`, `BoardOutline`, `Headingbar`, `PaperBG`, `TopLamp` PNGs) resolves via `M9E_ASSETS`:
+Cloudinary URL from `cloudinaryAssetMap.json` when the `assets/M9e/*` keys exist, local file otherwise. The
+`MG9E` URL list in `MINIGAME_ASSET_URLS` feeds the shared preloader. Direct testing at `/m9e`; story use
+requires an `MG9E` story node.
+
+## 10. State summary
+
+| State | Purpose |
+|---|---|
+| `placements` | timeline array, locations map, contradiction array, method array |
+| `trayOrder` | shuffled card order, fixed for the session |
+| `selectedId` | tap-tap selection |
+| `guard` | Guard feedback line |
+| `culprit`, `culpritLocked`, `entryMethod`, `solved` | accusation flow |
+| `wrongAttempts` | incorrect placements + wrong deductions |
+| `showIntro` | briefing visibility |
+| `reportedRef` | exactly-once `onComplete` |
+
+## 11. Definition of done
+
+Enter M9E → browse suspects/tray → place cards by drag or tap → complete all four gated sections with Guard
+feedback → accuse Varda → pick Hidden Passage → CASE SOLVED → payload (with `wrongAttempts`) → storyline
+continues. No final graphics required beyond the current board art; logic, interaction, and progression must
+hold, and the doc must match the code.
