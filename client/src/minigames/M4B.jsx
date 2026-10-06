@@ -53,11 +53,10 @@ function Lives({ lives }) {
         <Heart
           key={heart}
           aria-hidden="true"
-          className={`h-[18px] w-[18px] transition duration-300 sm:h-[22px] sm:w-[22px] ${
-            heart < lives
+          className={`h-[18px] w-[18px] transition duration-300 sm:h-[22px] sm:w-[22px] ${heart < lives
               ? 'text-[#e7c16c] drop-shadow-[0_0_6px_rgba(231,193,108,0.42)]'
               : 'text-[#cae1de2e]'
-          }`}
+            }`}
           fill="currentColor"
         />
       ))}
@@ -93,9 +92,8 @@ function GameHud({ globalSeconds, lives, infoOpen, onInfo }) {
     <>
       <button
         type="button"
-        className={`absolute left-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[#c4f4ed5c] text-[#dffff8] backdrop-blur-lg transition duration-200 hover:scale-105 sm:top-[clamp(1rem,3vw,2rem)] ${
-          infoOpen ? 'scale-105 bg-[#4aa69e57]' : 'bg-[#03151f94] hover:bg-[#4aa69e57]'
-        }`}
+        className={`absolute left-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[#c4f4ed5c] text-[#dffff8] backdrop-blur-lg transition duration-200 hover:scale-105 sm:top-[clamp(1rem,3vw,2rem)] ${infoOpen ? 'scale-105 bg-[#4aa69e57]' : 'bg-[#03151f94] hover:bg-[#4aa69e57]'
+          }`}
         onClick={onInfo}
         aria-label="Toggle game instructions"
       >
@@ -121,9 +119,8 @@ function InstructionScreen({ onStart }) {
         <ol className="mb-[1.8rem] grid list-none grid-cols-1 border-t border-[#a4e1d824] p-0 md:grid-cols-2">
           {instructions.map((instruction, index) => (
             <li
-              className={`grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-b border-[#a4e1d81f] py-[0.85rem] pr-4 ${
-                index % 2 === 0 ? 'md:border-r' : 'md:pl-4'
-              }`}
+              className={`grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-b border-[#a4e1d81f] py-[0.85rem] pr-4 ${index % 2 === 0 ? 'md:border-r' : 'md:pl-4'
+                }`}
               key={instruction}
             >
               <span className="font-mono text-[0.72rem] font-medium leading-[1.7] text-[#e7c16c]">{String(index + 1).padStart(2, '0')}</span>
@@ -436,11 +433,10 @@ function GameScreen({
 function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
   return (
     <section
-      className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${
-      win
-        ? 'justify-end bg-cover bg-center pb-[clamp(2rem,7vh,5rem)]'
-        : 'justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(122,35,47,0.2),transparent_36%),#0c060a]'
-      }`}
+      className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${win
+          ? 'justify-end bg-cover bg-center pb-[clamp(2rem,7vh,5rem)]'
+          : 'justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(122,35,47,0.2),transparent_36%),#0c060a]'
+        }`}
       style={win ? { backgroundImage: `url(${foundClueImage})` } : undefined}
     >
       {win && <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_45%,rgba(2,8,10,0.82)_100%)]" aria-hidden="true" />}
@@ -457,9 +453,8 @@ function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
       )}
       <div className={win ? 'rounded-[4px_24px_4px_24px] border border-[#f5d99d59] bg-[#07100fc2] px-[clamp(1.4rem,5vw,3.5rem)] py-5 shadow-[0_20px_70px_rgba(0,0,0,0.45)] backdrop-blur-md' : ''}>
         <p className={EYEBROW_CLASS}>{win ? 'THE CLUE HAS BEEN FOUND' : 'THE SEA HAS CLOSED'}</p>
-        <h1 className={`mb-[0.7rem] mt-[0.55rem] font-serif font-semibold leading-[0.98] tracking-[-0.035em] text-[#f2fffc] ${
-          win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
-        }`}>{win ? 'You Win' : 'Game Over'}</h1>
+        <h1 className={`mb-[0.7rem] mt-[0.55rem] font-serif font-semibold leading-[0.98] tracking-[-0.035em] text-[#f2fffc] ${win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
+          }`}>{win ? 'You Win' : 'Game Over'}</h1>
         <p className="mb-8 mt-0 text-[#d6ddd5]">{win ? 'The circular clue is whole again.' : 'The relic remains beneath the turning water.'}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           {onContinue && (
@@ -513,27 +508,27 @@ function SceneMotion({ transition, children }) {
   if (transition?.endsWith('-cover')) {
     motion = mode === 'dive'
       ? {
-          transform: 'translate3d(0, -2vh, 0) scale(1.18) rotate(-1deg)',
-          filter: 'blur(6px) brightness(0.86) saturate(1.08)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, -2vh, 0) scale(1.18) rotate(-1deg)',
+        filter: 'blur(6px) brightness(0.86) saturate(1.08)',
+        opacity: 0.76,
+      }
       : {
-          transform: 'translate3d(0, 3vh, 0) scale(0.9) rotate(1deg)',
-          filter: 'blur(6px) brightness(1.08) saturate(0.92)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, 3vh, 0) scale(0.9) rotate(1deg)',
+        filter: 'blur(6px) brightness(1.08) saturate(0.92)',
+        opacity: 0.76,
+      }
   } else if (revealing && !settled) {
     motion = mode === 'dive'
       ? {
-          transform: 'translate3d(0, 3vh, 0) scale(0.92) rotate(1deg)',
-          filter: 'blur(6px) brightness(0.86) saturate(1.08)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, 3vh, 0) scale(0.92) rotate(1deg)',
+        filter: 'blur(6px) brightness(0.86) saturate(1.08)',
+        opacity: 0.76,
+      }
       : {
-          transform: 'translate3d(0, -3vh, 0) scale(1.12) rotate(-1deg)',
-          filter: 'blur(6px) brightness(1.08) saturate(0.92)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, -3vh, 0) scale(1.12) rotate(-1deg)',
+        filter: 'blur(6px) brightness(1.08) saturate(0.92)',
+        opacity: 0.76,
+      }
   }
 
   return (
@@ -568,9 +563,8 @@ function TransitionLayer({ type }) {
 
   return (
     <div
-      className={`pointer-events-auto fixed inset-0 z-[100] overflow-hidden bg-transparent transition-[opacity,backdrop-filter] will-change-[opacity,backdrop-filter] ${
-        engaged ? 'opacity-100 backdrop-blur-[3px]' : 'opacity-0 backdrop-blur-none'
-      }`}
+      className={`pointer-events-auto fixed inset-0 z-[100] overflow-hidden bg-transparent transition-[opacity,backdrop-filter] will-change-[opacity,backdrop-filter] ${engaged ? 'opacity-100 backdrop-blur-[3px]' : 'opacity-0 backdrop-blur-none'
+        }`}
       style={{
         transitionDuration: '500ms',
         transitionTimingFunction: revealing ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -579,13 +573,12 @@ function TransitionLayer({ type }) {
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,10,16,0.08)_58%,rgba(0,4,9,0.38)_100%)]" />
       <div
-        className={`absolute left-1/2 top-1/2 aspect-square w-[min(105vw,105vh)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c5f5ed3d] bg-[repeating-radial-gradient(circle,transparent_0_48px,rgba(198,244,237,0.09)_51px_53px,transparent_56px_82px)] transition-[transform,opacity] will-change-transform ${
-          mode === 'dive'
+        className={`absolute left-1/2 top-1/2 aspect-square w-[min(105vw,105vh)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c5f5ed3d] bg-[repeating-radial-gradient(circle,transparent_0_48px,rgba(198,244,237,0.09)_51px_53px,transparent_56px_82px)] transition-[transform,opacity] will-change-transform ${mode === 'dive'
             ? engaged ? 'scale-[0.42] rotate-[42deg] opacity-90' : 'scale-[1.35] rotate-0 opacity-0'
             : engaged
               ? 'scale-[1.35] rotate-[-42deg] opacity-90'
               : 'scale-[0.42] rotate-0 opacity-0'
-        }`}
+          }`}
         style={{
           transitionDuration: '500ms',
           transitionTimingFunction: revealing ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -623,6 +616,7 @@ function M4B({ onComplete }) {
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
   const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
   const [lives, setLives] = useState(3)
+  const gameOverReason = lives <= 0 ? 'lives' : 'time'
   const [scrambleKey, setScrambleKey] = useState(0)
   const globalDeadline = useRef(null)
   const localDeadline = useRef(null)
