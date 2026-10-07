@@ -11,6 +11,7 @@ import m9ePaperBGLocal from '../assets/M9e/PaperBG.png'
 import m9eTopLampLocal from '../assets/M9e/TopLamp.png'
 
 export const M1A_ASSETS = {
+  background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
   book1: assetMap['assets/M1A/BOOK1.png'],
   book2: assetMap['assets/M1A/book2.png'],
   diamond: assetMap['assets/M1A/diamond.png'],
@@ -23,7 +24,7 @@ export const M1A_ASSETS = {
 export const M1B_ASSETS = {
   MG1B1: assetMap['assets/M1b/MG_1B_1 (1).png'],
   MG1B2: assetMap['assets/M1b/MG_1B_2 (1).png'],
-  MG1B3: MG1B3Fixed,
+  MG1B3: assetMap['assets/M1b/MG_1B_3_fixed.jpeg'] || MG1B3Fixed,
   Creepy1: assetMap['assets/M1b/MG_1B_creepy1.jpeg'],
   Creepy2: assetMap['assets/M1b/MG_1B_creepy2.png'],
 }
@@ -215,6 +216,27 @@ export const M11_ASSETS = {
   navigationImg: assetMap['assets/M11/MG_11_navigation.png'],
 }
 
+export const M13_ASSETS = {
+  stage1Background: assetMap['assets/M13/assets/stage1-background.png'] || assetMap['assets/M13/stage1-background.png'] || assetMap['stage1-background.png'],
+  stage1Revealed: assetMap['assets/M13/assets/stage1-revealed.png'] || assetMap['assets/M13/stage1-revealed.png'] || assetMap['stage1-revealed.png'],
+  stage2Background: assetMap['assets/M13/assets/stage2-background.png'] || assetMap['assets/M13/stage2-background.png'] || assetMap['stage2-background.png'],
+  gearSystemBackground: assetMap['assets/M13/assets/gearsystem.png'] || assetMap['assets/M13/gearsystem.png'] || assetMap['gearsystem.png'],
+  magnetsImage: assetMap['assets/M13/assets/magnetslol.png'] || assetMap['assets/M13/magnetslol.png'] || assetMap['magnetslol.png'],
+  gearImage1: assetMap['assets/M13/assets/gear1.png'] || assetMap['assets/M13/gear1.png'] || assetMap['gear1.png'],
+  gearImage2: assetMap['assets/M13/assets/gear2.png'] || assetMap['assets/M13/gear2.png'] || assetMap['gear2.png'],
+  gearImage3: assetMap['assets/M13/assets/gear3.png'] || assetMap['assets/M13/gear3.png'] || assetMap['gear3.png'],
+  gearImage4: assetMap['assets/M13/assets/gear4.png'] || assetMap['assets/M13/gear4.png'] || assetMap['gear4.png'],
+  gearImage5: assetMap['assets/M13/assets/gear5.png'] || assetMap['assets/M13/gear5.png'] || assetMap['gear5.png'],
+  gearImage6: assetMap['assets/M13/assets/gear6.png'] || assetMap['assets/M13/gear6.png'] || assetMap['gear6.png'],
+  gearImage7: assetMap['assets/M13/assets/gear7.png'] || assetMap['assets/M13/gear7.png'] || assetMap['gear7.png'],
+  gearImage8: assetMap['assets/M13/assets/gear8.png'] || assetMap['assets/M13/gear8.png'] || assetMap['gear8.png'],
+  gearImage9: assetMap['assets/M13/assets/gear9.png'] || assetMap['assets/M13/gear9.png'] || assetMap['gear9.png'],
+  gearImage10: assetMap['assets/M13/assets/gear10.png'] || assetMap['assets/M13/gear10.png'] || assetMap['gear10.png'],
+  gearImage11: assetMap['assets/M13/assets/gear11.png'] || assetMap['assets/M13/gear11.png'] || assetMap['gear11.png'],
+  lotus: assetMap['assets/M13/assets/lotus.png'] || assetMap['assets/M13/lotus.png'] || assetMap['lotus.png'],
+  hero: assetMap['assets/M13/assets/hero.png'] || assetMap['assets/M13/hero.png'] || assetMap['hero.png'],
+}
+
 export const ERROR_ASSETS = {
   catError: assetMap['assets/error404/404cat.png'],
 }
@@ -258,6 +280,8 @@ export const MINIGAME_ASSET_URLS = {
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
   MG12: Object.values(M12_ASSETS).filter(Boolean),
+  MG13: Object.values(M13_ASSETS).filter(Boolean),
+  M13: Object.values(M13_ASSETS).filter(Boolean),
 }
 
 

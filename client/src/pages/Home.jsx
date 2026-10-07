@@ -1,6 +1,9 @@
-import backgroundVideo from '../assets/homefinal.mp4'
+import assetMap from '../story/cloudinaryAssetMap.json'
+import localBackgroundVideo from '../assets/homefinal.mp4'
 import Navbar from '../components/Navbar.jsx'
 import { useRef, useState } from 'react'
+
+const backgroundVideo = assetMap['assets/homefinal.mp4'] || assetMap['homefinal.mp4'] || localBackgroundVideo
 
 function Home() {
   const videoRef = useRef(null)

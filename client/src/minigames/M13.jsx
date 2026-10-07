@@ -5,23 +5,26 @@ import React, {
   useEffect,
 } from "react";
 
-import stage1Background from "./assets/stage1-background.png";
-import stage1Revealed from "./assets/stage1-revealed.png";
-import stage2Background from "./assets/stage2-background.png";
-import gearSystemBackground from "./assets/gearsystem.png";
-import magnetsImage from "./assets/magnetslol.png";
+import { M13_ASSETS } from "./minigameAssets.js";
 
-import gearImage1 from "./assets/M13/assets/gear1.png";
-import gearImage2 from "./assets/gear2.png";
-import gearImage3 from "./assets/gear3.png";
-import gearImage4 from "./assets/gear4.png";
-import gearImage5 from "./assets/gear5.png";
-import gearImage6 from "./assets/gear6.png";
-import gearImage7 from "./assets/gear7.png";
-import gearImage8 from "./assets/gear8.png";
-import gearImage9 from ".M13/assets/gear9.png";
-import gearImage10 from "./assets/gear10.png";
-import gearImage11 from "./assets/gear11.png";
+const {
+  stage1Background,
+  stage1Revealed,
+  stage2Background,
+  gearSystemBackground,
+  magnetsImage,
+  gearImage1,
+  gearImage2,
+  gearImage3,
+  gearImage4,
+  gearImage5,
+  gearImage6,
+  gearImage7,
+  gearImage8,
+  gearImage9,
+  gearImage10,
+  gearImage11,
+} = M13_ASSETS;
 
 
 const MAGNETS = [
