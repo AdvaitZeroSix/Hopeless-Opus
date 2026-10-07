@@ -6,7 +6,6 @@
   "33": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033312/hopeless_opus/story/31.png",
   "36": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033319/hopeless_opus/story/36.png",
   "55": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
-  "55_phase2_bridge": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
   "1801": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
   "1802": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
   "2001": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
@@ -66,6 +65,7 @@
   "5402": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
   "5403": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
   "5404": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+  "55_phase2_bridge": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
   "01a": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033217/hopeless_opus/story/01a.png",
   "01b": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033219/hopeless_opus/story/01band02.png",
   "0201": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033219/hopeless_opus/story/01band02.png",
@@ -327,5 +327,6 @@
   "2_4k1": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306858/hopeless_opus/story/phase2/2_4k1.png",
   "2_4L": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306864/hopeless_opus/story/phase2/2_4L.png",
   "2_4n": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306869/hopeless_opus/story/phase2/2_4n.png",
-  "2_3A": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306963/hopeless_opus/story/phase2/2_3A.png"
+  "2_3A": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306963/hopeless_opus/story/phase2/2_3A.png",
+  "2_4m": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306866/hopeless_opus/story/phase2/2_4m.png"
 }
