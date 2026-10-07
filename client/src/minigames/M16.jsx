@@ -736,6 +736,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
           <video
             src={LOSE_VIDEO}
             autoPlay
+            muted
             playsInline
             className="h-full w-full object-cover"
           />
