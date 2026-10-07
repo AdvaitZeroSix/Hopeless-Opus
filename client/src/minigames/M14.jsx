@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import backgroundImage from "../assets/M14/Background.png";
-import saffronFlaskImg from "../assets/M14/Saffron_flask.png";
-import lapisAlembicImg from "../assets/M14/Lapis_Alembic.png";
-import verdigrisMortarImg from "../assets/M14/Verdigris_Mortar.png";
-import amethystRetortImg from "../assets/M14/Amethyst_Retort.png";
-import cinnabarCrucibleImg from "../assets/M14/Cinnabar_Crucible.png";
+import { M14_ASSETS } from "./minigameAssets.js";
+
+const backgroundImage = M14_ASSETS.background;
+const saffronFlaskImg = M14_ASSETS.saffronFlask;
+const lapisAlembicImg = M14_ASSETS.lapisAlembic;
+const verdigrisMortarImg = M14_ASSETS.verdigrisMortar;
+const amethystRetortImg = M14_ASSETS.amethystRetort;
+const cinnabarCrucibleImg = M14_ASSETS.cinnabarCrucible;
 
 // ---------------------------------------------------------------------------
 // M14 — Flask Flex: The Alchemist's Duel (frontend prototype)

@@ -1,5 +1,4 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
-import m12Background from '../assets/M12/m12_bg.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
@@ -188,7 +187,16 @@ export const M12_ASSETS = {
   mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
   floodMeter: assetMap['assets/M12/floodometer final.png'],
   gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
-  background: m12Background,
+  background: assetMap['assets/M12/m12_bg.png'] || assetMap['M12/m12_bg.png'] || assetMap['m12_bg.png'],
+}
+
+export const M14_ASSETS = {
+  background: assetMap['assets/M14/Background.png'] || assetMap['M14/Background.png'] || assetMap['assets/M14/background.png'] || assetMap['M14/background.png'],
+  saffronFlask: assetMap['assets/M14/Saffron_flask.png'] || assetMap['M14/Saffron_flask.png'],
+  lapisAlembic: assetMap['assets/M14/Lapis_Alembic.png'] || assetMap['M14/Lapis_Alembic.png'],
+  verdigrisMortar: assetMap['assets/M14/Verdigris_Mortar.png'] || assetMap['M14/Verdigris_Mortar.png'],
+  amethystRetort: assetMap['assets/M14/Amethyst_Retort.png'] || assetMap['M14/Amethyst_Retort.png'],
+  cinnabarCrucible: assetMap['assets/M14/Cinnabar_Crucible.png'] || assetMap['M14/Cinnabar_Crucible.png'],
 }
 
 export const M10_ASSETS = {
@@ -274,6 +282,8 @@ export const MINIGAME_ASSET_URLS = {
   MG12: Object.values(M12_ASSETS).filter(Boolean),
   MG13: Object.values(M13_ASSETS).filter(Boolean),
   M13: Object.values(M13_ASSETS).filter(Boolean),
+  MG14: Object.values(M14_ASSETS).filter(Boolean),
+  M14: Object.values(M14_ASSETS).filter(Boolean),
 }
 
 
