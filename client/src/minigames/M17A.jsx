@@ -1,85 +1,75 @@
 /**
- * TileMatchGame.jsx — drop-in 3x3 edge-matching mini-game.
- * Stack: React 18+ and Tailwind CSS only (no external CSS, no TypeScript).
+ * TileMatchGame.jsx — 3x3 temple tile puzzle (React + Tailwind only, no external CSS, no TypeScript).
  *
- * On load the Instructions dialog opens; the game (and timer) starts when it is closed
- * with "Got it". Re-opening Instructions later pauses the timer until it is closed.
+ * Assets (imported from ../assets/M17A, adjust the extension if yours differ):
+ *   tile1.png … tile9.png, background.png, instructions.png
+ *
+ * Flow:
+ *   1. Instructions image pops up on load. The timer starts when "Got it" is pressed.
+ *   2. Re-opening Instructions later does NOT pause the timer.
+ *   3. Win = every tile sits in its correct cell (see SOLUTION).
  *
  *   <TileMatchGame duration={600} onWin={({ timeLeft }) => {}} onLose={() => {}} />
  *
- * Props:
- *   duration  seconds on the clock (default 600 = 10 min)
- *   onWin     called once when the board is solved -> { timeLeft }
- *   onLose    called once when the timer reaches zero
- *   className extra classes for the outer wrapper
+ * Props: duration (seconds, default 600), onWin({ timeLeft }), onLose(), className
  *
- * Note: this file only exports the component (keeps Vite Fast Refresh happy).
+ * This file exports only the component (keeps Vite Fast Refresh happy).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import bgImg from "../assets/M17A/background.png";
+import instructionsImg from "../assets/M17A/instructions.png";
+import tile1 from "../assets/M17A/tile1.png";
+import tile2 from "../assets/M17A/tile2.png";
+import tile3 from "../assets/M17A/tile3.png";
+import tile4 from "../assets/M17A/tile4.png";
+import tile5 from "../assets/M17A/tile5.png";
+import tile6 from "../assets/M17A/tile6.png";
+import tile7 from "../assets/M17A/tile7.png";
+import tile8 from "../assets/M17A/tile8.png";
+import tile9 from "../assets/M17A/tile9.png";
 
 /* ----------------------------- Game data ----------------------------- */
 
-// Edge order: [top, right, bottom, left]. Each edge is "<colourKey><number>".
-const COLORS = {
-  b: "#c0804f", // brown
-  w: "#f4f4f4", // white
-  k: "#222222", // black
-  l: "#9cc3e0", // light blue
-  o: "#f29a2e", // orange
-  u: "#1c62b8", // blue
-  r: "#d8161c", // red
-  y: "#e8c20a", // yellow
-  g: "#12b36b", // green
-};
-const LIGHT_TEXT_ON = new Set(["k", "u", "r", "b"]);
+const TILE_IMAGES = { tile1, tile2, tile3, tile4, tile5, tile6, tile7, tile8, tile9 };
 
-const TILES = {
-  A1: ["b5", "w9", "k0", "l6"],
-  A2: ["k0", "u7", "o2", "w9"],
-  A3: ["o2", "l6", "w9", "l6"],
-  B1: ["r1", "o2", "b5", "y3"],
-  B2: ["y3", "l6", "r1", "b5"],
-  B3: ["w9", "g4", "k0", "o2"],
-  C1: ["r1", "w9", "w9", "u7"],
-  C2: ["g4", "y3", "y3", "b5"],
-  C3: ["k0", "l6", "l6", "w9"],
-};
+// Correct sequence, row-major:  Row1: 1 5 6 | Row2: 8 4 7 | Row3: 2 3 9
+const SOLUTION = ["tile1", "tile5", "tile6", "tile8", "tile4", "tile7", "tile2", "tile3", "tile9"];
 
-// Reference solution (row-major). Any arrangement with all edges matching also wins.
-const SOLUTION = ["C2", "B1", "B3", "B2", "A1", "A2", "C1", "C3", "A3"];
+// Tile size scales with BOTH viewport width and height so the whole game always fits on screen.
+// (underscores = spaces inside Tailwind arbitrary values)
+const TILE_SIZE = "w-[clamp(2.5rem,min(calc((100vw_-_7rem)/6),calc((100dvh_-_14rem)/3)),9rem)]";
 
-const GRID = 3;
-const CELLS = GRID * GRID;
+const CELLS = SOLUTION.length; // 9; slots 0-8 = board, 9-17 = tray
+
+// Clickable "GOT IT" area on instructions.png (percent of the 1536x1024 image)
+const GOT_IT_HOTSPOT = "left-[36.5%] top-[79.5%] h-[9.5%] w-[27.3%]";
 
 /* ----------------------------- Pure helpers ----------------------------- */
 
 const freshSlots = () => {
-  const ids = Object.keys(TILES);
   let tray;
   do {
-    tray = [...ids].sort(() => Math.random() - 0.5);
+    tray = [...SOLUTION].sort(() => Math.random() - 0.5);
   } while (tray.join() === SOLUTION.join());
-  return [...Array(CELLS).fill(null), ...tray]; // 0-8 board, 9-17 tray
+  return [...Array(CELLS).fill(null), ...tray];
 };
 
-/** True when the board is full and every touching edge matches. */
-const isSolved = (slots) => {
-  const b = slots.slice(0, CELLS);
-  if (b.some((id) => !id)) return false;
-  for (let i = 0; i < CELLS; i++) {
-    const col = i % GRID;
-    if (col < GRID - 1 && TILES[b[i]][1] !== TILES[b[i + 1]][3]) return false;
-    if (i < CELLS - GRID && TILES[b[i]][2] !== TILES[b[i + GRID]][0]) return false;
-  }
-  return true;
-};
+const isSolved = (slots) => SOLUTION.every((id, i) => slots[i] === id);
 
 const formatTime = (s) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
+const placeGhost = (el, d) => {
+  if (el && d) {
+    el.style.transform = `translate3d(${d.x - d.size / 2}px, ${d.y - d.size / 2}px, 0) scale(1.06)`;
+  }
+};
+
 /* ----------------------------- Hooks ----------------------------- */
 
-/** Ticks once per second while `active`. State updaters stay pure (StrictMode-safe). */
+/** Ticks once per second while `active`. Updaters are pure (StrictMode-safe). */
 function useCountdown(duration, active) {
   const [timeLeft, setTimeLeft] = useState(duration);
 
@@ -94,46 +84,70 @@ function useCountdown(duration, active) {
 }
 
 /**
- * Pointer-based drag & drop (mouse + touch).
- * Drag info lives in a ref (source of truth for the drop) and in state (for rendering the ghost).
- * The drop side-effect runs outside any state updater, so it fires exactly once.
+ * Smooth pointer drag & drop (mouse + touch).
+ * While dragging, the ghost tile is moved with a GPU transform inside requestAnimationFrame,
+ * so React does not re-render on every pointer move. React state only changes when the drag
+ * starts/ends or when the hovered slot changes.
  */
 function useTileDrag(enabled, onDrop) {
-  const [drag, setDrag] = useState(null); // { from, id, x, y, size }
-  const dragRef = useRef(null);
+  const [drag, setDrag] = useState(null); // { from, id, size } -> renders the ghost
+  const [over, setOver] = useState(null); // hovered slot index
+  const ref = useRef(null); // { from, id, size, x, y, over }
+  const ghostEl = useRef(null);
+  const raf = useRef(0);
   const dropRef = useRef(onDrop);
   dropRef.current = onDrop;
 
+  const ghostRef = useCallback((el) => {
+    ghostEl.current = el;
+    placeGhost(el, ref.current);
+  }, []);
+
   const start = (e, from, id) => {
-    if (!enabled) return;
+    if (!enabled || ref.current || e.button > 0) return;
     e.preventDefault();
     e.stopPropagation(); // keep parent swipe/slide handlers from stealing the gesture
     const size = e.currentTarget.getBoundingClientRect().width;
-    dragRef.current = { from, id, x: e.clientX, y: e.clientY, size };
-    setDrag(dragRef.current);
+    ref.current = { from, id, size, x: e.clientX, y: e.clientY, over: null };
+    setDrag({ from, id, size });
   };
 
   const active = drag !== null;
   useEffect(() => {
     if (!active) return undefined;
 
-    const move = (e) => {
-      if (!dragRef.current) return;
-      dragRef.current = { ...dragRef.current, x: e.clientX, y: e.clientY };
-      setDrag(dragRef.current);
-    };
-    const up = (e) => {
-      const d = dragRef.current;
-      dragRef.current = null;
-      setDrag(null);
+    const frame = () => {
+      raf.current = 0;
+      const d = ref.current;
       if (!d) return;
-      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-slot]");
-      if (target) dropRef.current(d.from, Number(target.dataset.slot));
+      placeGhost(ghostEl.current, d);
+      const el = document.elementFromPoint(d.x, d.y)?.closest("[data-slot]");
+      const idx = el ? Number(el.dataset.slot) : null;
+      if (idx !== d.over) {
+        d.over = idx;
+        setOver(idx);
+      }
     };
-    const cancel = () => {
-      dragRef.current = null;
+    const move = (e) => {
+      const d = ref.current;
+      if (!d) return;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      if (!raf.current) raf.current = requestAnimationFrame(frame);
+    };
+    const finish = (e, drop) => {
+      const d = ref.current;
+      ref.current = null;
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
       setDrag(null);
+      setOver(null);
+      if (!d || !drop) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-slot]");
+      if (el) dropRef.current(d.from, Number(el.dataset.slot));
     };
+    const up = (e) => finish(e, true);
+    const cancel = (e) => finish(e, false);
 
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -142,110 +156,113 @@ function useTileDrag(enabled, onDrop) {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
     };
   }, [active]);
 
-  return { drag, start };
+  return { drag, over, start, ghostRef };
 }
 
 /* ----------------------------- UI pieces ----------------------------- */
 
-const POLYS = ["0,0 100,0 50,50", "100,0 100,100 50,50", "0,100 100,100 50,50", "0,0 0,100 50,50"];
-const LABEL_POS = [[50, 22], [80, 56], [50, 90], [20, 56]];
-
-function Tile({ id, className = "", style, ...rest }) {
+function TileFace({ id, className = "" }) {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      className={`block rounded-lg shadow ${className}`}
-      style={style}
+    <img
+      src={TILE_IMAGES[id]}
+      alt=""
       draggable={false}
-      {...rest}
-    >
-      {TILES[id].map((edge, i) => (
-        <g key={i}>
-          <polygon points={POLYS[i]} fill={COLORS[edge[0]]} stroke="rgba(0,0,0,.2)" strokeWidth=".6" />
-          <text
-            x={LABEL_POS[i][0]}
-            y={LABEL_POS[i][1]}
-            textAnchor="middle"
-            fontSize="19"
-            fontWeight="700"
-            fill={LIGHT_TEXT_ON.has(edge[0]) ? "#fff" : "#111"}
-          >
-            {edge.slice(1)}
-          </text>
-        </g>
-      ))}
-    </svg>
+      className={`h-full w-full select-none rounded-md object-cover ${className}`}
+    />
   );
 }
 
-function Slot({ index, tileId, dragging, onDragStart }) {
+function Slot({ index, tileId, dragging, highlighted, onDragStart }) {
   return (
     <div
       data-slot={index}
-      className="aspect-square w-24 rounded-lg bg-stone-300 dark:bg-stone-700 sm:w-28"
+      className={`aspect-square ${TILE_SIZE} rounded-md bg-black/40 ring-1 transition-shadow ${
+        highlighted ? "ring-2 ring-amber-400" : "ring-amber-900/60"
+      }`}
     >
       {tileId && (
-        <Tile
-          id={tileId}
+        <div
           onPointerDown={(e) => onDragStart(e, index, tileId)}
           className={`h-full w-full cursor-grab touch-none select-none active:cursor-grabbing ${
             dragging ? "opacity-30" : ""
           }`}
-        />
+        >
+          <TileFace id={tileId} className="shadow-md shadow-black/60" />
+        </div>
       )}
     </div>
   );
 }
 
-function Grid({ label, offset, slots, dragFrom, onDragStart }) {
+function Grid({ label, offset, slots, dragFrom, over, onDragStart }) {
   return (
     <div className="touch-none">
-      <div className="mb-1 text-sm opacity-70">{label}</div>
-      <div className="grid grid-cols-3 gap-1.5">
-        {Array.from({ length: CELLS }, (_, i) => (
-          <Slot
-            key={offset + i}
-            index={offset + i}
-            tileId={slots[offset + i]}
-            dragging={dragFrom === offset + i}
-            onDragStart={onDragStart}
-          />
-        ))}
+      <div className="mb-1 font-serif text-xs uppercase tracking-widest text-amber-200/70">{label}</div>
+      <div className="grid grid-cols-3 gap-1.5 rounded-md border-2 border-amber-700/80 bg-stone-900/90 p-1.5 shadow-[inset_0_0_14px_rgba(0,0,0,0.85)]">
+        {Array.from({ length: CELLS }, (_, i) => {
+          const idx = offset + i;
+          return (
+            <Slot
+              key={idx}
+              index={idx}
+              tileId={slots[idx]}
+              dragging={dragFrom === idx}
+              highlighted={over === idx && dragFrom !== idx}
+              onDragStart={onDragStart}
+            />
+          );
+        })}
       </div>
     </div>
   );
 }
 
-function Modal({ open, title, children, actions }) {
-  if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="w-full max-w-md rounded-xl bg-white p-5 text-left text-stone-900 shadow-xl dark:bg-stone-800 dark:text-stone-100"
-      >
-        <h2 className="mb-2 text-lg font-semibold">{title}</h2>
-        <div className="text-sm leading-relaxed">{children}</div>
-        <div className="mt-4 flex justify-end gap-2">{actions}</div>
-      </div>
-    </div>
-  );
-}
-
-function Btn({ primary, className = "", ...p }) {
+function Btn({ className = "", ...p }) {
   return (
     <button
-      className={`rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium transition disabled:opacity-40 ${
-        primary
-          ? "bg-blue-600 text-white hover:bg-blue-700"
-          : "bg-white text-stone-900 hover:bg-blue-50 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
-      } ${className}`}
+      className={`rounded border border-amber-600/80 bg-gradient-to-b from-amber-800/80 to-amber-950 px-4 py-1.5 font-serif text-sm uppercase tracking-widest text-amber-100 shadow transition hover:from-amber-700 hover:to-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${className}`}
       {...p}
     />
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5 text-amber-300/80" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7v5l3 2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Instructions image with an invisible button over its "GOT IT" area. Portalled to <body>. */
+function InstructionsModal({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3">
+      <div role="dialog" aria-modal="true" aria-label="Instructions" className="relative w-full max-w-3xl">
+        <img src={instructionsImg} alt="Instructions" draggable={false} className="block w-full select-none" />
+        <button
+          type="button"
+          aria-label="Got it"
+          onClick={onClose}
+          className={`absolute ${GOT_IT_HOTSPOT} cursor-pointer rounded hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300`}
+        />
+      </div>
+    </div>,
+    document.body
   );
 }
 
@@ -257,9 +274,9 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
   const [showHelp, setShowHelp] = useState(true); // instructions pop up on load
 
   const running = status === "running";
-  const [timeLeft, resetClock] = useCountdown(duration, running && !showHelp); // paused whenever help is open
+  // Timer depends only on game status: opening Instructions never pauses it.
+  const [timeLeft] = useCountdown(duration, running);
 
-  // Keep latest callbacks without re-triggering effects
   const cb = useRef({ onWin, onLose });
   cb.current = { onWin, onLose };
 
@@ -271,9 +288,8 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
       return n;
     });
   }, []);
-  const { drag, start } = useTileDrag(running && !showHelp, swap);
+  const { drag, over, start, ghostRef } = useTileDrag(running, swap);
 
-  // Win detection
   useEffect(() => {
     if (running && isSolved(slots)) {
       setStatus("won");
@@ -282,7 +298,6 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slots]);
 
-  // Time-out detection
   useEffect(() => {
     if (running && timeLeft === 0) {
       setStatus("lost");
@@ -290,74 +305,76 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
     }
   }, [running, timeLeft]);
 
-  // Closing the dialog starts the game the first time; afterwards it just resumes
-  const closeHelp = () => {
+  // First "Got it" starts the game; later closes just hide the dialog.
+  const closeHelp = useCallback(() => {
     setShowHelp(false);
     setStatus((s) => (s === "idle" ? "running" : s));
-  };
+  }, []);
 
-  // Reset = reshuffle and restart the clock immediately
+  // Reset only reshuffles the tiles; the timer keeps running (or stays stopped if the game ended).
   const reset = () => {
+    if (status !== "running") return;
     setSlots(freshSlots());
-    resetClock();
-    setShowHelp(false);
-    setStatus("running");
   };
 
   const message = {
-    idle: "Read the instructions, then press Got it to start.",
-    running: "Drag tiles onto the board. Touching edges must match.",
-    won: `🎉 Solved with ${formatTime(timeLeft)} left!`,
-    lost: "⏰ Time's up! Press Reset to try again.",
+    idle: "Read the instructions to begin.",
+    running: "Drag tiles onto the board. Touching sides must match.",
+    won: `The way is open! Solved with ${formatTime(timeLeft)} left.`,
+    lost: "Time has run out.",
   }[status];
 
   return (
-    <div className={`mx-auto w-full max-w-3xl p-3 text-center text-stone-900 dark:text-stone-100 ${className}`}>
-      <h1 className="text-xl font-semibold">Tile Match Puzzle</h1>
+    <div
+      className={`relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-cover bg-center bg-no-repeat p-2 sm:p-3 ${className}`}
+      style={{ backgroundImage: `url(${bgImg})` }}
+    >
+      <div className="absolute inset-0 bg-black/30" />
 
-      <div className="my-3 flex flex-wrap items-center justify-center gap-2">
-        <span
-          className={`min-w-[5rem] text-2xl font-bold tabular-nums ${
-            running && timeLeft <= 60 ? "text-red-600" : ""
-          }`}
-        >
-          {formatTime(timeLeft)}
-        </span>
-        <Btn onClick={reset}>Reset</Btn>
-        <Btn onClick={() => setShowHelp(true)}>Instructions</Btn>
+      <div className="relative z-10 w-fit max-w-full rounded-xl border border-amber-900/70 bg-stone-950/80 p-3 text-center shadow-2xl backdrop-blur-sm">
+        {/* Timer bar */}
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-md border border-amber-900/70 bg-black/50 px-3 py-2">
+          <div className="flex items-center gap-2">
+            <ClockIcon />
+            <span
+              className={`font-mono text-xl font-bold tabular-nums tracking-wider ${
+                running && timeLeft <= 60 ? "text-red-500" : "text-amber-200"
+              }`}
+            >
+              {formatTime(timeLeft)}
+            </span>
+          </div>
+          <div className="flex gap-2">
+            <Btn onClick={() => setShowHelp(true)}>Instructions</Btn>
+            <Btn onClick={reset}>Reset</Btn>
+          </div>
+        </div>
+
+        {/* Board + tray */}
+        <div className="flex flex-nowrap items-start justify-center gap-3 sm:gap-5">
+          <Grid label="Board" offset={0} slots={slots} dragFrom={drag?.from} over={over} onDragStart={start} />
+          <Grid label="Tiles" offset={CELLS} slots={slots} dragFrom={drag?.from} over={over} onDragStart={start} />
+        </div>
+
+        <p role="status" className="mt-3 min-h-[1.5rem] font-serif text-sm text-amber-100/90">
+          {message}
+        </p>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-5">
-        <Grid label="Board" offset={0} slots={slots} dragFrom={drag?.from} onDragStart={start} />
-        <Grid label="Tiles" offset={CELLS} slots={slots} dragFrom={drag?.from} onDragStart={start} />
-      </div>
+      {/* Drag ghost: portalled so `position: fixed` ignores transformed ancestors (e.g. slides) */}
+      {drag &&
+        createPortal(
+          <div
+            ref={ghostRef}
+            className="pointer-events-none fixed left-0 top-0 z-[110] will-change-transform"
+            style={{ width: drag.size, height: drag.size }}
+          >
+            <TileFace id={drag.id} className="shadow-2xl shadow-black ring-2 ring-amber-300/70" />
+          </div>,
+          document.body
+        )}
 
-      <p className="mt-4 min-h-[1.5rem] text-sm font-semibold" role="status">
-        {message}
-      </p>
-
-      {/* Drag ghost follows the pointer */}
-      {drag && (
-        <Tile
-          id={drag.id}
-          className="pointer-events-none fixed z-[60] -translate-x-1/2 -translate-y-1/2 scale-105 opacity-90"
-          style={{ left: drag.x, top: drag.y, width: drag.size, height: drag.size }}
-        />
-      )}
-
-      <Modal
-        open={showHelp}
-        title="Instructions"
-        actions={<Btn primary onClick={closeHelp}>Got it</Btn>}
-      >
-        <ul className="list-disc space-y-1 pl-5">
-          <li>Drag each square tile from the Tiles area onto the Board.</li>
-          <li>Where two tiles touch, the colour and number on the touching sides must match.</li>
-          <li>Dropping on an occupied cell swaps the two tiles. Tiles cannot be rotated.</li>
-          <li>Complete the 3×3 board before the timer runs out.</li>
-          <li>The 10-minute timer starts when you press Got it. Reset reshuffles the tiles and restarts the timer. The timer pauses while this dialog is open.</li>
-        </ul>
-      </Modal>
+      <InstructionsModal open={showHelp} onClose={closeHelp} />
     </div>
   );
 }
