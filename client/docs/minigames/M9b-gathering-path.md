@@ -1,7 +1,7 @@
 # M9b — The Gathering Path
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-07
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A timed grid-rescue game in which the player gathers seven elders into a trailing chain and leads the full group to a final meeting place.
@@ -11,6 +11,8 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9b`)
 >
 > **Change log:**
+> - 2026-10-07 sashamakam — added a top-right instructions icon and compact modal panel; paused the countdown and blocked movement/collection while it is open, with close-button, Escape, and backdrop dismissal.
+> - 2026-10-07 sashamakam — fitted the board, hearts, countdown, roster, and controls into one viewport without page or instruction-panel scrolling; removed the segmented timer strip and made start/result panels responsive to available height.
 > - 2026-10-05 sashamakam — replaced the player with a transparent cutout of the upper-right female portrait supplied in `player 2.png`, preserving her red-streaked black hair, jacket, and original illustration style.
 > - 2026-10-05 sashamakam — reduced each attempt to 35 seconds and updated start/retry instructions.
 > - 2026-10-05 sashamakam — gave each of the seven elders a distinct portrait using the three supplied characters, three original elder sprites, and one additional elderly woman; the same portraits follow through the board, chain, and group panel.
@@ -29,7 +31,7 @@
 
 Visual styling is expressed with Tailwind utility classes in `M9b.jsx`, with inline image references and sprite framing; the game has no separate CSS or CSV file. Board data is declared directly in JSX. Generated forest artwork, moss texture, and a transparent character/obstacle atlas are stored in `client/src/assets/M9b/`. SVG viewports display individual raster sprites without modifying the atlas.
 
-The design follows the supplied `final1.png`–`final4.png` references: a forest backdrop, translucent deep-green shell, gold-edged board, textured moss tiles, illustrated portraits and obstacles, gold D-pad buttons, and forest-themed start/retry/result panels. All seven elders remain in the group display. On narrow screens the sidebar stacks below a taller board so the instruction panels fit. Hearts remain visible above the board. The timer turns rose in the final 15 seconds.
+The design follows the supplied `final1.png`–`final4.png` references: a forest backdrop, translucent deep-green shell, gold-edged board, textured moss tiles, illustrated portraits and obstacles, gold D-pad buttons, and forest-themed start/retry/result panels. The shell fits one dynamic viewport height without scrolling. The board keeps its 10:7 proportions and scales to the available width and height. On narrow screens, compact roster and movement panels sit below the board; on wider screens they sit alongside it. Start/result panels cover the content area and use height-responsive spacing so their buttons remain visible without an internal scrollbar. Hearts remain visible above the board. Only the numeric countdown is shown, with no segmented timer strip; it turns rose in the final 15 seconds.
 
 ## 2. Working principle
 
@@ -38,7 +40,8 @@ The design follows the supplied `final1.png`–`final4.png` references: a forest
 - **Keyboard:** arrow keys or WASD move the player one square at a time.
 - **Mouse or touch:** the on-screen D-pad moves the player one square at a time.
 - **Collecting:** stand on a square directly above, below, left, or right of an elder, then click or tap that elder's portrait. Diagonal adjacency does not count.
-- The start panel explains these steps explicitly: an in-reach elder glows, and the player must click or tap that portrait. Walking beside the elder does not collect them automatically. The instructions panel scrolls on small screens to keep every step and Start Game accessible.
+- **Instructions:** the question-mark icon at the top right opens a compact How to play panel with the same four steps as the start screen. Close it with the X button, Escape, or a click/tap outside. The native dialog traps keyboard focus and returns focus to the icon when dismissed. Opening it during play pauses the countdown and blocks movement and collection; closing it resumes the same attempt without resetting time, hearts, or progress.
+- The start panel explains these steps explicitly: an in-reach elder glows, and the player must click or tap that portrait. Walking beside the elder does not collect them automatically. Its compact instructions and Start Game button fit in the same frame without scrolling.
 
 ### 2.2 Board and movement
 
@@ -55,6 +58,7 @@ The component stores the player position, collected elder IDs in collection orde
 ### 2.4 Timer and outcomes
 
 - The timer is local component state and starts at `00:35` only after **Start Game** is pressed.
+- The countdown pauses while the instructions panel is open and resumes from the remaining seconds when it closes.
 - A new game starts with three hearts displayed at the top right. Reaching `00:00` removes exactly one heart, even if some elders were collected.
 - With hearts remaining, **Try Again** resets the player, collected elders, trail, and timer for another 35-second attempt without restoring hearts. The countdown pauses on the retry screen.
 - Losing the third heart produces the final failure screen and allows continuing along the failure path.
@@ -75,6 +79,7 @@ The component stores the player position, collected elder IDs in collection orde
 | `timeRemaining` | local countdown in seconds |
 | `message` | accessible contextual instruction or movement feedback |
 | `continueMessage` | standalone-route placeholder for future story integration |
+| `instructionsOpen` | whether the help dialog is open; pauses active gameplay |
 
 There is no score, currency, backend request, or reward calculation in this prototype.
 
