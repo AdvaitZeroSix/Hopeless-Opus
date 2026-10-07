@@ -4,8 +4,10 @@ import useMinigameOutcome from '../useMinigameOutcome.js'
 import { M16_ASSETS } from './minigameAssets.js'
 
 const {
+  startScreen: START_SCREEN_IMAGE,
   background: BACKGROUND_IMAGE,
-  hallway: HALLWAY_IMAGE,
+  wallTextureH: WALL_TEXTURE_H,
+  wallTextureV: WALL_TEXTURE_V,
 } = M16_ASSETS
 
 const MAX_RETRIES = 2
@@ -86,9 +88,9 @@ const LEVELS = [
   },
 ]
 
-const UNIT = 92
-const THICK = 15
-const PAD = 54
+const UNIT = 130
+const THICK = 20
+const PAD = 40
 
 const px = (x) => PAD + x * UNIT
 const py = (y) => PAD + y * UNIT
@@ -166,49 +168,6 @@ function CompletedCell({ x, y, glowing }) {
   )
 }
 
-function Hallway({ visible, exiting, onContinue, image }) {
-  return (
-    <div
-      className={[
-        'fixed inset-0 z-50 overflow-hidden bg-black',
-        'transition-opacity duration-700 ease-in-out',
-        exiting
-          ? 'pointer-events-none opacity-0'
-          : visible
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0',
-      ].join(' ')}
-    >
-      <img
-        src={image}
-        alt="Ancient temple hallway"
-        className={[
-          'absolute inset-0 h-full w-full object-cover',
-          'transition-transform duration-[1100ms] ease-in-out',
-          exiting ? 'scale-110' : 'scale-100',
-        ].join(' ')}
-      />
-
-      <button
-        type="button"
-        onClick={onContinue}
-        className={[
-          'absolute bottom-[7%] left-1/2 -translate-x-1/2',
-          'min-w-[170px] rounded-lg border border-[#9a6a2d]',
-          'bg-[linear-gradient(135deg,#4a2c12,#160c05)]',
-          'px-10 py-3 font-serif text-sm font-bold uppercase tracking-[0.18em] text-[#e0b35e]',
-          'shadow-[0_0_22px_rgba(205,147,55,0.18),inset_0_1px_rgba(255,214,129,0.16)]',
-          'transition duration-300 hover:-translate-y-0.5 hover:border-[#d09a43]',
-          'hover:bg-[linear-gradient(135deg,#633d18,#1d0f06)]',
-          'hover:shadow-[0_0_30px_rgba(221,163,67,0.32)]',
-        ].join(' ')}
-      >
-        Next <span className="ml-2">›</span>
-      </button>
-    </div>
-  )
-}
-
 function M16({ globalTimer = null, onSolved, onComplete }) {
   const [levelIndex, setLevelIndex] = useState(0)
   const [segments, setSegments] = useState(() =>
@@ -217,6 +176,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   const [selectedId, setSelectedId] = useState(null)
   const [movesUsed, setMovesUsed] = useState(0)
   const [instructionsOpen, setInstructionsOpen] = useState(false)
+  const [introPhase, setIntroPhase] = useState('instructions')
   const [hasStarted, setHasStarted] = useState(false)
   const [secondsRemaining, setSecondsRemaining] = useState(2 * 60)
   const [levelSolved, setLevelSolved] = useState(false)
@@ -224,7 +184,6 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   const [failed, setFailed] = useState(false)
   const [retriesUsed, setRetriesUsed] = useState(0)
   const [message, setMessage] = useState('')
-  const [hallwayMode, setHallwayMode] = useState('none')
 
   const level = LEVELS[levelIndex]
   const movesLeft = Math.max(0, level.movesAllowed - movesUsed)
@@ -269,18 +228,6 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
 
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [instructionsOpen])
-
-  useEffect(() => {
-    if (hallwayMode !== 'exit') {
-      return undefined
-    }
-
-    const transitionTimer = window.setTimeout(() => {
-      setHallwayMode('none')
-    }, 1100)
-
-    return () => window.clearTimeout(transitionTimer)
-  }, [hallwayMode])
 
   const occupiedKeys = useMemo(
     () => new Set(segments.map(keyOf)),
@@ -333,10 +280,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   }
 
   const startGame = () => {
-    if (!hasStarted) {
-      setHasStarted(true)
-      setHallwayMode('enter')
-    }
+    setHasStarted(true)
   }
 
   const loadLevel = (index) => {
@@ -380,10 +324,6 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
     loadLevel(levelIndex + 1)
   }
 
-  const continueFromHallway = () => {
-    setHallwayMode('exit')
-  }
-
   useEffect(() => {
     if (complete) {
       onSolved?.({ levelIndex })
@@ -397,29 +337,16 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
 
   return (
     <main
-      className="relative min-h-screen overflow-hidden bg-[#050403] font-serif text-[#f2d59a]"
-      style={{
-        backgroundImage: `linear-gradient(rgba(3,2,1,0.16), rgba(3,2,1,0.16)), url("${BACKGROUND_IMAGE}")`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-        backgroundAttachment: 'fixed',
-      }}
+      className="relative min-h-screen overflow-hidden bg-[#0b0704] font-serif text-[#f2d59a]"
       aria-label="Temple wall-and-square puzzle"
     >
-      <Hallway
-        visible={hallwayMode !== 'none'}
-        exiting={hallwayMode === 'exit'}
-        onContinue={continueFromHallway}
-        image={HALLWAY_IMAGE}
-      />
-
       <section
         className={[
           'relative isolate mx-auto box-border w-full max-w-[1100px] rounded-sm border border-[#c89548]/45 bg-[#090706]/72 p-[clamp(18px,2.6vw,32px)] shadow-[0_18px_60px_rgba(0,0,0,0.55),inset_0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-[1px]',
           'transition-[transform,opacity] duration-[1100ms] ease-in-out',
-          hallwayMode === 'enter'
-            ? 'scale-95 translate-y-10 opacity-0'
-            : 'scale-100 translate-y-0 opacity-100',
+          hasStarted
+            ? 'scale-100 translate-y-0 opacity-100'
+            : 'scale-95 translate-y-10 opacity-0',
         ].join(' ')}
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
@@ -451,17 +378,21 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
           {level.title}
         </h2>
 
-        <div className="flex items-center justify-center overflow-x-auto">
+        <div className="flex items-center justify-center">
           <div
-            className="relative shrink-0 rounded-[2px] border border-[#c89548]/45 shadow-[0_18px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(196,139,49,0.08)]"
-            style={{
-              width,
-              height,
-              backgroundImage: `linear-gradient(rgba(10,6,3,0.55),rgba(10,6,3,0.55)), url("${BACKGROUND_IMAGE}")`,
-              backgroundPosition: 'center',
-              backgroundSize: 'cover',
-            }}
+            className="relative mx-auto w-full max-w-[760px] overflow-hidden rounded-[2px] border border-[#c89548]/45 bg-black shadow-[0_18px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(196,139,49,0.08)]"
+            style={{ aspectRatio: '3 / 2' }}
           >
+            <img
+              src={BACKGROUND_IMAGE}
+              alt="The temple chamber floor"
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+
+            <div
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{ width, height }}
+            >
             {/* grid rivet dots */}
             {Array.from({ length: level.cols + 1 }).map((_, x) =>
               Array.from({ length: level.rows + 1 }).map((_, y) => (
@@ -524,10 +455,12 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
               )
             })}
 
-            {/* the movable walls */}
+            {/* the movable walls, textured with the actual pebble-stone
+                beam artwork cropped from the level art */}
             {segments.map((seg) => {
               const isHorizontal = seg.o === 'H'
               const selected = selectedId === seg.id
+              const rivetOffset = THICK * 0.65
 
               return (
                 <button
@@ -538,14 +471,13 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
                   aria-label="Movable wall"
                   aria-pressed={selected}
                   className={[
-                    'absolute rounded-[3px] border transition-all duration-300',
-                    'bg-[linear-gradient(135deg,#8a6a43,#4e3a22)] border-[#2d2013]',
-                    'shadow-[inset_0_1px_rgba(255,224,160,0.35),inset_0_-2px_rgba(0,0,0,0.45),0_2px_4px_rgba(0,0,0,0.5)]',
+                    'absolute rounded-[3px] border border-[#4a4535] bg-[#a39a82] transition-all duration-300',
+                    'shadow-[inset_0_1px_rgba(255,255,255,0.35),inset_0_-2px_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.55)]',
                     selected &&
                       'scale-105 border-[#f2c86c] shadow-[0_0_16px_rgba(242,200,108,0.85)]',
                     locked && !complete
                       ? 'cursor-not-allowed'
-                      : 'cursor-pointer hover:brightness-110',
+                      : 'cursor-pointer hover:brightness-105',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -556,17 +488,41 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
                           top: py(seg.y) - THICK / 2,
                           width: UNIT,
                           height: THICK,
+                          backgroundImage: `url("${WALL_TEXTURE_H}")`,
+                          backgroundRepeat: 'repeat-x',
+                          backgroundSize: 'auto 100%',
                         }
                       : {
                           left: px(seg.x) - THICK / 2,
                           top: py(seg.y),
                           width: THICK,
                           height: UNIT,
+                          backgroundImage: `url("${WALL_TEXTURE_V}")`,
+                          backgroundRepeat: 'repeat-y',
+                          backgroundSize: '100% auto',
                         }
                   }
-                />
+                >
+                  <span
+                    className="pointer-events-none absolute rounded-full bg-[radial-gradient(circle,#4a4535_0%,#2a2619_70%)] shadow-[inset_0_1px_rgba(255,255,255,0.3)]"
+                    style={
+                      isHorizontal
+                        ? { left: rivetOffset, top: '50%', width: THICK * 0.5, height: THICK * 0.5, transform: 'translate(-50%, -50%)' }
+                        : { left: '50%', top: rivetOffset, width: THICK * 0.5, height: THICK * 0.5, transform: 'translate(-50%, -50%)' }
+                    }
+                  />
+                  <span
+                    className="pointer-events-none absolute rounded-full bg-[radial-gradient(circle,#4a4535_0%,#2a2619_70%)] shadow-[inset_0_1px_rgba(255,255,255,0.3)]"
+                    style={
+                      isHorizontal
+                        ? { right: rivetOffset, top: '50%', width: THICK * 0.5, height: THICK * 0.5, transform: 'translate(50%, -50%)' }
+                        : { left: '50%', bottom: rivetOffset, width: THICK * 0.5, height: THICK * 0.5, transform: 'translate(-50%, 50%)' }
+                    }
+                  />
+                </button>
               )
             })}
+            </div>
           </div>
         </div>
 
@@ -610,10 +566,10 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
         )}
       </section>
 
-      {!hasStarted && (
+      {!hasStarted && introPhase === 'instructions' && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-[#17100b9c] p-5 backdrop-blur-[2px]">
           <section
-            className="relative w-[min(430px,calc(100vw-44px))] rounded-lg border-[7px] border-[#38291e] bg-[linear-gradient(135deg,#f0dba8,#c69b60)] p-7 text-center text-[#352317] shadow-[0_0_0_2px_#b6813d,0_0_0_7px_#20160e,0_24px_50px_#110b08c7,inset_0_0_0_2px_#f9e6b7,inset_0_0_26px_#55361966]"
+            className="relative w-[min(470px,calc(100vw-44px))] rounded-lg border-[7px] border-[#38291e] bg-[linear-gradient(135deg,#f0dba8,#c69b60)] p-8 text-center text-[#352317] shadow-[0_0_0_2px_#b6813d,0_0_0_7px_#20160e,0_24px_50px_#110b08c7,inset_0_0_0_2px_#f9e6b7,inset_0_0_26px_#55361966]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="m16-briefing-title"
@@ -634,7 +590,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
               Trial Of Shifting Walls
             </h2>
 
-            <p className="mx-auto mb-4 max-w-[285px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
+            <p className="mx-auto mb-4 max-w-[320px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
               Ancient walls lie dormant within the temple, waiting to be
               realigned into perfect squares.
             </p>
@@ -662,11 +618,42 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
             <button
               className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110"
               type="button"
+              onClick={() => setIntroPhase('start')}
+            >
+              Continue
+            </button>
+          </section>
+        </div>
+      )}
+
+      {!hasStarted && introPhase === 'start' && (
+        <div className="fixed inset-0 z-40 overflow-hidden">
+          <img
+            src={START_SCREEN_IMAGE}
+            alt="The temple chamber of shifting walls"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(5,3,1,0.9),rgba(5,3,1,0.15)_45%,rgba(5,3,1,0.55))]" />
+
+          <div className="relative z-10 flex h-full flex-col items-center justify-end gap-4 px-5 pb-[8%] text-center">
+            <h2 className="text-2xl font-bold uppercase tracking-[.14em] text-[#f0dba8] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+              Trial Of Shifting Walls
+            </h2>
+
+            <p className="max-w-[340px] text-sm font-semibold text-[#e7d2a8] drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+              The ancient mechanism waits in the dark. Step forward and set
+              the walls in motion.
+            </p>
+
+            <button
+              className="min-w-[170px] rounded-lg border border-[#9a6a2d] bg-[linear-gradient(135deg,#4a2c12,#160c05)] px-10 py-3 font-serif text-sm font-bold uppercase tracking-[0.18em] text-[#e0b35e] shadow-[0_0_22px_rgba(205,147,55,0.18),inset_0_1px_rgba(255,214,129,0.16)] transition duration-300 hover:-translate-y-0.5 hover:border-[#d09a43] hover:bg-[linear-gradient(135deg,#633d18,#1d0f06)] hover:shadow-[0_0_30px_rgba(221,163,67,0.32)]"
+              type="button"
               onClick={startGame}
             >
               Start Game
             </button>
-          </section>
+          </div>
         </div>
       )}
 

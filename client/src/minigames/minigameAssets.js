@@ -1,4 +1,8 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import m16StartScreen from '../assets/M16/start_screen.png'
+import m16LevelBackground from '../assets/M16/lvl_bg.png'
+import m16WallTextureH from '../assets/M16/wall_texture_h.png'
+import m16WallTextureV from '../assets/M16/wall_texture_v.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'],
@@ -123,10 +127,11 @@ export const M4C_ASSETS = {
   },
 }
 
-// TODO: swap these placeholders for dedicated M16 art once it exists.
 export const M16_ASSETS = {
-  background: M4C_ASSETS.sudokuBackground,
-  hallway: M4C_ASSETS.hallway,
+  startScreen: m16StartScreen,
+  background: m16LevelBackground,
+  wallTextureH: m16WallTextureH,
+  wallTextureV: m16WallTextureV,
 }
 
 export const M9A_ASSETS = {
