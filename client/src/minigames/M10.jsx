@@ -76,8 +76,9 @@ const MAX_TRAY_WEIGHTS = 8;
 
 // Buttons scale with the stage (laptop/desktop sizes only).
 const BUTTON_STYLE = {
-  fontSize: "max(13px, 1.3cqw)",
-  padding: "max(8px, 0.8cqw) max(16px, 2cqw)",
+  fontSize: "max(11px, 1.1cqw)",
+  padding: "max(5px, 0.55cqw) max(12px, 1.4cqw)",
+  fontFamily: "'Cinzel', serif",
 };
 
 // Desktop-only guard: phones / tablets / tiny windows see a notice instead.
@@ -425,7 +426,8 @@ export default function BeamBalanceGame({ onComplete }) {
           />
           <button
             onClick={() => setIsInfoOpen(false)}
-            className="mt-6 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold py-3 px-12 rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all"
+            className="mt-6 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
+            style={{ fontFamily: "'Cinzel', serif" }}
           >
             Close
           </button>
@@ -448,30 +450,30 @@ export default function BeamBalanceGame({ onComplete }) {
         {hasChecked && !hasWon && (
           <div
             key={`fail-banner-${checkKey}`}
-            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl border-2 border-[#991b1b]/80 shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(185,28,28,0.35)] bg-gradient-to-b from-[#1c0c0e]/98 via-[#2a1115]/98 to-[#17090b]/98 px-8 sm:px-12 py-4 sm:py-5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
             style={{
               top: "6.5cqw",
               fontFamily: "'Cinzel', serif",
             }}
           >
-            {/* Inner textured filigree border */}
-            <div className="absolute inset-1.5 rounded-xl border border-[#dc2626]/25 pointer-events-none shadow-[inset_0_0_20px_rgba(185,28,28,0.2)]" />
+            {/* Inner golden border with matte finish */}
+            <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
 
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <span className="text-[#f87171] text-xs opacity-75">❖</span>
-              <span className="text-[11px] sm:text-xs tracking-[0.35em] uppercase font-bold text-[#f87171]/90">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+              <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
                 Imbalance Detected
               </span>
-              <span className="text-[#f87171] text-xs opacity-75">❖</span>
+              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
             </div>
 
-            <h3 className="text-lg sm:text-2xl font-bold tracking-[0.16em] uppercase text-transparent bg-clip-text bg-gradient-to-r from-[#ffe4e6] via-[#fecdd3] to-[#ffe4e6] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
               {balanceState === "userHeavier"
                 ? "Scale Overburdened"
                 : "Counterweight Prevails"}
             </h3>
 
-            <p className="text-sm sm:text-base font-medium tracking-[0.05em] text-[#fed7aa] mt-2 max-w-lg leading-relaxed drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+            <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
               {balanceState === "userHeavier"
                 ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
                 : "The counterweight drops — your tray is too light. Add more weight to the tray."}
@@ -560,7 +562,7 @@ export default function BeamBalanceGame({ onComplete }) {
         >
           <button
             onClick={() => setIsInfoOpen(true)}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
+            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Instructions
@@ -574,14 +576,14 @@ export default function BeamBalanceGame({ onComplete }) {
         >
           <button
             onClick={handleCheck}
-            className="bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
+            className="bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Check Balance
           </button>
           <button
             onClick={handleReset}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Reset
