@@ -8,11 +8,11 @@ export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
   book1: assetMap['assets/M1A/BOOK1.png'],
   book2: assetMap['assets/M1A/book2.png'],
-  diamond: assetMap['diamond.png'] || assetMap['assets/M1A/diamond.png'],
-  lotus: assetMap['lotus.png'] || assetMap['assets/M1A/lotus.png'],
-  moon: assetMap['moon.png'] || assetMap['assets/M1A/moon.png'],
-  ring: assetMap['ring.png'] || assetMap['assets/M1A/ring.png'],
-  star: assetMap['star.png'] || assetMap['assets/M1A/star.png'],
+  diamond: assetMap['assets/M1A/diamond.png'],
+  lotus: assetMap['assets/M1A/lotus.png'],
+  moon: assetMap['assets/M1A/moon.png'],
+  ring: assetMap['assets/M1A/ring.png'],
+  star: assetMap['assets/M1A/star.png'],
 }
 
 export const M1B_ASSETS = {
@@ -224,8 +224,8 @@ export const M13_ASSETS = {
   gearImage9: assetMap['assets/M13/assets/gear9.png'] || assetMap['assets/M13/gear9.png'] || assetMap['gear9.png'],
   gearImage10: assetMap['assets/M13/assets/gear10.png'] || assetMap['assets/M13/gear10.png'] || assetMap['gear10.png'],
   gearImage11: assetMap['assets/M13/assets/gear11.png'] || assetMap['assets/M13/gear11.png'] || assetMap['gear11.png'],
-  lotus: assetMap['assets/M13/assets/lotus.png'] || assetMap['assets/M13/lotus.png'] || assetMap['lotus.png'],
-  hero: assetMap['assets/M13/assets/hero.png'] || assetMap['assets/M13/hero.png'] || assetMap['hero.png'],
+  lotus: assetMap['assets/M13/assets/lotus.png'] || assetMap['assets/M13/lotus.png'] || assetMap['M13/lotus.png'],
+  hero: assetMap['assets/M13/assets/hero.png'] || assetMap['assets/M13/hero.png'] || assetMap['M13/hero.png'],
 }
 
 export const ERROR_ASSETS = {
