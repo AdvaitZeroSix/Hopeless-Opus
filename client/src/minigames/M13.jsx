@@ -1029,11 +1029,11 @@ export default function M13({ onComplete }) {
 
             <div className="mt-3 rounded-xl border border-[#493a2d] bg-[#211b16]/95 p-3 shadow-inner">
 
-              <div className="text-[8px] uppercase tracking-[0.25em] text-[#88725b]">
+              <div className="text-[13px] uppercase tracking-[0.25em] text-[#88725b]">
                 Current Selection
               </div>
 
-              <div className="mt-1 text-[10px] leading-relaxed text-[#c7bba8]">
+              <div className="mt-1 text-xs leading-relaxed text-[#c7bba8]">
                 {selectedMagnet
                   ? "Selected — click the matching petal placeholder"
                   : "Select a magnetic ring"}
@@ -1044,11 +1044,11 @@ export default function M13({ onComplete }) {
 
             <div className="mt-3 rounded-xl border border-[#493a2d] bg-[#1c1713]/90 p-3">
 
-              <div className="text-[8px] uppercase tracking-[0.25em] text-[#88725b]">
+              <div className="text-[13px] uppercase tracking-[0.25em] text-[#88725b]">
                 Procedure
               </div>
 
-              <div className="mt-2 space-y-1 text-[8px] leading-relaxed text-[#8d7c68]">
+              <div className="mt-2 space-y-1 text-[13px] leading-relaxed text-[#8d7c68]">
 
                 <div>
                   01 · Select one unidentified magnetic ring.
@@ -1085,15 +1085,15 @@ export default function M13({ onComplete }) {
 
             <div className="mb-2 text-center">
 
-              <div className="text-[8px] uppercase tracking-[0.5em] text-[#c1a47d]/70">
+              <div className="text-[13px] uppercase tracking-[0.5em] text-[#c1a47d]/70">
                 Magnetic Testing Chamber
               </div>
 
-              <h2 className="mt-1 font-serif text-[26px] text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
+              <h2 className="mt-1 font-serif text-3xl text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
                 The Five-Point Lotus
               </h2>
 
-              <p className="mt-0.5 text-[9px] text-[#b4a28b]">
+              <p className="mt-0.5 text-xs text-[#b4a28b]">
                 Place the correct magnetic components on the five petals.
               </p>
 
@@ -1236,7 +1236,7 @@ export default function M13({ onComplete }) {
 
               <aside className="rounded-2xl border border-[#4b3d31] bg-[#1b1713]/96 p-5 shadow-[0_25px_60px_rgba(0,0,0,0.55)] backdrop-blur-sm">
 
-                <div className="text-[8px] uppercase tracking-[0.3em] text-[#8c7760]">
+                <div className="text-[13px] uppercase tracking-[0.3em] text-[#8c7760]">
                   Testing Unit
                 </div>
 
@@ -1266,7 +1266,7 @@ export default function M13({ onComplete }) {
                 </div>
 
 
-                <div className="mt-4 text-center text-[8px] uppercase tracking-[0.25em] text-[#82715e]">
+                <div className="mt-4 text-center text-[13px] uppercase tracking-[0.25em] text-[#82715e]">
                   Field Sensor
                 </div>
 
@@ -1283,12 +1283,12 @@ export default function M13({ onComplete }) {
                         className="flex items-center justify-between border-b border-[#3b332c] py-2"
                       >
 
-                        <span className="text-[9px] text-[#9a8874]">
+                        <span className="text-xs text-[#9a8874]">
                           Petal {petal}
                         </span>
 
                         <span
-                          className={`font-mono text-[9px] ${
+                          className={`font-mono text-xs ${
                             magnet
                               ? "text-[#8fc6ff]"
                               : "text-[#595047]"
@@ -1309,11 +1309,11 @@ export default function M13({ onComplete }) {
                 {magnetComplete && (
                   <div className="mt-5 rounded-lg border border-[#527d5d] bg-[#203126] p-3 text-center shadow-[0_0_24px_rgba(74,142,89,0.16)]">
 
-                    <div className="text-[8px] uppercase tracking-[0.2em] text-[#8fc39a]">
+                    <div className="text-[13px] uppercase tracking-[0.2em] text-[#8fc39a]">
                       Configuration Matched
                     </div>
 
-                    <div className="mt-1 text-[8px] text-[#769a7d]">
+                    <div className="mt-1 text-[13px] text-[#769a7d]">
                       Five-point field synchronized.
                     </div>
 
@@ -1333,7 +1333,7 @@ export default function M13({ onComplete }) {
               <button
                 type="button"
                 onClick={() => setStage(3)}
-                className="fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+                className="fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-xs uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
               >
                 Continue to Gear Box →
               </button>
@@ -1372,6 +1372,31 @@ export default function M13({ onComplete }) {
       ===================================================== */}
 
       <div className="absolute inset-0 h-full w-full overflow-hidden">
+
+        {/* ===================================================
+            HEADER — title + restart
+        =================================================== */}
+
+        <div className="absolute left-0 right-0 top-0 z-50 flex items-start justify-between bg-black/45 px-5 py-3 backdrop-blur-[2px]">
+
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-[#c1a47d]/80">
+              M-13 · Stage 03
+            </p>
+            <h2 className="mt-0.5 font-serif text-2xl text-[#f0e2c8] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+              Gear Box
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={resetGame}
+            className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
+          >
+            Reset game
+          </button>
+
+        </div>
 
         {/* ===================================================
             TARGET NODES
