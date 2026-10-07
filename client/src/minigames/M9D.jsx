@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { M9D_ASSETS } from "./minigameAssets.js";
 
@@ -12,28 +12,42 @@ const {
 
 
 /*
-  M9D — river crossing at sunset (v2 rewrite).
+  M9D — river crossing at sunset (v3).
 
-  Relaxed leaving-bank-only ruleset:
+  Ruleset (same relaxed leaving-bank-only idea as v2):
   - The docked bank may temporarily be unsafe (tribals > priests).
   - Boarding and disembarking never check safety.
-  - CROSS THE RIVER checks ONLY the bank being left.
-  - Unsafe leaving bank blocks the crossing but never loses the game.
+  - Pressing a bank arrow checks ONLY the bank being left.
+  - Unsafe leaving bank = the tribals attack: lose a life, popup, and
+    everything snaps back to the last safe position (where the boat
+    last docked, or the very start on the first trip).
   - The destination bank is never checked.
   - Empty boat cannot cross. Max 2 passengers.
-  - trips increments only on a successful (allowed) crossing.
-  - Win-only puzzle: all 6 on the Temple (left) with an empty boat.
+  - trips increments only on a successful (allowed) crossing. An attack
+    is NOT a crossing, so trips never moves because of one.
+
+  New in v3:
+  - 10 min timer, starts once the intro popup is closed.
+  - 3 lives. Out of lives or out of time = game over.
+  - "i" button reopens the rules without pausing the timer.
+  - Cross river button is gone, each bank gets its own arrow instead.
+  - The helper/solver feature is gone completely (no solver, no button).
+  - Ancient temple look: carved stone, moss and terracotta only.
 
   State semantics:
   - boatSide is ALWAYS the current docked side.
   - During animation: boatSide = departure, crossingTo = destination,
     phase = "sailing". After 700ms: boatSide = crossingTo, phase = "docked".
+  - phase "lost" means we ran out of lives (time-out is derived from the
+    timer, so there's no extra state to keep in sync).
 */
 
 const TOTAL_P = 3;
 const TOTAL_T = 3;
 const CAP = 2;
 const SAIL_MS = 700;
+const MAX_LIVES = 3;
+const GAME_DURATION_SECONDS = 600;
 
 // ---- Visual tuning values (positions/sizes only, no logic) ----
 // The scene lives in a fixed-aspect "stage" that is letterboxed inside the
@@ -52,11 +66,16 @@ const BANK_BOTTOM = "bottom-[12%]";
 const BANK_SPRITE = "h-[clamp(52px,11cqw,150px)] w-auto object-contain";
 const BOAT_SPRITE = "h-[clamp(44px,9cqw,120px)] w-auto object-contain";
 const FERRY_SPRITE = "h-[clamp(42px,8.6cqw,115px)] w-auto object-contain";
+// Big chunky arrow buttons that sit above the people on each bank.
+const ARROW_BTN = "size-[clamp(52px,6.5cqw,92px)]";
 
 // A bank is safe if there are no priests, or priests >= tribals.
 const bankOk = (p, t) => p === 0 || p >= t;
 
 const other = (side) => (side === "right" ? "left" : "right");
+
+const pad = (n) => String(n).padStart(2, "0");
+const formatTime = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 
 function deriveRight(left, boat) {
   return {
@@ -96,167 +115,217 @@ function isWon(left, boat) {
   );
 }
 
-/*
-  Boat-aware hint BFS. Node = full game state:
-    (lp, lt, bp, bt, side)
-  Successors use exactly the game rules:
-  - load/unload: capacity + availability only, no safety check.
-  - cross: canCross (non-empty + leaving-bank bankOk), destination unchecked.
-  Returns the shortest action list, or null when unsolvable.
-  Action: { type: "load"|"unload"|"cross", kind?: "p"|"t" }
-*/
-function findHintPath(left, boat, boatSide) {
-  const start = {
-    lp: left.p,
-    lt: left.t,
-    bp: boat.p,
-    bt: boat.t,
-    side: boatSide,
-  };
-  if (
-    start.lp === TOTAL_P &&
-    start.lt === TOTAL_T &&
-    start.bp === 0 &&
-    start.bt === 0
-  )
-    return [];
+// Shared look for the little stone plaques in the top bar. Everything here
+// is carved stone, moss or baked clay, nothing bright.
+const CHIP_BASE =
+  "rounded-sm border-4 px-4 py-2 font-serif text-sm font-black uppercase tracking-[0.14em] shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2),0_4px_0_rgba(0,0,0,0.55)]";
+const CHIP_STONE =
+  "border-[#2b2722] bg-[linear-gradient(#cfc7b6,#b3a993)] text-[#241f19]";
+const CHIP_WARN =
+  "border-[#2e100b] bg-[linear-gradient(#d6b9ad,#b58f80)] text-[#5f2218]";
 
-  const keyOf = (n) => `${n.lp},${n.lt},${n.bp},${n.bt},${n.side}`;
-  const seen = new Set([keyOf(start)]);
-  const queue = [{ ...start, path: [] }];
-
-  while (queue.length) {
-    const cur = queue.shift();
-    const seats = cur.bp + cur.bt;
-    // Bank counts excluding boat passengers.
-    const rp = TOTAL_P - cur.lp - cur.bp;
-    const rt = TOTAL_T - cur.lt - cur.bt;
-    const dockP = cur.side === "left" ? cur.lp : rp;
-    const dockT = cur.side === "left" ? cur.lt : rt;
-
-    const candidates = [];
-    // Rearrangement actions first, cross last (tie-break only; BFS is by depth).
-    if (cur.bp > 0)
-      candidates.push({
-        action: { type: "unload", kind: "p" },
-        next: { ...cur, bp: cur.bp - 1 },
-      });
-    if (cur.bt > 0)
-      candidates.push({
-        action: { type: "unload", kind: "t" },
-        next: { ...cur, bp: cur.bp, bt: cur.bt - 1 },
-      });
-    if (seats < CAP && dockP > 0)
-      candidates.push({
-        action: { type: "load", kind: "p" },
-        next: { ...cur, bp: cur.bp + 1 },
-      });
-    if (seats < CAP && dockT > 0)
-      candidates.push({
-        action: { type: "load", kind: "t" },
-        next: { ...cur, bt: cur.bt + 1 },
-      });
-    // Cross uses the exact relaxed rule: leaving bank only.
-    // Note: unload/load above adjust bp/bt but lp/lt stay put, so the
-    // leaving-bank counts for the cross check are derived from the
-    // successor node the same way the game derives them.
-    if (seats > 0 && seats <= CAP && bankOk(dockP, dockT))
-      candidates.push({
-        action: { type: "cross" },
-        next: { ...cur, side: other(cur.side) },
-      });
-
-    for (const { action, next } of candidates) {
-      let nlp = cur.lp;
-      let nlt = cur.lt;
-      let nbp = next.bp ?? cur.bp;
-      let nbt = next.bt ?? cur.bt;
-      // load/unload move people between the docked bank and the boat.
-      if (action.type === "load") {
-        if (cur.side === "left") {
-          nlp = action.kind === "p" ? cur.lp - 1 : cur.lp;
-          nlt = action.kind === "t" ? cur.lt - 1 : cur.lt;
-        } else {
-          nlp = cur.lp;
-          nlt = cur.lt;
-        }
-        nbp = action.kind === "p" ? cur.bp + 1 : cur.bp;
-        nbt = action.kind === "t" ? cur.bt + 1 : cur.bt;
-      } else if (action.type === "unload") {
-        if (cur.side === "left") {
-          nlp = action.kind === "p" ? cur.lp + 1 : cur.lp;
-          nlt = action.kind === "t" ? cur.lt + 1 : cur.lt;
-        } else {
-          nlp = cur.lp;
-          nlt = cur.lt;
-        }
-        nbp = action.kind === "p" ? cur.bp - 1 : cur.bp;
-        nbt = action.kind === "t" ? cur.bt - 1 : cur.bt;
-      }
-      const node = {
-        lp: nlp,
-        lt: nlt,
-        bp: nbp,
-        bt: nbt,
-        side: action.type === "cross" ? other(cur.side) : cur.side,
-      };
-      // Invariant guard (counts must stay in range).
-      if (
-        node.lp < 0 ||
-        node.lt < 0 ||
-        node.bp < 0 ||
-        node.bt < 0 ||
-        node.lp > TOTAL_P ||
-        node.lt > TOTAL_T ||
-        node.bp + node.bt > CAP ||
-        TOTAL_P - node.lp - node.bp < 0 ||
-        TOTAL_T - node.lt - node.bt < 0
-      )
-        continue;
-      const key = keyOf(node);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const path = [...cur.path, action];
-      if (
-        node.lp === TOTAL_P &&
-        node.lt === TOTAL_T &&
-        node.bp === 0 &&
-        node.bt === 0
-      )
-        return path;
-      queue.push({ ...node, path });
-    }
-  }
-  return null;
-}
-
-function hintTextFor(action, boatSide) {
-  if (!action) return "";
-  if (action.type === "cross")
-    return `Send the boat to the ${
-      boatSide === "right" ? "temple" : "forest"
-    } side.`;
-  const who = action.kind === "p" ? "priest" : "tribal";
-  if (action.type === "load") return `Seat 1 ${who} from this bank.`;
-  return `Walk 1 ${who} from the boat ashore.`;
-}
-
-function HexButton({ children, onClick, disabled, tone = "wood", compact = false }) {
+// Carved stone tablet buttons. stone = plain sandstone, moss = go/confirm,
+// clay = the scary one (reset).
+function TabletButton({ children, onClick, disabled, tone = "stone" }) {
   const tones = {
-    wood: "bg-amber-800 border-amber-950 text-amber-50 hover:bg-amber-700",
-    go: "bg-orange-500 border-orange-800 text-white hover:bg-orange-400",
-    stone: "bg-stone-600 border-stone-800 text-stone-50 hover:bg-stone-500",
+    stone:
+      "border-[#2b2722] bg-[linear-gradient(#b8ae9c,#8c8374)] text-[#201c17]",
+    moss: "border-[#1d2416] bg-[linear-gradient(#66764f,#3f4c30)] text-[#ece6d6]",
+    clay: "border-[#2e100b] bg-[linear-gradient(#97402f,#5f2218)] text-[#efe4d3]",
   };
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-xl border-4 font-black tracking-wide shadow-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${tones[tone]} ${
-        compact ? "px-3 py-1 text-xs" : "px-5 py-2 text-sm"
-      }`}
+      className={`rounded-sm border-4 px-6 py-3 font-serif text-base font-black uppercase tracking-[0.18em] shadow-[inset_0_2px_0_rgba(255,255,255,0.28),inset_0_-3px_0_rgba(0,0,0,0.35),0_4px_0_rgba(0,0,0,0.65)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 ${tones[tone]}`}
     >
       {children}
     </button>
+  );
+}
+
+// Transparent ring with a < or > in it, replaces the old cross button.
+// Lives on each bank, only the bank the boat is docked at is lit up.
+function CrossArrow({ direction, enabled, onClick, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!enabled}
+      aria-label={label}
+      title={label}
+      className={`grid ${ARROW_BTN} shrink-0 place-items-center rounded-full border-4 bg-transparent transition active:scale-95 ${
+        enabled
+          ? "cursor-pointer border-stone-100 text-stone-100 shadow-[0_0_0_2px_rgba(0,0,0,0.55),0_0_18px_rgba(0,0,0,0.55)] hover:bg-stone-100/20"
+          : "cursor-not-allowed border-stone-300/40 text-stone-300/40"
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={`h-[55%] w-[55%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] ${direction === "left" ? "-scale-x-100" : ""}`}
+      >
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  );
+}
+
+// Rules popup. First time it blocks the game until the player hits Begin
+// (that's what starts the timer). Opened again from the "i" button it's
+// just a reminder, the clock keeps ticking behind it.
+function InstructionsModal({ firstTime, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="presentation"
+      className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="How to play"
+        className="w-full max-w-lg rounded-sm border-4 border-[#2b2722] bg-[linear-gradient(#cfc7b6,#b3a993)] p-6 font-serif text-[#241f19] shadow-[inset_0_0_0_3px_rgba(255,255,255,0.18),inset_0_0_40px_rgba(0,0,0,0.25),0_20px_60px_rgba(0,0,0,0.8)]"
+      >
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-[#5b4a3a]">
+          River crossing
+        </p>
+        <h2 className="mb-4 border-b-2 border-[#241f19]/40 pb-2 text-2xl font-black uppercase tracking-[0.12em]">
+          How to play
+        </h2>
+
+        <ul className="space-y-2 text-sm leading-snug sm:text-base">
+          <li>
+            <b>Goal:</b> get all {TOTAL_P} priests and all {TOTAL_T} tribals to
+            the temple bank (left) and walk them off the boat.
+          </li>
+          <li>
+            <b>Boat:</b> seats {CAP} at most and the ferryman won&apos;t row it
+            empty.
+          </li>
+          <li>
+            <b>Seating:</b> tap a villager on the bank where the boat is docked
+            to seat them. Tap a passenger in the boat to walk them ashore.
+          </li>
+          <li>
+            <b>Sailing:</b> tap the ring on the bank where the boat is docked.
+          </li>
+          <li>
+            <b>Danger:</b> if tribals outnumber the priests on the bank you are
+            leaving, they attack! You lose a life and everyone goes back to the
+            last safe position.
+          </li>
+          <li>
+            <b>Limits:</b> you have {MAX_LIVES} lives and{" "}
+            {GAME_DURATION_SECONDS / 60} minutes. Run out of either and the
+            game is over.
+          </li>
+        </ul>
+
+        <p className="mt-4 text-xs font-bold text-[#4a3f33]">
+          {firstTime
+            ? "The timer starts when you press Begin."
+            : "The timer is still running while you read this."}
+        </p>
+
+        <div className="mt-5 flex justify-end">
+          <TabletButton tone="moss" onClick={onClose}>
+            {firstTime ? "Begin" : "Close"}
+          </TabletButton>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AttackModal({ livesLeft, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="presentation"
+      className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
+    >
+      <section
+        role="alertdialog"
+        aria-modal="true"
+        aria-label="Tribals attacked"
+        className="w-full max-w-md rounded-sm border-4 border-[#2e100b] bg-[linear-gradient(#d2c4b8,#b09b8c)] p-6 text-center font-serif text-[#2e100b] shadow-[inset_0_0_0_3px_rgba(255,255,255,0.18),inset_0_0_40px_rgba(0,0,0,0.25),0_20px_60px_rgba(0,0,0,0.8)]"
+      >
+        <span className="block text-5xl text-[#5f2218]">⚔︎</span>
+        <h2 className="my-2 text-2xl font-black uppercase tracking-[0.08em]">
+          The tribals attacked the priests!
+        </h2>
+        <p className="text-sm sm:text-base">
+          They outnumbered the priests on the bank you were leaving. Everyone
+          is back at the last safe position.
+        </p>
+        <p className="mt-3 text-lg font-black">
+          Lives left:{" "}
+          <span className="text-[#9b2c1f]">{"♥".repeat(livesLeft)}</span>
+          <span className="text-[#2e100b]/25">
+            {"♥".repeat(MAX_LIVES - livesLeft)}
+          </span>
+        </p>
+        <div className="mt-5 flex justify-center">
+          <TabletButton tone="moss" onClick={onClose}>
+            Regroup
+          </TabletButton>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function GameOverModal({ reason, onComplete, onRestart }) {
+  const attacked = reason === "attacked";
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/80 p-4 backdrop-blur-sm">
+      <section
+        role="alertdialog"
+        aria-modal="true"
+        aria-label="Game over"
+        className="w-full max-w-md rounded-sm border-4 border-[#2e100b] bg-[linear-gradient(#3a3631,#1f1c19)] p-8 text-center font-serif text-stone-200 shadow-[inset_0_0_0_3px_rgba(255,255,255,0.08),0_20px_60px_rgba(0,0,0,0.9)]"
+      >
+        <span className="block text-5xl text-[#b4503c]">✕</span>
+        <p className="my-2 text-xs font-black uppercase tracking-[0.3em] text-stone-400">
+          {attacked ? "No lives left" : "The sun has set"}
+        </p>
+        <h2 className="mb-6 text-3xl font-black uppercase tracking-[0.08em]">
+          {attacked ? "The priests have fallen" : "Time has run out"}
+        </h2>
+        <div className="flex justify-center">
+          {onComplete ? (
+            <TabletButton tone="moss" onClick={() => onComplete(false)}>
+              Continue Story →
+            </TabletButton>
+          ) : (
+            <TabletButton tone="moss" onClick={onRestart}>
+              Play Again
+            </TabletButton>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -348,15 +417,26 @@ export default function M9D({ onComplete }) {
   const [boat, setBoat] = useState(START_BOAT);
   // boatSide is ALWAYS the current docked side (never mid-river).
   const [boatSide, setBoatSide] = useState("right");
+  // "docked" | "sailing" | "won" | "lost" (lost = out of lives).
   const [phase, setPhase] = useState("docked");
   // Destination while sailing; null otherwise.
   const [crossingTo, setCrossingTo] = useState(null);
   const [trips, setTrips] = useState(0);
   const [message, setMessage] = useState(START_MESSAGE);
-  const [hint, setHint] = useState("");
-  // UI-only presentation state (not game state): hint dropdown visibility
-  // and a transient visual projection of `message`.
-  const [hintOpen, setHintOpen] = useState(false);
+  // Lives + 10 min clock. The clock only starts after the intro popup.
+  const [lives, setLives] = useState(MAX_LIVES);
+  const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS);
+  const [started, setStarted] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
+  const [attackOpen, setAttackOpen] = useState(false);
+  // Last safe position, saved every time the boat docks. An attack snaps
+  // the board back to this. Starts as the very beginning of the game.
+  const checkpointRef = useRef({
+    left: START_LEFT,
+    boat: START_BOAT,
+    boatSide: "right",
+  });
+  // UI-only presentation state (not game state).
   // UI-only: stage aspect ratio, replaced by the background's real
   // width / height as soon as it loads (STAGE_ASPECT is just the fallback).
   const [aspect, setAspect] = useState(STAGE_ASPECT);
@@ -388,17 +468,33 @@ export default function M9D({ onComplete }) {
   const right = deriveRight(left, boat);
   const seats = boat.p + boat.t;
   const won = phase === "won";
-  const live = phase === "docked";
+  const attackedOut = phase === "lost";
+  // Time-out is derived from the clock so there's nothing to keep in sync.
+  const timedOut = !won && timeRemaining === 0;
+  const lost = attackedOut || timedOut;
+  const over = won || lost;
+  // Any popup that should freeze the board (the clock still runs though).
+  const blocked = showInstructions || attackOpen;
+  const live = phase === "docked" && !blocked && !lost;
   const boardable = live && seats < CAP;
 
-  // Win-only: report true once; standalone /m9d (no onComplete) stays put.
-  useMinigameOutcome(won ? true : null, onComplete);
+  // Win reports true, losing (lives or time) reports false. Standalone
+  // /m9d (no onComplete) just stays put and shows Play Again.
+  useMinigameOutcome(won ? true : lost ? false : null, onComplete);
 
-  const stuck = useMemo(() => {
-    if (!live || isWon(left, boat)) return false;
-    return findHintPath(left, boat, boatSide) === null;
-  }, [left, boat, boatSide, live]);
+  // The countdown. Only runs after the intro popup, and stops once the game
+  // is over. Depends on `over` (not phase) so sailing doesn't restart it.
+  useEffect(() => {
+    if (!started || over) return undefined;
+    const id = setInterval(
+      () => setTimeRemaining((t) => (t > 0 ? t - 1 : 0)),
+      1000
+    );
+    return () => clearInterval(id);
+  }, [started, over]);
 
+  // Board reset only. Lives and the clock are NOT touched, otherwise
+  // pressing reset would be a free way around losing lives.
   function reset() {
     setLeft(START_LEFT);
     setBoat(START_BOAT);
@@ -406,16 +502,31 @@ export default function M9D({ onComplete }) {
     setPhase("docked");
     setCrossingTo(null);
     setTrips(0);
-    setHint("");
-    setHintOpen(false);
     setMessage(START_MESSAGE);
+    checkpointRef.current = {
+      left: START_LEFT,
+      boat: START_BOAT,
+      boatSide: "right",
+    };
+  }
+
+  // Full restart (standalone Play Again): board + lives + clock.
+  function restart() {
+    reset();
+    setLives(MAX_LIVES);
+    setTimeRemaining(GAME_DURATION_SECONDS);
+    setAttackOpen(false);
+  }
+
+  function closeInstructions() {
+    setShowInstructions(false);
+    setStarted(true);
   }
 
   // Boarding: no safety check, capacity + availability only.
   function board(kind) {
     if (!live) return;
     if (!canBoard(left, boat, boatSide, kind)) return;
-    setHint("");
     if (boatSide === "left") {
       setLeft((l) => ({
         p: l.p - (kind === "p" ? 1 : 0),
@@ -428,7 +539,7 @@ export default function M9D({ onComplete }) {
       t: b.t + (kind === "t" ? 1 : 0),
     }));
     setMessage({
-      text: "Seated. Add one more, or send the boat.",
+      text: "Seated. Add one more, or tap the arrow to send the boat.",
       tone: "info",
     });
   }
@@ -438,7 +549,6 @@ export default function M9D({ onComplete }) {
     if (!live) return;
     if (kind === "p" && boat.p === 0) return;
     if (kind === "t" && boat.t === 0) return;
-    setHint("");
     const nextBoat = {
       p: boat.p - (kind === "p" ? 1 : 0),
       t: boat.t - (kind === "t" ? 1 : 0),
@@ -470,6 +580,7 @@ export default function M9D({ onComplete }) {
   }
 
   // Crossing: the ONLY safety gate — leaving bank only, destination ignored.
+  // Unsafe leaving bank used to just block the trip, now the tribals attack.
   function cross() {
     if (!live) return;
     const check = canCross(left, boat, boatSide);
@@ -479,15 +590,28 @@ export default function M9D({ onComplete }) {
           text: "The ferryman won't row an empty boat. Seat at least one person.",
           tone: "warn",
         });
-      } else {
-        setMessage({
-          text: "Can't leave yet — the tribals here would outnumber the priests. Rearrange the boat.",
-          tone: "warn",
-        });
+        return;
       }
+      if (check.reason !== "leaving-unsafe") return;
+
+      // Attack! Costs a life. Trips is NOT touched (no crossing happened).
+      const nextLives = lives - 1;
+      setLives(nextLives);
+      if (nextLives <= 0) {
+        setPhase("lost");
+        return;
+      }
+      const safe = checkpointRef.current;
+      setLeft(safe.left);
+      setBoat(safe.boat);
+      setBoatSide(safe.boatSide);
+      setMessage({
+        text: "Back at the last safe position.",
+        tone: "info",
+      });
+      setAttackOpen(true);
       return;
     }
-    setHint("");
     // boatSide stays the departure side; destination goes to crossingTo.
     setCrossingTo(other(boatSide));
     setPhase("sailing");
@@ -499,6 +623,10 @@ export default function M9D({ onComplete }) {
   useEffect(() => {
     if (phase !== "sailing") return undefined;
     const id = setTimeout(() => {
+      // Save this docked spot as the new safe position before anything
+      // else moves. left/boat don't change while sailing, so the values
+      // captured here are exactly what the player sees on landing.
+      checkpointRef.current = { left, boat, boatSide: other(boatSide) };
       setBoatSide((departed) => other(departed));
       setCrossingTo(null);
       setPhase("docked");
@@ -508,34 +636,14 @@ export default function M9D({ onComplete }) {
       });
     }, SAIL_MS);
     return () => clearTimeout(id);
-  }, [phase]);
-
-  function showHint() {
-    if (!live) return;
-    const path = findHintPath(left, boat, boatSide);
-    if (!path) {
-      setHint("No legal crossing finishes from here. Hit Reset and start over.");
-      return;
-    }
-    if (path.length === 0) {
-      setHint("Everyone is already across — walk them ashore.");
-      return;
-    }
-    setHint(hintTextFor(path[0], boatSide));
-  }
+  }, [phase, left, boat, boatSide]);
 
   const toastColor =
     !toast || toast.tone === "info"
-      ? "text-amber-50"
+      ? "text-stone-100"
       : toast.tone === "warn"
         ? "text-rose-200"
         : "text-emerald-200";
-
-  // Dropdown content priority: solver hint, then stuck notice, then prompt.
-  const dropdownText =
-    hint ||
-    (stuck ? "Nothing legal left from here — reset to try again." : "") ||
-    "Need a hint?";
 
   // Visual position: while sailing the boat animates toward crossingTo;
   // boatSide itself remains the departure side until docking.
@@ -560,7 +668,15 @@ export default function M9D({ onComplete }) {
             className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover"
           />
 
-          <div className={`absolute ${BANK_BOTTOM} left-[0%] z-10 w-[26%]`}>
+          <div
+            className={`absolute ${BANK_BOTTOM} left-[0%] z-10 flex w-[26%] flex-col items-center gap-[clamp(6px,1.2cqw,16px)]`}
+          >
+            <CrossArrow
+              direction="right"
+              enabled={live && boatSide === "left"}
+              onClick={cross}
+              label="Send the boat to the forest bank"
+            />
             <People
               priests={left.p}
               tribals={left.t}
@@ -605,7 +721,15 @@ export default function M9D({ onComplete }) {
             </div>
           </div>
 
-          <div className={`absolute ${BANK_BOTTOM} right-[2%] z-10 w-[26%]`}>
+          <div
+            className={`absolute ${BANK_BOTTOM} right-[2%] z-10 flex w-[26%] flex-col items-center gap-[clamp(6px,1.2cqw,16px)]`}
+          >
+            <CrossArrow
+              direction="left"
+              enabled={live && boatSide === "right"}
+              onClick={cross}
+              label="Send the boat to the temple bank"
+            />
             <People
               priests={right.p}
               tribals={right.t}
@@ -620,41 +744,50 @@ export default function M9D({ onComplete }) {
 
       <div className="absolute inset-x-0 top-0 z-30 flex flex-col">
         <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-2">
-          <div className="relative">
-            <HexButton
-              compact
-              onClick={() => {
-                if (!hintOpen) showHint();
-                setHintOpen((open) => !open);
-              }}
-              disabled={!live}
-            >
-              HINT
-            </HexButton>
-            {hintOpen && live && (
-              <div className="absolute left-0 top-full z-40 mt-2 w-64 rounded-xl bg-black/80 px-4 py-3 text-sm text-amber-100 backdrop-blur">
-                {dropdownText}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="rounded-lg border-4 border-amber-950 bg-amber-100 px-4 py-1 text-xs font-black text-amber-900">
-              TRIPS {trips}
+          {/* Rules medallion, top left. Reopens the instructions without
+              pausing the clock. */}
+          <button
+            type="button"
+            onClick={() => setShowInstructions(true)}
+            disabled={over}
+            aria-label="How to play"
+            title="How to play"
+            className="grid size-14 shrink-0 place-items-center rounded-full border-4 border-[#2b2722] bg-[linear-gradient(#b8ae9c,#8c8374)] font-serif text-3xl font-black italic text-[#201c17] shadow-[inset_0_2px_0_rgba(255,255,255,0.28),inset_0_-3px_0_rgba(0,0,0,0.35),0_4px_0_rgba(0,0,0,0.65)] transition hover:brightness-110 active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            i
+          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className={`flex items-center gap-2 ${CHIP_BASE} ${CHIP_STONE}`}>
+              LIVES
+              <span className="text-xl leading-none tracking-wider">
+                <span className="text-[#9b2c1f]">{"♥".repeat(lives)}</span>
+                <span className="text-[#241f19]/25">
+                  {"♥".repeat(MAX_LIVES - lives)}
+                </span>
+              </span>
             </span>
-            <HexButton compact onClick={cross} disabled={!live} tone="go">
-              CROSS THE RIVER
-            </HexButton>
+            <span className={`${CHIP_BASE} ${CHIP_STONE}`}>TRIPS {trips}</span>
+            <span
+              className={`tabular-nums ${CHIP_BASE} ${
+                started && !over && timeRemaining <= 60 ? CHIP_WARN : CHIP_STONE
+              }`}
+            >
+              TIME {formatTime(timeRemaining)}
+            </span>
           </div>
-          <HexButton compact onClick={reset} tone="stone">
+
+          <TabletButton onClick={reset} disabled={lost || blocked} tone="clay">
             RESET
-          </HexButton>
+          </TabletButton>
         </div>
 
         {/* Persistent rules panel (always visible, never blocks taps). */}
-        <p className="pointer-events-none mx-auto max-w-[min(92vw,44rem)] rounded-lg bg-black/60 px-3 py-1 text-center text-[10px] leading-snug text-amber-50 backdrop-blur sm:text-xs">
-          <span className="font-black text-amber-300">RULES:</span> Max 2
-          passengers. Board only from the docked bank. Before crossing, the
-          bank you&apos;re leaving must have priests ≥ tribals.
+        <p className="pointer-events-none mx-auto max-w-[min(92vw,44rem)] rounded-sm bg-black/60 px-3 py-1 text-center font-serif text-[10px] leading-snug text-stone-200 backdrop-blur sm:text-xs">
+          <span className="font-black tracking-widest text-stone-100">RULES:</span>{" "}
+          Max 2 passengers. Board only from the docked bank. If tribals
+          outnumber the priests on the bank you&apos;re leaving, they attack and
+          you lose a life.
         </p>
       </div>
 
@@ -662,6 +795,22 @@ export default function M9D({ onComplete }) {
         <div className="pointer-events-none absolute left-1/2 top-[22%] z-50 max-w-sm -translate-x-1/2 rounded-xl bg-black/75 px-4 py-2 text-center backdrop-blur">
           <p className={`text-sm font-bold ${toastColor}`}>{toast.text}</p>
         </div>
+      )}
+
+      {showInstructions && (
+        <InstructionsModal firstTime={!started} onClose={closeInstructions} />
+      )}
+
+      {attackOpen && !lost && (
+        <AttackModal livesLeft={lives} onClose={() => setAttackOpen(false)} />
+      )}
+
+      {lost && (
+        <GameOverModal
+          reason={attackedOut ? "attacked" : "timeout"}
+          onComplete={onComplete}
+          onRestart={restart}
+        />
       )}
     </div>
   );
