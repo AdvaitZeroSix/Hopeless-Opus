@@ -107,6 +107,26 @@ const UserSchema = new Schema({
     type: Date,
     default: null,
   },
+
+  minigames: {
+    type: [
+      {
+        minigameId: { type: String, required: true },
+        startedAt: { type: Date, default: null },
+        completedAt: { type: Date, default: null },
+        timerSeconds: { type: Number, default: 300 },
+        timeTakenSeconds: { type: Number, default: 0 },
+        hintsUsed: { type: Number, default: 0 },
+        retries: { type: Number, default: 0 },
+        livesLeft: { type: Number, default: 3 },
+        completed: { type: Boolean, default: false },
+        skipped: { type: Boolean, default: false },
+        won: { type: Boolean, default: false },
+        score: { type: Number, default: 0 },
+      },
+    ],
+    default: [],
+  },
 });
 
 

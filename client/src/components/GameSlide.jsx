@@ -65,6 +65,34 @@ import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
  * choice or minigame result through `nextID` and saves it. The client never
  * picks the next node or holds the story graph.
  */
+function normalizeStoryNode(node) {
+  if (!node || !Array.isArray(node.text)) return node;
+  const normalizedText = [];
+  const normalizedCharacters = [];
+  for (let i = 0; i < node.text.length; i++) {
+    const line = node.text[i] || "";
+    const char = node.characters?.[i] || null;
+    const speakerOnly = line.match(/^([A-Za-z0-9\s_]+):\s*$/);
+    if (speakerOnly && i + 1 < node.text.length) {
+      const nextLine = (node.text[i + 1] || "").trim();
+      const nextHasSpeaker = nextLine.match(/^([A-Za-z0-9\s_]+):\s*(.*)$/s);
+      if (!nextHasSpeaker) {
+        normalizedText.push(`${speakerOnly[1]}: ${nextLine}`);
+        normalizedCharacters.push(speakerOnly[1]);
+        i++; // Merged with next line
+        continue;
+      }
+    }
+    normalizedText.push(line);
+    normalizedCharacters.push(char);
+  }
+  return {
+    ...node,
+    text: normalizedText,
+    characters: normalizedCharacters,
+  };
+}
+
 export default function GameSlide() {
   const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
@@ -75,6 +103,8 @@ export default function GameSlide() {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
+  // Opening poem (01a): 0 = left half shown, 1 = both halves shown
+  const [poemStage, setPoemStage] = useState(0);
 
   const audioRef = useRef(null);
 
@@ -92,10 +122,11 @@ export default function GameSlide() {
     }
 
     setActiveMinigame(null);
-    setStory(current || null);
+    setStory(normalizeStoryNode(current) || null);
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
+    setPoemStage(0);
 
     // Visual crossfade
     setBgTransition(true);
@@ -218,6 +249,16 @@ export default function GameSlide() {
   const advanceDialogue = useCallback(() => {
     if (!story || !story.text || activeMinigame) return;
 
+    // The opening poem reveals its left half, then its right half, then moves on
+    if (story.storyID === "01a") {
+      if (poemStage === 0) {
+        setPoemStage(1);
+        return;
+      }
+      advance(story.storyID, { choiceIndex: 0 });
+      return;
+    }
+
     // 1. If typewriter is still typing, finish line instantly
     if (!isLineComplete) {
       skipCurrentLine();
@@ -237,7 +278,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, poemStage]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -262,7 +303,10 @@ export default function GameSlide() {
 
   // Minigame finished: the server picks the win or lose branch of the MG* node
   const handleMinigameComplete = useCallback(
-    (success) => advance(activeMinigame, { success }),
+    (success) => {
+      const isWin = typeof success === "boolean" ? success : Boolean(success?.solved ?? success?.success ?? success);
+      advance(activeMinigame, { success: isWin });
+    },
     [advance, activeMinigame]
   );
 
@@ -365,26 +409,37 @@ export default function GameSlide() {
             {error || (busy ? "Opening the ledger…" : "The end — for now.")}
           </div>
         ) : isPoem ? (
-          /* Opening poem: no dialogue box; lines are inked onto the top of the page and stack downward */
-          <div onClick={advanceDialogue} className="absolute inset-x-0 top-16 md:top-24 pl-20 pr-6 md:pl-64 md:pr-12 cursor-pointer ink-font text-3xl md:text-5xl font-bold leading-relaxed text-[#2b1d0e] [-webkit-text-stroke:0.6px_#2b1d0e]">
+          /* Opening poem: no dialogue box. The left half appears first, in full;
+             the right half appears only once the reader advances. */
+          <div
+            onClick={advanceDialogue}
+            className="absolute inset-0 overflow-y-auto top-14 sm:top-16 md:top-24 px-4 sm:px-8 md:pl-64 md:pr-12 pb-16 cursor-pointer ink-font font-bold leading-relaxed text-[#2b1d0e] [-webkit-text-stroke:0.6px_#2b1d0e]"
+          >
             {/* First half of the poem on the left, second half on the right */}
-            <div className="grid grid-cols-2 gap-8 md:gap-16">
-              {[0, Math.ceil(story.text.length / 2)].map((start) => (
-                <div key={start} className="text-left">
-                  {story.text.slice(start, start + Math.ceil(story.text.length / 2)).map((line, k) => {
-                    const i = start + k;
-                    if (i > currentLineIndex) return null;
-                    return (
-                      <p key={i} className="min-h-[1.6em] ink-line">
-                        {i === currentLineIndex ? displayedText : line}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-8 md:gap-16">
+              {[0, Math.ceil(story.text.length / 2)].map((start, half) => (
+                <div
+                  key={half === 1 ? `${start}-${poemStage}` : start}
+                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${
+                    half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
+                  }`}
+                >
+                  {story.text
+                    .slice(start, start + Math.ceil(story.text.length / 2))
+                    .map((line, k) => (
+                      <p
+                        key={start + k}
+                        className="min-h-[1.3em] sm:min-h-[1.6em] ink-line"
+                        style={{ animationDelay: `${k * 0.15}s` }}
+                      >
+                        {half === 0 || poemStage >= 1 ? line : ""}
                       </p>
-                    );
-                  })}
+                    ))}
                 </div>
               ))}
             </div>
             <p className="mt-6 font-mono text-[11px] text-[#5a4630]">
-              {isLineComplete ? "Click or Press Space to advance ▼" : "..."}
+              {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
             </p>
           </div>
         ) : (
@@ -417,18 +472,18 @@ export default function GameSlide() {
               {/* LEFT CHARACTER: Player 1 / Librarian / Shopkeeper */}
               <div
                 className={`flex items-center gap-3 transition-all duration-300 ${currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper
-                  ? "opacity-100 scale-105 translate-x-0"
-                  : "opacity-45 scale-95 -translate-x-1"
+                  ? "scale-105 translate-x-0"
+                  : "scale-100"
                   }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${currentLineData.isPlayer1
-                    ? "bg-amber-950/90 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)]"
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer1
+                    ? "border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] ring-2 ring-amber-400/40"
                     : currentLineData.isLibrarian
-                      ? "bg-rose-950/90 border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)]"
+                      ? "border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)] ring-2 ring-rose-500/40"
                       : currentLineData.isShopkeeper
-                        ? "bg-emerald-950/90 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)]"
-                        : "bg-gray-900/80 border-white/10"
+                        ? "border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)] ring-2 ring-emerald-500/40"
+                        : "border-white/30 shadow-md"
                     }`}
                 >
                   <img
@@ -440,7 +495,7 @@ export default function GameSlide() {
                           : assetMap["characters/player1.jpeg"]
                     }
                     alt={currentLineData.speaker || "Player 1"}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover block"
                   />
                   {(currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper) && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
@@ -448,13 +503,13 @@ export default function GameSlide() {
                 </div>
                 <div className="flex flex-col">
                   <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider ${currentLineData.isLibrarian
+                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isLibrarian
                       ? "text-rose-300"
                       : currentLineData.isShopkeeper
                         ? "text-emerald-300"
                         : currentLineData.isPlayer1
                           ? "text-amber-300"
-                          : "text-gray-400"
+                          : "text-gray-300"
                       }`}
                   >
                     {currentLineData.isLibrarian
@@ -469,20 +524,20 @@ export default function GameSlide() {
               {/* RIGHT CHARACTER: Player 2 */}
               <div
                 className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${currentLineData.isPlayer2
-                  ? "opacity-100 scale-105 translate-x-0"
-                  : "opacity-45 scale-95 translate-x-1"
+                  ? "scale-105 translate-x-0"
+                  : "scale-100"
                   }`}
               >
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden ${currentLineData.isPlayer2
-                    ? "bg-cyan-950/90 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)]"
-                    : "bg-gray-900/80 border-white/10"
+                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer2
+                    ? "border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)] ring-2 ring-cyan-400/40"
+                    : "border-white/30 shadow-md"
                     }`}
                 >
                   <img
                     src={assetMap["characters/player2.png"]}
                     alt="Player 2"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover block"
                   />
                   {currentLineData.isPlayer2 && (
                     <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
@@ -490,7 +545,7 @@ export default function GameSlide() {
                 </div>
                 <div className="flex flex-col items-end">
                   <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-400"
+                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-300"
                       }`}
                   >
                     Player 2

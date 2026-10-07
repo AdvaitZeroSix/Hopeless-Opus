@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
-import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
-import statueAsset from '../assets/M4A/Statue.png'
-import sanctuaryBackgroundAsset from '../assets/M4A/Background.png'
-import bowImage from '../assets/M4A/BowSculpt.png'
-import swordImage from '../assets/M4A/Swordsculpt.png'
-import spearImage from '../assets/M4A/SpearSculpt.png'
-import shieldImage from '../assets/M4A/ShieldSculpt.png'
-import bowItemImage from '../assets/M4A/bow.png'
-import swordItemImage from '../assets/M4A/sword.png'
-import spearItemImage from '../assets/M4A/spear.png'
-import shieldItemImage from '../assets/M4A/shield.png'
-import winningImage from '../assets/M4A/Winning.png'
-import loseVideo from '../assets/M4A/M4A_Lose.mp4'
+import { ChevronRight, ScrollText } from 'lucide-react'
+import { M4A_ASSETS } from './minigameAssets.js'
+
+const {
+  statue: statueAsset,
+  sanctuaryBackground: sanctuaryBackgroundAsset,
+  bowImage,
+  swordImage,
+  spearImage,
+  shieldImage,
+  bowItemImage,
+  swordItemImage,
+  spearItemImage,
+  shieldItemImage,
+  winningImage,
+  loseVideo,
+} = M4A_ASSETS;
 
 const weapons = [
   { id: 'weapon-bow', name: 'Bow', short: 'Bow', image: bowItemImage, reference: 'Bow of the warrior.' },
@@ -395,39 +399,39 @@ export default function M4A({ onComplete }) {
       {inspectedSculpture && (() => {
         const acquired = acquiredIds.includes(inspectedSculpture.id)
         return (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={acquired ? `${inspectedSculpture.title}, already in inventory` : `Claim ${inspectedSculpture.title}`}
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/65 p-4 backdrop-blur-md"
-          onClick={() => setInspectedId(null)}
-        >
-          <div className="flex flex-col items-center">
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation()
-                if (acquired) {
-                  setInspectedId(null)
-                  return
-                }
-                acquire(inspectedSculpture.id)
-              }}
-              aria-label={acquired ? `${inspectedSculpture.title} already in inventory — click to close` : `Claim ${inspectedSculpture.title} — click the photo to claim`}
-              className={`block cursor-pointer bg-transparent p-0 transition hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#f0d890] ${acquired ? 'opacity-60 saturate-50' : ''}`}
-            >
-              <img
-                src={inspectedSculpture.image}
-                alt={inspectedSculpture.title}
-                draggable={false}
-                className="max-h-[70vh] max-w-[90vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,.8)]"
-              />
-            </button>
-            <p className="mt-3 text-center text-xs uppercase tracking-[.24em] text-[#e8dcc4]/90 [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
-              {acquired ? 'In inventory ✓' : `Click the ${inspectedSculpture.title} to claim`}
-            </p>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={acquired ? `${inspectedSculpture.title}, already in inventory` : `Claim ${inspectedSculpture.title}`}
+            className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/65 p-4 backdrop-blur-md"
+            onClick={() => setInspectedId(null)}
+          >
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (acquired) {
+                    setInspectedId(null)
+                    return
+                  }
+                  acquire(inspectedSculpture.id)
+                }}
+                aria-label={acquired ? `${inspectedSculpture.title} already in inventory — click to close` : `Claim ${inspectedSculpture.title} — click the photo to claim`}
+                className={`block cursor-pointer bg-transparent p-0 transition hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-[#f0d890] ${acquired ? 'opacity-60 saturate-50' : ''}`}
+              >
+                <img
+                  src={inspectedSculpture.image}
+                  alt={inspectedSculpture.title}
+                  draggable={false}
+                  className="max-h-[70vh] max-w-[90vw] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,.8)]"
+                />
+              </button>
+              <p className="mt-3 text-center text-xs uppercase tracking-[.24em] text-[#e8dcc4]/90 [text-shadow:1px_2px_4px_rgba(0,0,0,.9)]">
+                {acquired ? 'In inventory ✓' : `Click the ${inspectedSculpture.title} to claim`}
+              </p>
+            </div>
           </div>
-        </div>
         )
       })()}
 
@@ -461,41 +465,41 @@ export default function M4A({ onComplete }) {
             </button>
           </section>
         </div>
-        ) : result ? (
-          <div className="fixed inset-0 z-40 bg-black" role="alert" aria-label="Time ran out">
-            <video
-              key={result}
-              src={loseVideo}
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              onEnded={() => setLoseShown(true)}
-              onError={() => setLoseShown(true)}
-              onClick={() => setLoseShown(true)}
-              aria-label="Sanctum seals itself cinematic. Activate to skip."
-              className="absolute inset-0 h-full w-full cursor-pointer object-cover"
-            />
-            {loseShown && (
-              <div className="absolute inset-0 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
-                <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
-                  <>
-                    <span className="text-xl text-[#c87b66]">×</span>
-                    <h2 className="mt-2 font-serif text-2xl">Time Ran Out — You Lose</h2>
-                    <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
-                    <button
-                      type="button"
-                      className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
-                      onClick={reset}
-                    >
-                      Restart
-                    </button>
-                  </>
-                </section>
-              </div>
-            )}
-          </div>
-        ) : null}
+      ) : result ? (
+        <div className="fixed inset-0 z-40 bg-black" role="alert" aria-label="Time ran out">
+          <video
+            key={result}
+            src={loseVideo}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onEnded={() => setLoseShown(true)}
+            onError={() => setLoseShown(true)}
+            onClick={() => setLoseShown(true)}
+            aria-label="Sanctum seals itself cinematic. Activate to skip."
+            className="absolute inset-0 h-full w-full cursor-pointer object-cover"
+          />
+          {loseShown && (
+            <div className="absolute inset-0 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
+              <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
+                <>
+                  <span className="text-xl text-[#c87b66]">×</span>
+                  <h2 className="mt-2 font-serif text-2xl">Time Ran Out — You Lose</h2>
+                  <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
+                  <button
+                    type="button"
+                    className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
+                    onClick={reset}
+                  >
+                    Restart
+                  </button>
+                </>
+              </section>
+            </div>
+          )}
+        </div>
+      ) : null}
 
       {(!started || showHelp) && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">
