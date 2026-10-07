@@ -1,4 +1,9 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import m19Room from '../assets/M19/m19_room.png'
+import m19Radio from '../assets/M19/m19_radio.png'
+import m19ClockVideo from '../assets/M19/m19_clock.mp4'
+import m19HowBoxLooks from '../assets/M19/m19_how_box_looks.png'
+import m19BoxOpen from '../assets/M19/m19_box.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'],
@@ -185,6 +190,14 @@ export const M12_ASSETS = {
   gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
 }
 
+export const M19_ASSETS = {
+  room: m19Room,
+  radio: m19Radio,
+  clockVideo: m19ClockVideo,
+  boxLocked: m19HowBoxLooks,
+  boxOpen: m19BoxOpen,
+}
+
 export const M10_ASSETS = {
   background: assetMap['assets/M10/M10_bg_no_watermark.jpeg'],
   balanceEqual: assetMap['assets/M10/M10_scale_balanced.png'],
@@ -240,7 +253,6 @@ export const MINIGAME_ASSET_URLS = {
   MG3: Object.values(M3_ASSETS).filter(Boolean),
   MG4A: Object.values(M4A_ASSETS).filter(Boolean),
   MG4B: Object.values(M4B_ASSETS).filter(Boolean),
-  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
   MG4C: [
     M4C_ASSETS.sudokuGrid,
     M4C_ASSETS.sudokuBackground,
@@ -265,6 +277,7 @@ export const MINIGAME_ASSET_URLS = {
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
   MG12: Object.values(M12_ASSETS).filter(Boolean),
+  MG19: Object.values(M19_ASSETS).filter(Boolean),
 }
 
 

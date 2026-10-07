@@ -30,6 +30,7 @@ export const MINIGAMES = {
   MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
+  MG19: { route: '/m19', Component: lazy(() => import('./M19.jsx')) },
 }
 
 export const NEXT_MINIGAME_ROUTES = {
