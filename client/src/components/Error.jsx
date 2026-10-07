@@ -1,5 +1,8 @@
 import React from "react";
-import catError from "../assets/error404/404cat.png";
+import { ERROR_ASSETS } from "../minigames/minigameAssets.js";
+
+const { catError } = ERROR_ASSETS;
+
 
 export default function ErrorComponent({
   title = "Error",

@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
-import pregameImage from '../assets/m4b/pregame.png'
-import gameBackgroundImage from '../assets/m4b/gamebg.png'
-import gameCircleImage from '../assets/m4b/gamecircle.png'
-import foundClueImage from '../assets/m4b/foundclue.png'
+import { M4B_ASSETS } from './minigameAssets.js'
+
+const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
 
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15
 const RING_BOUNDS = [180, 135, 90, 45, 0]
 const ARTWORK_PERIOD = 360
-const SOLVE_TOLERANCE_DEGREES = 8
 
 const SCREEN_CLASS = 'relative isolate min-h-svh w-full overflow-hidden'
 const EYEBROW_CLASS = 'm-0 font-sans text-[0.69rem] font-semibold uppercase leading-[1.4] tracking-[0.24em] text-[#8fddd5]'
@@ -23,7 +21,7 @@ const instructions = [
   'Drag clockwise or anticlockwise to align the scattered pieces into one circular relic.',
   'The local timer runs for fifteen seconds: green, then yellow, then red.',
   'As the local timer falls, the puzzle becomes blurrier and woozier.',
-  'Press OUT before time runs out to return safely. Re-entering keeps your ring progress and restarts the local timer.',
+  'Press OUT before time runs out to return safely. Re-entering reshuffles the circular relic.',
   'If the local timer reaches zero, you lose one life and return to the surface.',
   'Restore the circular relic to win. Lose all three lives, or run out of global time, and the game ends.',
 ]
@@ -55,11 +53,10 @@ function Lives({ lives }) {
         <Heart
           key={heart}
           aria-hidden="true"
-          className={`h-[18px] w-[18px] transition duration-300 sm:h-[22px] sm:w-[22px] ${
-            heart < lives
+          className={`h-[18px] w-[18px] transition duration-300 sm:h-[22px] sm:w-[22px] ${heart < lives
               ? 'text-[#e7c16c] drop-shadow-[0_0_6px_rgba(231,193,108,0.42)]'
               : 'text-[#cae1de2e]'
-          }`}
+            }`}
           fill="currentColor"
         />
       ))}
@@ -95,9 +92,8 @@ function GameHud({ globalSeconds, lives, infoOpen, onInfo }) {
     <>
       <button
         type="button"
-        className={`absolute left-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[#c4f4ed5c] text-[#dffff8] backdrop-blur-lg transition duration-200 hover:scale-105 sm:top-[clamp(1rem,3vw,2rem)] ${
-          infoOpen ? 'scale-105 bg-[#4aa69e57]' : 'bg-[#03151f94] hover:bg-[#4aa69e57]'
-        }`}
+        className={`absolute left-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[#c4f4ed5c] text-[#dffff8] backdrop-blur-lg transition duration-200 hover:scale-105 sm:top-[clamp(1rem,3vw,2rem)] ${infoOpen ? 'scale-105 bg-[#4aa69e57]' : 'bg-[#03151f94] hover:bg-[#4aa69e57]'
+          }`}
         onClick={onInfo}
         aria-label="Toggle game instructions"
       >
@@ -123,9 +119,8 @@ function InstructionScreen({ onStart }) {
         <ol className="mb-[1.8rem] grid list-none grid-cols-1 border-t border-[#a4e1d824] p-0 md:grid-cols-2">
           {instructions.map((instruction, index) => (
             <li
-              className={`grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-b border-[#a4e1d81f] py-[0.85rem] pr-4 ${
-                index % 2 === 0 ? 'md:border-r' : 'md:pl-4'
-              }`}
+              className={`grid grid-cols-[2.1rem_1fr] gap-[0.85rem] border-b border-[#a4e1d81f] py-[0.85rem] pr-4 ${index % 2 === 0 ? 'md:border-r' : 'md:pl-4'
+                }`}
               key={instruction}
             >
               <span className="font-mono text-[0.72rem] font-medium leading-[1.7] text-[#e7c16c]">{String(index + 1).padStart(2, '0')}</span>
@@ -200,7 +195,7 @@ function LocalTimer({ seconds }) {
   )
 }
 
-function FlowerPuzzle({ ringAnglesRef, onSolved }) {
+function FlowerPuzzle({ scrambleKey, onSolved }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -210,12 +205,9 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
     const center = 200
     const artworkSize = 414
     const artwork = new Image()
-    if (!ringAnglesRef.current) {
-      const base = Math.random() * ARTWORK_PERIOD
-      const offsets = [0, 57, 143, 238]
-      ringAnglesRef.current = offsets.map((offset) => base + offset)
-    }
-    const angles = ringAnglesRef.current
+    const base = Math.random() * ARTWORK_PERIOD
+    const offsets = [0, 57, 143, 238]
+    const angles = offsets.map((offset) => base + offset)
     let selected = -1
     let dragging = false
     let lastAngle = 0
@@ -331,9 +323,10 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (!dragging) return
       dragging = false
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
-      if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= SOLVE_TOLERANCE_DEGREES)) {
+      if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= 4)) {
         solved = true
         selected = -1
+        delete canvas.dataset.selectedRing
         angles.fill(angles[0])
         draw()
         solveTimer = window.setTimeout(onSolved, 350)
@@ -344,6 +337,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       if (solved) return
       selected = ringAt(event)
       if (selected < 0) return
+      canvas.dataset.selectedRing = String(selected + 1)
       dragging = true
       lastAngle = pointerAngle(event)
       canvas.setPointerCapture(event.pointerId)
@@ -355,6 +349,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       const nextAngle = pointerAngle(event)
       const delta = ((nextAngle - lastAngle + 540) % 360) - 180
       angles[selected] += delta
+      canvas.dataset.rotation = angles[selected].toFixed(2)
       lastAngle = nextAngle
       draw()
     }
@@ -377,7 +372,7 @@ function FlowerPuzzle({ ringAnglesRef, onSolved }) {
       window.removeEventListener('resize', resize)
       artwork.removeEventListener('load', resize)
     }
-  }, [ringAnglesRef, onSolved])
+  }, [scrambleKey, onSolved])
 
   return (
     <canvas
@@ -396,7 +391,7 @@ function GameScreen({
   onInfo,
   onExit,
   onSolved,
-  ringAnglesRef,
+  scrambleKey,
 }) {
   const danger = 1 - localSeconds / ROUND_SECONDS
   const blur = Math.max(0, danger - 0.18) * 3.8
@@ -419,7 +414,7 @@ function GameScreen({
           }}
         >
           <div className="pointer-events-none absolute -inset-[4.5%] rounded-full border border-dashed border-[#9aebe026] motion-safe:animate-[spin_22s_linear_infinite]" aria-hidden="true" />
-          <FlowerPuzzle ringAnglesRef={ringAnglesRef} onSolved={onSolved} />
+          <FlowerPuzzle scrambleKey={scrambleKey} onSolved={onSolved} />
         </div>
         <LocalTimer seconds={localSeconds} />
       </div>
@@ -435,14 +430,13 @@ function GameScreen({
   )
 }
 
-function EndScreen({ win, onRestart, showRestart = true }) {
+function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
   return (
     <section
-      className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${
-      win
-        ? 'justify-end bg-cover bg-center pb-[clamp(2rem,7vh,5rem)]'
-        : 'justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(122,35,47,0.2),transparent_36%),#0c060a]'
-      }`}
+      className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${win
+          ? 'justify-end bg-cover bg-center pb-[clamp(2rem,7vh,5rem)]'
+          : 'justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(122,35,47,0.2),transparent_36%),#0c060a]'
+        }`}
       style={win ? { backgroundImage: `url(${foundClueImage})` } : undefined}
     >
       {win && <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_45%,rgba(2,8,10,0.82)_100%)]" aria-hidden="true" />}
@@ -459,11 +453,29 @@ function EndScreen({ win, onRestart, showRestart = true }) {
       )}
       <div className={win ? 'rounded-[4px_24px_4px_24px] border border-[#f5d99d59] bg-[#07100fc2] px-[clamp(1.4rem,5vw,3.5rem)] py-5 shadow-[0_20px_70px_rgba(0,0,0,0.45)] backdrop-blur-md' : ''}>
         <p className={EYEBROW_CLASS}>{win ? 'THE CLUE HAS BEEN FOUND' : 'THE SEA HAS CLOSED'}</p>
-        <h1 className={`mb-[0.7rem] mt-[0.55rem] font-serif font-semibold leading-[0.98] tracking-[-0.035em] text-[#f2fffc] ${
-          win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
-        }`}>{win ? 'You Win' : 'Game Over'}</h1>
+        <h1 className={`mb-[0.7rem] mt-[0.55rem] font-serif font-semibold leading-[0.98] tracking-[-0.035em] text-[#f2fffc] ${win ? 'text-[clamp(3rem,8vw,6rem)]' : 'text-[clamp(4rem,12vw,9rem)]'
+          }`}>{win ? 'You Win' : 'Game Over'}</h1>
         <p className="mb-8 mt-0 text-[#d6ddd5]">{win ? 'The circular clue is whole again.' : 'The relic remains beneath the turning water.'}</p>
-        {showRestart && <button type="button" className={PRIMARY_BUTTON_CLASS} onClick={onRestart}>Play again</button>}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {onContinue && (
+            <button
+              type="button"
+              className={PRIMARY_BUTTON_CLASS}
+              onClick={onContinue}
+            >
+              Continue
+            </button>
+          )}
+          {showRestart && (
+            <button
+              type="button"
+              className="inline-flex min-w-[140px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-300 transition hover:bg-white/10 hover:text-white"
+              onClick={onRestart}
+            >
+              Play again
+            </button>
+          )}
+        </div>
       </div>
     </section>
   )
@@ -496,27 +508,27 @@ function SceneMotion({ transition, children }) {
   if (transition?.endsWith('-cover')) {
     motion = mode === 'dive'
       ? {
-          transform: 'translate3d(0, -2vh, 0) scale(1.18) rotate(-1deg)',
-          filter: 'blur(6px) brightness(0.86) saturate(1.08)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, -2vh, 0) scale(1.18) rotate(-1deg)',
+        filter: 'blur(6px) brightness(0.86) saturate(1.08)',
+        opacity: 0.76,
+      }
       : {
-          transform: 'translate3d(0, 3vh, 0) scale(0.9) rotate(1deg)',
-          filter: 'blur(6px) brightness(1.08) saturate(0.92)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, 3vh, 0) scale(0.9) rotate(1deg)',
+        filter: 'blur(6px) brightness(1.08) saturate(0.92)',
+        opacity: 0.76,
+      }
   } else if (revealing && !settled) {
     motion = mode === 'dive'
       ? {
-          transform: 'translate3d(0, 3vh, 0) scale(0.92) rotate(1deg)',
-          filter: 'blur(6px) brightness(0.86) saturate(1.08)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, 3vh, 0) scale(0.92) rotate(1deg)',
+        filter: 'blur(6px) brightness(0.86) saturate(1.08)',
+        opacity: 0.76,
+      }
       : {
-          transform: 'translate3d(0, -3vh, 0) scale(1.12) rotate(-1deg)',
-          filter: 'blur(6px) brightness(1.08) saturate(0.92)',
-          opacity: 0.76,
-        }
+        transform: 'translate3d(0, -3vh, 0) scale(1.12) rotate(-1deg)',
+        filter: 'blur(6px) brightness(1.08) saturate(0.92)',
+        opacity: 0.76,
+      }
   }
 
   return (
@@ -551,9 +563,8 @@ function TransitionLayer({ type }) {
 
   return (
     <div
-      className={`pointer-events-auto fixed inset-0 z-[100] overflow-hidden bg-transparent transition-[opacity,backdrop-filter] will-change-[opacity,backdrop-filter] ${
-        engaged ? 'opacity-100 backdrop-blur-[3px]' : 'opacity-0 backdrop-blur-none'
-      }`}
+      className={`pointer-events-auto fixed inset-0 z-[100] overflow-hidden bg-transparent transition-[opacity,backdrop-filter] will-change-[opacity,backdrop-filter] ${engaged ? 'opacity-100 backdrop-blur-[3px]' : 'opacity-0 backdrop-blur-none'
+        }`}
       style={{
         transitionDuration: '500ms',
         transitionTimingFunction: revealing ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -562,13 +573,12 @@ function TransitionLayer({ type }) {
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,10,16,0.08)_58%,rgba(0,4,9,0.38)_100%)]" />
       <div
-        className={`absolute left-1/2 top-1/2 aspect-square w-[min(105vw,105vh)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c5f5ed3d] bg-[repeating-radial-gradient(circle,transparent_0_48px,rgba(198,244,237,0.09)_51px_53px,transparent_56px_82px)] transition-[transform,opacity] will-change-transform ${
-          mode === 'dive'
+        className={`absolute left-1/2 top-1/2 aspect-square w-[min(105vw,105vh)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#c5f5ed3d] bg-[repeating-radial-gradient(circle,transparent_0_48px,rgba(198,244,237,0.09)_51px_53px,transparent_56px_82px)] transition-[transform,opacity] will-change-transform ${mode === 'dive'
             ? engaged ? 'scale-[0.42] rotate-[42deg] opacity-90' : 'scale-[1.35] rotate-0 opacity-0'
             : engaged
               ? 'scale-[1.35] rotate-[-42deg] opacity-90'
               : 'scale-[0.42] rotate-0 opacity-0'
-        }`}
+          }`}
         style={{
           transitionDuration: '500ms',
           transitionTimingFunction: revealing ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.4, 0, 0.2, 1)',
@@ -592,17 +602,26 @@ function TransitionLayer({ type }) {
 function M4B({ onComplete }) {
   const [screen, setScreen] = useState('instructions')
   useMinigameOutcome(screen === 'win' ? true : screen === 'gameover' ? false : null, onComplete)
+
+  const handleContinue = (didWin) => {
+    if (onComplete) {
+      onComplete(didWin)
+    } else {
+      window.location.href = '/m4c'
+    }
+  }
+
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
   const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
   const [lives, setLives] = useState(3)
-  const [gameOverReason, setGameOverReason] = useState(null)
+  const gameOverReason = lives <= 0 ? 'lives' : 'time'
+  const [scrambleKey, setScrambleKey] = useState(0)
   const globalDeadline = useRef(null)
   const localDeadline = useRef(null)
   const transitionTimer = useRef(null)
   const localExpired = useRef(false)
-  const ringAnglesRef = useRef(null)
 
   const clearTransitionTimer = useCallback(() => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current)
@@ -630,10 +649,8 @@ function M4B({ onComplete }) {
     setGlobalSeconds(GAME_SECONDS)
     setLocalSeconds(ROUND_SECONDS)
     setLives(3)
-    setGameOverReason(null)
     setInfoOpen(false)
     setTransition(null)
-    ringAnglesRef.current = null
     setScreen('ocean')
   }
 
@@ -644,6 +661,7 @@ function M4B({ onComplete }) {
       localDeadline.current = Date.now() + ROUND_SECONDS * 1000
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
+      setScrambleKey((key) => key + 1)
       setScreen('game')
     })
   }
@@ -665,7 +683,6 @@ function M4B({ onComplete }) {
     localDeadline.current = null
     setInfoOpen(false)
     setTransition(null)
-    setGameOverReason(null)
     setScreen('win')
   }, [clearTransitionTimer])
 
@@ -673,7 +690,6 @@ function M4B({ onComplete }) {
     if (screen !== 'ocean' && screen !== 'game') return undefined
 
     const tick = () => {
-      if (!globalDeadline.current) return
       const remaining = Math.max(0, (globalDeadline.current - Date.now()) / 1000)
       setGlobalSeconds(remaining)
       if (remaining <= 0) {
@@ -682,7 +698,6 @@ function M4B({ onComplete }) {
         localDeadline.current = null
         setInfoOpen(false)
         setTransition(null)
-        setGameOverReason('time')
         setScreen('gameover')
       }
     }
@@ -708,12 +723,10 @@ function M4B({ onComplete }) {
           globalDeadline.current = null
           setInfoOpen(false)
           setTransition(null)
-          setGameOverReason('lives')
           setScreen('gameover')
           return
         }
         setInfoOpen(false)
-        ringAnglesRef.current = null
         runTransition('surface', () => {
           setLocalSeconds(ROUND_SECONDS)
           setScreen('ocean')
@@ -751,17 +764,24 @@ function M4B({ onComplete }) {
             onInfo={() => setInfoOpen((open) => !open)}
             onExit={returnToSurface}
             onSolved={solveGame}
-            ringAnglesRef={ringAnglesRef}
+            scrambleKey={scrambleKey}
           />
         )}
         {screen === 'gameover' && (
           <EndScreen
             win={false}
             onRestart={startGame}
-            showRestart={gameOverReason !== 'lives'}
+            showRestart={lives > 0}
+            onContinue={() => handleContinue(false)}
           />
         )}
-        {screen === 'win' && <EndScreen win onRestart={startGame} />}
+        {screen === 'win' && (
+          <EndScreen
+            win
+            onRestart={startGame}
+            onContinue={() => handleContinue(true)}
+          />
+        )}
       </SceneMotion>
       <TransitionLayer type={transition} />
     </div>

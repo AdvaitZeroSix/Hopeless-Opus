@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 /**
  * Tower of Hanoi — Color Twist
@@ -39,19 +40,22 @@ import React, { useState } from "react";
 
 // ---------- Asset imports ----------
 
-import bgImage from "../assets/M9F/bg.png";
-import movesButtonImg from "../assets/M9F/movesbutton.png";
-import hintsButtonImg from "../assets/M9F/hintsbutton.png";
-import resetButtonImg from "../assets/M9F/resetbutton.png";
-import rotateButtonImg from "../assets/M9F/rotatebutton.png";
+import { M9F_ASSETS } from "./minigameAssets.js";
 
-import bluePot1Img from "../assets/M9F/bluepot1.png";
-import redPot1Img from "../assets/M9F/redpot1.png";
-import bluePot2Img from "../assets/M9F/bluepot2.png";
-import redPot2Img from "../assets/M9F/redpot2.png";
-import bluePot3Img from "../assets/M9F/bluepot3_bottom.png";
-import redPot3Img from "../assets/M9F/redpot3_bottom.png";
-import stickImg from "../assets/M9F/stick.png";
+const {
+  bgImage,
+  movesButtonImg,
+  hintsButtonImg,
+  resetButtonImg,
+  rotateButtonImg,
+  bluePot1Img,
+  bluePot2Img,
+  bluePot3Img,
+  redPot1Img,
+  redPot2Img,
+  redPot3Img,
+  stickImg,
+} = M9F_ASSETS;
 
 // ---------- Static config ----------
 
@@ -184,7 +188,7 @@ function ImgButton({ src, alt, onClick, disabled, className = "" }) {
 
 // ---------- React component ----------
 
-export default function TowerOfHanoi() {
+export default function TowerOfHanoi({ onComplete }) {
   const [towerOf, setTowerOf] = useState(INITIAL_TOWER_OF.slice());
   const [color, setColor] = useState(INITIAL_COLOR.slice());
   const [heldDisk, setHeldDisk] = useState(null);
@@ -194,6 +198,7 @@ export default function TowerOfHanoi() {
   const [hintTower, setHintTower] = useState(null);
 
   const won = isGoal(towerOf, color);
+  useMinigameOutcome(won ? true : null, onComplete);
 
   function clearHint() {
     setHintTower(null);
@@ -401,8 +406,18 @@ export default function TowerOfHanoi() {
       </div>
 
       {won && (
-        <div className="absolute bottom-[36%] left-1/2 -translate-x-1/2 text-lg md:text-xl font-extrabold text-green-800 bg-white/80 px-6 py-2 rounded-xl shadow-lg">
-          🏆 You solved it in {moves} moves!
+        <div className="absolute bottom-[34%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-lg md:text-xl font-extrabold text-green-900 bg-white/95 px-6 py-4 rounded-xl shadow-xl border border-green-300">
+          <div>🏆 You solved it in {moves} moves!</div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onComplete) onComplete(true);
+              else window.location.href = "/m10";
+            }}
+            className="cursor-pointer rounded-lg bg-green-700 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-green-800 transition"
+          >
+            Continue →
+          </button>
         </div>
       )}
     </div>

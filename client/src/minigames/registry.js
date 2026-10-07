@@ -22,6 +22,7 @@ export const MINIGAMES = {
   MG7: { route: '/m7', Component: lazy(() => import('./M7.jsx')) },
   MG9E: { route: '/m9e', Component: lazy(() => import('./M9E.jsx')) },
   M9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
+  MG9A: { route: '/m9a', Component: lazy(() => import('./M9a.jsx')) },
   MG9B: { route: '/m9b', Component: lazy(() => import('./M9b.jsx')) },
   MG9D: { route: '/m9d', Component: lazy(() => import('./M9D.jsx')) },
   MG12: { route: '/m12', Component: lazy(() => import('./M12.jsx')) },
@@ -32,15 +33,48 @@ export const MINIGAMES = {
   MG16: { route: '/m16', Component: lazy(() => import('./M16.jsx')) },
 }
 
-export const minigameFor = (storyId) => MINIGAMES[(storyId || '').toUpperCase()] || null
+export const NEXT_MINIGAME_ROUTES = {
+  MG1A: '/m1b',
+  MG1B: '/m2',
+  MG1BD: '/m2',
+  MG2: '/m3',
+  MG3: '/m4a',
+  MG4A: '/m4b',
+  MG4B: '/m4c',
+  MG4C: '/m5',
+  MG5: '/m6',
+  MG6: '/m7',
+  MG7: '/m8',
+  MG8: '/m9a',
+  M9A: '/m9b',
+  MG9A: '/m9b',
+  MG9B: '/m9c',
+  MG9C: '/m9d',
+  MG9D: '/m9e',
+  MG9E: '/m9f',
+  MG9F: '/m10',
+  MG10: '/m11',
+  MG11: '/m12',
+  MG12: '/play',
+}
 
-/** Direct-play lookup: "/m1a" -> the component, for App.jsx's path switch. */
-export const componentForRoute = (path) =>
-  Object.values(MINIGAMES).find((game) => game.route === path)?.Component || null
+export const minigameFor = (storyId) => {
+  const clean = (storyId || '').toUpperCase().replace(/^2_/, '')
+  return MINIGAMES[clean] || (clean === 'MG9A' ? MINIGAMES.M9A : null)
+}
 
 /** Direct-play key lookup: "/m1a" -> "MG1A" */
 export const keyForRoute = (path) => {
   const norm = (path || '').toLowerCase()
+  if (norm === '/whirlpool' || norm === '/m4b') return 'MG4B'
+  if (norm === '/poem') return 'MG2'
+  if (norm === '/m1bd') return 'MG1BD'
   const entry = Object.entries(MINIGAMES).find(([, game]) => game.route === norm)
   return entry ? entry[0] : null
+}
+
+/** Direct-play lookup: "/m1a" -> the component, for App.jsx's path switch. */
+export const componentForRoute = (path) => {
+  const key = keyForRoute(path)
+  return key ? MINIGAMES[key]?.Component : null
 }
