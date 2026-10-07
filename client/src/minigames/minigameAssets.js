@@ -3,6 +3,7 @@ import m16StartScreen from '../assets/M16/start_screen.png'
 import m16LevelBackground from '../assets/M16/lvl_bg.png'
 import m16WallTextureH from '../assets/M16/wall_texture_h.png'
 import m16WallTextureV from '../assets/M16/wall_texture_v.png'
+import m16LoseVideo from '../assets/M16/m16_loose_scenario.mp4'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'],
@@ -132,6 +133,7 @@ export const M16_ASSETS = {
   background: m16LevelBackground,
   wallTextureH: m16WallTextureH,
   wallTextureV: m16WallTextureV,
+  loseVideo: m16LoseVideo,
 }
 
 export const M9A_ASSETS = {

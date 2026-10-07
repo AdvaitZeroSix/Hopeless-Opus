@@ -8,6 +8,7 @@ const {
   background: BACKGROUND_IMAGE,
   wallTextureH: WALL_TEXTURE_H,
   wallTextureV: WALL_TEXTURE_V,
+  loseVideo: LOSE_VIDEO,
 } = M16_ASSETS
 
 const MAX_RETRIES = 2
@@ -700,48 +701,44 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
         </div>
       )}
 
-      {gameLost && !complete && (
+      {canRetry && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-[#0b0704ea] p-5 backdrop-blur-[2px]">
           <section
             className="relative w-[min(420px,calc(100vw-44px))] rounded-lg border-[7px] border-[#38291e] bg-[linear-gradient(135deg,#f0dba8,#c69b60)] p-7 text-center text-[#352317] shadow-[0_0_0_2px_#b6813d,0_0_0_7px_#20160e,0_24px_50px_#110b08c7,inset_0_0_0_2px_#f9e6b7,inset_0_0_26px_#55361966]"
             role="dialog"
             aria-modal="true"
           >
-            {canRetry ? (
-              <>
-                <h2 className="mb-2 text-xl font-bold uppercase tracking-[.12em]">
-                  The Mechanism Jams
-                </h2>
+            <h2 className="mb-2 text-xl font-bold uppercase tracking-[.12em]">
+              The Mechanism Jams
+            </h2>
 
-                <p className="mx-auto mb-5 max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
-                  {timeUp
-                    ? 'Time ran out before the walls aligned.'
-                    : 'You ran out of moves before the walls aligned.'}{' '}
-                  {MAX_RETRIES - retriesUsed} chance
-                  {MAX_RETRIES - retriesUsed === 1 ? '' : 's'} remain.
-                </p>
+            <p className="mx-auto mb-5 max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
+              {timeUp
+                ? 'Time ran out before the walls aligned.'
+                : 'You ran out of moves before the walls aligned.'}{' '}
+              {MAX_RETRIES - retriesUsed} chance
+              {MAX_RETRIES - retriesUsed === 1 ? '' : 's'} remain.
+            </p>
 
-                <button
-                  className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110"
-                  type="button"
-                  onClick={handlePlayAgain}
-                >
-                  Play Again
-                </button>
-              </>
-            ) : (
-              <>
-                <h2 className="mb-2 text-2xl font-black uppercase tracking-[.16em] text-[#6e2f23]">
-                  Game Over
-                </h2>
-
-                <p className="mx-auto max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
-                  The temple walls will not yield. All chances have been
-                  spent.
-                </p>
-              </>
-            )}
+            <button
+              className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110"
+              type="button"
+              onClick={handlePlayAgain}
+            >
+              Play Again
+            </button>
           </section>
+        </div>
+      )}
+
+      {finalGameOver && (
+        <div className="fixed inset-0 z-[100] overflow-hidden bg-black">
+          <video
+            src={LOSE_VIDEO}
+            autoPlay
+            playsInline
+            className="h-full w-full object-cover"
+          />
         </div>
       )}
 
