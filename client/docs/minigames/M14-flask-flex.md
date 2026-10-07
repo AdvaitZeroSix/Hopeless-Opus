@@ -5,17 +5,28 @@
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A player-vs-computer speed-duel set in an ancient alchemist's study. Both alchemists hold the same 5
-> apparatus in 5 colours; 2 vessels appear on the central workbench with randomised colours. The player must find the
+> painted vessels (Saffron Flask, Lapis Alembic, Verdigris Mortar, Amethyst Retort, Cinnabar Crucible) on dark cards;
+> 2 vessels appear on the central workbench with re-mixed apparatus/colour combos every round. The player must find the
 > single hand vessel that shares neither apparatus nor colour with the centre — before the rival alchemist does.
-> Opens on a full instructions page with a Start Duel button. Ancient styling: yellowed paper / parchment background
-> with grain texture, wooden frames, serif type, brass accents.
+> Opens on a full instructions page with a Start Duel button. Ancient styling: painted desk-scene backdrop, wooden
+> frames, serif type, brass accents.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M14.jsx`](../../src/minigames/M14.jsx)
+> - Backdrop: [`client/src/assets/M14/Background.png`](../../../src/assets/M14/Background.png) (painted alchemist-desk scene)
+> - Vessels: [`Saffron_flask.png`](../../../src/assets/M14/Saffron_flask.png),
+>   [`Lapis_Alembic.png`](../../../src/assets/M14/Lapis_Alembic.png),
+>   [`Verdigris_Mortar.png`](../../../src/assets/M14/Verdigris_Mortar.png),
+>   [`Amethyst_Retort.png`](../../../src/assets/M14/Amethyst_Retort.png),
+>   [`Cinnabar_Crucible.png`](../../../src/assets/M14/Cinnabar_Crucible.png) — fixed shelf on both sides;
+>   centre mixes render with inline SVG
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m14`, `MG14`)
 > - Related docs: [Minigames index](./README.md)
 >
 > **Change log:**
+> - 2026-10-07 — fixed painted vessel PNGs as the shelf items on both sides (dark cards); centre keeps re-mixing
+>   SVG combos every round.
+> - 2026-10-07 — painted `Background.png` desk scene as the full-bleed backdrop (procedural parchment/wood layers removed).
 > - 2026-10-06 AdvaitZeroSix — centred workbench (side tips removed); fixed `h-svh` viewport layout with no page
 >   scroll (overlays scroll internally if needed).
 > - 2026-10-06 AdvaitZeroSix — first-to-5 match (up to 9 duels); fuller coloured fills in flask/alembic/retort;
@@ -85,13 +96,12 @@ The game always opens on a full **instructions page** (stage `briefing`), never 
 | Colours (5) | Cinnabar red, Lapis blue, Verdigris green, Saffron amber, Amethyst violet (thematic names; solid fills only) |
 | Centre (2) | Two `(apparatus, colour)` pairs generated per round (see §3.2) |
 
-Art direction: all five vessels are glassware rendered as detailed inline SVG (glass + vivid liquid gradients with a
-bright highlight stop, ground shadows, specular highlights, corks, brass fittings, powder heap, crucible fire); colour
-names are also set in their own deep tone so the colour reads twice. Shelves
-and workbench are wood (`feTurbulence` grain, plank seams, brass corners); background is a layered crumpled-parchment
-sheet (coarse mottling, blotch blooms, fine grain, highlight/shadow crease pairs, folded corners, coffee-ring stains,
-roughened burnt edge with brass pinstripe outline, yellowish inset vignette) laid on a dark wooden surround. Wide
-`max-w-5xl` board, large vessels; the top strip shows only duel count and score — no title, no clock. Serif type throughout.
+Art direction: both shelves show the same five fixed painted vessels on dark cards (black-ground PNGs, colour names
+set in their own bright tone); the centre workbench re-mixes apparatus/colour combos every round, rendered with
+detailed inline SVG glassware. The backdrop is the painted `Background.png`
+alchemist-desk scene (candle, books, mortar, flasks around a clear central sheet); shelves keep wood grain with brass
+corners via a shared `feTurbulence` filter. Wide `max-w-5xl` board, large vessels; the top strip shows only duel count
+and score — no title, no clock. Serif type throughout.
 
 ### 3.2 Round generator — exactly one solution, guaranteed
 
@@ -101,9 +111,8 @@ colours distinct. Centre = 2 cards `C[0], C[1]`. A hand card `H[k]` is **elimina
 
 Constructive generator (planned implementation, avoids rejection sampling):
 
-1. Shuffle apparatus order for shelf display (or keep fixed order — TBD at build; fixed order is simpler to read).
-2. Assign hand colours as a random permutation of the 5 colours.
-3. Pick solution index `s` uniformly at random.
+1. Both shelves show the fixed five painted vessels (same order, same colours — no permutation).
+2. Pick solution index `s` uniformly at random.
 4. From the remaining 4 indices, pick 2 to donate their **apparatus** to the centre (`a`, `b`) and the other 2 to
    donate their **colours** (`c`, `d`).
 5. Centre card 1 = `(apparatus[a], colour[c])`, centre card 2 = `(apparatus[b], colour[d])`, order shuffled.

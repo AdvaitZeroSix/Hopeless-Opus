@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import backgroundImage from "../assets/M14/Background.png";
+import saffronFlaskImg from "../assets/M14/Saffron_flask.png";
+import lapisAlembicImg from "../assets/M14/Lapis_Alembic.png";
+import verdigrisMortarImg from "../assets/M14/Verdigris_Mortar.png";
+import amethystRetortImg from "../assets/M14/Amethyst_Retort.png";
+import cinnabarCrucibleImg from "../assets/M14/Cinnabar_Crucible.png";
 
 // ---------------------------------------------------------------------------
 // M14 — Flask Flex: The Alchemist's Duel (frontend prototype)
@@ -10,12 +16,13 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 // serif type. All texture via inline SVG feTurbulence — no image assets.
 // ---------------------------------------------------------------------------
 
-const APPARATUS = [
-  { id: "flask", name: "Flask" },
-  { id: "alembic", name: "Alembic" },
-  { id: "mortar", name: "Mortar" },
-  { id: "retort", name: "Retort" },
-  { id: "crucible", name: "Crucible" },
+// Fixed shelf: the five painted vessels, identical on both sides every round.
+const SHELF = [
+  { apparatus: "flask", apparatusName: "Flask", colour: "saffron", colourName: "Saffron", img: saffronFlaskImg },
+  { apparatus: "alembic", apparatusName: "Alembic", colour: "lapis", colourName: "Lapis", img: lapisAlembicImg },
+  { apparatus: "mortar", apparatusName: "Mortar", colour: "verdigris", colourName: "Verdigris", img: verdigrisMortarImg },
+  { apparatus: "retort", apparatusName: "Retort", colour: "amethyst", colourName: "Amethyst", img: amethystRetortImg },
+  { apparatus: "crucible", apparatusName: "Crucible", colour: "cinnabar", colourName: "Cinnabar", img: cinnabarCrucibleImg },
 ];
 
 const COLOURS = [
@@ -43,16 +50,12 @@ function shuffled(ids) {
   return next;
 }
 
-// Constructive generator: guarantees exactly one solution. Pick solution s;
-// centre takes apparatus from two other cards and colours from the other two.
+// Constructive generator: guarantees exactly one solution. The shelf is fixed
+// (same five painted vessels both sides); pick solution s; centre takes
+// apparatus from two other cards and colours from the other two, and the
+// centre vessels re-mix every round.
 function dealRound() {
-  const colourPerm = shuffled([0, 1, 2, 3, 4]);
-  const hand = APPARATUS.map((app, i) => ({
-    apparatus: app.id,
-    apparatusName: app.name,
-    colour: COLOURS[colourPerm[i]].id,
-    colourName: COLOURS[colourPerm[i]].name,
-  }));
+  const hand = SHELF.map((v) => ({ ...v }));
   const solutionIndex = Math.floor(Math.random() * 5);
   const others = shuffled([0, 1, 2, 3, 4].filter((i) => i !== solutionIndex));
   const [a, b, c, d] = others;
@@ -251,12 +254,12 @@ function RivalHand({ x, y, down }) {
 function VesselCard({ vessel, onPick, disabled, state, index, mini }) {
   const ring =
     state === "correct"
-      ? "outline outline-4 outline-[#d4a017] bg-[#f7e8b0]"
+      ? "outline outline-4 outline-[#d4a017] bg-[#2a1e08] shadow-[0_0_24px_rgba(212,160,23,0.55)]"
       : state === "wrong"
-        ? "outline outline-4 outline-[#a02725] bg-[#e8b0a8]"
+        ? "outline outline-4 outline-[#a02725] bg-[#3a1410]"
         : state === "dim"
           ? "opacity-45"
-          : "bg-[#f3e6c3] hover:bg-[#fbf0d2]";
+          : "bg-[#17100b] hover:bg-[#241407]";
   return (
     <button
       type="button"
@@ -265,15 +268,27 @@ function VesselCard({ vessel, onPick, disabled, state, index, mini }) {
       aria-label={vessel ? `${vessel.colourName} ${vessel.apparatusName}` : "vessel"}
       className={`flex flex-col items-center gap-1 border-2 border-[#2a1c10] px-2 py-3 shadow-[0_3px_0_#2a1c10] transition active:translate-y-px disabled:cursor-default ${ring} ${mini ? "min-w-[86px]" : "min-w-[124px]"}`}
     >
-      {vessel && <VesselArt apparatus={vessel.apparatus} colour={vessel.colour} large={!mini} />}
-      <span className={`font-bold text-[#2a1c10] ${mini ? "text-xs" : "text-sm"}`}>
+      {vessel?.img ? (
+        <img
+          src={vessel.img}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          width={mini ? 80 : 112}
+          height={mini ? 80 : 112}
+          className="pointer-events-none rounded-lg object-contain"
+        />
+      ) : (
+        vessel && <VesselArt apparatus={vessel.apparatus} colour={vessel.colour} large={!mini} />
+      )}
+      <span className={`font-bold text-[#f3e6c3] ${mini ? "text-xs" : "text-sm"}`}>
         {vessel ? vessel.apparatusName : ""}
       </span>
-      <span className={`font-bold ${mini ? "text-[11px]" : "text-xs"}`} style={{ color: vessel ? colourOf(vessel.colour).deep : "#5a3d22" }}>
+      <span className={`font-bold ${mini ? "text-[11px]" : "text-xs"}`} style={{ color: vessel ? colourOf(vessel.colour).hi : "#c9a86a" }}>
         {vessel ? vessel.colourName : ""}
       </span>
       {!mini && !disabled && (
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#7a5a30]">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#c9a86a]">
           key {index + 1}
         </span>
       )}
@@ -449,79 +464,24 @@ export default function M14({ onComplete }) {
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#241407] font-serif text-[#2a1c10]">
-      {/* dark wooden surround + outline frame */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-70" aria-hidden="true" preserveAspectRatio="none">
-        <rect width="100%" height="100%" fill="#241407" filter="url(#m14-wood)" />
+      {/* painted alchemist-desk backdrop */}
+      <img
+        src={backgroundImage}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      {/* shared wood-grain filter for the shelf frames */}
+      <svg className="absolute h-0 w-0" aria-hidden="true">
+        <defs>
+          <filter id="m14-wood" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.18" numOctaves="2" seed="5" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.13  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.55 0" />
+            <feComposite operator="over" in2="SourceGraphic" />
+          </filter>
+        </defs>
       </svg>
-      {/* aged crumpled-paper sheet: mottling, blotches, grain, creases,
-          coffee-ring stains, burnt edge + brass pinstripe outline */}
-      <div className="pointer-events-none absolute inset-2 sm:inset-3" aria-hidden="true">
-        <svg className="h-full w-full" viewBox="0 0 800 600" preserveAspectRatio="none">
-          <defs>
-            <filter id="m14-mottle" x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.008 0.009" numOctaves="3" seed="7" result="n" />
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.38  0 0 0 0 0.24  0 0 0 0 0.10  0 0 0 0.38 0" />
-              <feComposite operator="over" in2="SourceGraphic" />
-            </filter>
-            <filter id="m14-grain" x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n" />
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.26  0 0 0 0 0.13  0 0 0 0.16 0" />
-              <feComposite operator="over" in2="SourceGraphic" />
-            </filter>
-            <filter id="m14-rough" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n" />
-              <feDisplacementMap in="SourceGraphic" in2="n" scale="7" />
-            </filter>
-            <filter id="m14-soft" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="1.4" />
-            </filter>
-            <filter id="m14-wood" x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.18" numOctaves="2" seed="5" result="n" />
-              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.13  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.55 0" />
-              <feComposite operator="over" in2="SourceGraphic" />
-            </filter>
-          </defs>
-          <rect x="0" y="0" width="800" height="600" fill="#c99e58" filter="url(#m14-mottle)" />
-          <g opacity="0.5">
-            <ellipse cx="120" cy="100" rx="150" ry="80" fill="#8a5f28" opacity="0.22" />
-            <ellipse cx="660" cy="140" rx="170" ry="95" fill="#6e4a1e" opacity="0.20" />
-            <ellipse cx="700" cy="480" rx="160" ry="110" fill="#8a5f28" opacity="0.24" />
-            <ellipse cx="150" cy="500" rx="140" ry="90" fill="#a3793a" opacity="0.22" />
-            <ellipse cx="400" cy="320" rx="220" ry="130" fill="#b98d4f" opacity="0.30" />
-            <ellipse cx="420" cy="120" rx="120" ry="60" fill="#e0bd7d" opacity="0.35" />
-          </g>
-          <rect x="0" y="0" width="800" height="600" fill="#c99e58" filter="url(#m14-grain)" opacity="0.65" />
-          {/* crumple creases: shadow line + highlight line pairs */}
-          <g fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke">
-            <path d="M-20 144 L820 84" stroke="#6e4e1e" strokeWidth="3" opacity="0.45" />
-            <path d="M-20 140 L820 80" stroke="#e6c98c" strokeWidth="2" opacity="0.6" />
-            <path d="M124 -20 L244 620" stroke="#6e4e1e" strokeWidth="3" opacity="0.4" />
-            <path d="M120 -20 L240 620" stroke="#e6c98c" strokeWidth="2" opacity="0.55" />
-            <path d="M694 -20 L594 620" stroke="#6e4e1e" strokeWidth="3" opacity="0.4" />
-            <path d="M690 -20 L590 620" stroke="#e6c98c" strokeWidth="2" opacity="0.55" />
-            <path d="M-20 474 L820 524" stroke="#6e4e1e" strokeWidth="3" opacity="0.45" />
-            <path d="M-20 470 L820 520" stroke="#e6c98c" strokeWidth="2" opacity="0.6" />
-            <path d="M330 -20 L470 620" stroke="#6e4e1e" strokeWidth="2" opacity="0.3" />
-            <path d="M327 -20 L467 620" stroke="#e6c98c" strokeWidth="1.5" opacity="0.45" />
-          </g>
-          {/* folded corners */}
-          <polygon points="0,0 150,0 0,150" fill="#7a5a28" opacity="0.25" />
-          <path d="M150 0 L0 150" stroke="#e6c98c" strokeWidth="2" opacity="0.6" fill="none" />
-          <polygon points="800,600 650,600 800,450" fill="#5e3f16" opacity="0.3" />
-          <path d="M650 600 L800 450" stroke="#e6c98c" strokeWidth="2" opacity="0.5" fill="none" />
-          {/* coffee-ring stains */}
-          <g fill="none" filter="url(#m14-soft)">
-            <circle cx="640" cy="420" r="46" stroke="#5e3f16" strokeWidth="6" opacity="0.30" />
-            <circle cx="640" cy="420" r="38" stroke="#5e3f16" strokeWidth="2" opacity="0.25" />
-            <path d="M120 220 A52 52 0 1 1 200 260" stroke="#5e3f16" strokeWidth="5" opacity="0.28" />
-          </g>
-          {/* burnt edge + brass pinstripe outline */}
-          <rect x="8" y="8" width="784" height="584" fill="none" stroke="#2e1c0e" strokeWidth="13" opacity="0.85" filter="url(#m14-rough)" />
-          <rect x="20" y="20" width="760" height="560" fill="none" stroke="#8a6a2a" strokeWidth="2" opacity="0.8" />
-        </svg>
-        {/* yellowish vignette sinking into the burnt edge */}
-        <div className="absolute inset-0 shadow-[inset_0_0_90px_rgba(74,45,12,0.55),inset_0_0_24px_rgba(74,45,12,0.4)]" />
-      </div>
 
       <div className="relative mx-auto flex h-svh w-full max-w-5xl flex-col justify-center gap-3 p-6 sm:p-8">
         {/* slim duel strip — score only, no title, no clock */}
