@@ -31,10 +31,11 @@ export const MINIGAME_RULES = {
 };
 
 /**
- * Normalizes user/client passed minigame keys (e.g., "1a", "mg1a", "MG1A") into "MG1A"
+ * Normalizes user/client passed minigame keys (e.g., "1a", "m1a", "mg1a", "2_MG8") into "MG1A" / "MG8"
  */
 export const normalizeMinigameId = (id = "") => {
-  const upper = String(id).toUpperCase().trim();
+  const upper = String(id).toUpperCase().trim().replace(/^2_/, "");
   if (upper.startsWith("MG")) return upper;
+  if (upper.startsWith("M")) return `MG${upper.slice(1)}`;
   return `MG${upper}`;
 };

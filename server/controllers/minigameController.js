@@ -2,6 +2,17 @@ import User from "../models/user.js";
 import { MINIGAME_RULES, normalizeMinigameId } from "../config/minigameRules.js";
 import { calculateScore } from "../utils/scoringService.js";
 
+const isUserAtMinigame = (userStoryId, requestedId) => {
+  if (!userStoryId || !requestedId) return false;
+  const current = normalizeMinigameId(userStoryId);
+  const target = normalizeMinigameId(requestedId);
+  if (current === target) return true;
+  if ((current === "MG1BD" && target === "MG1B") || (current === "MG1B" && target === "MG1BD")) {
+    return true;
+  }
+  return false;
+};
+
 /**
  * POST /api/minigames/start
  * Body: { minigameId }
@@ -27,6 +38,13 @@ export const startMinigame = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!isUserAtMinigame(user.currentStoryId, minigameId)) {
+      return res.status(403).json({
+        message: "Forbidden: You have not reached this minigame in story progression.",
+        currentStoryId: user.currentStoryId,
+      });
     }
 
     let game = user.minigames.find((g) => g.minigameId === minigameId);
@@ -173,6 +191,13 @@ export const skipMinigame = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
+    }
+
+    if (!isUserAtMinigame(user.currentStoryId, minigameId)) {
+      return res.status(403).json({
+        message: "Forbidden: You have not reached this minigame in story progression.",
+        currentStoryId: user.currentStoryId,
+      });
     }
 
     let game = user.minigames.find((g) => g.minigameId === minigameId);
