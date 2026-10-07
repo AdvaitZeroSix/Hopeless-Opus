@@ -1,7 +1,11 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
+import catError from '../assets/error404/404cat.png'
 
 export const M1A_ASSETS = {
-  background: assetMap['assets/M1A/M1A_bg.jpg'],
+  background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
   book1: assetMap['assets/M1A/BOOK1.png'],
   book2: assetMap['assets/M1A/book2.png'],
   diamond: assetMap['assets/M1A/diamond.png'],
@@ -83,9 +87,9 @@ export const M6_ASSETS = {
 }
 
 export const LOADING_ASSETS = {
-  loadingBg: assetMap['assets/loading/loading_bg.jpg'],
-  gearLeft: assetMap['assets/loading/gear_left.png'],
-  gearRight: assetMap['assets/loading/gear_right.png'],
+  loadingBg,
+  gearLeft,
+  gearRight,
 }
 
 export const M4B_ASSETS = {
@@ -165,18 +169,18 @@ export const M9D_ASSETS = {
 }
 
 export const M9F_ASSETS = {
-  bgImage: assetMap['assets/M9F/bg.png'],
-  movesButtonImg: assetMap['assets/M9F/movesbutton.png'],
-  hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'],
-  resetButtonImg: assetMap['assets/M9F/resetbutton.png'],
-  rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'],
-  bluePot1Img: assetMap['assets/M9F/bluepot1.png'],
-  bluePot2Img: assetMap['assets/M9F/bluepot2.png'],
-  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'],
-  redPot1Img: assetMap['assets/M9F/redpot1.png'],
-  redPot2Img: assetMap['assets/M9F/redpot2.png'],
-  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'],
-  stickImg: assetMap['assets/M9F/stick.png'],
+  bgImage: assetMap['assets/M9F/bg.png'] || assetMap['M9F/bg.png'],
+  movesButtonImg: assetMap['assets/M9F/movesbutton.png'] || assetMap['M9F/movesbutton.png'],
+  hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'] || assetMap['M9F/hintsbutton.png'],
+  resetButtonImg: assetMap['assets/M9F/resetbutton.png'] || assetMap['M9F/resetbutton.png'],
+  rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'] || assetMap['M9F/rotatebutton.png'],
+  bluePot1Img: assetMap['assets/M9F/bluepot1.png'] || assetMap['M9F/bluepot1.png'],
+  bluePot2Img: assetMap['assets/M9F/bluepot2.png'] || assetMap['M9F/bluepot2.png'],
+  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'] || assetMap['assets/M9F/bluepot3.png'] || assetMap['M9F/bluepot3.png'],
+  redPot1Img: assetMap['assets/M9F/redpot1.png'] || assetMap['M9F/redpot1.png'],
+  redPot2Img: assetMap['assets/M9F/redpot2.png'] || assetMap['M9F/redpot2.png'],
+  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'] || assetMap['assets/M9F/redpot3.png'] || assetMap['M9F/redpot3.png'],
+  stickImg: assetMap['assets/M9F/stick.png'] || assetMap['assets/M9F/sticks.png'] || assetMap['M9F/stick.png'],
 }
 
 export const M12_ASSETS = {
@@ -203,27 +207,29 @@ export const M11_ASSETS = {
   navigationImg: assetMap['assets/M11/MG_11_navigation.png'],
 }
 
-export const ERROR_ASSETS = {
-  catError: assetMap['assets/error404/404cat.png'],
+export const M13_ASSETS = {
+  stage1Background: assetMap['assets/M13/assets/stage1-background.png'] || assetMap['assets/M13/stage1-background.png'] || assetMap['stage1-background.png'],
+  stage1Revealed: assetMap['assets/M13/assets/stage1-revealed.png'] || assetMap['assets/M13/stage1-revealed.png'] || assetMap['stage1-revealed.png'],
+  stage2Background: assetMap['assets/M13/assets/stage2-background.png'] || assetMap['assets/M13/stage2-background.png'] || assetMap['stage2-background.png'],
+  gearSystemBackground: assetMap['assets/M13/assets/gearsystem.png'] || assetMap['assets/M13/gearsystem.png'] || assetMap['gearsystem.png'],
+  magnetsImage: assetMap['assets/M13/assets/magnetslol.png'] || assetMap['assets/M13/magnetslol.png'] || assetMap['magnetslol.png'],
+  gearImage1: assetMap['assets/M13/assets/gear1.png'] || assetMap['assets/M13/gear1.png'] || assetMap['gear1.png'],
+  gearImage2: assetMap['assets/M13/assets/gear2.png'] || assetMap['assets/M13/gear2.png'] || assetMap['gear2.png'],
+  gearImage3: assetMap['assets/M13/assets/gear3.png'] || assetMap['assets/M13/gear3.png'] || assetMap['gear3.png'],
+  gearImage4: assetMap['assets/M13/assets/gear4.png'] || assetMap['assets/M13/gear4.png'] || assetMap['gear4.png'],
+  gearImage5: assetMap['assets/M13/assets/gear5.png'] || assetMap['assets/M13/gear5.png'] || assetMap['gear5.png'],
+  gearImage6: assetMap['assets/M13/assets/gear6.png'] || assetMap['assets/M13/gear6.png'] || assetMap['gear6.png'],
+  gearImage7: assetMap['assets/M13/assets/gear7.png'] || assetMap['assets/M13/gear7.png'] || assetMap['gear7.png'],
+  gearImage8: assetMap['assets/M13/assets/gear8.png'] || assetMap['assets/M13/gear8.png'] || assetMap['gear8.png'],
+  gearImage9: assetMap['assets/M13/assets/gear9.png'] || assetMap['assets/M13/gear9.png'] || assetMap['gear9.png'],
+  gearImage10: assetMap['assets/M13/assets/gear10.png'] || assetMap['assets/M13/gear10.png'] || assetMap['gear10.png'],
+  gearImage11: assetMap['assets/M13/assets/gear11.png'] || assetMap['assets/M13/gear11.png'] || assetMap['gear11.png'],
+  lotus: assetMap['assets/M13/assets/lotus.png'] || assetMap['assets/M13/lotus.png'] || assetMap['M13/lotus.png'],
+  hero: assetMap['assets/M13/assets/hero.png'] || assetMap['assets/M13/hero.png'] || assetMap['M13/hero.png'],
 }
 
-export const M13_ASSETS = {
-  stage1Background: assetMap['assets/M13/stage1-background.png'],
-  stage1Revealed: assetMap['assets/M13/stage1-revealed.png'],
-  stage2Background: assetMap['assets/M13/stage2-background.png'],
-  gearSystemBackground: assetMap['assets/M13/gearsystem.png'],
-  magnetsImage: assetMap['assets/M13/magnetslol.png'],
-  gearImage1: assetMap['assets/M13/gear1.png'],
-  gearImage2: assetMap['assets/M13/gear2.png'],
-  gearImage3: assetMap['assets/M13/gear3.png'],
-  gearImage4: assetMap['assets/M13/gear4.png'],
-  gearImage5: assetMap['assets/M13/gear5.png'],
-  gearImage6: assetMap['assets/M13/gear6.png'],
-  gearImage7: assetMap['assets/M13/gear7.png'],
-  gearImage8: assetMap['assets/M13/gear8.png'],
-  gearImage9: assetMap['assets/M13/gear9.png'],
-  gearImage10: assetMap['assets/M13/gear10.png'],
-  gearImage11: assetMap['assets/M13/gear11.png'],
+export const ERROR_ASSETS = {
+  catError,
 }
 
 export const MINIGAME_ASSET_URLS = {
@@ -265,6 +271,8 @@ export const MINIGAME_ASSET_URLS = {
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
   MG12: Object.values(M12_ASSETS).filter(Boolean),
+  MG13: Object.values(M13_ASSETS).filter(Boolean),
+  M13: Object.values(M13_ASSETS).filter(Boolean),
 }
 
 

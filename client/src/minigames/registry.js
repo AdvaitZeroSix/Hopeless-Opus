@@ -30,6 +30,8 @@ export const MINIGAMES = {
   MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
+  MG13: { route: '/m13', Component: lazy(() => import('./M13.jsx')) },
+  M13: { route: '/m13', Component: lazy(() => import('./M13.jsx')) },
 }
 
 export const NEXT_MINIGAME_ROUTES = {
@@ -54,7 +56,9 @@ export const NEXT_MINIGAME_ROUTES = {
   MG9F: '/m10',
   MG10: '/m11',
   MG11: '/m12',
-  MG12: '/play',
+  MG12: '/m13',
+  MG13: '/play',
+  M13: '/play',
 }
 
 export const minigameFor = (storyId) => {
@@ -68,7 +72,12 @@ export const keyForRoute = (path) => {
   if (norm === '/whirlpool' || norm === '/m4b') return 'MG4B'
   if (norm === '/poem') return 'MG2'
   if (norm === '/m1bd') return 'MG1BD'
-  const entry = Object.entries(MINIGAMES).find(([, game]) => game.route === norm)
+  if (norm === '/mg13' || norm === '/m13') return 'MG13'
+  const entry = Object.entries(MINIGAMES).find(([key, game]) => {
+    const keyPath = '/' + key.toLowerCase()
+    const altRoute = game.route ? game.route.replace(/^\/m(\d)/, '/mg$1') : ''
+    return game.route === norm || keyPath === norm || altRoute === norm
+  })
   return entry ? entry[0] : null
 }
 
