@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import mazeBackground from "../assets/M12/FINAL MAZE.png";
-import floodMeter from "../assets/M12/floodometer final.png";
-import gameStartVideo from "../assets/M12/video_without_watermark.mp4";
+import { M12_ASSETS } from "./minigameAssets.js";
+
+const { mazeBackground, floodMeter, gameStartVideo } = M12_ASSETS;
 
 // The maze is rendered from the real artwork (`FINAL MAZE.png`) rather than
 // procedural shapes. Collision still never touches that image at runtime --

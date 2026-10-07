@@ -1,24 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import bgImage from "../assets/M10/M10_bg_no_watermark.jpeg";
-import balanceEq from "../assets/M10/M10_scale_balanced.png";
-import balanceUsHeavier from "../assets/M10/M10_scale_heavy.png";
-import balanceTgHeavier from "../assets/M10/M10_scale_light_default.png";
-import mWeight from "../assets/M10/M10_wtmoon.png";
-import dWeight from "../assets/M10/M10_wtdiamond.png";
-import scrollImg from "../assets/M10/M10_rulescroll.png";
+import { M10_ASSETS } from "./minigameAssets.js";
 
 // ==========================================
 //  IMAGE IMPORTS & PLACEHOLDERS
 // ==========================================
 const IMAGE_ASSETS = {
-  background: bgImage,
-  moonWeight: mWeight,
-  diamondWeight: dWeight,
-  balanceTargetHeavier: balanceTgHeavier,
-  balanceUserHeavier: balanceUsHeavier,
-  balanceEqual: balanceEq,
-  ruleScroll: scrollImg,
+  background: M10_ASSETS.background,
+  moonWeight: M10_ASSETS.moonWeight,
+  diamondWeight: M10_ASSETS.diamondWeight,
+  balanceTargetHeavier: M10_ASSETS.balanceTargetHeavier,
+  balanceUserHeavier: M10_ASSETS.balanceUserHeavier,
+  balanceEqual: M10_ASSETS.balanceEqual,
+  ruleScroll: M10_ASSETS.scrollImg,
 };
 
 const STAGE_ASPECT = 16 / 9;

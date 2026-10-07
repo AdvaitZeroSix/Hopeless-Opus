@@ -7,16 +7,110 @@ import User from "../models/user.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// storyreal.json is the source of truth. The Mongo copy only changes on
-// POST /api/story/sync, so reading it first served a stale graph (no MG* nodes,
-// so minigames never started). Loaded once; nodemon restarts on edits.
-const STORY = JSON.parse(
-  fs.readFileSync(path.join(__dirname, "../story/storyreal.json"), "utf-8")
-);
+// storyreal.json (Phase 1) and storyphase2.json (Phase 2) are the source of truth.
+const phase1Path = path.join(__dirname, "../story/storyreal.json");
+const phase2Path = path.join(__dirname, "../story/storyphase2.json");
+
+const STORY_PHASE1 = fs.existsSync(phase1Path)
+  ? JSON.parse(fs.readFileSync(phase1Path, "utf-8"))
+  : [];
+const STORY_PHASE2 = fs.existsSync(phase2Path)
+  ? JSON.parse(fs.readFileSync(phase2Path, "utf-8"))
+  : [];
+
+const STORY = [...STORY_PHASE1, ...STORY_PHASE2];
 const STORY_BY_ID = new Map(STORY.map((s) => [s.storyID, s]));
 const getLocalStoryJson = () => STORY;
 
+// Matches both Phase 1 (MG1A, MG2) and Phase 2 (2_MG8, 2_MG9A, etc.) minigame handoffs
+const isMinigameId = (id) => Boolean(id && (/^(?:2_)?MG/i.test(id) || id.startsWith("M")));
+
 const findStoryNode = async (storyID) => STORY_BY_ID.get(storyID) || null;
+
+/**
+ * Helper to update user inventory/pillars state when reaching milestone nodes
+ */
+export const updatePillarProgress = (user, currentNodeId) => {
+  if (!user) return;
+  if (!user.inventory) user.inventory = {};
+  if (!user.inventory.pillars) {
+    user.inventory.pillars = { materials: false, knowledge: false, power: false };
+  }
+
+  // Check if a milestone node was reached
+  if (currentNodeId === "2_2011a" || (typeof currentNodeId === "string" && currentNodeId.startsWith("2_20"))) {
+    if (currentNodeId === "2_2011a") user.inventory.pillars.materials = true;
+  }
+  if (currentNodeId === "2_3H" || currentNodeId === "2_3G" || currentNodeId === "2_3G_2") {
+    user.inventory.pillars.knowledge = true;
+  }
+  if (currentNodeId === "2_4m" || currentNodeId === "2_4L") {
+    user.inventory.pillars.power = true;
+  }
+
+  if (typeof user.markModified === "function") {
+    user.markModified("inventory");
+  }
+};
+
+/**
+ * Filter dynamic story choices based on which pillars are completed
+ */
+export const getDynamicStoryNode = (story, user) => {
+  if (!story) return null;
+  const pillars = user?.inventory?.pillars || { materials: false, knowledge: false, power: false };
+
+  // Pillar ending choice nodes:
+  // Materials done: 2_2011a
+  // Knowledge done: 2_3G, 2_3G_2, 2_3H
+  // Power done: 2_4m
+  const isPillarChoiceNode =
+    story.storyID === "2_2011a" ||
+    story.storyID === "2_3G" ||
+    story.storyID === "2_3G_2" ||
+    story.storyID === "2_3H" ||
+    story.storyID === "2_4m";
+
+  if (!isPillarChoiceNode) {
+    return story;
+  }
+
+  // If all 3 pillars are completed, route straight to finale 2_4n
+  if (pillars.materials && pillars.knowledge && pillars.power) {
+    return {
+      ...story,
+      nextID: ["2_4n"],
+      choice: ["Complete the Kamal Yantra."],
+    };
+  }
+
+  // Filter nextID and choice to only offer remaining uncompleted pillars
+  const filteredNextID = [];
+  const filteredChoice = [];
+
+  story.nextID.forEach((nextId, index) => {
+    const isMaterials = nextId === "2_201";
+    const isKnowledge = nextId === "2_3A";
+    const isPower = nextId === "2_4a";
+
+    if (isMaterials && !pillars.materials) {
+      filteredNextID.push(nextId);
+      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
+    } else if (isKnowledge && !pillars.knowledge) {
+      filteredNextID.push(nextId);
+      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
+    } else if (isPower && !pillars.power) {
+      filteredNextID.push(nextId);
+      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
+    }
+  });
+
+  return {
+    ...story,
+    nextID: filteredNextID.length > 0 ? filteredNextID : ["2_4n"],
+    choice: filteredChoice.length > 0 ? filteredChoice : (filteredNextID.length === 0 ? ["Complete the Kamal Yantra."] : []),
+  };
+};
 
 /**
  * GET /api/story/current/me
@@ -36,8 +130,10 @@ export const getCurrentStory = async (req, res) => {
       return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
     }
 
+    const dynamicStory = getDynamicStoryNode(story, user);
+
     return res.status(200).json({
-      story,
+      story: dynamicStory,
       userState: {
         points: user.points ?? 0,
         inventory: user.inventory ?? {},
@@ -71,18 +167,21 @@ export const makeChoice = async (req, res) => {
       return res.status(404).json({ message: `Story node '${storyId}' not found` });
     }
 
+    const dynamicStory = getDynamicStoryNode(story, user);
+
     const parsedIndex = Number(choiceIndex);
     if (
       isNaN(parsedIndex) ||
       !Number.isInteger(parsedIndex) ||
       parsedIndex < 0 ||
-      parsedIndex >= story.nextID.length
+      parsedIndex >= dynamicStory.nextID.length
     ) {
       return res.status(400).json({ message: "Invalid choiceIndex" });
     }
 
-    const targetStoryId = story.nextID[parsedIndex];
+    const targetStoryId = dynamicStory.nextID[parsedIndex];
     user.currentStoryId = targetStoryId;
+    updatePillarProgress(user, targetStoryId);
     await user.save();
 
     const userState = {
@@ -90,8 +189,8 @@ export const makeChoice = async (req, res) => {
       inventory: user.inventory ?? {},
     };
 
-    // If target story is a minigame (starts with "M"), flag minigame trigger
-    if (targetStoryId.startsWith("M")) {
+    // If target story is a minigame (starts with "M" or matches 2_MG*), flag minigame trigger
+    if (isMinigameId(targetStoryId)) {
       return res.status(200).json({
         minigame: { id: targetStoryId },
         nextStory: null,
@@ -104,8 +203,10 @@ export const makeChoice = async (req, res) => {
       return res.status(404).json({ message: `Target story node '${targetStoryId}' not found` });
     }
 
+    const nextDynamicStory = getDynamicStoryNode(nextStory, user);
+
     return res.status(200).json({
-      nextStory,
+      nextStory: nextDynamicStory,
       minigame: null,
       userState,
     });
@@ -138,7 +239,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
     }
 
     let nextStoryId;
-    if (storyId.startsWith("M")) {
+    if (isMinigameId(storyId)) {
       // Minigame branching: success -> nextID[0], fail -> nextID[1] || nextID[0]
       if (success === true) {
         nextStoryId = story.nextID[0];
@@ -146,7 +247,8 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
         nextStoryId = story.nextID[1] || story.nextID[0];
       }
     } else {
-      nextStoryId = story.nextID[0];
+      const dynamicStory = getDynamicStoryNode(story, user);
+      nextStoryId = dynamicStory.nextID[0];
     }
 
     if (!nextStoryId) {
@@ -154,6 +256,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
     }
 
     user.currentStoryId = nextStoryId;
+    updatePillarProgress(user, nextStoryId);
     await user.save();
 
     const nextStory = await findStoryNode(nextStoryId);
@@ -161,8 +264,10 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(404).json({ message: `Next story node '${nextStoryId}' not found` });
     }
 
+    const nextDynamicStory = getDynamicStoryNode(nextStory, user);
+
     return res.status(200).json({
-      nextStory,
+      nextStory: nextDynamicStory,
       userState: {
         points: user.points ?? 0,
         inventory: user.inventory ?? {},
@@ -245,7 +350,7 @@ export const advanceStoryNoAuth = async (req, res) => {
 
     let nextStoryId;
 
-    if (currentStoryId.startsWith("M")) {
+    if (isMinigameId(currentStoryId)) {
       // Minigame branching: success === true -> nextID[0], fail -> nextID[1] || nextID[0]
       if (success === true) {
         nextStoryId = story.nextID?.[0];
@@ -267,7 +372,7 @@ export const advanceStoryNoAuth = async (req, res) => {
     }
 
     // Check if target node is a minigame
-    if (nextStoryId.startsWith("M")) {
+    if (isMinigameId(nextStoryId)) {
       return res.status(200).json({
         minigame: { id: nextStoryId },
         nextStory: null,
