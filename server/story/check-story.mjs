@@ -16,24 +16,26 @@ const nodes = new Map(story.map((s) => [s.storyID, s]));
 const registered = new Set([...registry.matchAll(/^\s{2}(MG[\dA-Z]+):/gm)].map((m) => m[1]));
 
 for (const node of story) {
-  // "55" is Phase 1 ending, "2_4n" is Phase 2 ending
-  assert(node.nextID.length > 0 || node.storyID === "55" || node.storyID === "2_4n", `${node.storyID} is a dead end`);
+  // Endings have levelEnd: true or are "55" (Phase 1 finale)
+  assert(node.nextID.length > 0 || node.storyID === "55" || node.levelEnd, `${node.storyID} is a dead end`);
   for (const next of node.nextID) {
     assert(nodes.has(next), `${node.storyID} -> ${next} does not exist`);
   }
-  if (/^MG/i.test(node.storyID)) {
-    assert(registered.has(node.storyID.toUpperCase()), `${node.storyID} is missing from the client registry`);
+  if (/^MG/i.test(node.storyID) || /^2_MG/i.test(node.storyID)) {
+    const cleanId = node.storyID.toUpperCase().replace(/^2_/, "");
+    assert(registered.has(cleanId), `${node.storyID} is missing from the client registry`);
     assert(node.nextID.length <= 2, `${node.storyID} needs at most a win and a lose branch`);
   }
   // A node that hands off to a minigame lets the game pick the branch.
-  if (node.nextID.some((n) => /^MG/i.test(n))) {
+  if (node.nextID.some((n) => /^MG/i.test(n) || /^2_MG/i.test(n))) {
     assert(node.nextID.length === 1, `${node.storyID} must point at exactly one minigame`);
   }
 }
 
-const seen = new Set(["01a"]);
-for (const id of seen) nodes.get(id).nextID.forEach((n) => seen.add(n));
-const orphans = story.map((s) => s.storyID).filter((id) => !seen.has(id) && id !== "2_4n");
-assert.deepEqual(orphans, [], `unreachable from 01a: ${orphans}`);
+// 01a is story start, 2_4n is dynamically unlocked when all 3 pillars are complete
+const seen = new Set(["01a", "2_4n"]);
+for (const id of seen) nodes.get(id)?.nextID?.forEach((n) => seen.add(n));
+const orphans = story.map((s) => s.storyID).filter((id) => !seen.has(id));
+assert.deepEqual(orphans, [], `unreachable from 01a / 2_4n: ${orphans}`);
 
 console.log(`ok — ${story.length} nodes, ${registered.size} minigame nodes registered`);
