@@ -30,6 +30,7 @@ const TITLE_MAP = {
   MG10: "The Celestial Scale",
   MG11: "The Celestial Compass",
   MG12: "The Stepwell Maze",
+  MG16: "The Wall Shifter",
 }
 
 const DESCRIPTIONS = {
@@ -55,6 +56,7 @@ const DESCRIPTIONS = {
   MG10: 'Balance the weights upon the celestial scales.',
   MG11: 'Align the stars and chart your celestial navigation.',
   MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
+  MG16: 'Shift the walls to complete every square before your moves run out.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
