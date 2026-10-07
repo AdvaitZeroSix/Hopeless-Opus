@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import { logout } from '../lib/api'
+import loginBtn from '../assets/loginbutton.png'
 
-const loginButtonImage = assetMap['assets/loginbutton.png']
 const logoImage = assetMap['assets/HO logo Background Removed.png']
-const loginBtn = assetMap['assets/loginbutton.png'] || loginButtonImage
 
 function readStoredUser() {
   try {

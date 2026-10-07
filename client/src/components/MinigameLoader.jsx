@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
-import { preloadMinigameAssets, LOADING_ASSETS } from '../minigames/minigameAssets.js'
-
-const { loadingBg, gearLeft, gearRight } = LOADING_ASSETS
+import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
 
 
 const TITLE_MAP = {

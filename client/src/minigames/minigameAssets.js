@@ -1,4 +1,8 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
+import catError from '../assets/error404/404cat.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
@@ -83,9 +87,9 @@ export const M6_ASSETS = {
 }
 
 export const LOADING_ASSETS = {
-  loadingBg: assetMap['assets/loading/loading_bg.jpg'],
-  gearLeft: assetMap['assets/loading/gear_left.png'],
-  gearRight: assetMap['assets/loading/gear_right.png'],
+  loadingBg,
+  gearLeft,
+  gearRight,
 }
 
 export const M4B_ASSETS = {
@@ -225,7 +229,7 @@ export const M13_ASSETS = {
 }
 
 export const ERROR_ASSETS = {
-  catError: assetMap['assets/error404/404cat.png'],
+  catError,
 }
 
 export const MINIGAME_ASSET_URLS = {
