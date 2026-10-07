@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-07 sparrow7559 — added a top-right instructions icon that opens a compact in-game instructions panel without changing the one-viewport layout.
 > - 2026-10-07 sparrow7559 — compacted the gameplay board so the prompt, six source cards, answer frame, feedback, and controls remain inside one viewport without page scrolling.
 > - 2026-10-05 sparrow7559 — renamed the fourth principle to Power, allowed immediate chosen-card reveals, and applied the supplied tarot, wood, frame, and panel artwork.
 > - 2026-10-03 sparrow7559 — kept revealed chosen cards face-up while hovered by removing the conflicting 3D hover filter.
@@ -47,6 +48,8 @@ play at `/m9a` but is not attached to a story node yet.
   life.
 - **Check:** becomes available only after all three selected cards have been
   revealed.
+- **Instructions icon:** opens a compact rules panel over the gameplay screen;
+  closing it returns to the current attempt without resetting any cards.
 
 All interactive cards and controls are native buttons and can also be operated
 with a keyboard.

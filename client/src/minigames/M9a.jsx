@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import { Check, Heart, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Heart, Info, RotateCcw, Sparkles, X } from "lucide-react";
 import { M9A_ASSETS } from "./minigameAssets.js";
 
 const {
@@ -15,7 +15,6 @@ const {
   chosenFrame,
   panelFrame,
 } = M9A_ASSETS;
-
 
 const CARDS = [
   {
@@ -230,6 +229,7 @@ function M9a({ onComplete }) {
   const [feedback, setFeedback] = useState("");
   const [attemptLocked, setAttemptLocked] = useState(false);
   const [dragGhost, setDragGhost] = useState(null);
+  const [showInstructions, setShowInstructions] = useState(false);
   const pointerDrag = useRef(null);
   const suppressClick = useRef(null);
 
@@ -251,12 +251,14 @@ function M9a({ onComplete }) {
   const startGame = () => {
     setLives(MAX_LIVES);
     resetRound();
+    setShowInstructions(false);
     setScreen("game");
   };
 
   const restartFromInstructions = () => {
     setLives(MAX_LIVES);
     resetRound();
+    setShowInstructions(false);
     setScreen("instructions");
   };
 
@@ -366,8 +368,48 @@ function M9a({ onComplete }) {
             />
           ))}
         </div>
+        <button
+          className="absolute right-0 top-1 grid size-10 cursor-pointer place-items-center border border-[#d7b9688c] bg-[#090704d9] text-[#f1cf8c] shadow-[0_0.5rem_1.5rem_#0008] transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-125"
+          type="button"
+          aria-label="Open instructions"
+          aria-expanded={showInstructions}
+          aria-controls="m9a-quick-instructions"
+          onClick={() => setShowInstructions(true)}
+        >
+          <Info className="size-5" aria-hidden="true" />
+        </button>
         <p className="m-0 pt-2 text-[0.68rem] font-bold uppercase tracking-[0.24em] text-[#f1cf8c] [text-shadow:0_2px_5px_#000] max-[560px]:pt-0">M9a · The Six Teachings</p>
       </header>
+
+      {showInstructions && (
+        <section
+          id="m9a-quick-instructions"
+          className="fixed right-2 top-14 z-40 w-[min(23rem,calc(100vw-1rem))] bg-[#02070bf5] bg-[length:100%_100%] bg-center bg-no-repeat px-9 pb-8 pt-10 text-left shadow-[0_1.5rem_4rem_#000d] sm:right-5 sm:top-16"
+          style={PANEL_BACKGROUND_STYLE}
+          role="dialog"
+          aria-labelledby="m9a-quick-instructions-title"
+        >
+          <button
+            className="absolute right-4 top-4 grid size-8 cursor-pointer place-items-center rounded-full border border-[#d7b96888] bg-black/60 text-[#f1cf8c] transition-colors hover:bg-[#6f4d24]"
+            type="button"
+            aria-label="Close instructions"
+            onClick={() => setShowInstructions(false)}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+          <h2 id="m9a-quick-instructions-title" className="m-0 pr-8 text-lg font-normal uppercase tracking-[0.12em] text-[#fff6df]">How to Play</h2>
+          <ol className="mb-0 mt-4 grid list-none gap-2 p-0">
+            {INSTRUCTIONS.map((instruction, index) => (
+              <li className="grid grid-cols-[1.65rem_1fr] gap-2 font-serif text-xs leading-5 text-[#ded4bc]" key={instruction}>
+                <span className="grid size-6 place-items-center rounded-full border border-[#d7b96866] font-['Cinzel',Georgia,serif] text-[0.55rem] font-bold text-[#f0d68d]" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span>{instruction}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="mx-auto mt-1 w-full max-w-[74rem]" aria-labelledby="m9a-prompt">
         <h1 id="m9a-prompt" className="mx-auto mb-2 flex max-w-[64rem] flex-wrap justify-center gap-x-2 gap-y-0.5 rounded-sm border border-[#d7b96873] bg-[#080604c7] px-3 py-1.5 text-center text-[clamp(0.72rem,1.55vw,1.15rem)] font-normal leading-[1.35] text-[#f8edcf] shadow-[0_0.6rem_1.4rem_#0007]">
