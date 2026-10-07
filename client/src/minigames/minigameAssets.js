@@ -169,18 +169,18 @@ export const M9D_ASSETS = {
 }
 
 export const M9F_ASSETS = {
-  bgImage: assetMap['assets/M9F/bg.png'],
-  movesButtonImg: assetMap['assets/M9F/movesbutton.png'],
-  hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'],
-  resetButtonImg: assetMap['assets/M9F/resetbutton.png'],
-  rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'],
-  bluePot1Img: assetMap['assets/M9F/bluepot1.png'],
-  bluePot2Img: assetMap['assets/M9F/bluepot2.png'],
-  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'],
-  redPot1Img: assetMap['assets/M9F/redpot1.png'],
-  redPot2Img: assetMap['assets/M9F/redpot2.png'],
-  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'],
-  stickImg: assetMap['assets/M9F/stick.png'],
+  bgImage: assetMap['assets/M9F/bg.png'] || assetMap['M9F/bg.png'],
+  movesButtonImg: assetMap['assets/M9F/movesbutton.png'] || assetMap['M9F/movesbutton.png'],
+  hintsButtonImg: assetMap['assets/M9F/hintsbutton.png'] || assetMap['M9F/hintsbutton.png'],
+  resetButtonImg: assetMap['assets/M9F/resetbutton.png'] || assetMap['M9F/resetbutton.png'],
+  rotateButtonImg: assetMap['assets/M9F/rotatebutton.png'] || assetMap['M9F/rotatebutton.png'],
+  bluePot1Img: assetMap['assets/M9F/bluepot1.png'] || assetMap['M9F/bluepot1.png'],
+  bluePot2Img: assetMap['assets/M9F/bluepot2.png'] || assetMap['M9F/bluepot2.png'],
+  bluePot3Img: assetMap['assets/M9F/bluepot3_bottom.png'] || assetMap['assets/M9F/bluepot3.png'] || assetMap['M9F/bluepot3.png'],
+  redPot1Img: assetMap['assets/M9F/redpot1.png'] || assetMap['M9F/redpot1.png'],
+  redPot2Img: assetMap['assets/M9F/redpot2.png'] || assetMap['M9F/redpot2.png'],
+  redPot3Img: assetMap['assets/M9F/redpot3_bottom.png'] || assetMap['assets/M9F/redpot3.png'] || assetMap['M9F/redpot3.png'],
+  stickImg: assetMap['assets/M9F/stick.png'] || assetMap['assets/M9F/sticks.png'] || assetMap['M9F/stick.png'],
 }
 
 export const M12_ASSETS = {
