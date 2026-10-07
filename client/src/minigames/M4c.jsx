@@ -849,7 +849,10 @@ function M4c({
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
             <p className="text-base font-bold">
-              Instructions to be added
+              Click a cell to cycle through the six temple symbols. Fill the
+              grid so every row, column, and 2&times;3 block holds each
+              symbol exactly once, then submit. A wrong submission costs a
+              life; a hint reveals one correct symbol for you.
             </p>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -920,7 +923,18 @@ function M4c({
             </h2>
 
             <p className="font-bold">
-              Instructions to be added
+              Click any open cell to cycle it through the six symbols&mdash;
+              circle, triangle, square, star, diamond, hexagon&mdash;and
+              click again to continue cycling, back to empty after hexagon.
+              Shaded cells are already fixed and cannot be changed. Complete
+              the grid so every row, every column, and every 2&times;3 block
+              contains each symbol exactly once, matching the temple's true
+              pattern, then press Submit. Submitting an arrangement with a
+              repeated symbol in any row, column, or block marks the clashing
+              cells and costs a life; three lost lives end the attempt. If
+              you are stuck, press Hint to have the temple reveal one correct
+              symbol for you&mdash;you have a limited number of hints. Solve
+              the puzzle before time runs out.
             </p>
 
           </section>

@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { connectDB } from "./db/db.js";
 import storyRoutes from "./routes/storyRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import minigameRoutes from "./routes/minigameRoutes.js";
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 // Mount auth and story routes
 app.use("/api/users", userRoutes);
 app.use("/api/story", storyRoutes);
+app.use("/api/minigames", minigameRoutes);
 
 const PORT = process.env.PORT || 5000;
 

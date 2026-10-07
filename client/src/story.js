@@ -8,8 +8,8 @@
 // ponytail: localStorage fallback can go now that AuthPage issues a real JWT.
 import { api } from './lib/api.js'
 
-/** `MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
-export const isMinigame = (storyId) => /^MG/i.test(storyId || '')
+/** `MG*` and `2_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
+export const isMinigame = (storyId) => /^(?:2_)?MG/i.test(storyId || '')
 
 const get = async (path) => (await api.get(path)).data
 const post = async (path, body) => (await api.post(path, body)).data

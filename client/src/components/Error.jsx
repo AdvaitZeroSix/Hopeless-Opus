@@ -1,6 +1,7 @@
 import React from "react";
 import catError from "../assets/error404/404cat.png";
 
+
 export default function ErrorComponent({
   title = "Error",
   message = "Try Again. Something went wrong",

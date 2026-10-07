@@ -1,9 +1,7 @@
 import React from "react";
 import Navbar from "../components/Navbar";
 import Error from "../components/Error";
-import assetMap from "../story/cloudinaryAssetMap.json";
-
-const backgroundVideo = assetMap["assets/home-page-bg.mp4"];
+import backgroundVideo from "../assets/homefinal.mp4";
 
 export default function Error404() {
   return (

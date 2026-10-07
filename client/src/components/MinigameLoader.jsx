@@ -2,6 +2,10 @@ import { Suspense, useEffect, useState } from 'react'
 import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
 import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
+
 
 const TITLE_MAP = {
   MG1A: "The Locked Volume",
@@ -16,9 +20,16 @@ const TITLE_MAP = {
   MG6: "Sequence Lock",
   MG8: "The Cipher Wheel",
   MG7: "Labyrinth of Lights",
-  MG12: "The Stepwell Maze",
-  MG11: "The Celestial Compass",
+  M9A: "The Cardinal Principles",
+  MG9A: "The Cardinal Principles",
+  MG9B: "The Elder Path",
   MG9C: "The Merchant's Web",
+  MG9D: "The River Crossing",
+  MG9E: "The Investigator's Board",
+  MG9F: "Tower of Vessels",
+  MG10: "The Celestial Scale",
+  MG11: "The Celestial Compass",
+  MG12: "The Stepwell Maze",
 }
 
 const DESCRIPTIONS = {
@@ -33,92 +44,126 @@ const DESCRIPTIONS = {
   MG5: 'Align the prism mirrors to illuminate the beacon.',
   MG6: 'Crack the chronological frequency sequence.',
   MG7: 'Chart the path through the blinding maze of light.',
-  MG11: 'Align the stars and chart your celestial navigation.',
+  MG8: 'Decipher the rotating cipher mechanism of the stepwell.',
+  M9A: 'Understand the cardinal principles and ancient philosophies.',
+  MG9A: 'Understand the cardinal principles and ancient philosophies.',
+  MG9B: 'Walk the sacred path and seek counsel of the elders.',
   MG9C: 'Trade wisely with the merchants to acquire the relic.',
+  MG9D: 'Cross the turbulent river safely with the priests.',
+  MG9E: 'Connect the clues on the board to identify the relic thief.',
+  MG9F: 'Stack and arrange the sacred vessels into harmony.',
+  MG10: 'Balance the weights upon the celestial scales.',
+  MG11: 'Align the stars and chart your celestial navigation.',
+  MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
-  const description = DESCRIPTIONS[keyId] || 'Decrypting challenge data...'
+  const description = DESCRIPTIONS[keyId] || 'Reconstructing relic archives...'
 
   const getStatusText = (pct) => {
-    if (pct < 30) return 'Connecting to Cloudinary CDN edge...'
-    if (pct < 65) return 'Downloading high-resolution artifacts...'
-    if (pct < 95) return 'Decoding image buffers & textures...'
-    return 'Assets synchronized. Entering realm...'
+    if (pct < 30) return 'Engaging celestial mechanism...'
+    if (pct < 65) return 'Aligning relic harmonics...'
+    if (pct < 95) return 'Synchronizing memory chamber...'
+    return 'The circle awakens...'
   }
 
   return (
-    <div className="relative w-full h-full min-h-screen flex flex-col items-center justify-center bg-[#06090e] text-[#f1f5f9] select-none overflow-hidden px-4">
-      {/* Background atmospheric ambient glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="relative w-full h-full min-h-screen flex flex-col items-center justify-center bg-[#0d0703] text-[#f7e6c4] select-none overflow-hidden px-2 sm:px-4 font-serif">
+      <style>{`
+        @keyframes gear-cw {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes gear-ccw {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(-360deg); }
+        }
+      `}</style>
 
-      {/* Cyber-occult subtle grid overlay */}
+      {/* Atmospheric blurred ambient halo */}
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 1px 1px, #38bdf8 1px, transparent 0)',
-          backgroundSize: '24px 24px',
-        }}
+        className="absolute inset-0 bg-cover bg-center filter blur-2xl scale-110 opacity-35 pointer-events-none"
+        style={{ backgroundImage: `url(${loadingBg})` }}
       />
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0d070388] to-[#0a0502fa] pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col items-center max-w-lg w-full p-8 md:p-10 rounded-3xl border border-cyan-500/20 bg-slate-950/70 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.7)] text-center animate-fade-in">
-        {/* Animated Sigil / Spinner Ring */}
-        <div className="relative mb-6 flex items-center justify-center">
-          {/* Outer glowing pulsing ring */}
-          <div className="w-20 h-20 rounded-full border border-cyan-500/30 border-t-cyan-400 animate-spin" />
-          {/* Inner counter-rotating ring */}
-          <div
-            className="absolute w-14 h-14 rounded-full border border-dashed border-indigo-400/40 border-b-indigo-300"
-            style={{ animation: 'spin 3s linear infinite reverse' }}
-          />
-          {/* Center icon */}
-          <div className="absolute flex items-center justify-center w-8 h-8 rounded-full bg-cyan-950/80 border border-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.4)]">
-            <Sparkles className="w-4 h-4 text-cyan-300 animate-pulse" />
+      {/* Main Astrolabe Gear Apparatus Container */}
+      <div className="relative w-full max-w-[1000px] aspect-[1024/563] max-h-[88vh] rounded-xl border border-[#b4873b40] shadow-[0_25px_80px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col justify-between p-4 sm:p-6 md:p-8 animate-fade-in">
+        {/* Background Parchment with Astrolabe Markings */}
+        <img
+          src={loadingBg}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+          draggable={false}
+        />
+
+        {/* Left Gear (12 teeth, rotates Clockwise) */}
+        <img
+          src={gearLeft}
+          alt="Left Gear"
+          className="absolute pointer-events-none select-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.7)]"
+          draggable={false}
+          style={{
+            left: '41.21%',
+            top: '45.47%',
+            width: '33.2%',
+            animation: 'gear-cw 12s linear infinite',
+            transformOrigin: 'center center',
+          }}
+        />
+
+        {/* Right Gear (10 teeth, rotates Counter-Clockwise, exactly ratio 1.2 meshing) */}
+        <img
+          src={gearRight}
+          alt="Right Gear"
+          className="absolute pointer-events-none select-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]"
+          draggable={false}
+          style={{
+            left: '63.18%',
+            top: '57.37%',
+            width: '25.39%',
+            animation: 'gear-ccw 10s linear infinite',
+            transformOrigin: 'center center',
+          }}
+        />
+
+        {/* Top Header Information */}
+        <header className="relative z-10 text-center pointer-events-none">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#d7b96844] bg-[#160d05cc] backdrop-blur-sm text-[#eac775] text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#f6d88b] animate-ping" />
+            <span>RECONSTRUCTING ARCHIVES • {keyId}</span>
           </div>
-        </div>
+          <h2 className="mt-1.5 md:mt-2.5 text-xl md:text-3xl font-semibold tracking-wide text-[#ffedd0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+            {puzzleTitle}
+          </h2>
+          <p className="hidden sm:block mt-1 text-[11px] md:text-xs text-[#c4a670] max-w-sm mx-auto font-sans opacity-85 leading-tight">
+            {description}
+          </p>
+        </header>
 
-        {/* Challenge Header Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 mb-3 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-[11px] font-mono tracking-widest text-cyan-300 uppercase">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-          <span>INITIALIZING PROTOCOL &bull; {keyId}</span>
-        </div>
-
-        {/* Puzzle Title */}
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-100 mb-2 font-serif drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-          {puzzleTitle}
-        </h2>
-
-        {/* Subtitle / Flavor */}
-        <p className="text-xs md:text-sm text-slate-400 mb-8 max-w-xs leading-relaxed font-sans">
-          {description}
-        </p>
-
-        {/* Progress Bar Container */}
-        <div className="w-full space-y-2">
-          <div className="flex justify-between items-center text-xs font-mono">
-            <span className="text-slate-400 tracking-wider">
+        {/* Bottom Status & Antique Meter Bar */}
+        <footer className="relative z-10 w-full max-w-md mx-auto text-center pointer-events-none">
+          <div className="flex justify-between items-center text-[10px] md:text-xs text-[#d8c39e] mb-1.5 font-mono px-0.5">
+            <span className="tracking-wider italic font-serif text-[#ebd4a8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
               {getStatusText(progress)}
             </span>
-            <span className="text-cyan-400 font-bold tracking-widest">
+            <span className="font-bold text-[#f5cd6c] tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
               {progress}%
             </span>
           </div>
 
-          <div className="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden p-[1px] border border-cyan-500/20">
+          {/* Antique Brass Meter Progress Bar */}
+          <div className="w-full h-2 md:h-2.5 rounded-full p-[1.5px] border border-[#d7b96877] bg-[#120a05e6] shadow-[inset_0_2px_6px_rgba(0,0,0,0.9)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-teal-400 to-indigo-500 transition-all duration-300 ease-out shadow-[0_0_12px_rgba(6,182,212,0.6)]"
+              className="h-full rounded-full bg-gradient-to-r from-[#945821] via-[#d69838] to-[#ffecb2] transition-all duration-300 ease-out shadow-[0_0_14px_rgba(245,205,108,0.7)]"
               style={{ width: `${Math.max(5, progress)}%` }}
             />
           </div>
-        </div>
 
-        {/* Bottom subtle note */}
-        <div className="mt-6 flex items-center gap-2 text-[10px] text-slate-500 font-mono tracking-wider uppercase">
-          <Cpu className="w-3 h-3 text-cyan-500/70" />
-          <span>Cloudinary Optimized Assets</span>
-        </div>
+          <p className="mt-1.5 text-[9px] md:text-[10px] text-[#caa46e] tracking-widest uppercase opacity-75 font-mono">
+            Clockwork alignment in progress...
+          </p>
+        </footer>
       </div>
     </div>
   )
@@ -129,7 +174,8 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  * Preloads and off-thread decodes all Cloudinary image assets before revealing the game.
  */
 export default function MinigameLoader({ id, onComplete }) {
-  const key = (id || '').toUpperCase()
+  const rawKey = (id || '').toUpperCase()
+  const key = rawKey.replace(/^2_/, '')
   const game = minigameFor(key)
   const Component = game?.Component
   const puzzleTitle = TITLE_MAP[key] || key
