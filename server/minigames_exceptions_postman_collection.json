@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Hopeless Opus - Minigames Exception & Edge Case Tests",
+    "description": "Postman test suite for rule violations, unauthorized actions, limit exceedances, and invalid operations on port 8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Exception 1: Missing JWT Token (401 Unauthorized)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/start",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "start"]
+        },
+        "description": "Calling protected endpoints without Bearer token must return 401 Unauthorized."
+      }
+    },
+    {
+      "name": "Exception 2: Missing minigameId in Body (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/start",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "start"]
+        },
+        "description": "Sending an empty payload without minigameId must return 400 Bad Request."
+      }
+    },
+    {
+      "name": "Exception 3: Disallowed Skip (400 Bad Request - MG1A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/skip",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "skip"]
+        },
+        "description": "MG1A has allowSkip: false. Attempting to skip must return 400 'Skipping is not permitted for this minigame'."
+      }
+    },
+    {
+      "name": "Exception 4: Exceeding Max Hints (400 Bad Request - MG1B has 0 hints)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1B\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/hint",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "hint"]
+        },
+        "description": "MG1B has maxHints: 0. Unlocking a hint on it returns 400 'Max hints (0) already unlocked'."
+      }
+    },
+    {
+      "name": "Exception 5: Hint on Unstarted Minigame (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG99_UNSTARTED\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/hint",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "hint"]
+        },
+        "description": "Attempting to request a hint before calling /start must return 400 'Minigame has not been started yet'."
+      }
+    },
+    {
+      "name": "Exception 6: Loss / Failure Outcome (0 Points Scored)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG5\",\n  \"won\": false\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/complete",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "complete"]
+        },
+        "description": "When won: false is sent (e.g. running out of lives or time limit), final score awarded must be strictly 0."
+      }
+    }
+  ]
+}

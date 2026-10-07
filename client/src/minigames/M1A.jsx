@@ -3,9 +3,7 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
 
 import { M1A_ASSETS } from "./minigameAssets.js";
-import background from "../assets/M1A/M1A_bg.jpg";
-
-const { book1, book2, diamond, lotus, moon, ring, star } = M1A_ASSETS;
+const { background, book1, book2, diamond, lotus, moon, ring, star } = M1A_ASSETS;
 
 const symbolImages = {
   diamond,

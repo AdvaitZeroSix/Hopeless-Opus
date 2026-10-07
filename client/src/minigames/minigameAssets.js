@@ -1,16 +1,7 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
-import MG1B3Fixed from '../assets/M1b/MG_1B_3_fixed.jpeg'
-import m4bPregame from '../assets/m4b/pregame.png'
-import m4bGameBackground from '../assets/m4b/gamebg.png'
-import m4bGameCircle from '../assets/m4b/gamecircle.png'
-import m4bFoundClue from '../assets/m4b/foundclue.png'
-import m9eBackgroundLocal from '../assets/M9e/Background.png'
-import m9eBoardOutlineLocal from '../assets/M9e/BoardOutline.png'
-import m9eHeadingBarLocal from '../assets/M9e/Headingbar.png'
-import m9ePaperBGLocal from '../assets/M9e/PaperBG.png'
-import m9eTopLampLocal from '../assets/M9e/TopLamp.png'
 
 export const M1A_ASSETS = {
+  background: assetMap['assets/M1A/M1A_bg.jpg'],
   book1: assetMap['assets/M1A/BOOK1.png'],
   book2: assetMap['assets/M1A/book2.png'],
   diamond: assetMap['assets/M1A/diamond.png'],
@@ -23,7 +14,7 @@ export const M1A_ASSETS = {
 export const M1B_ASSETS = {
   MG1B1: assetMap['assets/M1b/MG_1B_1 (1).png'],
   MG1B2: assetMap['assets/M1b/MG_1B_2 (1).png'],
-  MG1B3: MG1B3Fixed,
+  MG1B3: assetMap['assets/M1b/MG_1B_3_fixed.jpeg'] || assetMap['assets/M1b/MG_1B_3 (1).png'],
   Creepy1: assetMap['assets/M1b/MG_1B_creepy1.jpeg'],
   Creepy2: assetMap['assets/M1b/MG_1B_creepy2.png'],
 }
@@ -104,18 +95,15 @@ export const M4B_ASSETS = {
   foundclue: assetMap['assets/m4b/foundclue.png'] || assetMap['assets/whirlpool/foundclue.png'],
 }
 
-// Cloudinary-first with local fallback: once the M9e PNGs are uploaded and
-// mapped in cloudinaryAssetMap.json, the CDN URLs serve automatically.
 export const M9E_ASSETS = {
-  background: assetMap['assets/M9e/Background.png'] || m9eBackgroundLocal,
-  boardOutline: assetMap['assets/M9e/BoardOutline.png'] || m9eBoardOutlineLocal,
-  headingBar: assetMap['assets/M9e/Headingbar.png'] || m9eHeadingBarLocal,
-  paperBG: assetMap['assets/M9e/PaperBG.png'] || m9ePaperBGLocal,
-  topLamp: assetMap['assets/M9e/TopLamp.png'] || m9eTopLampLocal,
+  background: assetMap['assets/M9e/Background.png'],
   backgroundImage: assetMap['assets/M9e/Background.png'],
   boardOutline: assetMap['assets/M9e/BoardOutline.png'],
+  headingBar: assetMap['assets/M9e/Headingbar.png'],
   headingBarImage: assetMap['assets/M9e/Headingbar.png'],
+  paperBG: assetMap['assets/M9e/PaperBG.png'],
   paperImage: assetMap['assets/M9e/PaperBG.png'],
+  topLamp: assetMap['assets/M9e/TopLamp.png'],
   lampImage: assetMap['assets/M9e/TopLamp.png'],
 }
 
@@ -217,6 +205,25 @@ export const M11_ASSETS = {
 
 export const ERROR_ASSETS = {
   catError: assetMap['assets/error404/404cat.png'],
+}
+
+export const M13_ASSETS = {
+  stage1Background: assetMap['assets/M13/stage1-background.png'],
+  stage1Revealed: assetMap['assets/M13/stage1-revealed.png'],
+  stage2Background: assetMap['assets/M13/stage2-background.png'],
+  gearSystemBackground: assetMap['assets/M13/gearsystem.png'],
+  magnetsImage: assetMap['assets/M13/magnetslol.png'],
+  gearImage1: assetMap['assets/M13/gear1.png'],
+  gearImage2: assetMap['assets/M13/gear2.png'],
+  gearImage3: assetMap['assets/M13/gear3.png'],
+  gearImage4: assetMap['assets/M13/gear4.png'],
+  gearImage5: assetMap['assets/M13/gear5.png'],
+  gearImage6: assetMap['assets/M13/gear6.png'],
+  gearImage7: assetMap['assets/M13/gear7.png'],
+  gearImage8: assetMap['assets/M13/gear8.png'],
+  gearImage9: assetMap['assets/M13/gear9.png'],
+  gearImage10: assetMap['assets/M13/gear10.png'],
+  gearImage11: assetMap['assets/M13/gear11.png'],
 }
 
 export const MINIGAME_ASSET_URLS = {
