@@ -9,6 +9,10 @@ import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
 import catError from '../assets/error404/404cat.png'
+import ancientForest from '../assets/M9b/ancient-forest.jpg'
+import ancientGround from '../assets/M9b/ancient-ground.jpg'
+import ancientProps from '../assets/M9b/ancient-props.png'
+import ancientElders from '../assets/M9b/ancient-elders.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
@@ -155,10 +159,10 @@ export const M9A_ASSETS = {
 }
 
 export const M9B_ASSETS = {
-  forestBackground: assetMap['assets/M9b/forest.png'],
-  spriteAtlas: assetMap['assets/M9b/sprites.png'],
-  groundTexture: assetMap['assets/M9b/ground.png'],
-  additionalElders: assetMap['assets/M9b/additional-elders.png'],
+  forestBackground: ancientForest,
+  spriteAtlas: ancientProps,
+  groundTexture: ancientGround,
+  elderAtlas: ancientElders,
   playerPortrait: assetMap['assets/M9b/player-reference.png'],
 }
 
