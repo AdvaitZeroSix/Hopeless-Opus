@@ -23,7 +23,7 @@ const STAGE_ASPECT = 16 / 9;
 
 const UI_POSITIONS = {
   beamBalance: {
-    top: "50%",
+    top: "53%",
     left: "30%",
     width: "55cqw",
   },
@@ -49,9 +49,9 @@ const UI_POSITIONS = {
     row2Offset: 2.25,
     row3Offset: 5.75,
     stateOffsets: {
-      targetHeavier: { top: 0, left: 0 },
-      equal: { top: 6, left: 0.5 },
-      userHeavier: { top: 12.3, left: 1.2 },
+      targetHeavier: { top: 1, left: 0 },
+      equal: { top: 8, left: 0.5 },
+      userHeavier: { top: 15.3, left: 1.2 },
     },
     spacingCorrections: {
       "diamond-moon": -0.3,
