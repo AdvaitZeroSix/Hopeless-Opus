@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-07 sparrow7559 — stopped rendering teaching text behind source cards so hovering cannot expose mirrored text.
 > - 2026-10-07 sparrow7559 — added a top-right instructions icon that opens a compact in-game instructions panel without changing the one-viewport layout.
 > - 2026-10-07 sparrow7559 — compacted the gameplay board so the prompt, six source cards, answer frame, feedback, and controls remain inside one viewport without page scrolling.
 > - 2026-10-05 sparrow7559 — renamed the fourth principle to Power, allowed immediate chosen-card reveals, and applied the supplied tarot, wood, frame, and panel artwork.

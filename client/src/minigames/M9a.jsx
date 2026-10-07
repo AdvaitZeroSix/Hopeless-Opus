@@ -135,13 +135,15 @@ function PrincipleCard({
           <img className="size-full object-cover" src={card.image} alt="" draggable="false" />
         </span>
 
-        <span className="absolute inset-0 flex items-center justify-center overflow-hidden text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
-          <span className="relative mx-[12%] flex max-h-[58%] flex-col items-center gap-3 rounded-sm bg-black/55 px-[8%] py-[10%] text-center shadow-[0_0_1.5rem_#000] backdrop-blur-[1px] max-[560px]:gap-1.5 max-[560px]:px-[5%] max-[560px]:py-[7%]">
-            <span className="text-[clamp(0.55rem,1vw,0.78rem)] font-bold tracking-[0.18em] text-[#c99551]">{card.numeral}</span>
-            <span className="font-serif text-[clamp(0.58rem,1.08vw,0.84rem)] font-bold leading-[1.45] max-[560px]:text-[clamp(0.42rem,2vw,0.62rem)] max-[560px]:leading-tight">{card.teaching}</span>
+        {inSelection && (
+          <span className="absolute inset-0 flex items-center justify-center overflow-hidden text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
+            <span className="relative mx-[12%] flex max-h-[58%] flex-col items-center gap-3 rounded-sm bg-black/55 px-[8%] py-[10%] text-center shadow-[0_0_1.5rem_#000] backdrop-blur-[1px] max-[560px]:gap-1.5 max-[560px]:px-[5%] max-[560px]:py-[7%]">
+              <span className="text-[clamp(0.55rem,1vw,0.78rem)] font-bold tracking-[0.18em] text-[#c99551]">{card.numeral}</span>
+              <span className="font-serif text-[clamp(0.58rem,1.08vw,0.84rem)] font-bold leading-[1.45] max-[560px]:text-[clamp(0.42rem,2vw,0.62rem)] max-[560px]:leading-tight">{card.teaching}</span>
+            </span>
           </span>
-        </span>
+        )}
       </span>
     </button>
   );
