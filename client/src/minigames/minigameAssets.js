@@ -1,4 +1,9 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import m16StartScreen from '../assets/M16/start_screen.png'
+import m16LevelBackground from '../assets/M16/lvl_bg.png'
+import m16WallTextureH from '../assets/M16/wall_texture_h.png'
+import m16WallTextureV from '../assets/M16/wall_texture_v.png'
+import m16LoseVideo from '../assets/M16/m16_loose_scenario.mp4'
 import m12Background from '../assets/M12/m12_bg.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
@@ -126,6 +131,14 @@ export const M4C_ASSETS = {
     DIAMOND: assetMap['assets/M4c/MG_4C_4 (4).png'],
     HEXAGON: assetMap['assets/M4c/MG_4C_4.png'],
   },
+}
+
+export const M16_ASSETS = {
+  startScreen: m16StartScreen,
+  background: m16LevelBackground,
+  wallTextureH: m16WallTextureH,
+  wallTextureV: m16WallTextureV,
+  loseVideo: m16LoseVideo,
 }
 
 export const M9A_ASSETS = {
@@ -263,6 +276,7 @@ export const MINIGAME_ASSET_URLS = {
     ...Object.values(M6_ASSETS.fragments),
   ].filter(Boolean),
   MG7: [],
+  MG16: Object.values(M16_ASSETS).filter(Boolean),
   M9A: Object.values(M9A_ASSETS).filter(Boolean),
   MG9A: Object.values(M9A_ASSETS).filter(Boolean),
   MG9B: Object.values(M9B_ASSETS).filter(Boolean),
