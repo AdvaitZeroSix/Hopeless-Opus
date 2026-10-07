@@ -256,6 +256,13 @@ export const completeMinigame = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    if (!isUserAtMinigame(user.currentStoryId, minigameId)) {
+      return res.status(403).json({
+        message: "Forbidden: You have not reached this minigame in story progression.",
+        currentStoryId: user.currentStoryId,
+      });
+    }
+
     let game = user.minigames.find((g) => g.minigameId === minigameId);
     if (!game) {
       return res.status(400).json({ message: "Minigame was not started" });

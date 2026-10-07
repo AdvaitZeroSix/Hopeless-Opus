@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import GameSlide from "./components/GameSlide.jsx";
+import MinigameLoader from "./components/MinigameLoader.jsx";
+import { keyForRoute, NEXT_MINIGAME_ROUTES } from "./minigames/registry.js";
 import Home from "./pages/Home.jsx";
 import AboutUs from "./pages/AboutUs.jsx";
 import ContactUs from "./pages/contactus.jsx";
@@ -13,7 +15,25 @@ import Profile from "./pages/Profile.jsx";
 // lookups resolve once at module load.
 const path = window.location.pathname.toLowerCase();
 
+// Minigames can be opened directly at their own routes for testing.
+// Passing onComplete ensures finishing a game advances to the next minigame.
+const directKey = keyForRoute(path === "/poem" ? "/m2" : path);
+
 function App() {
+  // Minigames report progress back to the team's story, so require a team
+  // the same way /play does rather than allowing anonymous play.
+  if (directKey) {
+    if (!localStorage.getItem("token")) {
+      window.location.replace("/login");
+      return null;
+    }
+    const handleDirectComplete = () => {
+      const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
+      window.location.href = next;
+    };
+    return <MinigameLoader id={directKey} onComplete={handleDirectComplete} />;
+  }
+
   // The story needs a team to save progress against.
   if (path === "/play") {
     if (!localStorage.getItem("token")) {
