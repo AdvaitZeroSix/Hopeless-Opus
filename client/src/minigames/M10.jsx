@@ -391,21 +391,9 @@ export default function BeamBalanceGame({ onComplete }) {
     // OUTER SCREEN: fills any device with the full background image without blur bars.
     <div className="relative h-dvh w-screen overflow-hidden flex items-center justify-center bg-black select-none">
       <style>{`
-        @keyframes scale-tip-shake {
-          0% { transform: translate(-50%, -50%) rotate(0deg); }
-          15% { transform: translate(-50%, -50%) rotate(-4deg) translateY(-4px); }
-          35% { transform: translate(-50%, -50%) rotate(3.2deg) translateY(3px); }
-          55% { transform: translate(-50%, -50%) rotate(-2deg) translateY(-2px); }
-          75% { transform: translate(-50%, -50%) rotate(1deg) translateY(1px); }
-          100% { transform: translate(-50%, -50%) rotate(0deg) translateY(0); }
-        }
-        @keyframes tray-shake {
-          0% { transform: rotate(0deg); }
-          15% { transform: rotate(-4deg) translateY(-4px); }
-          35% { transform: rotate(3.2deg) translateY(3px); }
-          55% { transform: rotate(-2deg) translateY(-2px); }
-          75% { transform: rotate(1deg) translateY(1px); }
-          100% { transform: rotate(0deg) translateY(0); }
+        @keyframes weight-fall {
+          0% { transform: translateY(-16px) scale(1.08); opacity: 0.85; }
+          100% { transform: translateY(0) scale(1); opacity: 1; }
         }
         @keyframes banner-drop {
           0% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
@@ -418,25 +406,12 @@ export default function BeamBalanceGame({ onComplete }) {
           75% { opacity: 0.85; }
           100% { transform: translateY(-75px) scale(1.25); opacity: 0; }
         }
-        @keyframes fail-vignette {
-          0% { opacity: 0; }
-          25% { opacity: 0.85; }
-          100% { opacity: 0; }
-        }
       `}</style>
 
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${IMAGE_ASSETS.background})` }}
       />
-
-      {/* Loss/Warning Flash Vignette */}
-      {hasChecked && !hasWon && (
-        <div
-          key={`fail-flash-${checkKey}`}
-          className="pointer-events-none absolute inset-0 z-40 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(225,29,72,0.38)_100%)] animate-[fail-vignette_0.85s_ease-out_both]"
-        />
-      )}
 
       {/* INFO OVERLAY MODAL */}
       {isInfoOpen && (
@@ -665,26 +640,21 @@ export default function BeamBalanceGame({ onComplete }) {
           </button>
         </div>
 
-        {/* Beam Balance Image with Mechanical Shake or Golden Bloom */}
+        {/* Beam Balance Image */}
         <div
-          key={`beam-${checkKey}`}
           className="absolute flex items-center justify-center transition-all"
           style={{
             top: UI_POSITIONS.beamBalance.top,
             left: UI_POSITIONS.beamBalance.left,
             width: UI_POSITIONS.beamBalance.width,
             transform: "translate(-50%, -50%)",
-            animation:
-              hasChecked && !hasWon
-                ? "scale-tip-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
-                : "none",
           }}
         >
           <img
             src={getCurrentBalanceImage()}
             alt="Beam Balance"
             draggable={false}
-            className={`w-full object-contain transition-all duration-500 ${
+            className={`w-full object-contain transition-all duration-300 ${
               hasWon
                 ? "drop-shadow-[0_0_35px_rgba(251,191,36,0.9)] brightness-110"
                 : isOverBalance
@@ -694,18 +664,8 @@ export default function BeamBalanceGame({ onComplete }) {
           />
         </div>
 
-        {/* Weights placed ON the balance (synchronized with balance tilt and shake) */}
-        <div
-          key={`tray-weights-${checkKey}`}
-          className="pointer-events-none absolute inset-0"
-          style={{
-            transformOrigin: "30% 50%",
-            animation:
-              hasChecked && !hasWon
-                ? "tray-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
-                : "none",
-          }}
-        >
+        {/* Weights placed ON the balance (smoothly falling with tray tilt) */}
+        <div className="pointer-events-none absolute inset-0">
           {placedWeights.map((weight, index) => {
             const pos = getTrayPosition(index, balanceState, placedWeights);
             return (
@@ -714,7 +674,7 @@ export default function BeamBalanceGame({ onComplete }) {
                 src={weightSrc(weight.type)}
                 alt={`Placed ${weight.type}`}
                 draggable={false}
-                className={`absolute object-contain transition-all duration-500 ease-in-out ${
+                className={`absolute object-contain animate-[weight-fall_0.35s_cubic-bezier(0.25,1,0.5,1)_both] ${
                   hasWon
                     ? "drop-shadow-[0_0_15px_rgba(251,191,36,0.8)] brightness-110"
                     : "drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
@@ -723,6 +683,7 @@ export default function BeamBalanceGame({ onComplete }) {
                   width: UI_POSITIONS.weights.traySize,
                   top: pos.top,
                   left: pos.left,
+                  transition: "top 0.65s cubic-bezier(0.34, 1.25, 0.64, 1), left 0.65s cubic-bezier(0.34, 1.25, 0.64, 1)",
                 }}
               />
             );
