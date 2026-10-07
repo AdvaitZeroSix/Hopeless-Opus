@@ -25,6 +25,7 @@
 | M9C | The Merchant's Web | [`M9C.jsx`](../../src/minigames/M9C.jsx) | `/m9c` | [M9C-merchant-web.md](./M9C-merchant-web.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | `/whirlpool` | [M4B-whirlpool.md](./M4B-whirlpool.md) |
 | M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+| M14 | Flask Flex: The Alchemist's Duel | [`M14.jsx`](../../src/minigames/M14.jsx) | `/m14` | [M14-flask-flex.md](./M14-flask-flex.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame
 components are registered in `src/minigames/registry.js`; M9a is currently a
