@@ -230,7 +230,7 @@ const GEAR_NODES = [
 ];
 
 
-function M13() {
+export default function M13({ onComplete }) {
 
   const [stage, setStage] =
     useState(1);
@@ -1535,17 +1535,23 @@ function M13() {
         =================================================== */}
 
         {gearComplete && (
-
-          <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2">
-
+          <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3">
+            {onComplete && (
+              <button
+                type="button"
+                onClick={() => onComplete(true)}
+                className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+              >
+                Continue →
+              </button>
+            )}
             <button
               type="button"
               onClick={resetGame}
               className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-8 py-3 text-[9px] uppercase tracking-[0.3em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] backdrop-blur-sm transition hover:bg-[#8d5e20]/40"
             >
-              Restart M-11
+              Restart M-13
             </button>
-
           </div>
         )}
 
