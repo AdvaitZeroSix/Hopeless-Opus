@@ -75,14 +75,14 @@ export const M5_ASSETS = {
 }
 
 export const M6_ASSETS = {
-  backgroundImage: assetMap['assets/M6/MG_6_bg.png'],
-  mainImage: assetMap['assets/M6/MG_6_main.png'],
+  backgroundImage: assetMap['assets/M6/MG_6_bg.png'] || assetMap['M6/MG_6_bg.png'],
+  mainImage: assetMap['assets/M6/MG_6_main.png'] || assetMap['M6/MG_6_main.png'],
   fragments: {
-    1: assetMap['assets/M6/fragment1.jpeg'],
-    2: assetMap['assets/M6/fragment2.jpeg'],
-    3: assetMap['assets/M6/fragment3.jpeg'],
-    4: assetMap['assets/M6/fragment4.png'],
-    5: assetMap['assets/M6/fragment5.png'],
+    1: assetMap['assets/M6/fragment1.jpeg'] || assetMap['assets/M6/fragment1.png'] || assetMap['M6/fragment1.jpeg'] || assetMap['M6/fragment1.png'],
+    2: assetMap['assets/M6/fragment2.jpeg'] || assetMap['assets/M6/fragment2.png'] || assetMap['M6/fragment2.jpeg'] || assetMap['M6/fragment2.png'],
+    3: assetMap['assets/M6/fragment3.jpeg'] || assetMap['assets/M6/fragment3.png'] || assetMap['M6/fragment3.jpeg'] || assetMap['M6/fragment3.png'],
+    4: assetMap['assets/M6/fragment4.png'] || assetMap['M6/fragment4.png'],
+    5: assetMap['assets/M6/fragment5.png'] || assetMap['M6/fragment5.png'],
   },
 }
 
@@ -290,6 +290,7 @@ function preloadImage(url) {
     }
 
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     let settled = false
 
     const done = () => {
