@@ -1,4 +1,5 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import m12Background from '../assets/M12/m12_bg.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
@@ -187,6 +188,7 @@ export const M12_ASSETS = {
   mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
   floodMeter: assetMap['assets/M12/floodometer final.png'],
   gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
+  background: m12Background,
 }
 
 export const M10_ASSETS = {
@@ -266,7 +268,6 @@ export const MINIGAME_ASSET_URLS = {
   MG9B: Object.values(M9B_ASSETS).filter(Boolean),
   MG9C: Object.values(M9C_ASSETS).filter(Boolean),
   MG9D: Object.values(M9D_ASSETS).filter(Boolean),
-  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
   MG9F: Object.values(M9F_ASSETS).filter(Boolean),
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
