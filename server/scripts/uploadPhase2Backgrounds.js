@@ -266,6 +266,7 @@ const STORY_NODE_MAPPING = {
   "2_4j": "2_4j.png",
   "2_4k1": "2_4k1.png",
   "2_4L": "2_4L.png",
+  "2_4m": "2_4m.png",
   "2_4n": "2_4n.png",
 };
 

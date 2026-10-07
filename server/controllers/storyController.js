@@ -233,6 +233,10 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(400).json({ message: "storyId is required" });
     }
 
+    if (user.currentStoryId && user.currentStoryId.toUpperCase() !== storyId.toUpperCase()) {
+      return res.status(403).json({ message: "Forbidden: Not currently at this story node" });
+    }
+
     const story = await findStoryNode(storyId);
     if (!story) {
       return res.status(404).json({ message: `Story node '${storyId}' not found` });
