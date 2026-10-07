@@ -11,6 +11,9 @@ import {
   getUserById,
   updateUser,
   deleteUser,
+  forgotPassword,
+  verifyResetToken,
+  resetPassword,
 } from "../controllers/userController.js";
 import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
 
@@ -30,6 +33,11 @@ router.post("/register", authLimiter, registerUser);
 router.post("/login", authLimiter, loginUser);
 router.post("/refresh", refreshtoken);
 router.post("/logout", logout);
+// Password reset routes
+router.post("/forgot-password", authLimiter, forgotPassword);
+router.get("/verify-reset-token/:token", verifyResetToken);
+router.post("/reset-password/:token", authLimiter, resetPassword);
+
 
 // Protected routes
 router.get("/me", protect, getme);

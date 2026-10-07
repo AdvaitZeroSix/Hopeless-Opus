@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import fireflyImg from '../assets/M11/MG_11_firefly.png'
-import stoneImg from '../assets/M11/MG_11_stone.png'
-import starImg from '../assets/M11/MG_11_star.png'
-import navigationImg from '../assets/M11/MG_11_navigation.png'
+import { M11_ASSETS } from './minigameAssets.js'
 import lightImg from '../assets/M11/MG_11_light.png'
 import energyImg from '../assets/M11/MG_11_energy.png'
 import lanternImg from '../assets/M11/MG_11_lantern.png'
 import telescopeImg from '../assets/M11/MG_11_telescope.png'
 import compassImg from '../assets/M11/MG_11_compass.png'
 import workbenchBg from '../assets/M11/WorkbenchBG.png'
+
+/* Staging moved the original five element PNGs to Cloudinary — load those
+   through the shared asset map. The newer painted PNGs above are still local. */
+const {
+  fireflyImg,
+  stoneImg,
+  starImg,
+  navigationImg,
+} = M11_ASSETS
 
 const MAX_LIVES = 3
 

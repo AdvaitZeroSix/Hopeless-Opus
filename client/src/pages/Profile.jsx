@@ -1,9 +1,10 @@
-import React, { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import Navbar from '../components/Navbar';
 import { logout } from '../lib/api';
+import assetMap from '../story/cloudinaryAssetMap.json';
 
-import hoLogo from "../assets/ho_logo.png";
-import backgroundVideo from "../assets/home-page-bg.mp4";
+const hoLogo = assetMap['assets/ho_logo.png'] || assetMap['ho_logo.png'];
+const backgroundVideo = assetMap['assets/home-page-bg.mp4'] || assetMap['assets/homefinal.mp4'] || assetMap['homefinal.mp4'];
 
 const concaveMask = (() => {
   const r = "clamp(10px, 3vmin, 24px)";
@@ -30,7 +31,7 @@ function Field({ label, value }) {
         {label}
       </label>
       <div
-        className="w-full min-w-0 bg-[#e3dac7] h-[clamp(24px,5vmin,48px)] portrait:h-[clamp(34px,5.5vh,56px)] px-[clamp(8px,2vmin,24px)] flex items-center rounded-md text-[#331F11] shadow-inner text-[clamp(0.7rem,2vmin,1.25rem)] portrait:text-[clamp(0.9rem,2.2vh,1.5rem)] overflow-hidden whitespace-nowrap text-ellipsis"
+        className="w-full min-w-0 bg-[#e3dac7] h-[clamp(24px,5vmin,48px)] portrait:h-[clamp(34px,5.5vh,56px)] px-[clamp(8px,2vmin,24px)] flex items-center rounded-md text-[#331F11] shadow-inner text-[clamp(0.7rem,2vmin,1.25rem)] portrait:text-[clamp(0.9rem,2.2vmin,1.5rem)] overflow-hidden whitespace-nowrap text-ellipsis"
         title={value}
       >
         {value}
@@ -48,10 +49,10 @@ function StatCard({ label, value }) {
       <div className="absolute top-1/2 -translate-y-1/2 -right-[clamp(6px,2vmin,16px)] text-[clamp(0.75rem,2vmin,1.25rem)] text-[#331F11] bg-[#f3ebdc] py-1">
         ✥
       </div>
-      <h3 className="text-[clamp(0.75rem,2.2vmin,1.5rem)] portrait:text-[clamp(0.95rem,2.6vh,1.875rem)] text-[#331F11] mb-1 font-['Cinzel'] font-bold leading-tight truncate w-full text-center">
+      <h3 className="text-[clamp(0.75rem,2.2vmin,1.5rem)] portrait:text-[clamp(0.95rem,2.6vmin,1.875rem)] text-[#331F11] mb-1 font-['Cinzel'] font-bold leading-tight truncate w-full text-center">
         {label}
       </h3>
-      <p className="text-[clamp(1.2rem,5vmin,3rem)] portrait:text-[clamp(1.6rem,5.5vh,3.75rem)] font-bold text-[#331F11] leading-none truncate w-full text-center">
+      <p className="text-[clamp(1.2rem,5vmin,3rem)] portrait:text-[clamp(1.6rem,5.5vmin,3.75rem)] font-bold text-[#331F11] leading-none truncate w-full text-center">
         {value}
       </p>
     </div>
@@ -60,21 +61,21 @@ function StatCard({ label, value }) {
 
 export default function Profile() {
   const [profileData, setProfileData] = useState(null);
-  
-  const [rank, setRank] = useState(10);
 
-useEffect(() => {
-  try {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setProfileData(JSON.parse(storedUser));
-    } else {
+  const rank = 10;
+
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        setProfileData(JSON.parse(storedUser));
+      } else {
+        window.location.href = '/login';
+      }
+    } catch (error) {
+      console.error('Failed to load user:', error);
       window.location.href = '/login';
     }
-  } catch (error) {
-    console.error('Failed to load user:', error);
-    window.location.href = '/login';
-  }
   }, []);
 
   async function handleLogout() {
@@ -123,9 +124,9 @@ useEffect(() => {
             className="w-full max-h-full bg-[#f3ebdc] p-[clamp(3px,1vmin,6px)] relative shrink min-h-0 flex"
             style={concaveMask}
           >
-            
+
             <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl p-8 md:p-10 relative flex flex-col gap-8 m-3 bg-[#f3ebdc]">
-              
+
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
               <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
               {/* Logout Button - Top Right */}
