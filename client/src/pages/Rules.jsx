@@ -1,4 +1,8 @@
-import React from "react";
+import Navbar from "../components/Navbar.jsx";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const backgroundVideo = assetMap['assets/home-page-bg.mp4'];
+const quillManuscript = assetMap['assets/rules/quill-manuscript.png'];
 
 export default function RulesAndRegulations() {
   const rules = [
@@ -19,9 +23,29 @@ export default function RulesAndRegulations() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#2b190b] flex items-center justify-center p-8">
+    <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#17100b] font-serif">
+      <video
+        className="absolute inset-0 z-[-3] h-full w-full object-cover object-center"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+      >
+        <source src={backgroundVideo} type="video/mp4" />
+      </video>
+      <div
+        className="pointer-events-none absolute inset-0 z-[-2] h-full w-full bg-[linear-gradient(90deg,rgba(17,9,5,0.56)_0%,rgba(28,15,7,0.11)_48%,rgba(14,8,4,0.38)_100%),linear-gradient(0deg,rgba(19,10,5,0.28),transparent_38%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-[2px] z-[-1] border border-[#bb8736]/[0.78] shadow-[inset_0_0_0_3px_rgba(38,19,8,0.48),inset_0_0_0_4px_rgba(205,153,67,0.35)]"
+        aria-hidden="true"
+      />
+      <Navbar />
+      <div className="flex items-center justify-center p-8">
 
-      <div className="relative w-full max-w-[520px] bg-[#e5d3a9] rounded-md px-12 py-20 text-[#17120d] font-serif shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
+      <div className="relative w-full max-w-[590px] bg-[#e5d3a9] rounded-md px-16 pb-[245px] pt-24 text-[#17120d] font-serif shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
 
         {/* Home Button */}
         <a
@@ -43,67 +67,70 @@ export default function RulesAndRegulations() {
           HOME
         </a>
 
-        {/* Outer border */}
-        <div className="absolute inset-6 border-2 border-[#4b3b27] pointer-events-none" />
+        {/* Framed parchment border */}
+        <div className="pointer-events-none absolute inset-6 border border-[#4b3b27]" />
+        <div className="pointer-events-none absolute inset-7 border border-[#4b3b27]" />
 
-        {/* Inner border */}
-        <div className="absolute inset-7 border border-[#4b3b27] pointer-events-none" />
+        {/* Open corner brackets keep the frame from reading as a plain box */}
+        <span className="pointer-events-none absolute left-6 top-6 h-10 w-20 border-l-[3px] border-t-[3px] border-[#4b3b27]" />
+        <span className="pointer-events-none absolute right-6 top-6 h-10 w-20 border-r-[3px] border-t-[3px] border-[#4b3b27]" />
+        <span className="pointer-events-none absolute bottom-6 left-6 h-10 w-20 border-b-[3px] border-l-[3px] border-[#4b3b27]" />
+        <span className="pointer-events-none absolute bottom-6 right-6 h-10 w-20 border-b-[3px] border-r-[3px] border-[#4b3b27]" />
 
         {/* Top decoration */}
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 w-72">
-          <div className="flex items-center justify-center">
-            <span className="text-3xl">〰</span>
-            <span className="text-xl -mx-2">♕</span>
-            <span className="text-3xl">〰</span>
-          </div>
-
-          <div className="h-px bg-[#4b3b27] mx-8" />
+        <div className="absolute top-5 left-1/2 z-10 w-72 -translate-x-1/2 bg-[#e5d3a9] px-3">
+          <svg viewBox="0 0 300 30" className="h-7 w-full fill-none stroke-[#4b3b27] stroke-[2.5]" aria-hidden="true">
+            <path d="M0 15c18-18 36 18 54 0s36-18 54 0 36 18 54 0 36-18 54 0 36 18 54 0 36-18 54 0" />
+            <path d="M112 9c12 10 25 10 38 0 13 10 26 10 38 0" />
+            <path d="M150 4v21m-6-15 6-6 6 6m-6 15-5-5m5 5 5-5" />
+          </svg>
         </div>
 
         {/* Bottom decoration */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-72">
-          <div className="h-px bg-[#4b3b27] mx-8 mb-1" />
-
-          <div className="flex items-center justify-center">
-            <span className="text-3xl">〰</span>
-            <span className="text-xl -mx-2">♕</span>
-            <span className="text-3xl">〰</span>
-          </div>
+        <div className="absolute bottom-5 left-1/2 z-10 w-72 -translate-x-1/2 bg-[#e5d3a9] px-3">
+          <svg viewBox="0 0 300 30" className="h-7 w-full fill-none stroke-[#4b3b27] stroke-[2.5]" aria-hidden="true">
+            <path d="M0 15c18-18 36 18 54 0s36-18 54 0 36 18 54 0 36-18 54 0 36 18 54 0 36-18 54 0" />
+            <path d="M112 9c12 10 25 10 38 0 13 10 26 10 38 0" />
+            <path d="M150 4v21m-6-15 6-6 6 6m-6 15-5-5m5 5 5-5" />
+          </svg>
         </div>
 
         {/* Left decoration */}
-        <div className="absolute left-3 top-36 text-4xl leading-[0.7] opacity-80">
+        <div className="absolute left-3 top-36 text-4xl leading-[0.7] text-[#4b3b27] opacity-80">
           <div className="rotate-90">〰</div>
           <div className="rotate-90">〰</div>
           <div className="rotate-90">〰</div>
         </div>
 
         {/* Right decoration */}
-        <div className="absolute right-3 top-36 text-4xl leading-[0.7] opacity-80">
+        <div className="absolute right-3 top-36 text-4xl leading-[0.7] text-[#4b3b27] opacity-80">
           <div className="-rotate-90">〰</div>
           <div className="-rotate-90">〰</div>
           <div className="-rotate-90">〰</div>
         </div>
 
         {/* Heading */}
-        <h1 className="relative text-center text-2xl font-normal tracking-wide mb-5">
+        <h1 className="relative mb-8 text-center text-2xl font-normal tracking-wide">
           RULES AND REGULATIONS
         </h1>
 
         {/* Rules */}
-        <ol className="relative list-decimal pl-7 pr-1 text-[13px] leading-[1.28]">
+        <ol className="relative list-decimal pl-8 pr-4 text-[13px] leading-[1.42]">
           {rules.map((rule, index) => (
-            <li key={index} className="pl-1 mb-[2px]">
+            <li key={index} className="mb-1 pl-1">
               {rule}
             </li>
           ))}
         </ol>
 
-        {/* Scroll / Feather decoration */}
-        <div className="absolute bottom-8 right-10 flex items-end opacity-80">
-          <span className="text-6xl -rotate-[25deg]">🪶</span>
-          <span className="text-4xl -ml-5">📜</span>
-        </div>
+        {/* Quill, manuscript, and ink decoration */}
+        <img
+          src={quillManuscript}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-12 right-14 w-[220px] opacity-85"
+        />
+      </div>
       </div>
     </div>
   );

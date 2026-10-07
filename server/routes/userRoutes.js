@@ -1,0 +1,52 @@
+import express from "express";
+import rateLimit from "express-rate-limit";
+import {
+  registerUser,
+  loginUser,
+  getme,
+  refreshtoken,
+  logout,
+  changePassword,
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
+  forgotPassword,
+  verifyResetToken,
+  resetPassword,
+} from "../controllers/userController.js";
+import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
+
+const router = express.Router();
+
+// Throttle brute-force/credential-stuffing attempts against auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts, please try again later" },
+});
+
+// Public auth routes
+router.post("/register", authLimiter, registerUser);
+router.post("/login", authLimiter, loginUser);
+router.post("/refresh", refreshtoken);
+router.post("/logout", logout);
+// Password reset routes
+router.post("/forgot-password", authLimiter, forgotPassword);
+router.get("/verify-reset-token/:token", verifyResetToken);
+router.post("/reset-password/:token", authLimiter, resetPassword);
+
+
+// Protected routes
+router.get("/me", protect, getme);
+router.post("/change-password", protect, changePassword);
+
+// Management routes (admin-only, except viewing/editing your own team)
+router.get("/", protect, restrictTo("admin"), getAllUsers);
+router.get("/:id", protect, selfOrAdmin, getUserById);
+router.put("/:id", protect, selfOrAdmin, updateUser);
+router.delete("/:id", protect, restrictTo("admin"), deleteUser);
+
+export default router;
