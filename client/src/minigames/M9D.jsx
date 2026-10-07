@@ -781,14 +781,6 @@ export default function M9D({ onComplete }) {
             RESET
           </TabletButton>
         </div>
-
-        {/* Persistent rules panel (always visible, never blocks taps). */}
-        <p className="pointer-events-none mx-auto max-w-[min(92vw,44rem)] rounded-sm bg-black/60 px-3 py-1 text-center font-serif text-[10px] leading-snug text-stone-200 backdrop-blur sm:text-xs">
-          <span className="font-black tracking-widest text-stone-100">RULES:</span>{" "}
-          Max 2 passengers. Board only from the docked bank. If tribals
-          outnumber the priests on the bank you&apos;re leaving, they attack and
-          you lose a life.
-        </p>
       </div>
 
       {toast && (
