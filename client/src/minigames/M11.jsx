@@ -3,18 +3,15 @@ import gsap from 'gsap'
 import fireflyImg from '../assets/M11/MG_11_firefly.png'
 import stoneImg from '../assets/M11/MG_11_stone.png'
 import starImg from '../assets/M11/MG_11_star.png'
-import stargazerImg from '../assets/M11/MG_11_stargazer.png'
 import navigationImg from '../assets/M11/MG_11_navigation.png'
 import lightImg from '../assets/M11/MG_11_light.png'
 import energyImg from '../assets/M11/MG_11_energy.png'
-import crystalImg from '../assets/M11/MG_11_crystal.png'
 import lanternImg from '../assets/M11/MG_11_lantern.png'
-import lighthouseImg from '../assets/M11/MG_11_lighthouse.png'
 import telescopeImg from '../assets/M11/MG_11_telescope.png'
 import compassImg from '../assets/M11/MG_11_compass.png'
-import sparkImg from '../assets/M11/MG_11_spark.png'
+import workbenchBg from '../assets/M11/WorkbenchBG.png'
 
-const MAX_LIVES = 5
+const MAX_LIVES = 3
 
 const STARTERS = ['stone', 'light', 'energy', 'star']
 
@@ -136,26 +133,6 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
           className={`${cls} pointer-events-none rounded-lg object-cover`}
         />
       )
-    case 'crystal':
-      return (
-        <img
-          src={crystalImg}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`${cls} pointer-events-none rounded-lg object-contain`}
-        />
-      )
-    case 'spark':
-      return (
-        <img
-          src={sparkImg}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`${cls} pointer-events-none rounded-lg object-contain`}
-        />
-      )
     case 'firefly':
       return (
         <img
@@ -170,26 +147,6 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       return (
         <img
           src={lanternImg}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`${cls} pointer-events-none rounded-lg object-contain`}
-        />
-      )
-    case 'lighthouse':
-      return (
-        <img
-          src={lighthouseImg}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`${cls} pointer-events-none rounded-lg object-contain`}
-        />
-      )
-    case 'stargazer':
-      return (
-        <img
-          src={stargazerImg}
           alt=""
           aria-hidden="true"
           draggable={false}
@@ -256,12 +213,8 @@ const ELEMENTS = {
   light: { name: 'Light', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
   energy: { name: 'Energy', tile: 'bg-stone-950', ring: 'border-orange-200/60' },
   star: { name: 'Star', tile: 'bg-stone-950', ring: 'border-indigo-200/60' },
-  crystal: { name: 'Crystal', tile: 'bg-stone-950', ring: 'border-cyan-200/70' },
-  spark: { name: 'Spark', tile: 'bg-stone-950', ring: 'border-orange-200/70' },
   firefly: { name: 'Firefly', tile: 'bg-stone-950', ring: 'border-lime-200/60' },
   lantern: { name: 'Lantern', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
-  lighthouse: { name: 'Lighthouse', tile: 'bg-stone-950', ring: 'border-sky-200/60' },
-  stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
   telescope: { name: 'Telescope', tile: 'bg-stone-950', ring: 'border-slate-200/60' },
   constellation: { name: 'Constellation', tile: 'bg-stone-950', ring: 'border-indigo-200/50' },
   navigation: { name: 'Navigation', tile: 'bg-stone-950', ring: 'border-amber-100/70' },
@@ -271,24 +224,19 @@ const ELEMENTS = {
 /* Discovery order (linear chain). */
 const DISCOVERY_ORDER = [
   'stone', 'light', 'energy', 'star',
-  'crystal', 'spark', 'firefly', 'lantern',
-  'lighthouse', 'stargazer', 'telescope',
-  'constellation', 'navigation', 'compass',
+  'firefly', 'lantern', 'telescope',
+  'navigation', 'constellation', 'compass',
 ]
 
 const pairKey = (a, b) => [a, b].sort().join('+')
 
 const RECIPES = {
-  [pairKey('stone', 'light')]: { result: 'crystal', hint: '“When light meets the earth’s stone, something clear is born.”' },
-  [pairKey('crystal', 'energy')]: { result: 'spark', hint: '“Give the silent crystal a force, and watch it answer.”' },
-  [pairKey('spark', 'star')]: { result: 'firefly', hint: '“Join a small flash with a star, and give it wings to light the dark.”' },
-  [pairKey('firefly', 'light')]: { result: 'lantern', hint: '“Gather a wandering glow, and give its light a home.”' },
-  [pairKey('lantern', 'stone')]: { result: 'lighthouse', hint: '“Set a light upon stone, and let it guide those lost at sea.”' },
-  [pairKey('lighthouse', 'star')]: { result: 'stargazer', hint: '“One light guides the lost below; another draws the eyes above.”' },
-  [pairKey('stargazer', 'crystal')]: { result: 'telescope', hint: '“Give the watcher a clear eye, and let the distant draw near.”' },
-  [pairKey('telescope', 'star')]: { result: 'constellation', hint: '“Look beyond one star. Find the shape hidden among them.”' },
-  [pairKey('constellation', 'energy')]: { result: 'navigation', hint: '“Give the pattern of stars a force to guide your path, and the way reveals itself.”' },
-  [pairKey('navigation', 'star')]: { result: 'compass', hint: '“When the stars become your guide, let them point the way.”' },
+  [pairKey('light', 'energy')]: { result: 'firefly', hint: '“Give energy a light to carry, and it becomes a glow that moves through the night.”' },
+  [pairKey('stone', 'star')]: { result: 'lantern', hint: '“Take the warmth of a distant star and give it a solid shelter to hold its light.”' },
+  [pairKey('light', 'star')]: { result: 'telescope', hint: '“One light is within reach, the other lies far beyond it. Find a way to see what is distant.”' },
+  [pairKey('lantern', 'star')]: { result: 'navigation', hint: '“A light you can carry and a light in the sky can both help you find your way.”' },
+  [pairKey('star', 'telescope')]: { result: 'constellation', hint: '“One star is easy to find. Look beyond it, and the telescope reveals the pattern formed by many.”' },
+  [pairKey('telescope', 'energy')]: { result: 'compass', hint: '“Use what lets you see the heavens, and give it the force to guide you.”' },
 }
 
 const RECIPE_LIST = Object.entries(RECIPES).map(([key, value]) => {
@@ -319,25 +267,6 @@ const EMBERS = Array.from({ length: 12 }).map((_, i) => ({
 }))
 
 const CONFETTI_COUNT = 16
-
-/* Jagged deckled edge for the torn-paper look (400x300 space, seeded jitter). */
-const DECKLE = (() => {
-  const w = 400
-  const h = 300
-  const inset = 9
-  const step = 20
-  const pts = []
-  let s = 2001
-  const j = (amt) => {
-    s += 1
-    return (seeded(s) - 0.5) * 2 * amt
-  }
-  for (let x = inset; x <= w - inset; x += step) pts.push([x + j(4), inset + j(4)])
-  for (let y = inset; y <= h - inset; y += step) pts.push([w - inset + j(4), y + j(4)])
-  for (let x = w - inset; x >= inset; x -= step) pts.push([x + j(4), h - inset + j(4)])
-  for (let y = h - inset; y >= inset; y -= step) pts.push([inset + j(4), y + j(4)])
-  return `M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')} Z`
-})()
 
 function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart, onDragEnd }) {
   const meta = ELEMENTS[id]
@@ -370,7 +299,6 @@ export default function M11({ onComplete }) {
   const [discovered, setDiscovered] = useState(STARTERS)
   const [slots, setSlots] = useState([null, null])
   const [message, setMessage] = useState('Press Start Alchemy when you are ready.')
-  const [lastDiscovery, setLastDiscovery] = useState(null)
   const [wrongFlash, setWrongFlash] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const [continueMessage, setContinueMessage] = useState('')
@@ -381,7 +309,6 @@ export default function M11({ onComplete }) {
 
   const rootRef = useRef(null)
   const workbenchRef = useRef(null)
-  const resultRef = useRef(null)
   const flashTimer = useRef(0)
 
   const reducedMotion = useMemo(
@@ -411,7 +338,6 @@ export default function M11({ onComplete }) {
     setDiscovered(STARTERS)
     setSlots([null, null])
     setLivesRemaining(MAX_LIVES)
-    setLastDiscovery(null)
     setAttempts(0)
     setContinueMessage('')
     setPopup(null)
@@ -499,16 +425,6 @@ export default function M11({ onComplete }) {
     }
     return undefined
   }, [status, reducedMotion])
-
-  /* ---- GSAP: result pop on each new discovery ---- */
-  useEffect(() => {
-    if (reducedMotion || !lastDiscovery || !resultRef.current) return
-    gsap.fromTo(
-      resultRef.current,
-      { scale: 0.55, rotation: -6 },
-      { scale: 1, rotation: 0, duration: 0.55, ease: 'back.out(1.8)' },
-    )
-  }, [lastDiscovery, reducedMotion])
 
   /* ---- GSAP: workbench shake on wrong mixture ---- */
   useEffect(() => {
@@ -659,9 +575,27 @@ export default function M11({ onComplete }) {
       setSlots([null, null])
       return
     }
+    /* Only the whispered element can be born — a real recipe attempted out of
+       order still disturbs the crucible and costs a heart. */
+    if (!nextHint || recipe.result !== nextHint.result) {
+      const nextLives = livesRemaining - 1
+      setLivesRemaining(nextLives)
+      setWrongFlash(true)
+      window.clearTimeout(flashTimer.current)
+      flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
+      if (nextLives <= 0) {
+        setStatus('lost')
+        setMessage('The crucible goes cold. No hearts remain.')
+      } else {
+        setMessage(
+          `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${nextLives} left).`,
+        )
+      }
+      setSlots([null, null])
+      return
+    }
     const nextDiscovered = [...discovered, recipe.result]
     setDiscovered(nextDiscovered)
-    setLastDiscovery(recipe.result)
     setSlots([null, null])
     setPopup({ id: recipe.result, hint: recipe.hint, key: `${recipe.result}-${Date.now()}` })
     if (recipe.result === 'compass') {
@@ -670,7 +604,7 @@ export default function M11({ onComplete }) {
     } else {
       setMessage('Something new stirs on the workbench. Choose your next pairing.')
     }
-  }, [discovered, discoveredSet, livesRemaining, slots, status, popup])
+  }, [discovered, discoveredSet, livesRemaining, nextHint, slots, status, popup])
 
   useEffect(() => {
     if (status !== 'playing') return undefined
@@ -870,24 +804,24 @@ export default function M11({ onComplete }) {
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[340px_1fr]">
-          {/* Wooden specimen box: element drawers with brass corners */}
+          {/* Specimen box in matching desk-parchment tones */}
           <aside
-            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#5d3d24] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(0,0,0,0.4)]"
+            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#c69a5e] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(80,40,10,0.35)]"
             onDragOver={(event) => event.preventDefault()}
             onDrop={dropOnBox}
           >
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-60" aria-hidden="true" preserveAspectRatio="none">
-              <rect width="100%" height="100%" fill="#75522f" filter="url(#m11-wood)" />
+              <rect width="100%" height="100%" fill="#c69a5e" filter="url(#m11-wood)" />
             </svg>
-            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-black/45" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-black/45" aria-hidden="true" />
-            <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-md border-b-4 border-r-4 border-[#c9a227]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-[#4a2c12]/30" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-[#4a2c12]/30" aria-hidden="true" />
+            <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-md border-b-4 border-r-4 border-[#7a4a1e]" aria-hidden="true" />
             <div className="relative z-10 flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-end">
-              <span className="font-serif text-xs font-bold italic text-[#e8cf9a]/80">{discovered.length} found</span>
+              <span className="font-serif text-xs font-bold italic text-[#4a2c12]">{discovered.length} found</span>
             </div>
             <div className="m11-specimens mt-4 grid max-h-52 min-h-0 grid-cols-3 gap-2.5 overflow-y-auto pr-1 lg:max-h-none lg:flex-1 lg:grid-cols-2">
               {discovered.map((id) => (
@@ -925,32 +859,25 @@ export default function M11({ onComplete }) {
               wrongFlash ? 'border-red-900' : ''
             }`}
           >
-            <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
-              <rect width="100%" height="100%" fill="#d2b67f" filter="url(#m11-paper)" />
-            </svg>
-            <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.7)]'}`} aria-hidden="true" />
-            {/* Torn-paper dressing: deckled edge, tears, fold creases, age stains */}
-            <svg className="pointer-events-none absolute inset-1.5 z-[5] h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)]" aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="none">
-              <path d={DECKLE} fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.55" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-              <line x1="0" y1="62" x2="400" y2="54" stroke="#4a2c12" strokeWidth="3" opacity="0.16" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="64" x2="400" y2="56" stroke="#f7ead0" strokeWidth="1.5" opacity="0.28" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="248" x2="400" y2="256" stroke="#4a2c12" strokeWidth="3" opacity="0.14" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="250" x2="400" y2="258" stroke="#f7ead0" strokeWidth="1.5" opacity="0.25" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <div className="pointer-events-none absolute left-[10%] top-[52%] h-28 w-44 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
-            <div className="pointer-events-none absolute bottom-[8%] right-[14%] h-20 w-28 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
-            {/* Coffee-ring stains sunk into the paper */}
-            <div className="pointer-events-none absolute right-10 top-8 h-20 w-20 rounded-full border-[5px] border-[#6b3f12]/20" aria-hidden="true" />
-            <div className="pointer-events-none absolute bottom-10 left-8 h-14 w-14 rounded-full border-4 border-[#6b3f12]/15" aria-hidden="true" />
-            <div className="relative z-10 m-auto flex w-full flex-col items-center justify-center">
-            <div className="mt-1 flex items-center justify-center gap-4">
-              <span className="h-px w-16 bg-[#4a2c12]/60 sm:w-28" aria-hidden="true" />
-              <span className="flex items-center justify-center text-center font-serif text-3xl font-black uppercase tracking-[0.2em] text-[#4a2c12] sm:text-4xl">
-                Workbench
-              </span>
-              <span className="h-px w-16 bg-[#4a2c12]/60 sm:w-28" aria-hidden="true" />
+            <img
+              src={workbenchBg}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.45)]'}`} aria-hidden="true" />
+            <div className="relative z-10 mx-auto flex min-h-full w-full max-w-3xl flex-col">
+            <div className="-mt-2 flex justify-center">
+              <div className="flex items-center gap-4 rounded-lg border-2 border-[#1d0f04] bg-[#dcc493] px-6 py-1.5 shadow-[0_4px_0_#1d0f04]">
+                <span className="h-px w-10 bg-black/60 sm:w-16" aria-hidden="true" />
+                <span className="flex items-center justify-center text-center font-serif text-3xl font-black uppercase tracking-[0.2em] text-black sm:text-4xl">
+                  Workbench
+                </span>
+                <span className="h-px w-10 bg-black/60 sm:w-16" aria-hidden="true" />
+              </div>
             </div>
-            <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
+            <div className="flex flex-1 items-center justify-center gap-3 sm:gap-5">
               {[0, 1].map((index) => {
                 const id = slots[index]
                 if (!id) {
@@ -1003,15 +930,10 @@ export default function M11({ onComplete }) {
                 )
               })}
               <span className="font-serif text-3xl font-black text-[#4a2c12]/60" aria-hidden="true">=</span>
-              <div ref={resultRef} className="grid h-28 w-28 place-items-center rounded-2xl border-4 border-[#8a6a2f] bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48">
-                {lastDiscovery && (
-                  <span className="flex flex-col items-center gap-1.5 saturate-[.45] sepia-[.4]">
-                    <ElementArt id={lastDiscovery} className="h-12 w-12 drop-shadow-lg sm:h-20 sm:w-20 xl:h-24 xl:w-24" />
-                    <span className="max-w-full truncate px-1 font-serif text-xs font-bold text-[#4a2c12] sm:text-sm">
-                      {ELEMENTS[lastDiscovery].name}
-                    </span>
-                  </span>
-                )}
+              <div className="grid h-28 w-28 place-items-center rounded-2xl border-4 border-[#8a6a2f] bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48">
+                <span className="px-2 text-center font-serif text-[10px] font-bold uppercase tracking-widest text-[#7a4a1e]/60 sm:text-xs">
+                  Awaits the whispered element
+                </span>
               </div>
             </div>
 
@@ -1084,9 +1006,10 @@ export default function M11({ onComplete }) {
                 <ol className="mt-4 list-decimal space-y-2 pl-5 font-serif text-sm leading-6 text-[#4a2c12]">
                   <li>Pick <strong>two discovered elements</strong> from the specimen box — click to place, or drag them onto the bench slots.</li>
                   <li>Press <strong>Combine</strong> (<strong>Enter</strong>). A true pairing discovers a new element; a false one costs <strong>one heart</strong>.</li>
-                  <li>You hold <strong>five hearts</strong>. Spend them all and the crucible cools.</li>
+                  <li>You hold <strong>three hearts</strong>. Spend them all and the crucible cools.</li>
                   <li>The <strong>whisper across time</strong> beneath the bench always hints at the next undiscovered step — never the recipe itself.</li>
-                  <li>Follow the chain of 10 discoveries to forge the <strong>Celestial Compass</strong>.</li>
+                  <li>Only the <strong>whispered element</strong> can be born — any other pairing costs a heart, even a true recipe tried too soon.</li>
+                  <li>Follow the chain of 6 discoveries to forge the <strong>Celestial Compass</strong>.</li>
                 </ol>
                 <p className="mt-3 font-serif text-xs italic text-[#5f3a10]">
                   Click a filled slot to lift an element off. Esc clears the bench — or closes this letter.
@@ -1121,8 +1044,8 @@ export default function M11({ onComplete }) {
               </div>
               <h2 className="mt-4 font-serif text-2xl font-black text-[#2e1c10]">The Alchemist&apos;s Workbench</h2>
               <p className="mx-auto mt-3 max-w-md font-serif text-sm leading-6 text-[#4a2c12]">
-                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 10 new
-                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have five.
+                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 6 new
+                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have three.
               </p>
               <button
                 type="button"
@@ -1173,12 +1096,6 @@ export default function M11({ onComplete }) {
                   ? `All ${DISCOVERY_ORDER.length} elements discovered in ${attempts} combinations. The story continues on the success path.`
                   : `You discovered ${discovered.length} of ${DISCOVERY_ORDER.length} elements. The story continues on the failure path.`}
               </p>
-              {lastDiscovery && (
-                <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-lg border border-[#120903] bg-[#241407] px-3 py-2 saturate-[.5] sepia-[.35]">
-                  <ElementArt id={lastDiscovery} className="h-8 w-8" />
-                  <span className="font-serif text-xs font-bold text-[#f0dfb5]">Last: {ELEMENTS[lastDiscovery].name}</span>
-                </div>
-              )}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
