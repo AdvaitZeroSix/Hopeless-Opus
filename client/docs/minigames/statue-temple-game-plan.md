@@ -7,7 +7,7 @@
 > **Summary**: Design for the opening Vishnu sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
 >
 > **Prototype note (2026-09-17)**: the as-built `M4A` prototype documented in
-> [`./vishnu-sanctuary.md`](./vishnu-sanctuary.md) diverges from this plan —
+> [`./M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md) diverges from this plan —
 > bow/sword/spear/shield relic set, no mudra postures, no score/lives, and a
 > 90-second timer. This plan is kept as the original design reference.
 >
@@ -20,7 +20,7 @@
 > - Client game (as built): `client/src/minigames/M4A.jsx`
 > - Client outcome hook: `client/src/useMinigameOutcome.js`
 > - Story content: `server/story/`
-> - Prototype-as-built: [`./vishnu-sanctuary.md`](./vishnu-sanctuary.md)
+> - Prototype-as-built: [`./M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md)
 > - Related docs: [API reference](../../../docs/api.md), [setup and development plan](../../../docs/SETUP-AND-PLAN.md)
 >
 > **Change log:**
