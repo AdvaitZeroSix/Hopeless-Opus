@@ -1,27 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 
 /**
- * Tower of Hanoi — Color Twist
- * -----------------------------
- * ASSETS USED (all flat inside `src/assets/M9F/` — adjust the
- * "../assets/M9F/" prefix below if this component lives somewhere else):
+ * Tower of Hanoi — Color Twist (M9F)
+ * -------------------------------------
+ * ASSETS: only the background, the 6 pot images, and the peg come from
+ * M9F_ASSETS (./minigameAssets.js) — the old button pill images are no
+ * longer used. All buttons/UI chrome below are plain Tailwind, styled to
+ * match the warm terracotta/wood background instead.
  *
- *   src/assets/M9F/bg.png                - background scene
- *   src/assets/M9F/movesbutton.png       - "MOVES:" pill (text baked in)
- *   src/assets/M9F/hintsbutton.png       - "HINTS" pill (text baked in)
- *   src/assets/M9F/resetbutton.png       - "RESET" pill (text baked in)
- *   src/assets/M9F/rotatebutton.png      - "ROTATE" pill (text baked in)
- *   src/assets/M9F/bluepot1.png          - small pot, blue side
- *   src/assets/M9F/redpot1.png           - small pot, pink/red side
- *   src/assets/M9F/bluepot2.png          - medium pot, blue side
- *   src/assets/M9F/redpot2.png           - medium pot, pink/red side
- *   src/assets/M9F/bluepot3_bottom.png   - large pot, blue side
- *   src/assets/M9F/redpot3_bottom.png    - large pot, pink/red side
- *   src/assets/M9F/stick.png             - a single wooden peg (reused x3)
+ *   M9F_ASSETS.bgImage
+ *   M9F_ASSETS.bluePot1Img / bluePot2Img / bluePot3Img   (small / medium / large)
+ *   M9F_ASSETS.redPot1Img  / redPot2Img  / redPot3Img    (small / medium / large)
+ *   M9F_ASSETS.stickImg
  *
- * Each pot size now has its own artwork per color (see POT_IMAGE below),
- * indexed [color][disk] where disk 0 = small, 1 = medium, 2 = large.
+ * NOTE on the "bottom two pots look identical" issue: POT_IMAGE below is
+ * indexed as POT_IMAGE[color][diskIndex], so the medium pot always
+ * requests *Pot2Img and the large pot always requests *Pot3Img — distinct
+ * keys for distinct art. If two sizes still render identically, the
+ * image files themselves (as uploaded to Cloudinary under those keys)
+ * are most likely duplicates of each other — worth checking the actual
+ * uploaded bluepot2/bluepot3_bottom (and redpot2/redpot3_bottom) files,
+ * since the code is already requesting the right asset per size.
  *
  * Game rules
  * -----------
@@ -35,58 +35,50 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
  *  - You may never place a pot on another pot whose CURRENT VISIBLE
  *    COLOR matches the held pot's color.
  *
- * Goal (Tower 3, bottom -> top): large=pink, medium=blue, small=pink.
+ * Goal (all 3 pots on Tower 3): either pink/blue/pink OR blue/pink/blue,
+ * bottom to top (either fully-alternating pattern counts as solved).
+ *
+ * There's a 10-minute countdown timer that starts once the player closes
+ * the opening instructions modal. The "i" button reopens the
+ * instructions at any time WITHOUT pausing the timer.
  */
-
-// ---------- Asset imports ----------
 
 import { M9F_ASSETS } from "./minigameAssets.js";
 
-const {
-  bgImage,
-  movesButtonImg,
-  hintsButtonImg,
-  resetButtonImg,
-  rotateButtonImg,
-  bluePot1Img,
-  bluePot2Img,
-  bluePot3Img,
-  redPot1Img,
-  redPot2Img,
-  redPot3Img,
-  stickImg,
-} = M9F_ASSETS;
+const { bgImage, bluePot1Img, bluePot2Img, bluePot3Img, redPot1Img, redPot2Img, redPot3Img, stickImg } =
+  M9F_ASSETS;
 
 // ---------- Static config ----------
 
 const DISK_COUNT = 3;
 const DISK_LABELS = ["Small", "Medium", "Large"];
 
-// Rendered CANVAS width per pot size (height follows automatically).
+// Rendered canvas width per pot size (height follows automatically).
 // Blue and pink art of the same size always share the same width, so a
-// pot never changes size when it is rotated. To resize, scale all three
-// together.
+// pot never changes size when it's rotated. To resize, scale all three.
 const DISK_SIZE = [
-  "w-[155px]", // small
-  "w-[220px]", // medium
-  "w-[282px]", // large
+  "w-[120px]", // small
+  "w-[175px]", // medium
+  "w-[225px]", // large
 ];
 const TOWER_COUNT = 3;
 
 const INITIAL_TOWER_OF = [0, 0, 0];
 const INITIAL_COLOR = ["blue", "blue", "blue"];
 
-const GOAL_TOWER_OF = [2, 2, 2];
+// Either fully-alternating pattern on Tower 3 counts as solved.
 const GOAL_COLORS = [
   ["pink", "blue", "pink"],
   ["blue", "pink", "blue"],
 ];
-// One image per color AND size: POT_IMAGE[color][disk]
-// (disk 0 = small, 1 = medium, 2 = large)
+
+// POT_IMAGE[color][disk] — disk 0 = small, 1 = medium, 2 = large.
 const POT_IMAGE = {
   blue: [bluePot1Img, bluePot2Img, bluePot3Img],
   pink: [redPot1Img, redPot2Img, redPot3Img],
 };
+
+const TIMER_SECONDS = 10 * 60;
 
 // ---------- Pure game-state helpers (shared by the game and the solver) ----------
 
@@ -109,15 +101,10 @@ function canPlace(towerOf, color, disk, toTower) {
 }
 
 function isGoal(towerOf, color) {
-  // All pots must be on Tower 3
   for (let d = 0; d < DISK_COUNT; d++) {
     if (towerOf[d] !== 2) return false;
   }
-
-  // Either pink-blue-pink OR blue-pink-blue
-  return GOAL_COLORS.some((goalColor) =>
-    goalColor.every((c, d) => color[d] === c)
-  );
+  return GOAL_COLORS.some((goalColor) => goalColor.every((c, d) => color[d] === c));
 }
 
 function stateKey(towerOf, color) {
@@ -125,7 +112,7 @@ function stateKey(towerOf, color) {
 }
 
 // BFS solver: shortest sequence of actions (moves + rotations) from the
-// current state to the goal. Returns just the NEXT action (for Hints).
+// current state to either goal pattern. Returns just the NEXT action.
 function findNextHintAction(towerOf, color) {
   const startKey = stateKey(towerOf, color);
   if (isGoal(towerOf, color)) return null;
@@ -172,17 +159,79 @@ function findNextHintAction(towerOf, color) {
   return null;
 }
 
-// ---------- Small reusable image-button (text is already baked into the art) ----------
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
 
-function ImgButton({ src, alt, onClick, disabled, className = "" }) {
+// ---------- Themed UI primitives ----------
+// Soft, weathered "old wooden sign" look — light terracotta/tan planks,
+// gently rounded corners (not full pills), muted borders. Nothing too
+// dark or saturated.
+
+// weathered clay/wood plank button
+function ClayButton({ children, onClick, disabled, className = "" }) {
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`shrink-0 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-transform ${className}`}
+      className={`px-5 py-2.5 rounded-xl font-bold text-[#5a2e14] shadow-md
+        bg-gradient-to-b from-[#e3a06a] to-[#cf7f46] border-2 border-[#a9662f]
+        hover:from-[#e8ab7a] hover:to-[#d88c53]
+        disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all ${className}`}
     >
-      <img src={src} alt={alt} className="w-full h-full select-none pointer-events-none drop-shadow-md" />
+      {children}
     </button>
+  );
+}
+
+// small square "i" button — soft slate-teal, same weathered-plank feel
+function InfoButton({ onClick, className = "" }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-xl font-extrabold text-[#17333a] shadow-md
+        bg-gradient-to-b from-[#9bc6cc] to-[#78abb2] border-2 border-[#558489]
+        hover:from-[#a8d0d5] hover:to-[#85b5bb]
+        active:scale-95 transition-all flex items-center justify-center ${className}`}
+      aria-label="Instructions"
+    >
+      i
+    </button>
+  );
+}
+
+// ---------- Instructions modal (plain parchment card, no striped borders) ----------
+
+function InstructionsModal({ onClose, buttonLabel }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+      <div className="max-w-md w-full bg-[#f6ead2] border-2 border-[#c89b5c] rounded-2xl shadow-2xl p-6">
+        <h2 className="text-xl font-extrabold text-[#6b4423] mb-3">How to play</h2>
+        <ul className="text-sm text-stone-800 space-y-2 leading-relaxed list-disc pl-5">
+          <li>
+            Move all 3 pots onto Tower 3 so their colors fully alternate:{" "}
+            <b className="text-[#a35a3a]">pink / blue / pink</b> or{" "}
+            <b className="text-[#3f6b78]">blue / pink / blue</b>, bottom to top.
+          </li>
+          <li>Tap a pot to pick it up, tap a tower to set it down.</li>
+          <li>You can only pick up the top pot of a tower, and only place a pot on an empty tower or a larger pot.</li>
+          <li>Each pot has two painted sides. Same-colored pots repel — you can't stack them together. Rotate the pot in your hand to flip its color.</li>
+          <li>
+            You have <b>10 minutes</b> to solve it — the timer starts as soon as you close this.
+          </li>
+        </ul>
+        <button
+          onClick={onClose}
+          className="mt-5 w-full py-2.5 rounded-xl font-bold text-[#5a2e14] shadow-md
+            bg-gradient-to-b from-[#e3a06a] to-[#cf7f46] hover:from-[#e8ab7a] hover:to-[#d88c53]
+            border-2 border-[#a9662f] active:scale-95 transition-all"
+        >
+          {buttonLabel}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -193,51 +242,92 @@ export default function TowerOfHanoi({ onComplete }) {
   const [color, setColor] = useState(INITIAL_COLOR.slice());
   const [heldDisk, setHeldDisk] = useState(null);
   const [moves, setMoves] = useState(0);
-  const [message, setMessage] = useState("Tap a pot to pick it up.");
-  const [messageType, setMessageType] = useState("info");
   const [hintTower, setHintTower] = useState(null);
 
+  const [toast, setToast] = useState(null); // { text, type } | null
+  const toastTimer = useRef(null);
+
+  const [hintPopup, setHintPopup] = useState(null);
+
+  const [showInstructions, setShowInstructions] = useState(true);
+  const [timerStarted, setTimerStarted] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
+  const [timeUp, setTimeUp] = useState(false);
+
   const won = isGoal(towerOf, color);
+  const gameOver = won || timeUp;
+
   useMinigameOutcome(won ? true : null, onComplete);
+
+  // countdown
+  useEffect(() => {
+    if (!timerStarted || gameOver) return;
+    const id = setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          clearInterval(id);
+          setTimeUp(true);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timerStarted, gameOver]);
+
+  function closeInstructions() {
+    setShowInstructions(false);
+    if (!timerStarted) setTimerStarted(true);
+  }
+
+  function showToast(text, type = "info") {
+    setToast({ text, type });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  }
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    []
+  );
 
   function clearHint() {
     setHintTower(null);
-  }
-  function say(text, type = "info") {
-    setMessage(text);
-    setMessageType(type);
+    setHintPopup(null);
   }
 
   function handleTowerClick(t) {
-    if (won) return;
+    if (gameOver || showInstructions) return;
     clearHint();
 
     if (heldDisk === null) {
       const top = topDiskOfTower(towerOf, t);
       if (top === null) {
-        say("That tower is empty.", "error");
+        showToast("That tower is empty.", "error");
         return;
       }
       setHeldDisk(top);
-      say(`Picked up the ${DISK_LABELS[top]} pot. Rotate it, or tap a tower to place it down.`, "info");
+      showToast(`Picked up the ${DISK_LABELS[top]} pot.`, "info");
       return;
     }
 
     const origin = towerOf[heldDisk];
     if (t === origin) {
       setHeldDisk(null);
-      say("Placed it back down.", "info");
+      showToast("Placed it back down.", "info");
       return;
     }
 
     if (!canPlace(towerOf, color, heldDisk, t)) {
       const targetTop = topDiskOfTower(towerOf, t);
       if (targetTop !== null && heldDisk > targetTop) {
-        say("Can't place a larger pot on a smaller one.", "error");
+        showToast("Can't place a larger pot on a smaller one.", "error");
       } else if (targetTop !== null && color[heldDisk] === color[targetTop]) {
-        say("Same colors repel — rotate the pot in your hand first.", "error");
+        showToast("Same colors repel — rotate it first.", "error");
       } else {
-        say("Invalid move.", "error");
+        showToast("Invalid move.", "error");
       }
       return;
     }
@@ -250,88 +340,120 @@ export default function TowerOfHanoi({ onComplete }) {
     setHeldDisk(null);
 
     if (isGoal(newTowerOf, color)) {
-      say("Solved! Great job.", "success");
+      showToast("Solved! Great job.", "success");
     } else {
-      say(`Placed the ${DISK_LABELS[placedDisk]} pot on Tower ${t + 1}.`, "success");
+      showToast(`Placed the ${DISK_LABELS[placedDisk]} pot on Tower ${t + 1}.`, "success");
     }
   }
 
   function handleRotate() {
-    if (won) return;
+    if (gameOver || showInstructions) return;
     clearHint();
     if (heldDisk === null) {
-      say("Pick up a pot first — you can only rotate it while it's in your hand.", "error");
+      showToast("Pick up a pot first to rotate it.", "error");
       return;
     }
     const newColor = color.slice();
     newColor[heldDisk] = newColor[heldDisk] === "blue" ? "pink" : "blue";
     setColor(newColor);
-    say(`Rotated the ${DISK_LABELS[heldDisk]} pot — now showing ${newColor[heldDisk]}.`, "info");
+    showToast(`Now showing ${newColor[heldDisk]}.`, "info");
   }
 
   function handleReset() {
+    // Resets the board only — the countdown keeps running from wherever
+    // it currently is (doesn't restart it back to 10:00).
     setTowerOf(INITIAL_TOWER_OF.slice());
     setColor(INITIAL_COLOR.slice());
     setHeldDisk(null);
     setMoves(0);
     clearHint();
-    say("Board reset. Tap a pot to pick it up.", "info");
+    showToast("Board reset.", "info");
   }
 
   function handleHint() {
-    if (won) return;
+    if (gameOver || showInstructions) return;
+
+    if (hintPopup !== null) {
+      clearHint();
+      return;
+    }
+
     const action = findNextHintAction(towerOf, color);
     if (!action) {
-      say("No hint available.", "info");
+      setHintPopup("No hint available.");
       return;
     }
     if (action.type === "rotate") {
       setHintTower(action.tower);
-      say(`Hint: pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.tower + 1}, then rotate it.`, "hint");
+      setHintPopup(`Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.tower + 1}, then rotate it.`);
     } else {
       setHintTower(action.from);
-      say(`Hint: pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1} and place it on Tower ${action.to + 1}.`, "hint");
+      setHintPopup(`Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1} and place it on Tower ${action.to + 1}.`);
     }
   }
 
-  // held disk stays in its natural spot in the stack — it's just highlighted,
-  // not repositioned, to keep things simple
+  // held disk stays in its natural spot in the stack — just highlighted
   const towerDisks = [0, 1, 2].map((t) =>
     [0, 1, 2].filter((d) => towerOf[d] === t).sort((a, b) => b - a)
   );
 
-  const messageStyles = {
-    info: "bg-[#fdf6e8]/90 text-stone-700 border-amber-300",
-    error: "bg-red-50/90 text-red-700 border-red-300",
-    success: "bg-green-50/90 text-green-800 border-green-300",
-    hint: "bg-amber-50/90 text-amber-800 border-amber-300",
+  const toastStyles = {
+    info: "bg-[#f6ead2]/95 text-[#6b4423] border-[#c89b5c]",
+    error: "bg-[#fbe8e1]/95 text-[#a35a3a] border-[#d19a7c]",
+    success: "bg-[#e9f0e6]/95 text-[#4a6b3a] border-[#a3c293]",
   };
+
+  const timerUrgent = timerStarted && !gameOver && secondsLeft <= 60;
 
   return (
     <div
-      className="min-h-screen w-full relative bg-cover bg-center bg-no-repeat"
+      className="min-h-screen w-full relative bg-cover bg-center bg-no-repeat overflow-hidden"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
-      {/* Moves counter — top center */}
-      <div className="absolute top-[4%] left-1/2 -translate-x-1/2 w-44 md:w-56">
+      {showInstructions && <InstructionsModal onClose={closeInstructions} buttonLabel="Start playing" />}
+
+      {/* ---- Top-left: Hint + Instructions ---- */}
+      <div className="absolute left-[3%] top-[4%] flex items-center gap-3 z-20">
         <div className="relative">
-          <img src={movesButtonImg} alt="Moves" className="w-full select-none pointer-events-none drop-shadow-md" />
-          <span className="absolute inset-0 flex items-center justify-end pr-6 md:pr-8 font-bold text-slate-900 text-base md:text-lg">
-            {moves}
-          </span>
+          <ClayButton onClick={handleHint} disabled={gameOver} className="text-sm md:text-base">
+            Hints
+          </ClayButton>
+
+          {hintPopup && (
+            <div className="absolute left-0 top-full mt-2 w-64 md:w-72 bg-[#f6ead2] border-2 border-[#c89b5c] rounded-xl shadow-lg px-4 py-3 text-sm text-[#6b4423] font-medium z-30">
+              {hintPopup}
+            </div>
+          )}
         </div>
+
+        <InfoButton onClick={() => setShowInstructions(true)} className="w-9 h-9 md:w-10 md:h-10 text-base" />
       </div>
 
-      {/* Status / message bar */}
-      <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-[90%] max-w-lg">
+      {/* ---- Top-right: Timer + Reset ---- */}
+      <div className="absolute right-[3%] top-[4%] flex flex-col items-end gap-2 z-20">
         <div
-          className={`min-h-[2.75rem] flex items-center justify-center px-5 py-2 rounded-xl text-sm font-medium text-center border shadow-sm ${messageStyles[messageType]}`}
+          className={`px-5 py-2 rounded-xl font-extrabold text-base md:text-lg shadow-md border-2 tabular-nums ${
+            timerUrgent
+              ? "bg-gradient-to-b from-[#e8a28e] to-[#d47f66] text-[#5a2e14] border-[#b05f45] animate-pulse"
+              : "bg-gradient-to-b from-[#e8c884] to-[#d1a455] text-[#5a3c12] border-[#a9823f]"
+          }`}
         >
-          {message}
+          {formatTime(secondsLeft)}
+        </div>
+        <ClayButton onClick={handleReset} className="text-sm md:text-base">
+          Reset
+        </ClayButton>
+      </div>
+
+      {/* ---- Moves counter — top center ---- */}
+      <div className="absolute top-[4%] left-1/2 -translate-x-1/2 z-10">
+        <div className="px-5 py-2 rounded-xl font-extrabold text-sm md:text-base text-[#5a3c12] shadow-md border-2 border-[#a9823f] bg-gradient-to-b from-[#e8c884] to-[#d1a455] flex items-center gap-2">
+          <span className="uppercase tracking-wide text-xs md:text-sm">Moves</span>
+          <span className="tabular-nums">{moves}</span>
         </div>
       </div>
 
-      {/* Towers */}
+      {/* ---- Towers ---- */}
       <div className="absolute inset-0 flex items-center justify-center gap-4 md:gap-24 px-4">
         {[0, 1, 2].map((t) => {
           const isOrigin = heldDisk !== null && towerOf[heldDisk] === t;
@@ -351,10 +473,9 @@ export default function TowerOfHanoi({ onComplete }) {
                   className="absolute left-1/2 -translate-x-1/2 bottom-2 h-80 md:h-[26rem] w-auto select-none pointer-events-none z-0"
                 />
 
-                {/* stacked pots, anchored to the bottom. The held pot (if any)
-                    stays right where it is in the stack — just glowing.
-                    w-max lets the stack grow to the pot widths instead of
-                    being squeezed by the narrow tower. */}
+                {/* stacked pots, anchored to the bottom. w-max lets the
+                    stack grow to the pot widths instead of being squeezed
+                    by the narrow tower click-zone. */}
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-2 flex flex-col-reverse items-center w-max">
                   {towerDisks[t].map((d) => {
                     const isHeld = d === heldDisk;
@@ -367,57 +488,53 @@ export default function TowerOfHanoi({ onComplete }) {
                         className={`relative z-10 -mb-3 max-w-none h-auto select-none pointer-events-none drop-shadow-lg transition-transform ${DISK_SIZE[d]} ${
                           isHeld ? "scale-110 -translate-y-3 z-20" : ""
                         }`}
-                        style={
-                          isHeld
-                            ? { filter: "drop-shadow(0 0 14px rgba(253,224,71,0.9))" }
-                            : undefined
-                        }
+                        style={isHeld ? { filter: "drop-shadow(0 0 14px rgba(253,224,71,0.9))" } : undefined}
                       />
                     );
                   })}
                 </div>
               </div>
-              <span className="mt-2 text-xs md:text-sm font-bold text-slate-900/70">
-                Tower {t + 1}
-              </span>
+              <span className="mt-2 text-xs md:text-sm font-bold text-slate-900/70">Tower {t + 1}</span>
             </div>
           );
         })}
       </div>
 
-      {/* Rotate — bottom left */}
-      <div className="absolute left-[4%] bottom-[8%] w-36 md:w-44">
-        <ImgButton
-          src={rotateButtonImg}
-          alt="Rotate"
-          onClick={handleRotate}
-          disabled={won || heldDisk === null}
-        />
+      {/* ---- Rotate — bottom left ---- */}
+      <div className="absolute left-[4%] bottom-[8%] z-20">
+        <ClayButton onClick={handleRotate} disabled={gameOver || heldDisk === null} className="text-sm md:text-base">
+          Rotate
+        </ClayButton>
       </div>
 
-      {/* Reset — upper right */}
-      <div className="absolute right-[4%] bottom-[24%] w-36 md:w-44">
-        <ImgButton src={resetButtonImg} alt="Reset" onClick={handleReset} />
-      </div>
+      {/* ---- Toast feedback ---- */}
+      {toast && (
+        <div className="absolute bottom-[8%] left-1/2 -translate-x-1/2 max-w-md w-[88%] z-20">
+          <div className={`px-5 py-2.5 rounded-xl text-sm font-medium text-center border shadow-md ${toastStyles[toast.type]}`}>
+            {toast.text}
+          </div>
+        </div>
+      )}
 
-      {/* Hints — lower right */}
-      <div className="absolute right-[4%] bottom-[8%] w-36 md:w-44">
-        <ImgButton src={hintsButtonImg} alt="Hints" onClick={handleHint} disabled={won} />
-      </div>
-
+      {/* ---- End states ---- */}
       {won && (
-        <div className="absolute bottom-[34%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-lg md:text-xl font-extrabold text-green-900 bg-white/95 px-6 py-4 rounded-xl shadow-xl border border-green-300">
-          <div>🏆 You solved it in {moves} moves!</div>
+        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-lg md:text-xl font-extrabold text-[#4a6b3a] bg-[#f6ead2]/95 px-6 py-4 rounded-xl shadow-xl border-2 border-[#a3c293] z-20">
+          <div>🏆 You solved it in {moves} moves, with {formatTime(secondsLeft)} to spare!</div>
           <button
             type="button"
             onClick={() => {
               if (onComplete) onComplete(true);
               else window.location.href = "/m10";
             }}
-            className="cursor-pointer rounded-lg bg-green-700 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-green-800 transition"
+            className="cursor-pointer rounded-lg bg-gradient-to-b from-[#9bc090] to-[#7fa872] px-6 py-2.5 text-sm font-bold text-[#2f4a2f] shadow hover:from-[#a6c99c] hover:to-[#8ab27e] transition border-2 border-[#6b8f5f]"
           >
             Continue →
           </button>
+        </div>
+      )}
+      {timeUp && !won && (
+        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 text-lg md:text-xl font-extrabold text-[#a35a3a] bg-[#f6ead2]/95 px-6 py-2 rounded-xl shadow-lg border-2 border-[#d19a7c] z-20">
+          ⏰ Time's up! Tap Reset to try again.
         </div>
       )}
     </div>
