@@ -20,6 +20,7 @@
 >   portraits wired into the suspect panel as medallions.
 > - 2026-10-08 — tray card type up (titles/bodies 14px), tray widened into the gutter (34.1%), helper line removed,
 >   Guard popup widened to 50vw (same low height, bottom-right).
+> - 2026-10-08 — suspect portrait squares (64px) appear bottom-right of each location card once Timeline is complete.
 > - 2026-10-05 — added Wrong counter, intro briefing + Instructions button; L4/L5 moved to Contradictions tab.
 > - 2026-10-05 — M9E assets mapped through `minigameAssets.js` (Cloudinary-first, local fallback).
 > - 2026-10-05 — renamed M9F → M9E (component, route, assets, doc).

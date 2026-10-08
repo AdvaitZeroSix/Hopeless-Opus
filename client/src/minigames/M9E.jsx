@@ -423,8 +423,8 @@ export default function M9E({ onComplete }) {
           <div className="relative z-10 mt-3 grid min-h-0 flex-1 grid-cols-[22%_24%_1fr] gap-x-[3%]">
             {/* Locations: Soma + Devan on the left, Varda under the centre card */}
             <div className="grid min-h-0 grid-rows-2 gap-4">
-              <LocationNote tilt="-rotate-[3deg]" {...locationSlot("Soma")} />
-              <LocationNote tilt="rotate-[1.5deg]" {...locationSlot("Devan")} />
+              <LocationNote tilt="-rotate-[3deg]" showPhoto={status.timelineComplete} {...locationSlot("Soma")} />
+              <LocationNote tilt="rotate-[1.5deg]" showPhoto={status.timelineComplete} {...locationSlot("Devan")} />
             </div>
 
             <div className="grid min-h-0 grid-rows-[1.3fr_1fr] gap-4">
@@ -474,7 +474,7 @@ export default function M9E({ onComplete }) {
                   )}
                 </div>
               </section>
-              <LocationNote tilt="-rotate-[2deg]" className="ml-[14%]" {...locationSlot("Varda")} />
+              <LocationNote tilt="-rotate-[2deg]" className="ml-[14%]" showPhoto={status.timelineComplete} {...locationSlot("Varda")} />
             </div>
 
             <div className="grid min-h-0 grid-rows-[1fr_1.15fr] gap-4">
@@ -649,13 +649,23 @@ function ClueBox({ title, solved, compact, children }) {
   );
 }
 
-function LocationNote({ row, tilt, className, ...slotProps }) {
+function LocationNote({ row, tilt, className, showPhoto, ...slotProps }) {
+  const suspectId = (SUSPECTS.find((s) => s.name === row.suspect) || {}).id;
   return (
-    <div className={`flex min-h-0 flex-col ${tilt} ${className ?? ""}`}>
+    <div className={`relative flex min-h-0 flex-col ${tilt} ${className ?? ""}`}>
       <span className="relative z-10 mx-auto -mb-2 w-fit whitespace-nowrap border border-[#b8996a] bg-[#efe0bf] px-3 py-0.5 text-center text-[clamp(0.65rem,0.95vw,0.95rem)] font-semibold text-[#3a2512] shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
         {row.suspect}&rsquo;s Location
       </span>
       <Slot label={`${row.suspect}'s location`} className="min-h-0 flex-1" {...slotProps} />
+      {showPhoto && suspectId && SUSPECT_ART[suspectId] && (
+        <img
+          src={SUSPECT_ART[suspectId]}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute -bottom-3 -right-3 z-20 h-16 w-16 rounded-md border-2 border-[#8a6a3d] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
+        />
+      )}
     </div>
   );
 }
