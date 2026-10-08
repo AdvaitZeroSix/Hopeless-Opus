@@ -22,9 +22,6 @@ const STORY = [...STORY_PHASE1, ...STORY_PHASE2];
 const STORY_BY_ID = new Map(STORY.map((s) => [s.storyID, s]));
 const getLocalStoryJson = () => STORY;
 
-// Progression enforcement toggle (defaults to false for easy direct access/testing, set ENFORCE_STORY_PROGRESSION=true to lock down)
-const ENFORCE_STORY_PROGRESSION = process.env.ENFORCE_STORY_PROGRESSION === "true";
-
 // Matches both Phase 1 (MG1A, MG2) and Phase 2 (2_MG8, 2_MG9A, etc.) minigame handoffs
 const isMinigameId = (id) => Boolean(id && (/^(?:2_)?MG/i.test(id) || id.startsWith("M")));
 
@@ -236,7 +233,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(400).json({ message: "storyId is required" });
     }
 
-    if (ENFORCE_STORY_PROGRESSION && user.currentStoryId && user.currentStoryId.toUpperCase() !== storyId.toUpperCase()) {
+    if (user.currentStoryId && user.currentStoryId.toUpperCase() !== storyId.toUpperCase()) {
       return res.status(403).json({ message: "Forbidden: Not currently at this story node" });
     }
 
