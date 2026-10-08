@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { M9E_ASSETS } from "./minigameAssets.js";
+import somaImg from "../assets/M9E/MG_9f_soma.png";
+import vardaImg from "../assets/M9E/MG_9f_varda.png";
+import devanImg from "../assets/M9E/MG_9f_devan.png";
 
 const {
   background: backgroundImage,
@@ -90,7 +93,12 @@ const CONTRA_EXPECTED = ["E1", "E2"];
 const METHOD_EXPECTED = ["M1", "M2"];
 
 const CULPRIT_OPTIONS = ["Soma", "Varda", "Devan"];
-const EVIDENCE_CATS = [
+
+const SUSPECT_ART = {
+  S1: somaImg,
+  S2: vardaImg,
+  S3: devanImg,
+};const EVIDENCE_CATS = [
   { key: "timeline", title: "Timeline" },
   { key: "location", title: "Locations" },
   { key: "contradiction", title: "Contradictions" },
@@ -349,14 +357,21 @@ export default function M9E({ onComplete }) {
           <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
         </div>
         {/* ------------------------- Suspects (top left) ------------------------- */}
-        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[5.49%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[4%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-2 pt-[2%] ${DARK_PANEL}`}>
           <HeadingBar className="mx-auto w-[72%]">Suspects</HeadingBar>
           <div className="mt-3 flex min-h-0 flex-1 items-center gap-2">
             <PagerButton direction="prev" label="Previous suspect" onClick={() => setSuspectIdx((i) => (i + SUSPECTS.length - 1) % SUSPECTS.length)} />
             <article key={suspect.id} className={`h-full min-h-0 flex-1 overflow-y-auto pr-1 text-center ${SCROLL}`}>
-              <p className="m-0 text-xl font-bold text-[#f0d49a]">{suspect.name}</p>
+              <img
+                src={SUSPECT_ART[suspect.id]}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="mx-auto h-20 w-20 rounded-full border-2 border-[#8a6a3d] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
+              />
+              <p className="m-0 mt-1 text-xl font-bold text-[#f0d49a]">{suspect.name}</p>
               <p className="m-0 text-xs uppercase tracking-[0.2em] text-[#b98d4e]">{suspect.role}</p>
-              <blockquote className="mx-0 my-2 text-sm italic leading-relaxed text-[#eed9ab]">
+              <blockquote className="mx-0 my-1.5 text-[13px] italic leading-snug text-[#eed9ab]">
                 &ldquo;{suspect.statement}&rdquo;
               </blockquote>
               <p className="m-0 text-sm font-semibold text-[#e3c684]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
@@ -759,8 +774,8 @@ function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onCl
       <div className={`h-full overflow-y-auto pr-0.5 ${SCROLL}`}>
         {card ? (
           <>
-            <span className="block text-[11px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
-            <span className="mt-0.5 block font-serif text-[11px] leading-[1.3] text-[#2e1f0e]">{card.body}</span>
+            <span className="block text-[13px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
+            <span className="mt-0.5 block font-serif text-[13px] leading-[1.3] text-[#2e1f0e]">{card.body}</span>
           </>
         ) : (
           <span className="block text-[11px] italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>

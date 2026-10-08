@@ -16,6 +16,8 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9e`, `MG9E`)
 >
 > **Change log:**
+> - 2026-10-08 — board slot card type up (titles/bodies 13px, headings untouched); Soma/Varda/Devan sketch
+>   portraits wired into the suspect panel as medallions.
 > - 2026-10-08 — tray card type up (titles/bodies 14px), tray widened into the gutter (34.1%), helper line removed,
 >   Guard popup widened to 50vw (same low height, bottom-right).
 > - 2026-10-05 — added Wrong counter, intro briefing + Instructions button; L4/L5 moved to Contradictions tab.
@@ -50,8 +52,8 @@ in place. Placed cards can otherwise be tapped/activated to return them to the t
 ## 4. Screen layout
 
 One framed board (fixed `721/346` aspect, `min-w-[1080px]`, horizontal scroll on small screens, page itself
-scrolls): Suspects top-left, paged evidence tray bottom-left (34.1% width, no helper line, card titles 14px /
-bodies 14px), cork investigation board right (Timeline row,
+scrolls): Suspects top-left (sketch portrait medallions + pager), paged evidence tray bottom-left (34.1% width,
+no helper line, card titles/bodies 14px), cork investigation board right (Timeline row,
 Soma/Devan/Varda location notes, centre Final Deduction card, Claim/Evidence boxes, Methods box, red-string
 SVG links). Chrome: Guard feedback popup bottom-right at 50vw width (low strip, same height), **Wrong counter top-right**, lamp art top-left,
 How-to-play briefing over everything at start, Instructions button bottom-left afterwards.
