@@ -120,7 +120,9 @@ export default function Profile() {
         aria-hidden="true"
       />
 
-      <Navbar />
+      <div className="relative z-30">
+        <Navbar />
+      </div>
 
       <div className="flex-1 min-h-0 w-full overflow-hidden font-serif p-[clamp(6px,2vmin,24px)] relative flex justify-center items-center">
         <div className="w-full h-full max-w-6xl flex flex-col justify-center items-center min-w-0 min-h-0 drop-shadow-[0_0_3px_#1a0f08] drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
