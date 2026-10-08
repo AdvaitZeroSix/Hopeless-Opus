@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
-import { ChevronRight, ScrollText } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
 import { M4A_ASSETS } from './minigameAssets.js'
 
 const {
