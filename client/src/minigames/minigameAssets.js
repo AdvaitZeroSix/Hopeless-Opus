@@ -4,6 +4,18 @@ import m19Radio from '../assets/M19/m19_radio.png'
 import m19ClockVideo from '../assets/M19/m19_clock.mp4'
 import m19HowBoxLooks from '../assets/M19/m19_how_box_looks.png'
 import m19BoxOpen from '../assets/M19/m19_box.png'
+import m19Moon from '../assets/M19/symbols/moon.png'
+import m19Trident from '../assets/M19/symbols/trident.png'
+import m19Wave from '../assets/M19/symbols/wave.png'
+import m19Peacock from '../assets/M19/symbols/peacock.png'
+import m19Elephant from '../assets/M19/symbols/elephant.png'
+import m19Knot from '../assets/M19/symbols/knot.png'
+import m19Tree from '../assets/M19/symbols/tree.png'
+import m19Bow from '../assets/M19/symbols/bow.png'
+import m19Star from '../assets/M19/symbols/star.png'
+import m19Flame from '../assets/M19/symbols/flame.png'
+import m19Sun from '../assets/M19/symbols/sun.png'
+import m19Lotus from '../assets/M19/symbols/lotus.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'],
@@ -196,6 +208,20 @@ export const M19_ASSETS = {
   clockVideo: m19ClockVideo,
   boxLocked: m19HowBoxLooks,
   boxOpen: m19BoxOpen,
+  symbols: {
+    moon: m19Moon,
+    trident: m19Trident,
+    wave: m19Wave,
+    peacock: m19Peacock,
+    elephant: m19Elephant,
+    knot: m19Knot,
+    tree: m19Tree,
+    bow: m19Bow,
+    star: m19Star,
+    flame: m19Flame,
+    sun: m19Sun,
+    lotus: m19Lotus,
+  },
 }
 
 export const M10_ASSETS = {
@@ -277,7 +303,14 @@ export const MINIGAME_ASSET_URLS = {
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
   MG12: Object.values(M12_ASSETS).filter(Boolean),
-  MG19: Object.values(M19_ASSETS).filter(Boolean),
+  MG19: [
+    M19_ASSETS.room,
+    M19_ASSETS.radio,
+    M19_ASSETS.clockVideo,
+    M19_ASSETS.boxLocked,
+    M19_ASSETS.boxOpen,
+    ...Object.values(M19_ASSETS.symbols),
+  ].filter(Boolean),
 }
 
 

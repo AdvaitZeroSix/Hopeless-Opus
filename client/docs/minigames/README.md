@@ -25,6 +25,7 @@
 | M9C | The Merchant's Web | [`M9C.jsx`](../../src/minigames/M9C.jsx) | `/m9c` | [M9C-merchant-web.md](./M9C-merchant-web.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | `/whirlpool` | [M4B-whirlpool.md](./M4B-whirlpool.md) |
 | M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+| M19 | The Keeper's Study | [`M19.jsx`](../../src/minigames/M19.jsx) | `/m19` | [M19-keepers-study.md](./M19-keepers-study.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame
 components are registered in `src/minigames/registry.js`; M9a is currently a

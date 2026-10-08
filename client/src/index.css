@@ -3,6 +3,15 @@
 
 @theme {
   --font-cinzel: 'Cinzel', serif;
+  --color-m19-brass: #d6b46d;
+  --color-m19-bronze: #4b321d;
+  --color-m19-wood: #987039;
+  --color-m19-ink: #211508;
+  --color-m19-panel-dark: #24150e;
+  --color-m19-panel-light: #61432a;
+  --color-m19-grain: #130b0780;
+  --color-m19-aged: #936a39;
+  --color-m19-parchment: #e5d0a1;
 }
 
 html {
