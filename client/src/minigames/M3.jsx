@@ -44,10 +44,9 @@ const PATHS = {
   ],
 };
 
-// The whole game lives inside a fixed-aspect "stage" (16:9) that is scaled to the
+// The interactive game lives inside a fixed-aspect "stage" (16:9) scaled to the
 // largest size fitting the window. Every size inside uses cqw units (1cqw = 1% of
-// the stage width), so it looks identical on 16:9, 16:10 and anything else.
-// Spare space on non-16:9 screens is filled by a blurred copy of the background.
+// the stage width). The background image spans fullscreen without blur lines.
 const STAGE_ASPECT = 16 / 9;
 
 export default function KnightPuzzleGame({ onComplete }) {
@@ -346,10 +345,7 @@ export default function KnightPuzzleGame({ onComplete }) {
     "bg-[#3e2723] border-[0.15cqw] border-[#5d4037] shadow-[inset_0_0_5px_#000,0.25cqw_0.25cqw_0_rgba(0,0,0,0.5)]";
 
   return (
-    // OUTER SCREEN: same behaviour as the original layout (min-h-screen, page can
-    // scroll if the window is ever smaller than the stage). Letterbox areas show a
-    // blurred copy of the background.
-    <div className="relative flex items-center justify-center w-full min-h-screen bg-black select-none font-serif">
+    <div className="relative flex items-center justify-center w-full min-h-screen bg-black select-none font-serif overflow-hidden">
       {/* OVERRIDE DEFAULT VITE STYLES (same as the original version) */}
       <style>
         {`
@@ -364,13 +360,11 @@ export default function KnightPuzzleGame({ onComplete }) {
         `}
       </style>
 
-      {/* Blurred background; wrapped so its blur/scale can never create scrollbars */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-60"
-          style={{ backgroundImage: `url(${backgroundImage})` }}
-        />
-      </div>
+      {/* Fullscreen background without blur lines */}
+      <div
+        className="absolute inset-0 bg-cover bg-center pointer-events-none"
+        style={{ backgroundImage: `url(${backgroundImage})` }}
+      />
 
       {/* INSTRUCTIONS MODAL */}
       {showInstructions && (
@@ -427,16 +421,14 @@ export default function KnightPuzzleGame({ onComplete }) {
         </div>
       )}
 
-      {/* STAGE: largest 16:9 box that fits the window. Width is a % of the page (not
-          100vw, which includes the scrollbar), height comes from the aspect ratio.
-          container-type: size makes "cqw" units equal 1% of this box's width. */}
+      {/* STAGE: largest 16:9 box that fits the window.
+          Contains only the game elements; background spans fullscreen. */}
       <div
-        className="relative shrink-0 bg-cover bg-center overflow-hidden"
+        className="relative shrink-0 overflow-hidden"
         style={{
           width: `min(100%, calc(100dvh * ${STAGE_ASPECT}))`,
           aspectRatio: `${STAGE_ASPECT}`,
           containerType: "size",
-          backgroundImage: `url(${backgroundImage})`,
         }}
       >
         {/* HEADER */}

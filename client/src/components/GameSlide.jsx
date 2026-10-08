@@ -103,6 +103,8 @@ export default function GameSlide() {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
+  // Opening poem (01a): 0 = left half shown, 1 = both halves shown
+  const [poemStage, setPoemStage] = useState(0);
 
   const audioRef = useRef(null);
 
@@ -124,6 +126,7 @@ export default function GameSlide() {
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
+    setPoemStage(0);
 
     // Visual crossfade
     setBgTransition(true);
@@ -246,6 +249,16 @@ export default function GameSlide() {
   const advanceDialogue = useCallback(() => {
     if (!story || !story.text || activeMinigame) return;
 
+    // The opening poem reveals its left half, then its right half, then moves on
+    if (story.storyID === "01a") {
+      if (poemStage === 0) {
+        setPoemStage(1);
+        return;
+      }
+      advance(story.storyID, { choiceIndex: 0 });
+      return;
+    }
+
     // 1. If typewriter is still typing, finish line instantly
     if (!isLineComplete) {
       skipCurrentLine();
@@ -265,7 +278,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, poemStage]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -396,26 +409,37 @@ export default function GameSlide() {
             {error || (busy ? "Opening the ledger…" : "The end — for now.")}
           </div>
         ) : isPoem ? (
-          /* Opening poem: no dialogue box; lines are inked onto the top of the page and stack downward */
-          <div onClick={advanceDialogue} className="absolute inset-x-0 top-16 md:top-24 pl-20 pr-6 md:pl-64 md:pr-12 cursor-pointer ink-font text-3xl md:text-5xl font-bold leading-relaxed text-[#2b1d0e] [-webkit-text-stroke:0.6px_#2b1d0e]">
+          /* Opening poem: no dialogue box. The left half appears first, in full;
+             the right half appears only once the reader advances. */
+          <div
+            onClick={advanceDialogue}
+            className="absolute inset-0 overflow-y-auto top-14 sm:top-16 md:top-24 px-4 sm:px-8 md:pl-64 md:pr-12 pb-16 cursor-pointer ink-font font-bold leading-relaxed text-[#2b1d0e] [-webkit-text-stroke:0.6px_#2b1d0e]"
+          >
             {/* First half of the poem on the left, second half on the right */}
-            <div className="grid grid-cols-2 gap-8 md:gap-16">
-              {[0, Math.ceil(story.text.length / 2)].map((start) => (
-                <div key={start} className="text-left">
-                  {story.text.slice(start, start + Math.ceil(story.text.length / 2)).map((line, k) => {
-                    const i = start + k;
-                    if (i > currentLineIndex) return null;
-                    return (
-                      <p key={i} className="min-h-[1.6em] ink-line">
-                        {i === currentLineIndex ? displayedText : line}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-8 md:gap-16">
+              {[0, Math.ceil(story.text.length / 2)].map((start, half) => (
+                <div
+                  key={half === 1 ? `${start}-${poemStage}` : start}
+                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${
+                    half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
+                  }`}
+                >
+                  {story.text
+                    .slice(start, start + Math.ceil(story.text.length / 2))
+                    .map((line, k) => (
+                      <p
+                        key={start + k}
+                        className="min-h-[1.3em] sm:min-h-[1.6em] ink-line"
+                        style={{ animationDelay: `${k * 0.15}s` }}
+                      >
+                        {half === 0 || poemStage >= 1 ? line : ""}
                       </p>
-                    );
-                  })}
+                    ))}
                 </div>
               ))}
             </div>
             <p className="mt-6 font-mono text-[11px] text-[#5a4630]">
-              {isLineComplete ? "Click or Press Space to advance ▼" : "..."}
+              {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
             </p>
           </div>
         ) : (

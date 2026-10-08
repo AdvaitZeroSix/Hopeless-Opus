@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
-import { preloadMinigameAssets, LOADING_ASSETS } from '../minigames/minigameAssets.js'
-
-const { loadingBg, gearLeft, gearRight } = LOADING_ASSETS
+import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
 
 
 const TITLE_MAP = {
@@ -29,6 +30,7 @@ const TITLE_MAP = {
   MG10: "The Celestial Scale",
   MG11: "The Celestial Compass",
   MG12: "The Stepwell Maze",
+  MG16: "The Wall Shifter",
 }
 
 const DESCRIPTIONS = {
@@ -54,6 +56,7 @@ const DESCRIPTIONS = {
   MG10: 'Balance the weights upon the celestial scales.',
   MG11: 'Align the stars and chart your celestial navigation.',
   MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
+  MG16: 'Shift the walls to complete every square before your moves run out.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {

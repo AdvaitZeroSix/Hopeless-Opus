@@ -26,7 +26,7 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
  * Game rules
  * -----------
  * 3 towers, 3 pots (small, medium, large). Each pot has two painted
- * sides — "blue" and "red". You can flip which side is showing, but
+ * sides — "blue" and "pink". You can flip which side is showing, but
  * only while the pot is lifted in your hand, never while it rests on a
  * stack.
  *
@@ -35,7 +35,7 @@ import useMinigameOutcome from "../useMinigameOutcome.js";
  *  - You may never place a pot on another pot whose CURRENT VISIBLE
  *    COLOR matches the held pot's color.
  *
- * Goal (all 3 pots on Tower 3): either red/blue/red OR blue/red/blue,
+ * Goal (all 3 pots on Tower 3): either pink/blue/pink OR blue/pink/blue,
  * bottom to top (either fully-alternating pattern counts as solved).
  *
  * There's a 10-minute countdown timer that starts once the player closes
@@ -54,7 +54,7 @@ const DISK_COUNT = 3;
 const DISK_LABELS = ["Small", "Medium", "Large"];
 
 // Rendered canvas width per pot size (height follows automatically).
-// Blue and red art of the same size always share the same width, so a
+// Blue and pink art of the same size always share the same width, so a
 // pot never changes size when it's rotated. To resize, scale all three.
 const DISK_SIZE = [
   "w-[120px]", // small
@@ -68,14 +68,14 @@ const INITIAL_COLOR = ["blue", "blue", "blue"];
 
 // Either fully-alternating pattern on Tower 3 counts as solved.
 const GOAL_COLORS = [
-  ["red", "blue", "red"],
-  ["blue", "red", "blue"],
+  ["pink", "blue", "pink"],
+  ["blue", "pink", "blue"],
 ];
 
 // POT_IMAGE[color][disk] — disk 0 = small, 1 = medium, 2 = large.
 const POT_IMAGE = {
   blue: [bluePot1Img, bluePot2Img, bluePot3Img],
-  red: [redPot1Img, redPot2Img, redPot3Img],
+  pink: [redPot1Img, redPot2Img, redPot3Img],
 };
 
 const TIMER_SECONDS = 10 * 60;
@@ -128,7 +128,7 @@ function findNextHintAction(towerOf, color) {
       const d = topDiskOfTower(to, t);
       if (d === null) continue;
       const newColor = co.slice();
-      newColor[d] = newColor[d] === "blue" ? "red" : "blue";
+      newColor[d] = newColor[d] === "blue" ? "pink" : "blue";
       const key = stateKey(to, newColor);
       if (!visited.has(key)) {
         visited.add(key);
@@ -212,8 +212,8 @@ function InstructionsModal({ onClose, buttonLabel }) {
         <ul className="text-sm text-stone-800 space-y-2 leading-relaxed list-disc pl-5">
           <li>
             Move all 3 pots onto Tower 3 so their colors fully alternate:{" "}
-            <b className="text-[#a35a3a]">red / blue / red</b> or{" "}
-            <b className="text-[#3f6b78]">blue / red / blue</b>, bottom to top.
+            <b className="text-[#a35a3a]">pink / blue / pink</b> or{" "}
+            <b className="text-[#3f6b78]">blue / pink / blue</b>, bottom to top.
           </li>
           <li>Tap a pot to pick it up, tap a tower to set it down.</li>
           <li>You can only pick up the top pot of a tower, and only place a pot on an empty tower or a larger pot.</li>
@@ -354,18 +354,18 @@ export default function TowerOfHanoi({ onComplete }) {
       return;
     }
     const newColor = color.slice();
-    newColor[heldDisk] = newColor[heldDisk] === "blue" ? "red" : "blue";
+    newColor[heldDisk] = newColor[heldDisk] === "blue" ? "pink" : "blue";
     setColor(newColor);
     showToast(`Now showing ${newColor[heldDisk]}.`, "info");
   }
 
   function handleReset() {
+    // Resets the board only — the countdown keeps running from wherever
+    // it currently is (doesn't restart it back to 10:00).
     setTowerOf(INITIAL_TOWER_OF.slice());
     setColor(INITIAL_COLOR.slice());
     setHeldDisk(null);
     setMoves(0);
-    setSecondsLeft(TIMER_SECONDS);
-    setTimeUp(false);
     clearHint();
     showToast("Board reset.", "info");
   }

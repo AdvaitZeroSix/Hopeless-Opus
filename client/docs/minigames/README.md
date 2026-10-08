@@ -26,6 +26,7 @@
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | `/whirlpool` | [M4B-whirlpool.md](./M4B-whirlpool.md) |
 | M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
 | M19 | The Keeper's Study | [`M19.jsx`](../../src/minigames/M19.jsx) | `/m19` | [M19-keepers-study.md](./M19-keepers-study.md) |
+| M14 | Flask Flex: The Alchemist's Duel | [`M14.jsx`](../../src/minigames/M14.jsx) | `/m14` | [M14-flask-flex.md](./M14-flask-flex.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame
 components are registered in `src/minigames/registry.js`; M9a is currently a
