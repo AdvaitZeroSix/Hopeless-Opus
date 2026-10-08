@@ -20,7 +20,7 @@ const keyOf = ({ o, x, y }) => `${o}:${x},${y}`
 
 const LEVELS = [
   {
-    title: 'Move 2 Walls To Make 2 Squares',
+    title: 'Two barriers stray from their place, \nTwo squares emerge in their space.',
     cols: 3,
     rows: 2,
     movesAllowed: 2,
@@ -49,7 +49,7 @@ const LEVELS = [
     // Full grid: two complete vertical walls (x=1, x=2) and two complete
     // horizontal walls (y=1, y=2), each overrunning the crossing by one unit
     // on either end. The only pre-formed square is the centre cell.
-    title: 'Move 3 Walls To Make 3 Squares',
+    title: 'Three walls wander, the pattern transforms, \nThree hidden boxes take their forms ',
     cols: 3,
     rows: 3,
     movesAllowed: 3,
