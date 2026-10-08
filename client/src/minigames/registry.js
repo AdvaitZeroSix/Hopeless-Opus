@@ -28,6 +28,10 @@ export const MINIGAMES = {
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
   MG13: { route: '/m13', Component: lazy(() => import('./M13.jsx')) },
+<<<<<<< Updated upstream
+=======
+  MG17B: { route: '/m17b', Component: lazy(() => import('./M17B.jsx')) },
+>>>>>>> Stashed changes
 }
 
 export const minigameFor = (storyId) => MINIGAMES[(storyId || '').toUpperCase()] || null

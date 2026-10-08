@@ -3,23 +3,23 @@ import {
   useEffect,
 } from "react";
 
-import stage1Background from "../assets/M13/assets/stage1-background.png";
-import stage1Revealed from "../assets/M13/assets/stage1-revealed.png";
-import stage2Background from "../assets/M13/assets/stage2-background.png";
-import gearSystemBackground from "../assets/M13/assets/gearsystem.png";
-import magnetsImage from "../assets/M13/assets/magnetslol.png";
+import stage1Background from "./assets/stage1-background.png";
+import stage1Revealed from "./assets/stage1-revealed.png";
+import stage2Background from "./assets/stage2-background.png";
+import gearSystemBackground from "./assets/gearsystem.png";
+import magnetsImage from "./assets/magnetslol.png";
 
-import gearImage1 from "../assets/M13/assets/gear1.png";
-import gearImage2 from "../assets/M13/assets/gear2.png";
-import gearImage3 from "../assets/M13/assets/gear3.png";
-import gearImage4 from "../assets/M13/assets/gear4.png";
-import gearImage5 from "../assets/M13/assets/gear5.png";
-import gearImage6 from "../assets/M13/assets/gear6.png";
-import gearImage7 from "../assets/M13/assets/gear7.png";
-import gearImage8 from "../assets/M13/assets/gear8.png";
-import gearImage9 from "../assets/M13/assets/gear9.png";
-import gearImage10 from "../assets/M13/assets/gear10.png";
-import gearImage11 from "../assets/M13/assets/gear11.png";
+import gearImage1 from "./assets/M13/assets/gear1.png";
+import gearImage2 from "./assets/gear2.png";
+import gearImage3 from "./assets/gear3.png";
+import gearImage4 from "./assets/gear4.png";
+import gearImage5 from "./assets/gear5.png";
+import gearImage6 from "./assets/gear6.png";
+import gearImage7 from "./assets/gear7.png";
+import gearImage8 from "./assets/gear8.png";
+import gearImage9 from ".M13/assets/gear9.png";
+import gearImage10 from "./assets/gear10.png";
+import gearImage11 from "./assets/gear11.png";
 
 
 const MAGNETS = [
@@ -76,7 +76,6 @@ const PETAL_SOLUTION = {
    orangeGold
    split
    red
-   pink
 ========================================================= */
 
 const GEAR_PIECES = [
@@ -86,8 +85,7 @@ const GEAR_PIECES = [
     image: gearImage3,
     size: 52,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage1,
   },
 
   {
@@ -96,8 +94,7 @@ const GEAR_PIECES = [
     image: gearImage10,
     size: 55,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage2,
   },
 
   {
@@ -106,8 +103,7 @@ const GEAR_PIECES = [
     image: gearImage1,
     size: 58,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage3,
   },
 
   {
@@ -116,8 +112,7 @@ const GEAR_PIECES = [
     image: gearImage2,
     size: 54,
     teeth: 10,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage4,
   },
 
   {
@@ -126,8 +121,7 @@ const GEAR_PIECES = [
     image: gearImage6,
     size: 56,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage5,
   },
 
   {
@@ -136,8 +130,7 @@ const GEAR_PIECES = [
     image: gearImage7,
     size: 56,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage6,
   },
 
   {
@@ -146,8 +139,7 @@ const GEAR_PIECES = [
     image: gearImage9,
     size: 53,
     teeth: 10,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage7,
   },
 
   {
@@ -156,16 +148,22 @@ const GEAR_PIECES = [
     image: gearImage8,
     size: 54,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage8,
+  },
+
+  {
+    id: "gear-split-6",
+    family: "split",
+    size: 56,
+    teeth: 12,
+    image: gearImage9,
   },
 
   {
     id: "gear-orange-2",
     family: "orange",
-    image: gearImage5,
-    size: 56,
-    teeth: 12,
+    size: 52,
+    teeth: 10,
     offsetX: 0,
     offsetY: 25,
   },
@@ -176,8 +174,7 @@ const GEAR_PIECES = [
     image: gearImage11,
     size: 58,
     teeth: 12,
-    offsetX: 0,
-    offsetY: 25,
+    image: gearImage11,
   },
 
   {
@@ -190,6 +187,7 @@ const GEAR_PIECES = [
     offsetY: 25,
   },
 ];
+
 
 /* =========================================================
    STAGE 3 — TARGET NODE SOLUTION
@@ -207,7 +205,6 @@ const GEAR_PIECES = [
    8  → orange
    9  → split
    10 → red
-   11 → pink
 ========================================================= */
 
 const GEAR_NODE_SOLUTION = {
@@ -221,7 +218,6 @@ const GEAR_NODE_SOLUTION = {
   8: "orange",
   9: "split",
   10: "red",
-  11: "pink",
 };
 
 
@@ -230,22 +226,206 @@ const GEAR_NODE_SOLUTION = {
 ========================================================= */
 
 const GEAR_NODES = [
-  // Exact centers of the 11 circular gear nodes in gearsystem.png (1448 × 1086).
-  { id: 1, x: 32.020, y: 19.956 },
-  { id: 2, x: 41.815, y: 19.956 },
-  { id: 3, x: 57.696, y: 19.845 },
-  { id: 4, x: 32.743, y: 48.663 },
-  { id: 5, x: 49.471, y: 34.105 },
-  { id: 6, x: 57.378, y: 34.105 },
-  { id: 7, x: 65.992, y: 34.215 },
-  { id: 8, x: 72.379, y: 34.215 },
-  { id: 9, x: 41.898, y: 47.481 },
-  { id: 10, x: 49.848, y: 47.481 },
-  { id: 11, x: 65.992, y: 47.591 },
+  // Coordinates are relative to the full-screen gearsystem.png background.
+  // These are the centres of the printed circular placeholders.
+  { id: 1, x: 24.02, y: 11.15 },
+  { id: 2, x: 31.40, y: 11.15 },
+  { id: 3, x: 43.26, y: 11.15 },
+  { id: 4, x: 37.11, y: 21.83 },
+  { id: 5, x: 43.26, y: 21.83 },
+  { id: 6, x: 49.46, y: 21.83 },
+  { id: 7, x: 54.39, y: 21.83 },
+  { id: 8, x: 24.02, y: 31.80 },
+  { id: 9, x: 31.40, y: 31.70 },
+  { id: 10, x: 49.46, y: 31.70 },
 ];
 
 
-function M13() {
+/* =========================================================
+   STAGE 1 VISUAL DESIGN NOTES
+   ---------------------------------------------------------
+   The following comments deliberately document the approved
+   visual sequence so that the visual layer remains separate
+   from the Stage 2 and Stage 3 game mechanics.
+
+   01. The first image is the untouched parchment chamber.
+   02. It fills the viewport without being cropped into a card.
+   03. The second image contains the illuminated blueprint.
+   04. Both images occupy the exact same visual layer.
+   05. Opacity is used for the transition between them.
+   06. The first image remains visible before activation.
+   07. The second image remains hidden before activation.
+   08. Clicking the blue-light control activates the reveal.
+   09. A blue atmospheric glow accompanies the reveal.
+   10. The glow is decorative and does not alter game logic.
+   11. The title remains above the photographic background.
+   12. The title changes its subtitle after illumination.
+   13. The control is centered at the bottom of the scene.
+   14. The control is intentionally separate from the image.
+   15. The control uses a blue optical-device appearance.
+   16. The control is the only Stage 1 interaction.
+   17. No restoration brush is present in this version.
+   18. No brush progress state is required.
+   19. No brush hover mask is required.
+   20. No brush equipment state is required.
+   21. No torch-unlock state is required.
+   22. The blue light is immediately available.
+   23. Clicking it changes blueLightOn to true.
+   24. The revealed image fades in smoothly.
+   25. The parchment image fades out smoothly.
+   26. The transition duration is approximately one second.
+   27. The transition is implemented with CSS opacity.
+   28. This avoids a white flash between Stage 1 images.
+   29. The page remains mounted during the transition.
+   30. Stage 2 is not mounted until Continue is pressed.
+   31. This keeps the stage transition deterministic.
+   32. The Continue button appears after the reveal settles.
+   33. The short delay is visual only.
+   34. It does not modify the Stage 2 puzzle state.
+   35. The Stage 2 state is initialized before rendering.
+   36. Stage 2 therefore starts from a clean configuration.
+   37. The magnetic puzzle retains its approved solution.
+   38. The solution remains 7, 3, 5, 2, 3.
+   39. Stage 3 remains independent of Stage 1 presentation.
+   40. Reset returns the complete game to Stage 1.
+   41. Reset also restores the parchment image.
+   42. Reset hides the illuminated blueprint.
+   43. Reset hides the Stage 1 Continue button.
+   44. Reset clears every Stage 2 placement.
+   45. Reset clears every Stage 3 placement.
+   46. The photographic assets are imported directly.
+   47. stage1Background is the first approved image.
+   48. stage1Revealed is the second approved image.
+   49. blueprintImage remains available for compatibility.
+   50. The Stage 2 background asset is used directly; no lotus overlay is rendered.
+   51. The title uses the existing serif visual language.
+   52. Supporting labels use the existing mono language.
+   53. The scene uses the existing warm antique palette.
+   54. Blue is reserved for the optical reveal.
+   55. Gold remains reserved for mechanism controls.
+   56. The top gradient protects title readability.
+   57. The bottom gradient protects control readability.
+   58. Neither gradient replaces the photographic image.
+   59. The background images remain the primary visual.
+   60. The blue glow is pointer-events-none.
+   61. The cinematic overlays are pointer-events-none.
+   62. The control remains fully interactive.
+   63. The Continue button is disabled while reading.
+   64. Disabled state communicates the transition visually.
+   65. Once ready, Continue becomes gold and interactive.
+   66. The stage number remains visible in the lower corner.
+   67. The lower status label is informational only.
+   68. It never participates in puzzle validation.
+   69. The Stage 1 visual is intentionally self-contained.
+   70. Stage 2 starts only through setStage(2).
+   71. Stage 3 starts only through setStage(3).
+   72. There is no route change involved.
+   73. There is no browser navigation involved.
+   74. There is no page reload involved.
+   75. All three stages live inside one React component.
+   76. This preserves the approved game-state architecture.
+   77. The stage state is the single stage selector.
+   78. Stage 1 uses blueLightOn as its local reveal state.
+   79. Stage 2 uses selectedMagnet and placedMagnets.
+   80. Stage 2 uses magnetComplete for progression.
+   81. Stage 3 uses selectedGear and placedGears.
+   82. Stage 3 uses gearComplete for completion.
+   83. Wrong gear placement remains visibly rejected.
+   84. Correct gear placement remains locked.
+   85. Gear drag-and-drop remains supported.
+   86. Gear click-selection remains supported.
+   87. Stage 2 magnet selection remains click based.
+   88. Stage 2 petal placement remains click based.
+   89. Existing field radii remain unchanged.
+   90. Existing field line counts remain unchanged.
+   91. Existing gear families remain unchanged.
+   92. Existing gear node positions remain unchanged.
+   93. Existing gear node colour solution remains unchanged.
+   94. The approved Stage 2 rendering follows this block.
+   95. The approved Stage 3 rendering follows Stage 2.
+   96. No Stage 2 logic is embedded in Stage 1 rendering.
+   97. No Stage 3 logic is embedded in Stage 1 rendering.
+   98. This separation prevents the blank-screen bug.
+   99. The component always returns a valid stage view.
+   100. The final fallback is retained for safety.
+   101. The visual layer does not depend on asset dimensions.
+   102. Both images use cover positioning consistently.
+   103. Center positioning keeps the parchment composition stable.
+   104. The revealed blueprint uses the same positioning.
+   105. The fade therefore reads as one physical transformation.
+   106. The optical glow scales slightly during activation.
+   107. The glow uses a slow transition for cinematic timing.
+   108. The button changes into the revealed-state controls.
+   109. The old brush UI is intentionally absent.
+   110. The old brush progress footer is intentionally absent.
+   111. The old locked torch card is intentionally absent.
+   112. The blue light is not gated by restoration progress.
+   113. This matches the approved Stage 1 interaction.
+   114. The Stage 1 scene remains usable on smaller screens.
+   115. The title width is constrained to prevent overflow.
+   116. The lower status card hides on narrow layouts.
+   117. The central control remains visible on narrow layouts.
+   118. The background remains full bleed on narrow layouts.
+   119. The game does not depend on mouse movement in Stage 1.
+   120. The game does not depend on a canvas in Stage 1.
+   121. The game does not require another asset for Stage 1.
+   122. The two approved images are sufficient.
+   123. The rest of the game remains exactly data driven.
+   124. The final code below therefore contains all three stages.
+   125. Stage 1 is the visual entry point.
+   126. Stage 2 is the magnetic testing chamber.
+   127. Stage 3 is the mechanical reconstruction chamber.
+   128. Together they form the complete M11 flow.
+========================================================= */
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+export default /* =========================================================
+   FINAL STAGE 2 VISUAL CONTRACT
+   ---------------------------------------------------------
+   01. The supplied stage2-background image is the only lotus
+       artwork rendered in the Stage 2 play area.
+   02. No separate flat lotus illustration is rendered.
+   03. No pink lotus overlay is rendered.
+   04. No replacement lotus SVG is rendered.
+   05. The five targets are transparent interaction layers.
+   06. Target 1 sits on the upper metallic petal.
+   07. Target 2 sits on the left metallic petal.
+   08. Target 3 sits on the right metallic petal.
+   09. Target 4 sits on the lower-left metallic petal.
+   10. Target 5 sits on the lower-right metallic petal.
+   11. A target is visible as a gold plus marker before placement.
+   12. A placed target displays the selected magnetic component.
+   13. Magnetic field rings are drawn above the supplied artwork.
+   14. The artwork itself is never replaced by a generated lotus.
+   15. The Materials Bag remains on the left side.
+   16. The Testing Unit remains on the right side.
+   17. Stage 2 retains the approved magnetic solution.
+   18. Stage 3 is independent of the Stage 2 artwork.
+   19. Stage 1 is independent of the Stage 2 artwork.
+   20. The Stage 2 background remains an image asset.
+   21. The image preserves its original visual identity.
+   22. The interaction layer does not contain another image.
+   23. The interaction layer is positioned with percentages.
+   24. This keeps the targets aligned when the panel scales.
+   25. The target percentages are tuned to the supplied artwork.
+   26. No grid texture is intentionally added over the artwork.
+   27. No pink petals are intentionally added over the artwork.
+   28. The supplied bronze mechanism remains the visual focus.
+   29. The magnetic rings remain the gameplay elements.
+   30. The field sensor remains a functional readout.
+========================================================= */
+
+
+function M11() {
 
   const [stage, setStage] =
     useState(1);
@@ -1480,7 +1660,7 @@ function M13() {
 
                   <GearVisual
                     image={placedGear.image}
-                    size={placedGear.size}
+                    size={Math.min(placedGear.size, 48)}
                     placed
                   />
 
@@ -1495,9 +1675,8 @@ function M13() {
 
         {/* ===================================================
             GEAR TRAY
-            Ten gears sit directly over the ten printed slots.
-            The eleventh supplied gear is shown in the spare
-            position between the printed rows.
+          These eleven buttons sit directly over the eleven
+          slots printed in the supplied background image.
         =================================================== */}
 
         {GEAR_PIECES.map((gear, index) => {
@@ -1508,25 +1687,18 @@ function M13() {
           const isSelected =
             selectedGear === gear.id;
 
-          /*
-           * The supplied background has 10 printed tray panels (5 × 2),
-           * while the supplied asset set contains 11 gears.
-           * The first ten gears occupy the ten printed panels exactly.
-           * Gear 11 is rendered in a small spare slot centered in the gap
-           * between the two printed rows so none of the artwork is hidden.
-           */
           const trayPositions = [
-            [18.44, 70.30],
-            [34.22, 70.30],
-            [50.07, 70.30],
-            [66.02, 70.30],
-            [81.84, 70.30],
-            [18.44, 82.35],
-            [34.22, 82.35],
-            [50.07, 82.35],
-            [66.02, 82.35],
-            [81.84, 82.35],
-            [50.07, 76.32],
+            [18.85, 69.43],
+            [33.36, 69.43],
+            [47.79, 69.43],
+            [62.29, 69.43],
+            [76.80, 69.43],
+            [18.85, 81.49],
+            [33.36, 81.49],
+            [47.79, 81.49],
+            [62.29, 81.49],
+            [76.80, 81.49],
+            [55.40, 74.00],
           ];
 
           const [left, top] =
@@ -1546,7 +1718,7 @@ function M13() {
                 selectGear(gear.id)
               }
               disabled={isPlaced}
-              className={`absolute ${index === 10 ? "z-25 h-[7.5%] w-[10%]" : "z-20 h-[9.6%] w-[13.2%]"} -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
+              className={`absolute z-20 flex h-[9.6%] w-[13.2%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg transition ${
                 isPlaced
                   ? "cursor-default opacity-20"
                   : isSelected

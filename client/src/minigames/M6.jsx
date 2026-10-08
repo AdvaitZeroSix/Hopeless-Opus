@@ -365,39 +365,98 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
     Math.round(ref.nh * sB)
   );
 
-  const WINDOWS = [
-    {
-      x0: 350,
-      x1: 700,
-      y0: 500,
-      y1: 870,
-    },
-    {
-      x0: 650,
-      x1: 1010,
-      y0: 500,
-      y1: 870,
-    },
-  ];
+  /*
+    IMPORTANT:
+    Fragment 3 is the TOP fragment.
 
-  const baseCx = baseline.mx;
-  const baseCy = baseline.my;
+    The old code searched only in:
+      y = 500 ... 870
 
-  const angles = [
-    0,
-    -3,
-    3,
-    -6,
-    6,
-  ];
+    which forced fragment 3 into the lower half of
+    the lotus.
 
-  const scales = [
-    0.985,
-    0.9925,
-    1,
-    1.0075,
-    1.015,
-  ];
+    Fragment 3 now gets a dedicated upper-lotus search
+    region.
+  */
+
+  const WINDOWS =
+    side === "top"
+      ? [
+          // Main top-petal region
+          {
+            x0: 500,
+            x1: 860,
+            y0: 180,
+            y1: 480,
+          },
+
+          // Slightly wider fallback region
+          {
+            x0: 430,
+            x1: 930,
+            y0: 220,
+            y1: 530,
+          },
+
+          // Tight central-top region
+          {
+            x0: 560,
+            x1: 810,
+            y0: 150,
+            y1: 430,
+          },
+        ]
+      : [
+          {
+            x0: 350,
+            x1: 700,
+            y0: 500,
+            y1: 870,
+          },
+          {
+            x0: 650,
+            x1: 1010,
+            y0: 500,
+            y1: 870,
+          },
+        ];
+
+  const angles =
+    side === "top"
+      ? [
+          0,
+          -3,
+          3,
+          -6,
+          6,
+          -9,
+          9,
+        ]
+      : [
+          0,
+          -3,
+          3,
+          -6,
+          6,
+        ];
+
+  const scales =
+    side === "top"
+      ? [
+          0.97,
+          0.985,
+          1,
+          1.015,
+          1.03,
+          1.045,
+        ]
+      : [
+          0.985,
+          0.9925,
+          1,
+          1.0075,
+          1.015,
+        ];
 
   let best = {
     ...baseline,
@@ -411,8 +470,7 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
 
     for (const angle of angles) {
       for (const mult of scales) {
-        const k =
-          baseline.kf * mult;
+        const k = baseline.kf * mult;
 
         const S = makeSamples(
           img,
@@ -420,15 +478,11 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
           fragment.nh,
           k * sA,
           angle,
-          420
+          side === "top" ? 520 : 420
         );
 
         if (S.n < 30) continue;
 
-        /*
-          Convert image-space window into the downscaled
-          reference coordinates.
-        */
         const x0 = Math.round(
           win.x0 * sA - S.Wr / 2
         );
@@ -474,8 +528,8 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
     }
 
     onProgress?.(
-      0.35 +
-        (wi + 1) * 0.2
+      0.25 +
+        ((wi + 1) / WINDOWS.length) * 0.30
     );
 
     await tick();
@@ -486,6 +540,7 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
   );
 
   const picked = [];
+
   for (const candidate of candidates) {
     const near = picked.some(
       (p) =>
@@ -498,25 +553,45 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
       picked.push(candidate);
     }
 
-    if (picked.length >= 8) {
+    if (picked.length >= 10) {
       break;
     }
   }
 
   for (const candidate of picked) {
-    const angleSet = [
-      candidate.angle - 2,
-      candidate.angle - 1,
-      candidate.angle,
-      candidate.angle + 1,
-      candidate.angle + 2,
-    ];
+    const angleSet =
+      side === "top"
+        ? [
+            candidate.angle - 3,
+            candidate.angle - 2,
+            candidate.angle - 1,
+            candidate.angle,
+            candidate.angle + 1,
+            candidate.angle + 2,
+            candidate.angle + 3,
+          ]
+        : [
+            candidate.angle - 2,
+            candidate.angle - 1,
+            candidate.angle,
+            candidate.angle + 1,
+            candidate.angle + 2,
+          ];
 
-    const scaleSet = [
-      0.995,
-      1,
-      1.005,
-    ];
+    const scaleSet =
+      side === "top"
+        ? [
+            0.985,
+            0.995,
+            1,
+            1.005,
+            1.015,
+          ]
+        : [
+            0.995,
+            1,
+            1.005,
+          ];
 
     for (const angle of angleSet) {
       for (const scaleMult of scaleSet) {
@@ -529,7 +604,7 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
           fragment.nh,
           k * sB,
           angle,
-          850
+          side === "top" ? 1000 : 850
         );
 
         if (S.n < 30) continue;
@@ -548,13 +623,16 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
           centerY - S.Hr / 2
         );
 
+        const searchRadius =
+          side === "top" ? 20 : 14;
+
         const fine = scan(
           MB,
           S,
-          ox0 - 14,
-          ox0 + 14,
-          oy0 - 14,
-          oy0 + 14,
+          ox0 - searchRadius,
+          ox0 + searchRadius,
+          oy0 - searchRadius,
+          oy0 + searchRadius,
           1
         );
 
@@ -575,12 +653,24 @@ async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
     }
   }
 
+  /*
+    Fragment 3 MUST remain in the upper lotus.
 
-  if (
-    !Number.isFinite(best.cost) ||
-    best.my < 500
-  ) {
-    return baseline;
+    This is an explicit safety constraint so the
+    solver cannot choose a visually similar lower
+    region.
+  */
+  if (side === "top") {
+    if (
+      !Number.isFinite(best.cost) ||
+      best.my > 500
+    ) {
+      return baseline;
+    }
+  } else {
+    if (!Number.isFinite(best.cost)) {
+      return baseline;
+    }
   }
 
   onProgress?.(1);
@@ -598,15 +688,15 @@ const params =
 
 const CALIBRATE = params.get("calibrate") === "1";
 
-const SOLVE_KEY = "M6_solved_v4_seam_locked";
-const OLD_SOLVE_KEYS = ["M6_solved_v3_focus_1_3", "M6_solved_v1"];
-const LOTUS_KEY = "M6_lotus_pos_v1";
+const SOLVE_KEY = "M6_solved_v6_exact_alignment";
+const LOTUS_KEY = "M6_lotus_pos_v2";
 
 /* where the finished lotus sits on the background (image px) */
 const DEFAULT_LOTUS = { cx: 681, cy: 565, w: 520 };
 
 const FRAGMENT_IDS = [1, 2, 3, 4, 5];
 const SNAP_TOLERANCE = 0.32;
+const FRAGMENT_SCALE = {};
 
 const SEAM_DILATE_RADIUS = 1.5;
 
@@ -690,178 +780,148 @@ function App() {
   const ref = pieces.ref;
   const ready = !!ref && FRAGMENT_IDS.every((id) => pieces[id]);
 
-  const keepOuterPieceInLowerBand = (solution, side) => {
-    if (!solution) return solution;
 
-    const minY = 500;
+
+
+useEffect(() => {
+  if (!ready || solved || solvingRef.current) return;
+
+  const sig = [
+    "v6-exact-alignment",
+    ref.nw,
+    ref.nh,
+    ...FRAGMENT_IDS.map(
+      (id) =>
+        `${id}:${pieces[id].nw}x${pieces[id].nh}`
+    ),
+  ].join("|");
+
+  /*
+    First check only the NEW cache.
+    Old M6 solutions are deliberately ignored because
+    their constraints produced incorrect fragment placement.
+  */
+  try {
+    const cached = JSON.parse(
+      localStorage.getItem(SOLVE_KEY)
+    );
 
     if (
-      Number.isFinite(solution.my) &&
-      solution.my >= minY
+      cached &&
+      cached.sig === sig &&
+      cached.solved
     ) {
-      return solution;
+      setSolved(cached.solved);
+      setProgress(1);
+      return;
     }
+  } catch {
+    /* ignore */
+  }
 
-    return {
-      ...solution,
-      my: minY + 20,
-      mx:
-        side === "left"
-          ? Math.min(solution.mx, 660)
-          : Math.max(solution.mx, 700),
-    };
-  };
+  /*
+    Clear any stale versions so they cannot accidentally
+    influence the current reconstruction.
+  */
+  try {
+    [
+      "M6_solved_v1",
+      "M6_solved_v3_focus_1_3",
+      "M6_solved_v4_seam_locked",
+      "M6_solved_v5_top_fragment3",
+    ].forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  } catch {
+    /* ignore */
+  }
 
+  solvingRef.current = true;
 
-  useEffect(() => {
-    if (!ready || solved || solvingRef.current) return;
+  solveLayoutGlobal(
+    ref,
+    FRAGMENT_IDS.map((id) => ({
+      id,
+      p: pieces[id],
+    })),
+    (value) => {
+      setProgress(value * 0.85);
+    }
+  )
+    .then(async (base) => {
+      let result = {
+        ...base,
+      };
 
-    const sig = [
-      "v4-seam-lock",
-      ref.nw,
-      ref.nh,
-      ...FRAGMENT_IDS.map(
-        (id) =>
-          `${id}:${pieces[id].nw}x${pieces[id].nh}`
-      ),
-    ].join("|");
+      /*
+        Refine only the two outer fragments.
 
-    try {
-      const cached = JSON.parse(
-        localStorage.getItem(SOLVE_KEY)
+        Fragment 1 = lower-left region.
+        Fragment 3 = upper region.
+
+        No artificial Y clamping is performed afterwards.
+      */
+
+      if (base[1] && pieces[1]) {
+        result[1] = await refineOuterPiece(
+          ref,
+          pieces[1],
+          base[1],
+          "left",
+          (value) => {
+            setProgress(
+              0.85 + value * 0.075
+            );
+          }
+        );
+      }
+
+      if (base[3] && pieces[3]) {
+        result[3] = await refineOuterPiece(
+          ref,
+          pieces[3],
+          base[3],
+          "top",
+          (value) => {
+            setProgress(
+              0.925 + value * 0.075
+            );
+          }
+        );
+      }
+
+      /*
+        IMPORTANT:
+        Do NOT modify result[1] or result[3] here.
+
+        The solver's coordinates are now the final coordinates.
+      */
+
+      setProgress(1);
+      setSolved(result);
+
+      try {
+        localStorage.setItem(
+          SOLVE_KEY,
+          JSON.stringify({
+            sig,
+            solved: result,
+          })
+        );
+      } catch {
+        /* ignore */
+      }
+    })
+    .catch((error) => {
+      console.error(
+        "M6 fragment solve failed:",
+        error
       );
-
-      if (
-        cached &&
-        cached.sig === sig &&
-        cached.solved
-      ) {
-        setSolved(cached.solved);
-        return;
-      }
-    } catch {
-      /* ignore */
-    }
-    let previous = null;
-
-    try {
-      for (const key of OLD_SOLVE_KEYS) {
-        const cached = JSON.parse(
-          localStorage.getItem(key)
-        );
-
-        if (
-          cached &&
-          cached.solved
-        ) {
-          previous = cached.solved;
-          break;
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-
-    solvingRef.current = true;
-
-    const runBaseSolver =
-      previous
-        ? Promise.resolve(previous)
-        : solveLayoutGlobal(
-            ref,
-            FRAGMENT_IDS.map(
-              (id) => ({
-                id,
-                p: pieces[id],
-              })
-            ),
-            (value) => {
-              setProgress(
-                value * 0.55
-              );
-            }
-          );
-
-    runBaseSolver
-      .then(async (base) => {
-
-        let result = {
-          ...base,
-        };
-
-        if (base[1] && pieces[1]) {
-          result[1] =
-            await refineOuterPiece(
-              ref,
-              pieces[1],
-              base[1],
-              "left",
-              (value) => {
-                setProgress(
-                  0.55 +
-                    value * 0.20
-                );
-              }
-            );
-        }
-
-        if (base[3] && pieces[3]) {
-          result[3] =
-            await refineOuterPiece(
-              ref,
-              pieces[3],
-              base[3],
-              "right",
-              (value) => {
-                setProgress(
-                  0.75 +
-                    value * 0.20
-                );
-              }
-            );
-        }
-
-        result[1] =
-          keepOuterPieceInLowerBand(
-            result[1],
-            "left"
-          );
-
-        result[3] =
-          keepOuterPieceInLowerBand(
-            result[3],
-            "right"
-          );
-
-        setProgress(1);
-        setSolved(result);
-
-        try {
-          localStorage.setItem(
-            SOLVE_KEY,
-            JSON.stringify({
-              sig,
-              solved: result,
-            })
-          );
-        } catch {
-          /* ignore */
-        }
-      })
-      .catch((error) => {
-        console.error(
-          "M6 fragment solve failed:",
-          error
-        );
-        if (previous) {
-          setSolved(previous);
-        }
-      })
-      .finally(() => {
-        solvingRef.current = false;
-      });
-
-  }, [ready, solved, ref, pieces]);
+    })
+    .finally(() => {
+      solvingRef.current = false;
+    });
+}, [ready, solved, ref, pieces]);
 
   useEffect(() => {
     if (!CALIBRATE) return;
@@ -877,19 +937,35 @@ function App() {
   const refH = ref ? (lotus.w * ref.nh) / ref.nw : 0;
   const refScale = ref ? lotus.w / ref.nw : 0;
 
-  const place = (id) => {
-    const s = solved && solved[id];
-    const p = pieces[id];
-    if (!s || !p || !ref) return null;
-    const k = s.kf * refScale;
-    return {
-      cx: lotus.cx - refW / 2 + s.mx * refScale,
-      cy: lotus.cy - refH / 2 + s.my * refScale,
-      w: k * p.nw,
-      h: k * p.nh,
-      rot: s.rot,
-    };
+const place = (id) => {
+  const s = solved?.[id];
+  const p = pieces[id];
+
+  if (!s || !p || !ref) return null;
+
+  /*
+    The solver already determines the exact scale.
+    No fragment-specific scaling is applied here.
+  */
+  const k = s.kf * refScale;
+
+  return {
+    cx:
+      lotus.cx -
+      refW / 2 +
+      s.mx * refScale,
+
+    cy:
+      lotus.cy -
+      refH / 2 +
+      s.my * refScale,
+
+    w: k * p.nw,
+    h: k * p.nh,
+
+    rot: s.rot,
   };
+};
 
 
   useEffect(() => {
