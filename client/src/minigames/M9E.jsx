@@ -359,28 +359,25 @@ export default function M9E({ onComplete }) {
               <blockquote className="mx-0 my-2 text-sm italic leading-relaxed text-[#eed9ab]">
                 &ldquo;{suspect.statement}&rdquo;
               </blockquote>
-              <p className="m-0 text-xs text-[#a9854f]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
+              <p className="m-0 text-sm font-semibold text-[#e3c684]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
             </article>
             <PagerButton direction="next" label="Next suspect" onClick={() => setSuspectIdx((i) => (i + 1) % SUSPECTS.length)} />
           </div>
         </section>
 
         {/* ----------------------- Evidence tray (bottom left) ---------------------- */}
-        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[34.1%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
           <div className="flex items-center gap-2">
             <PagerButton direction="prev" label="Previous evidence section" onClick={() => setActiveCat((i) => (i + EVIDENCE_CATS.length - 1) % EVIDENCE_CATS.length)} />
             <HeadingBar className="flex-1">{EVIDENCE_CATS[activeCat].title}</HeadingBar>
             <PagerButton direction="next" label="Next evidence section" onClick={() => setActiveCat((i) => (i + 1) % EVIDENCE_CATS.length)} />
           </div>
-          <p className="m-0 mt-2 text-[11px] leading-snug text-[#a9854f]">
-            Section {activeCat + 1}/{EVIDENCE_CATS.length} · {activeCards.length} left. Drag a card to a slot, or tap card then slot. Tap a placed card to return it.
-          </p>
           <div key={EVIDENCE_CATS[activeCat].key} className={`mt-2 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto pb-1 pr-1 ${SCROLL}`}>
             {activeCards.map((card) => (
               <TrayCard key={card.id} card={card} selected={selectedId === card.id} onSelect={handleSelect} />
             ))}
             {activeCards.length === 0 && (
-              <p className="col-span-2 rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-xs text-[#a9854f]">All placed.</p>
+              <p className="col-span-2 rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-sm text-[#a9854f]">All placed.</p>
             )}
           </div>
         </section>
@@ -522,7 +519,7 @@ export default function M9E({ onComplete }) {
       <div
         role="status"
         aria-live="polite"
-        className={`fixed bottom-4 right-4 z-40 flex w-[min(24rem,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
+        className={`fixed bottom-4 right-4 z-40 flex w-[min(50vw,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
       >
         <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-lg font-bold text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
           G
@@ -702,8 +699,8 @@ function TrayCard({ card, selected, onSelect }) {
           : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
       }`}
     >
-      <span className="block text-xs font-bold leading-snug">{card.title}</span>
-      <span className="mt-0.5 block font-serif text-[12px] leading-snug text-[#2e1f0e]">{card.body}</span>
+      <span className="block text-sm font-bold leading-snug">{card.title}</span>
+      <span className="mt-0.5 block font-serif text-[14px] leading-snug text-[#2e1f0e]">{card.body}</span>
     </button>
   );
 }
