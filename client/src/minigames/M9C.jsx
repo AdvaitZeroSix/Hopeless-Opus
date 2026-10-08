@@ -250,7 +250,6 @@ function StallCard({
       ].join(" ")}
     >
 
-      {/* IMAGE / SHOP HEADER */}
       <div className="relative h-[43%] min-h-0 overflow-hidden border-b-[3px] border-[#5a3a1c]">
 
         <img
@@ -259,60 +258,33 @@ function StallCard({
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Dark gradient behind title */}
         <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/65 to-transparent" />
 
-        {/* SHOP NAME */}
         <div className="absolute left-0 right-0 top-0 flex justify-center px-2 pt-2">
+
           <div className="border-[2px] border-[#b88b4a] bg-[#f6dfae]/95 px-5 py-1 shadow-[2px_2px_0_#3c2817]">
+
             <span className="font-serif text-[15px] font-black tracking-[0.14em] text-[#482c17]">
               {item.shopName}
             </span>
+
           </div>
+
         </div>
 
-        {/* HELD BADGE */}
-        {owned && (
-          <div className="absolute bottom-2 right-2 border-2 border-[#164c2d] bg-[#8dc99b] px-2 py-1 font-mono text-[8px] font-black text-[#12341f] shadow-[2px_2px_0_#1d2d20]">
-            IN INVENTORY
-          </div>
-        )}
-
-        {/* USED BADGE */}
         {used && !owned && (
-          <div className="absolute bottom-2 right-2 border-2 border-[#493c2d] bg-[#b7aa93] px-2 py-1 font-mono text-[8px] font-black text-[#30281e]">
+          <div className="absolute bottom-2 right-2 border-[3px] border-[#493c2d] bg-[#b7aa93] px-4 py-2 font-mono text-[12px] font-black tracking-wide text-[#30281e] shadow-[2px_2px_0_#3c2919]">
             USED
           </div>
         )}
 
       </div>
 
-      {/* CARD INFORMATION */}
       <div className="flex min-h-0 flex-1 flex-col p-2">
 
-        {/* ITEM NAME */}
-        <div className="flex items-center gap-2">
+        <div className="flex-1 font-serif text-[13px] font-bold leading-[1.75] text-[#302217]">
 
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#c6a46d] bg-[#f6e4bd] text-[18px]">
-            {item.icon}
-          </div>
-
-          <div>
-            <div className="font-serif text-[16px] font-black leading-none text-[#302217]">
-              {item.name}
-            </div>
-
-            <div className="mt-1 font-mono text-[7px] font-bold tracking-wide text-[#7a6247]">
-              MERCHANT GOODS
-            </div>
-          </div>
-
-        </div>
-
-        {/* PRICES */}
-        <div className="mt-1.5 flex-1 font-mono text-[10px] leading-[1.5] text-[#302217]">
-
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Buy:</span>
 
             <span className="font-bold">
@@ -320,7 +292,7 @@ function StallCard({
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Trade:</span>
 
             <span className="font-bold">
@@ -328,7 +300,7 @@ function StallCard({
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Sell:</span>
 
             <span className="font-bold">
@@ -338,13 +310,17 @@ function StallCard({
 
         </div>
 
-        {/* BUTTONS */}
         <div className="grid grid-cols-3 gap-[3px]">
 
           <button
             onClick={onBuy}
             disabled={!canBuy}
-            className="border-2 border-[#8499a5] bg-[#aabcc2] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#7897a4] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canBuy
+                ? "border-[#543719] bg-[#65401f] text-[#f8e7c2] shadow-[2px_2px_0_#3b2818] hover:bg-[#795027] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#c9c3ad] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Buy
           </button>
@@ -352,7 +328,12 @@ function StallCard({
           <button
             onClick={onTrade}
             disabled={!canTrade}
-            className="border-2 border-[#b2a588] bg-[#c8bda1] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#a79b7d] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canTrade
+                ? "border-[#543719] bg-[#65401f] text-[#f8e7c2] shadow-[2px_2px_0_#3b2818] hover:bg-[#795027] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#c9c3ad] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Trade
           </button>
@@ -360,7 +341,12 @@ function StallCard({
           <button
             onClick={onSell}
             disabled={!canSell}
-            className="border-2 border-[#9ab879] bg-[#b8cf97] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#8fad6a] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canSell
+                ? "border-[#526126] bg-[#667331] text-[#f8e7c2] shadow-[2px_2px_0_#3b3d1b] hover:bg-[#78843d] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#d1d0a6] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Sell
           </button>
@@ -387,7 +373,6 @@ export default function M9C({ onComplete }) {
   const [result, setResult] = useState(null);
 
   const exchangesUsed = history.length;
-  const exchangesLeft = MAX_EXCHANGES - exchangesUsed;
 
   const isGameOver = result !== null;
 
@@ -530,13 +515,9 @@ export default function M9C({ onComplete }) {
   }
 
   return (
-    <div className="h-svh w-full overflow-hidden bg-[#cfd0b9] p-1">
+    <div className="h-svh w-full overflow-hidden bg-[#c7c5aa] p-1">
 
       <div className="flex h-full min-h-0 gap-2">
-
-        {/* =====================================================
-            LEFT SIDE — MARKET STALLS
-        ====================================================== */}
 
         <section className="min-w-0 flex-1">
 
@@ -586,18 +567,14 @@ export default function M9C({ onComplete }) {
 
         </section>
 
-        {/* =====================================================
-            RIGHT SIDEBAR
-        ====================================================== */}
+        <aside className="flex w-[285px] shrink-0 flex-col gap-2 lg:w-[305px] xl:w-[320px]">
 
-        <aside className="flex w-[250px] shrink-0 flex-col gap-2 lg:w-[270px] xl:w-[290px]">
-
-          {/* PURSE / EXCHANGES */}
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <div className="grid grid-cols-2 gap-2">
 
               <div className="border-2 border-[#806039] bg-[#211914] p-2">
+
                 <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
                   PURSE
                 </div>
@@ -605,27 +582,31 @@ export default function M9C({ onComplete }) {
                 <div className="mt-1 font-mono text-2xl font-black text-white">
                   🪙 {coins}
                 </div>
+
               </div>
 
               <div className="border-2 border-[#806039] bg-[#211914] p-2">
+
                 <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
                   EXCHANGES
                 </div>
 
                 <div className="mt-1 font-mono text-2xl font-black text-white">
                   {exchangesUsed}
+
                   <span className="mx-1 text-[#776247]">
                     /
                   </span>
+
                   {MAX_EXCHANGES}
                 </div>
+
               </div>
 
             </div>
 
           </div>
 
-          {/* INVENTORY */}
           <div className="flex min-h-0 flex-[0.8] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
@@ -653,6 +634,7 @@ export default function M9C({ onComplete }) {
                         key={id}
                         className="border-2 border-[#80613a] bg-[#30251c] p-2 text-center"
                       >
+
                         <div className="text-2xl">
                           {item.icon}
                         </div>
@@ -660,6 +642,7 @@ export default function M9C({ onComplete }) {
                         <div className="mt-1 font-mono text-[9px] font-bold text-[#f2ddb0]">
                           {item.name}
                         </div>
+
                       </div>
                     );
                   })}
@@ -672,7 +655,6 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* EXCHANGE LEDGER */}
           <div className="flex min-h-0 flex-[1.7] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
@@ -684,9 +666,11 @@ export default function M9C({ onComplete }) {
               {history.length === 0 ? (
 
                 <div className="flex h-full items-center justify-center px-5 text-center">
+
                   <span className="font-mono text-xs text-[#aaa29a]">
                     No bargains struck yet.
                   </span>
+
                 </div>
 
               ) : (
@@ -694,10 +678,12 @@ export default function M9C({ onComplete }) {
                 <div className="h-full overflow-y-auto p-2">
 
                   {history.map((entry, index) => (
+
                     <div
                       key={index}
                       className="border-b border-[#49392a] py-2 last:border-b-0"
                     >
+
                       <div className="flex gap-2">
 
                         <span className="shrink-0 font-mono text-[9px] font-bold text-[#bd9652]">
@@ -709,7 +695,9 @@ export default function M9C({ onComplete }) {
                         </span>
 
                       </div>
+
                     </div>
+
                   ))}
 
                 </div>
@@ -720,24 +708,30 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* GOAL */}
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="border-b-2 border-[#735632] pb-2 font-mono text-[12px] font-black tracking-wider text-[#f1cf85]">
+
               GOAL AFTER EXCHANGE
+
               <span className="float-right">
                 10
               </span>
+
             </h2>
 
             <div className="mt-2 border-2 border-[#61462c] bg-[#33251c] p-2 text-center">
 
               <div className="font-mono text-[11px] text-[#e5d8bf]">
+
                 Finish with{" "}
+
                 <span className="font-black text-white">
                   🪙 7
                 </span>{" "}
+
                 exactly.
+
               </div>
 
               <div className="mt-2 h-2 border border-[#71593d] bg-[#191716]">
@@ -762,7 +756,6 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* START OVER */}
           <button
             onClick={restartGame}
             className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-sm font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
@@ -770,26 +763,19 @@ export default function M9C({ onComplete }) {
             ↻ &nbsp; START OVER
           </button>
 
-          {/* FOOTNOTE */}
-          <div className="shrink-0 px-2 text-center">
-
-            <p className="font-mono text-[7px] leading-3 tracking-wide text-[#766c59]">
-              EACH ITEM BARGAIN CAN BE CLAIMED ONLY ONCE.
-              <br />
-              PLAN YOUR PURCHASES, TRADES AND SALES CAREFULLY.
-            </p>
-
-          </div>
+          <button
+            onClick={() => setShowInstructions(true)}
+            className="shrink-0 border-[3px] border-[#594025] bg-[#d6b875] py-2 font-mono text-sm font-black tracking-wider text-[#3b2818] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#e3c98e] active:translate-x-[1px] active:translate-y-[1px]"
+          >
+            ? &nbsp; INSTRUCTIONS
+          </button>
 
         </aside>
 
       </div>
 
-      {/* =====================================================
-          RESULT POPUP
-      ====================================================== */}
-
       {result && (
+
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5">
 
           <div className="w-full max-w-md border-[4px] border-[#61401f] bg-[#ecd39e] p-2 shadow-[8px_8px_0_#21160e]">
@@ -808,15 +794,19 @@ export default function M9C({ onComplete }) {
               </div>
 
               <h2 className="mt-3 font-serif text-3xl font-black text-[#ffe4ab]">
+
                 {result === "won"
                   ? "Fair Bargain!"
                   : "The Merchant Wins"}
+
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-[#e4d8c4]">
+
                 {result === "won"
                   ? "You completed all ten exchanges and finished with exactly seven coins."
                   : `You completed all ten exchanges but finished with ${coins} coins instead of seven.`}
+
               </p>
 
               <button
@@ -831,6 +821,7 @@ export default function M9C({ onComplete }) {
           </div>
 
         </div>
+
       )}
 
     </div>
