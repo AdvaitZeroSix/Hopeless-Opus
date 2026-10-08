@@ -376,7 +376,7 @@ export default function M18({ onComplete }) {
   const correctColumnsCount = sums.filter((s) => s === TARGET_SUM).length;
 
   return (
-    <div className="relative w-full h-dvh min-h-screen bg-[#0a0705] flex items-center justify-center select-none overflow-hidden font-sans text-stone-100">
+    <div className="relative w-full h-dvh min-h-screen bg-[#0a0705] flex items-center justify-center select-none overflow-hidden font-cinzel text-stone-100">
       {/* Ambient blurred backdrop halo */}
       <div
         className="absolute inset-0 bg-cover bg-center filter blur-2xl scale-110 opacity-30 pointer-events-none"
@@ -401,6 +401,38 @@ export default function M18({ onComplete }) {
           draggable={false}
           className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
         />
+
+        {/* Ancient Roman Numeral 'XV' etched into the stone chamber wall */}
+        <div
+          className={`absolute font-cinzel transition-all duration-700 pointer-events-none select-none flex flex-col items-center justify-center z-10 ${
+            targetRevealed
+              ? "opacity-100 scale-110 drop-shadow-[0_0_24px_rgba(245,158,11,1)]"
+              : "opacity-45"
+          }`}
+          style={{
+            left: "50%",
+            top: "5.5%",
+            transform: "translate(-50%, 0)",
+          }}
+        >
+          <span
+            className={`text-[clamp(1.8rem,3.4vw,3.2rem)] tracking-[0.25em] font-black uppercase transition-colors duration-500 ${
+              targetRevealed ? "text-[#fff2be]" : "text-[#cbb389]"
+            }`}
+            style={{
+              textShadow: targetRevealed
+                ? "0 0 25px rgba(245,158,11,0.9), 0 2px 4px rgba(0,0,0,0.95)"
+                : "0 2px 4px rgba(0,0,0,0.95), 0 -1px 1px rgba(255,230,170,0.25), inset 0 1px 2px rgba(0,0,0,0.8)",
+            }}
+          >
+            XV
+          </span>
+          {targetRevealed && (
+            <span className="text-[clamp(0.65rem,1vw,0.95rem)] font-bold tracking-[0.25em] text-amber-300 -mt-0.5 uppercase animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+              ✥ Chamber Clue: Target Sum (XV) ✥
+            </span>
+          )}
+        </div>
 
         {/* Main Wheel Square Container - positioned in middle hole of the stone wall */}
         <div
@@ -468,7 +500,7 @@ export default function M18({ onComplete }) {
                     textAnchor="middle"
                     dominantBaseline="central"
                     transform={`rotate(${midAngle}, ${tx}, ${ty})`}
-                    style={{ fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontVariantNumeric: "tabular-nums", fontFamily: "'Cinzel', serif" }}
                   >
                     {val}
                   </text>
@@ -525,7 +557,7 @@ export default function M18({ onComplete }) {
                     textAnchor="middle"
                     dominantBaseline="central"
                     transform={`rotate(${midAngle}, ${tx}, ${ty})`}
-                    style={{ fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontVariantNumeric: "tabular-nums", fontFamily: "'Cinzel', serif" }}
                   >
                     {val}
                   </text>
@@ -582,7 +614,7 @@ export default function M18({ onComplete }) {
                     textAnchor="middle"
                     dominantBaseline="central"
                     transform={`rotate(${midAngle}, ${tx}, ${ty})`}
-                    style={{ fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontVariantNumeric: "tabular-nums", fontFamily: "'Cinzel', serif" }}
                   >
                     {val}
                   </text>
@@ -644,7 +676,7 @@ export default function M18({ onComplete }) {
                     strokeWidth="0.3"
                     paintOrder="stroke fill"
                     transform={`rotate(${angle}, ${x}, ${y})`}
-                    style={{ fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontVariantNumeric: "tabular-nums", fontFamily: "'Cinzel', serif" }}
                   >
                     {sum}
                   </text>
@@ -660,36 +692,38 @@ export default function M18({ onComplete }) {
                 r={RADII_HUB.textBackingRadius}
                 fill="#141210"
                 fillOpacity="0.88"
-                stroke={targetRevealed ? "#22c55e" : "#d97706"}
+                stroke={isSolved ? "#22c55e" : targetRevealed ? "#f59e0b" : "#d97706"}
                 strokeWidth="0.75"
               />
               <text
                 x="50"
-                y={targetRevealed ? "47.5" : "47.8"}
+                y={isSolved ? "47.5" : "47.8"}
                 fontSize="2.0"
                 fontWeight="700"
-                fill={targetRevealed ? "#4ade80" : "#f59e0b"}
+                fill={isSolved ? "#4ade80" : "#f59e0b"}
                 stroke="#0c0a09"
                 strokeWidth="0.25"
                 paintOrder="stroke fill"
                 textAnchor="middle"
                 dominantBaseline="central"
+                style={{ fontFamily: "'Cinzel', serif" }}
               >
                 TARGET
               </text>
               <text
                 x="50"
-                y={targetRevealed ? "52.4" : "52.2"}
-                fontSize={targetRevealed ? "3.8" : "4.2"}
+                y={isSolved ? "52.4" : "52.2"}
+                fontSize={isSolved ? "3.8" : "4.2"}
                 fontWeight="900"
-                fill={targetRevealed ? "#bbf7d0" : "#fef3c7"}
+                fill={isSolved ? "#bbf7d0" : "#fef3c7"}
                 stroke="#0c0a09"
                 strokeWidth="0.3"
                 paintOrder="stroke fill"
                 textAnchor="middle"
                 dominantBaseline="central"
+                style={{ fontFamily: "'Cinzel', serif" }}
               >
-                {targetRevealed ? TARGET_SUM : "?"}
+                {isSolved ? TARGET_SUM : "?"}
               </text>
             </g>
 
@@ -726,25 +760,25 @@ export default function M18({ onComplete }) {
 
           {/* Solved celebration overlay */}
           {isSolved && (
-            <div className="absolute inset-0 bg-stone-950/75 rounded-full flex flex-col items-center justify-center p-4 text-center backdrop-blur-xs border-2 border-emerald-500 animate-fade-in pointer-events-none z-30">
-              <div className="text-3xl">🔓</div>
-              <div className="text-emerald-400 font-black text-lg sm:text-xl tracking-wide uppercase mt-1">
+            <div className="absolute inset-0 bg-[#0d0906]/85 rounded-full flex flex-col items-center justify-center p-6 text-center backdrop-blur-sm border-2 sm:border-4 border-emerald-500 shadow-[0_0_50px_rgba(16,185,129,0.45)] animate-fade-in pointer-events-none z-30 font-cinzel">
+              <div className="text-4xl sm:text-5xl">🔓</div>
+              <div className="text-emerald-400 font-extrabold text-xl sm:text-2xl md:text-3xl tracking-widest uppercase mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                 Vault Unlocked!
               </div>
-              <div className="text-stone-300 text-xs sm:text-sm font-medium">
-                All {SECTORS} columns sum to {TARGET_SUM}.
+              <div className="text-[#dfd2bd] text-sm sm:text-base font-semibold mt-1">
+                All {SECTORS} columns sum to XV ({TARGET_SUM}).
               </div>
             </div>
           )}
 
           {/* Time's Up failure overlay */}
           {timeUp && !isSolved && (
-            <div className="absolute inset-0 bg-stone-950/85 rounded-full flex flex-col items-center justify-center p-4 text-center backdrop-blur-xs border-2 border-rose-500 animate-fade-in pointer-events-none z-30">
-              <div className="text-3xl">⏳</div>
-              <div className="text-rose-400 font-black text-lg sm:text-xl tracking-wide uppercase mt-1">
+            <div className="absolute inset-0 bg-[#0d0906]/90 rounded-full flex flex-col items-center justify-center p-6 text-center backdrop-blur-sm border-2 sm:border-4 border-rose-500 shadow-[0_0_50px_rgba(244,63,94,0.45)] animate-fade-in pointer-events-none z-30 font-cinzel">
+              <div className="text-4xl sm:text-5xl">⏳</div>
+              <div className="text-rose-400 font-extrabold text-xl sm:text-2xl md:text-3xl tracking-widest uppercase mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                 Time&apos;s Up!
               </div>
-              <div className="text-stone-300 text-xs sm:text-sm font-medium">
+              <div className="text-[#dfd2bd] text-sm sm:text-base font-semibold mt-1">
                 Vault mechanism locked. Challenge failed.
               </div>
             </div>
@@ -754,104 +788,110 @@ export default function M18({ onComplete }) {
 
       {/* Instructions Modal Overlay */}
       {showInstructions && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
-          <div className="relative w-full max-w-md bg-stone-900 border border-amber-500/40 rounded-2xl p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.95)] text-stone-200">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-800">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold text-amber-400 font-serif tracking-wide">
-                  Summation Wheel: Instructions
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6 animate-fade-in font-cinzel">
+          <div className="relative w-full max-w-xl sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-gradient-to-b from-[#241a12] via-[#18110b] to-[#0f0905] border-2 border-[#8c6736]/80 ring-2 ring-[#4a351c]/60 ring-offset-2 ring-offset-[#0f0905] rounded-2xl p-6 sm:p-8 md:p-9 shadow-[0_30px_90px_rgba(0,0,0,0.95),inset_0_0_50px_rgba(0,0,0,0.85)] text-[#e8ded1]">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-[#5c4323]/60">
+              <div>
+                <div className="text-amber-500/80 text-[10px] sm:text-xs font-bold tracking-[0.3em] uppercase">
+                  ✦ MG18 • Ancient Vault Mechanism ✦
+                </div>
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#f5dc9e] tracking-wider uppercase mt-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                  Summation Wheel
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowInstructions(false)}
-                className="w-7 h-7 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-stone-200 flex items-center justify-center text-sm font-mono cursor-pointer transition-colors"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#2e1f13] hover:bg-[#3d2a1a] text-[#d6c4a9] hover:text-amber-300 border border-[#6b4e29]/70 flex items-center justify-center text-base sm:text-lg cursor-pointer transition shadow-md"
                 aria-label="Close instructions"
               >
                 ✕
               </button>
             </div>
 
-            <div className="mt-4 space-y-3 text-xs sm:text-sm text-stone-300 leading-relaxed">
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>Rotate the inner wheels to rearrange the numbers.</div>
+            {/* Content List */}
+            <div className="mt-5 sm:mt-6 space-y-3.5 sm:space-y-4 text-xs sm:text-sm md:text-base text-[#dfd2be] leading-relaxed">
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">Rotate the inner wheels to rearrange the numbers.</div>
               </div>
 
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>Ensure that the numbers in every radial column add up to the same total.</div>
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">Ensure that the numbers in every radial column add up to the same total.</div>
               </div>
 
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>Rotate the wheels carefully until all radial columns have an equal sum.</div>
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">Rotate the wheels carefully until all radial columns have an equal sum.</div>
               </div>
 
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>Find the correct arrangement to complete the puzzle.</div>
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">Find the correct arrangement to complete the puzzle.</div>
               </div>
 
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>
-                  <strong className="text-stone-100">Controls:</strong> Click and drag the rotatable rings directly, or click the <code className="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded font-mono text-[11px]">↺</code> and <code className="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded font-mono text-[11px]">↻</code> step buttons below the wheel.
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">
+                  <strong className="text-[#fcefd2] font-bold">Controls:</strong> Click and drag the rotatable rings directly, or click the <span className="px-2 py-0.5 bg-[#2a1c11] text-amber-300 rounded border border-[#604322] font-bold">↺</span> and <span className="px-2 py-0.5 bg-[#2a1c11] text-amber-300 rounded border border-[#604322] font-bold">↻</span> step buttons beneath the wheel.
                 </div>
               </div>
 
-              <div className="flex gap-2.5 items-start">
-                <span className="text-amber-400 font-bold text-base leading-none">•</span>
-                <div>
-                  <strong className="text-stone-100">Timer & Hint:</strong> Solve the puzzle before the 5-minute countdown runs out. Use the <span className="text-amber-400 font-semibold">Hint</span> button to reveal the target sum.
+              <div className="flex gap-3 items-start">
+                <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
+                <div className="font-medium">
+                  <strong className="text-[#fcefd2] font-bold">Timer & Guidance:</strong> Unlock the vault before the 5-minute sands of time run out. If you seek guidance, check the ancient inscription carved into the chamber wall.
                 </div>
               </div>
             </div>
 
+            {/* Rustic Action Button */}
             <button
               type="button"
               onClick={() => setShowInstructions(false)}
-              className="mt-6 w-full py-2.5 px-4 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold text-sm tracking-wide rounded-xl shadow-lg transition-all active:scale-[0.98] cursor-pointer uppercase"
+              className="mt-6 sm:mt-8 w-full py-3 sm:py-3.5 px-6 bg-gradient-to-r from-[#8a632f] via-[#b88c49] to-[#8a632f] hover:from-[#9c7036] hover:via-[#c99a53] hover:to-[#9c7036] text-[#140d07] font-black text-sm sm:text-base md:text-lg tracking-[0.2em] rounded-xl shadow-[0_6px_25px_rgba(0,0,0,0.85)] border border-[#e5c789] transition-all active:scale-[0.98] cursor-pointer uppercase font-cinzel"
             >
-              Start Game
+              Enter Chamber
             </button>
           </div>
         </div>
       )}
 
       {/* Timer & Progress Header - Viewport Top */}
-      <div className="absolute top-1 sm:top-2 inset-x-0 flex flex-col items-center pointer-events-auto z-20 px-2 text-center">
-        <div className="flex items-center justify-center gap-2 sm:gap-3">
+      <div className="absolute top-2 sm:top-3 md:top-4 inset-x-0 flex flex-col items-center pointer-events-auto z-20 px-3 text-center font-cinzel">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
           {/* 5-minute Countdown Timer */}
           <div
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur-xs border text-xs sm:text-sm font-bold font-mono shadow-md ${
+            className={`inline-flex items-center gap-2 px-4 sm:px-6 py-1.5 sm:py-2.5 rounded-full backdrop-blur-md border-2 text-sm sm:text-base md:text-lg font-bold tracking-wider shadow-[0_4px_20px_rgba(0,0,0,0.85)] ${
               timeUp
-                ? "bg-rose-950/90 border-rose-500/60 text-rose-300"
+                ? "bg-rose-950/90 border-rose-500/70 text-rose-300"
                 : timeLeft <= 60
-                ? "bg-rose-950/85 border-rose-500/50 text-rose-400 animate-pulse"
-                : "bg-stone-950/85 border-amber-500/40 text-amber-400"
+                ? "bg-rose-950/85 border-rose-500/60 text-rose-400 animate-pulse"
+                : "bg-[#140e0a]/90 border-amber-600/50 text-amber-400"
             }`}
           >
-            <span className="text-stone-400 font-sans font-medium text-[11px] sm:text-xs">
+            <span className="text-stone-400 font-semibold text-xs sm:text-sm">
               Time Left:
             </span>
-            <span>
+            <span className="font-extrabold tracking-widest">
               {Math.floor(timeLeft / 60)}:
               {String(timeLeft % 60).padStart(2, "0")}
             </span>
           </div>
 
           {/* Progress / Target Pill */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-950/85 backdrop-blur-xs border border-amber-500/30 text-[10px] sm:text-xs font-medium shadow-md">
+          <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#140e0a]/90 backdrop-blur-md border-2 border-amber-600/40 text-xs sm:text-sm md:text-base font-semibold shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
             <span className="text-stone-400">Target:</span>
-            <span className="font-bold font-mono text-amber-400">
-              {targetRevealed ? TARGET_SUM : "?"}
+            <span className="font-bold text-amber-300">
+              {targetRevealed ? "Wall Inscription (XV)" : "?"}
             </span>
             {targetRevealed && (
               <>
                 <span className="text-stone-600">|</span>
                 <span
-                  className={`font-bold font-mono ${
+                  className={`font-bold ${
                     correctColumnsCount === SECTORS
                       ? "text-emerald-400"
                       : "text-amber-400"
@@ -862,7 +902,7 @@ export default function M18({ onComplete }) {
               </>
             )}
             {correctColumnsCount === SECTORS && (
-              <span className="text-emerald-400 text-[10px] font-semibold uppercase tracking-wider">
+              <span className="text-emerald-400 text-xs font-bold uppercase tracking-wider">
                 ✓ Unlocked
               </span>
             )}
@@ -871,16 +911,18 @@ export default function M18({ onComplete }) {
       </div>
 
       {/* Bottom Controls - Viewport Bottom */}
-      <div className="absolute bottom-1 sm:bottom-2.5 inset-x-0 flex flex-col items-center gap-0.5 sm:gap-1 pointer-events-auto z-20 px-2">
+      <div className="absolute bottom-2 sm:bottom-3 md:bottom-4 inset-x-0 flex flex-col items-center gap-2 sm:gap-2.5 pointer-events-auto z-20 px-3 font-cinzel">
         {/* Ring Step Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs">
-          <div className="flex items-center gap-1 bg-stone-950/90 backdrop-blur-xs px-2 py-0.5 rounded-lg border border-stone-800 shadow-md">
-            <span className="text-stone-400 font-medium text-[11px] sm:text-xs">Ring 1 (Mid):</span>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 bg-[#140e0a]/90 backdrop-blur-md px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-xl border border-stone-700/80 shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
+            <span className="text-[#d8c7b0] font-bold text-xs sm:text-sm tracking-wider">
+              Ring 1 (Mid):
+            </span>
             <button
               type="button"
               disabled={isSolved || timeUp}
               onClick={() => stepRing(1, -1)}
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:cursor-not-allowed text-stone-200 active:scale-95 transition-transform cursor-pointer"
+              className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition text-base sm:text-xl font-bold cursor-pointer"
               title="Rotate Ring 1 Counter-Clockwise"
             >
               ↺
@@ -889,20 +931,22 @@ export default function M18({ onComplete }) {
               type="button"
               disabled={isSolved || timeUp}
               onClick={() => stepRing(1, 1)}
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:cursor-not-allowed text-stone-200 active:scale-95 transition-transform cursor-pointer"
+              className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition text-base sm:text-xl font-bold cursor-pointer"
               title="Rotate Ring 1 Clockwise"
             >
               ↻
             </button>
           </div>
 
-          <div className="flex items-center gap-1 bg-stone-950/90 backdrop-blur-xs px-2 py-0.5 rounded-lg border border-stone-800 shadow-md">
-            <span className="text-stone-400 font-medium text-[11px] sm:text-xs">Ring 2 (Inner):</span>
+          <div className="flex items-center gap-2 sm:gap-3 bg-[#140e0a]/90 backdrop-blur-md px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-xl border border-stone-700/80 shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
+            <span className="text-[#d8c7b0] font-bold text-xs sm:text-sm tracking-wider">
+              Ring 2 (Inner):
+            </span>
             <button
               type="button"
               disabled={isSolved || timeUp}
               onClick={() => stepRing(2, -1)}
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:cursor-not-allowed text-stone-200 active:scale-95 transition-transform cursor-pointer"
+              className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition text-base sm:text-xl font-bold cursor-pointer"
               title="Rotate Ring 2 Counter-Clockwise"
             >
               ↺
@@ -911,7 +955,7 @@ export default function M18({ onComplete }) {
               type="button"
               disabled={isSolved || timeUp}
               onClick={() => stepRing(2, 1)}
-              className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded bg-stone-800 hover:bg-stone-700 disabled:opacity-40 disabled:cursor-not-allowed text-stone-200 active:scale-95 transition-transform cursor-pointer"
+              className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-stone-600 text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition text-base sm:text-xl font-bold cursor-pointer"
               title="Rotate Ring 2 Clockwise"
             >
               ↻
@@ -920,11 +964,11 @@ export default function M18({ onComplete }) {
         </div>
 
         {/* Action Buttons: Instructions & Hint */}
-        <div className="flex gap-2 sm:gap-3">
+        <div className="flex gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => setShowInstructions(true)}
-            className="px-3 sm:px-4 py-0.5 sm:py-1 bg-stone-900/90 hover:bg-stone-800 backdrop-blur-xs active:scale-95 text-stone-200 text-xs font-semibold rounded-lg shadow transition border border-stone-700 cursor-pointer"
+            className="px-5 sm:px-7 py-2 sm:py-2.5 bg-[#1e1610]/90 hover:bg-[#2c2018] backdrop-blur-md active:scale-95 text-[#e8dbcc] text-xs sm:text-sm md:text-base font-bold tracking-wider rounded-xl shadow-lg transition border border-stone-600/80 hover:border-amber-500/50 cursor-pointer"
           >
             Instructions
           </button>
@@ -932,21 +976,21 @@ export default function M18({ onComplete }) {
             type="button"
             onClick={handleHint}
             disabled={targetRevealed}
-            className={`px-3 sm:px-4 py-0.5 sm:py-1 text-xs font-bold rounded-lg shadow transition border cursor-pointer ${
+            className={`px-5 sm:px-7 py-2 sm:py-2.5 text-xs sm:text-sm md:text-base font-extrabold tracking-wider rounded-xl shadow-lg transition border cursor-pointer ${
               targetRevealed
-                ? "bg-stone-950/90 text-emerald-400 border-emerald-500/40 cursor-default"
-                : "bg-amber-600 hover:bg-amber-500 active:scale-95 text-stone-950 font-extrabold border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                ? "bg-[#16110c]/90 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.2)] cursor-default"
+                : "bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-500 active:scale-95 text-stone-950 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.35)]"
             }`}
           >
-            {targetRevealed ? `Target: ${TARGET_SUM}` : "Hint: Reveal Target"}
+            {targetRevealed ? "Hint: Inspect Wall Inscription (XV)" : "Hint: Seek Guidance"}
           </button>
         </div>
 
         {/* Instructions Tip */}
-        <div className="text-stone-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] text-[10px] sm:text-[11px] max-w-sm text-center leading-tight">
+        <div className="text-[#dfd2be] drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] text-xs sm:text-sm max-w-lg text-center leading-normal font-medium">
           {targetRevealed
-            ? `Rotate rings until all 12 columns equal ${TARGET_SUM}. Matching columns glow green.`
-            : "The target sum is hidden. Use the Hint button to reveal it."}
+            ? "Inspect the Roman numeral XV inscribed on the stone wall above the wheel! Rotate the rings until all 12 radial columns equal XV."
+            : "The target sum is hidden in the chamber. Seek the hint for guidance."}
         </div>
       </div>
     </div>
