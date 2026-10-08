@@ -4,6 +4,8 @@ import m19Radio from '../assets/M19/m19_radio.png'
 import m19ClockVideo from '../assets/M19/m19_clock.mp4'
 import m19HowBoxLooks from '../assets/M19/m19_how_box_looks.png'
 import m19BoxOpen from '../assets/M19/m19_box.png'
+import m19RadioAudio from '../assets/M19/radio_audio.mpeg'
+import m19BgAudio from '../assets/M19/m19_bg_audio.mpeg'
 import m19Moon from '../assets/M19/symbols/moon.png'
 import m19Trident from '../assets/M19/symbols/trident.png'
 import m19Wave from '../assets/M19/symbols/wave.png'
@@ -208,6 +210,8 @@ export const M19_ASSETS = {
   clockVideo: m19ClockVideo,
   boxLocked: m19HowBoxLooks,
   boxOpen: m19BoxOpen,
+  radioAudio: m19RadioAudio,
+  bgAudio: m19BgAudio,
   symbols: {
     moon: m19Moon,
     trident: m19Trident,
@@ -309,6 +313,8 @@ export const MINIGAME_ASSET_URLS = {
     M19_ASSETS.clockVideo,
     M19_ASSETS.boxLocked,
     M19_ASSETS.boxOpen,
+    M19_ASSETS.radioAudio,
+    M19_ASSETS.bgAudio,
     ...Object.values(M19_ASSETS.symbols),
   ].filter(Boolean),
 }

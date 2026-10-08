@@ -9,6 +9,8 @@ const {
   clockVideo: CLOCK_VIDEO,
   boxLocked: BOX_LOCKED_IMAGE,
   boxOpen: BOX_OPEN_IMAGE,
+  radioAudio: RADIO_AUDIO,
+  bgAudio: BG_AUDIO,
   symbols: SYMBOL_IMAGES,
 } = M19_ASSETS
 
@@ -265,6 +267,8 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
   const [letters, setLetters] = useState(['A', 'A', 'A', 'A'])
   const letterInputRefs = useRef([])
   const [won, setWon] = useState(false)
+  const [bgMuted, setBgMuted] = useState(false)
+  const bgAudioRef = useRef(null)
 
   const timeUp = hasStarted && secondsRemaining === 0 && !won
   const locked = !hasStarted || won || timeUp
@@ -289,6 +293,12 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [won])
+
+  useEffect(() => {
+    if (!hasStarted) return
+
+    bgAudioRef.current?.play().catch(() => {})
+  }, [hasStarted])
 
   const openView = (id) => {
     if (locked) return
@@ -404,7 +414,19 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
         <span className="rounded border border-[#624015] bg-[linear-gradient(135deg,#f0d481,#a9782f)] px-3 py-2 text-center text-xs font-bold tabular-nums shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680] sm:text-sm">
           Time: {formatTime(secondsRemaining)}
         </span>
+
+        <button
+          type="button"
+          onClick={() => setBgMuted((current) => !current)}
+          aria-label={bgMuted ? 'Unmute background music' : 'Mute background music'}
+          aria-pressed={bgMuted}
+          className="pointer-events-auto grid size-9 place-items-center rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] text-sm font-bold shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680] transition hover:brightness-110 sm:size-10"
+        >
+          {bgMuted ? '🔇' : '🔊'}
+        </button>
       </div>
+
+      <audio ref={bgAudioRef} src={BG_AUDIO} loop muted={bgMuted} />
 
       {/* Radio zoom */}
       {view === 'radio' && (
@@ -416,6 +438,7 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
             alt="An old radio tuned to frequency 7139"
             className="absolute inset-0 h-full w-full object-contain p-[6%]"
           />
+          <audio src={RADIO_AUDIO} autoPlay loop />
         </div>
       )}
 
