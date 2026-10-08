@@ -37,14 +37,14 @@ export async function loadCurrentStory() {
  *
  * Returns the next node, or `{ minigameId }` when a game comes next.
  */
-export async function advanceStory(storyId, { choiceIndex = 0, success } = {}) {
+export async function advanceStory(storyId, { choiceIndex = 0, success, ...metadata } = {}) {
   let data
   try {
     data = isMinigame(storyId)
-      ? await post('/story/level-end', { storyId, success })
+      ? await post('/story/level-end', { storyId, success, ...metadata })
       : await post('/story/current/choice', { storyId, choiceIndex })
   } catch {
-    data = await post('/story/advance', { currentStoryId: storyId, choiceIndex, success })
+    data = await post('/story/advance', { currentStoryId: storyId, choiceIndex, success, ...metadata })
   }
 
   const nextId = data.minigame?.id || data.nextStory?.storyID

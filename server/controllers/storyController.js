@@ -3,6 +3,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import Story from "../models/storySchema.js";
 import User from "../models/user.js";
+import { MINIGAME_RULES, normalizeMinigameId } from "../config/minigameRules.js";
+import { calculateScore } from "../utils/scoringService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,6 +126,12 @@ export const getCurrentStory = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // Initialize global tournament timer on first load if not present
+    if (!user.globalStartTime) {
+      user.globalStartTime = Date.now();
+      await user.save();
+    }
+
     const currentStoryId = user.currentStoryId || "01a";
     const story = await findStoryNode(currentStoryId);
     if (!story) {
@@ -137,6 +145,7 @@ export const getCurrentStory = async (req, res) => {
       userState: {
         points: user.points ?? 0,
         inventory: user.inventory ?? {},
+        globalStartTime: user.globalStartTime ?? null,
       },
     });
   } catch (err) {
@@ -182,11 +191,40 @@ export const makeChoice = async (req, res) => {
     const targetStoryId = dynamicStory.nextID[parsedIndex];
     user.currentStoryId = targetStoryId;
     updatePillarProgress(user, targetStoryId);
+
+    // Initialize global timer if first interaction
+    if (!user.globalStartTime) {
+      user.globalStartTime = Date.now();
+    }
+
+    // Auto-initialize minigame session if entering a minigame node
+    if (isMinigameId(targetStoryId)) {
+      const normId = normalizeMinigameId(targetStoryId);
+      const rules = MINIGAME_RULES[normId] || { timerSeconds: 300, maxLives: 3, baseScore: 100 };
+
+      let gameSession = user.minigames.find((g) => g.minigameId === normId);
+      if (!gameSession) {
+        user.minigames.push({
+          minigameId: normId,
+          startedAt: new Date(),
+          timerSeconds: rules.timerSeconds,
+          livesLeft: rules.maxLives ?? 3,
+          hintsUsed: 0,
+          retries: 0,
+          completed: false,
+          skipped: false,
+          won: false,
+          score: 0,
+        });
+      }
+    }
+
     await user.save();
 
     const userState = {
       points: user.points ?? 0,
       inventory: user.inventory ?? {},
+      globalStartTime: user.globalStartTime,
     };
 
     // If target story is a minigame (starts with "M" or matches 2_MG*), flag minigame trigger
@@ -218,7 +256,7 @@ export const makeChoice = async (req, res) => {
 
 /**
  * POST /api/story/level-end
- * Receive { storyId, success }, branch based on win/fail for minigames or regular advance
+ * Receive { storyId, success, skipped, hintsUsed, retries, timeTakenSeconds }, branch based on win/fail for minigames or regular advance
  */
 export const updateUserStoryOnLevelEnd = async (req, res) => {
   try {
@@ -228,7 +266,15 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    const { storyId, success } = req.body || {};
+    const {
+      storyId,
+      success,
+      skipped = false,
+      hintsUsed,
+      retries,
+      timeTakenSeconds,
+    } = req.body || {};
+
     if (!storyId) {
       return res.status(400).json({ message: "storyId is required" });
     }
@@ -242,10 +288,63 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       return res.status(404).json({ message: `Story node '${storyId}' not found` });
     }
 
+    // Handle minigame scoring and session recording
+    if (isMinigameId(storyId)) {
+      const normId = normalizeMinigameId(storyId);
+      const rules = MINIGAME_RULES[normId] || { baseScore: 100, timerSeconds: 300 };
+
+      let session = user.minigames.find((g) => g.minigameId === normId);
+      if (!session) {
+        session = {
+          minigameId: normId,
+          startedAt: new Date(),
+          timerSeconds: rules.timerSeconds,
+        };
+        user.minigames.push(session);
+      }
+
+      // Compute time taken (server fallback or client reported)
+      const elapsedServer = session.startedAt
+        ? Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)
+        : 0;
+      const actualTimeTaken =
+        timeTakenSeconds !== undefined ? Number(timeTakenSeconds) : elapsedServer;
+
+      const totalHints =
+        hintsUsed !== undefined ? Number(hintsUsed) : session.hintsUsed || 0;
+      const totalRetries =
+        retries !== undefined ? Number(retries) : session.retries || 0;
+
+      // Score calculation using the official decay formula
+      const earnedScore = calculateScore({
+        baseScore: rules.baseScore || 100,
+        timerSeconds: rules.timerSeconds || 300,
+        timeTakenSeconds: actualTimeTaken,
+        hintsUsed: totalHints,
+        retries: totalRetries,
+        skipped: Boolean(skipped),
+        won: success === true && !skipped,
+      });
+
+      // Update session metrics
+      session.completed = true;
+      session.completedAt = new Date();
+      session.timeTakenSeconds = actualTimeTaken;
+      session.hintsUsed = totalHints;
+      session.retries = totalRetries;
+      session.skipped = Boolean(skipped);
+      session.won = success === true && !skipped;
+      session.score = earnedScore;
+
+      // Update total player score
+      user.points = Math.max(0, (user.points || 0) + earnedScore);
+      user.markModified("minigames");
+    }
+
     let nextStoryId;
     if (isMinigameId(storyId)) {
-      // Minigame branching: success -> nextID[0], fail -> nextID[1] || nextID[0]
-      if (success === true) {
+      // Minigame branching: success/skipped -> nextID[0], fail -> nextID[1] || nextID[0]
+      if (success === true || skipped === true) {
         nextStoryId = story.nextID[0];
       } else {
         nextStoryId = story.nextID[1] || story.nextID[0];
@@ -275,6 +374,7 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
       userState: {
         points: user.points ?? 0,
         inventory: user.inventory ?? {},
+        globalStartTime: user.globalStartTime ?? null,
       },
     });
   } catch (err) {
