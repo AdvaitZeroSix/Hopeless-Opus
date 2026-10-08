@@ -351,7 +351,7 @@ export default function M9E({ onComplete }) {
         <div
           aria-live="polite"
           aria-label={`Wrong attempts: ${wrongAttempts}`}
-          className="absolute right-[0.5%] top-[1%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+          className="absolute right-[0.5%] top-[4%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
         >
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
           <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
@@ -551,10 +551,21 @@ export default function M9E({ onComplete }) {
             <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Temple Guard briefing</p>
             <h2 id="m9e-how-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">How to play</h2>
             <ul className="m-0 mt-3 list-disc space-y-2 pl-5 font-serif text-[15px] leading-snug text-[#eed9ab] marker:text-[#8a6a3d]">
-              <li>Someone stole the temple relic. Rebuild the case board section by section: Timeline, then Locations, then Contradiction, then Methods. Each finished section unlocks the next.</li>
+              <li>Examine the suspects, timeline, locations, evidence, and method clues provided.</li>
+              <li>
+                Arrange the relevant cards in the four investigation sections:
+                <ul className="m-0 mt-1.5 list-disc space-y-1.5 pl-5 marker:text-[#8a6a3d]">
+                  <li><strong>Timeline</strong> — place the events in the correct order.</li>
+                  <li><strong>Who Was Where?</strong> — match each suspect to their location.</li>
+                  <li><strong>Find the Contradiction</strong> — identify the suspect whose statement conflicts with the evidence.</li>
+                  <li><strong>How Was It Done?</strong> — determine how the relic could have been stolen.</li>
+                </ul>
+              </li>
+              <li>Not every card is required. Some cards are distractions or red herrings.</li>
+              <li>Use the evidence carefully to uncover the truth behind the missing relic.</li>
+              <li>Once all four sections are correctly completed, identify the culprit and how they entered the sanctum.</li>
+              <li>Every wrong attempt is counted — there is no timer, so reason carefully to keep the count low.</li>
               <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
-              <li>When all four sections are complete, name the thief and tell how he entered the sanctum.</li>
-              <li>Every wrong placement and every wrong deduction is counted and shown at the top right as Wrong. There is no other penalty — reason carefully.</li>
             </ul>
             <button
               type="button"
@@ -572,7 +583,7 @@ export default function M9E({ onComplete }) {
           type="button"
           onClick={() => setShowIntro(true)}
           aria-label="Show instructions"
-          className="fixed bottom-4 left-4 z-40 cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition hover:brightness-125"
+          className="fixed right-4 top-4 z-40 cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition hover:brightness-125"
         >
           Instructions
         </button>

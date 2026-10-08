@@ -20,6 +20,8 @@
 >   portraits wired into the suspect panel as medallions.
 > - 2026-10-08 — tray card type up (titles/bodies 14px), tray widened into the gutter (34.1%), helper line removed,
 >   Guard popup widened to 50vw (same low height, bottom-right).
+> - 2026-10-08 — briefing promises wrong-attempt counting with no timer (no clock exists); Instructions button
+>   moved to top-right.
 > - 2026-10-08 — suspect portrait squares (64px) appear bottom-right of each location card once Timeline is complete.
 > - 2026-10-05 — added Wrong counter, intro briefing + Instructions button; L4/L5 moved to Contradictions tab.
 > - 2026-10-05 — M9E assets mapped through `minigameAssets.js` (Cloudinary-first, local fallback).
@@ -57,7 +59,7 @@ scrolls): Suspects top-left (sketch portrait medallions + pager), paged evidence
 no helper line, card titles/bodies 14px), cork investigation board right (Timeline row,
 Soma/Devan/Varda location notes, centre Final Deduction card, Claim/Evidence boxes, Methods box, red-string
 SVG links). Chrome: Guard feedback popup bottom-right at 50vw width (low strip, same height), **Wrong counter top-right**, lamp art top-left,
-How-to-play briefing over everything at start, Instructions button bottom-left afterwards.
+How-to-play briefing over everything at start, Instructions button top-right afterwards.
 
 ## 5. Suspects (permanent reference cards)
 
