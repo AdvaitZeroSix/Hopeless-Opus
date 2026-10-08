@@ -1,203 +1,528 @@
-import { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
-const solvedPuzzle = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+import tile1 from "../assets/M15/1.png";
+import tile2 from "../assets/M15/2.png";
+import tile3 from "../assets/M15/3.png";
+import tile4 from "../assets/M15/4.png";
+import tile5 from "../assets/M15/5.png";
+import tile6 from "../assets/M15/6.png";
+import tile7 from "../assets/M15/7.png";
+import tile8 from "../assets/M15/8.png";
 
-function isAdjacent(index1, index2) {
-  const row1 = Math.floor(index1 / 3);
-  const col1 = index1 % 3;
+import overallSetting from "../assets/M15/overall setting.png";
+import drawerOpen from "../assets/M15/drawer open.png";
+import emptyTopSymbolsSheet from "../assets/M15/empty top w symbols sheet.png";
+import codeParchment from "../assets/M15/symbolsWcorrespondingNos.png";
 
-  const row2 = Math.floor(index2 / 3);
-  const col2 = index2 % 3;
+const TILES = {
+  1: tile1,
+  2: tile2,
+  3: tile3,
+  4: tile4,
+  5: tile5,
+  6: tile6,
+  7: tile7,
+  8: tile8,
+};
 
-  return Math.abs(row1 - row2) + Math.abs(col1 - col2) === 1;
+const SOLVED = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+const FIVE_MINUTES = 300; // 5 minutes in seconds
+
+/* =========================================================
+   SLIDING PUZZLE HELPERS
+========================================================= */
+
+function getNeighbors(index) {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+
+  const neighbors = [];
+
+  if (row > 0) neighbors.push(index - 3);
+  if (row < 2) neighbors.push(index + 3);
+  if (col > 0) neighbors.push(index - 1);
+  if (col < 2) neighbors.push(index + 1);
+
+  return neighbors;
 }
 
-function createShuffledPuzzle() {
-  let puzzle = [...solvedPuzzle];
-  let previousEmpty = -1;
+function isSolved(board) {
+  return board.every((value, index) => value === SOLVED[index]);
+}
 
-  // Make 100 legal moves so the puzzle always stays solvable
-  for (let i = 0; i < 100; i++) {
-    const emptyIndex = puzzle.indexOf(0);
+function shuffleBoard() {
+  let board = [...SOLVED];
 
-    const possibleMoves = [];
+  let empty = 8;
+  let previous = -1;
 
-    for (let j = 0; j < 9; j++) {
-      if (
-        j !== previousEmpty &&
-        isAdjacent(j, emptyIndex)
-      ) {
-        possibleMoves.push(j);
-      }
-    }
+  for (let i = 0; i < 180; i++) {
+    const possibleMoves = getNeighbors(empty).filter(
+      (index) => index !== previous
+    );
 
-    const randomMove =
-      possibleMoves[
-        Math.floor(Math.random() * possibleMoves.length)
-      ];
+    const selected =
+      possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
 
-    [puzzle[randomMove], puzzle[emptyIndex]] = [
-      puzzle[emptyIndex],
-      puzzle[randomMove],
-    ];
+    [board[empty], board[selected]] = [board[selected], board[empty]];
 
-    previousEmpty = emptyIndex;
+    previous = empty;
+    empty = selected;
   }
 
-  return puzzle;
+  if (isSolved(board)) {
+    return shuffleBoard();
+  }
+
+  return board;
 }
 
-function App() {
-  const [puzzle, setPuzzle] = useState(createShuffledPuzzle);
-  const [won, setWon] = useState(false);
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60)
+    .toString()
+    .padStart(2, "0");
 
-  function moveTile(index) {
-    if (won) return;
+  const secs = (seconds % 60)
+    .toString()
+    .padStart(2, "0");
 
-    const emptyIndex = puzzle.indexOf(0);
+  return `${minutes}:${secs}`;
+}
 
-    // Only allow tiles next to the empty space
-    if (!isAdjacent(index, emptyIndex)) {
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+export default function M15() {
+  const [scene, setScene] = useState("intro");
+  const [showParchment, setShowParchment] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const [board, setBoard] = useState(() => shuffleBoard());
+  const [timeLeft, setTimeLeft] = useState(FIVE_MINUTES);
+  const [started, setStarted] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+
+  /*
+   * =======================================================
+   * OPEN DRAWER
+   * =======================================================
+   */
+
+  const openDrawer = () => {
+    setScene("drawer");
+    setShowParchment(true);
+  };
+
+  /*
+   * =======================================================
+   * CONTINUE TO PUZZLE
+   * =======================================================
+   */
+
+  const continueToPuzzle = () => {
+    setShowParchment(false);
+    setScene("puzzle");
+  };
+
+  /*
+   * =======================================================
+   * RESET / SHUFFLE
+   * =======================================================
+   */
+
+  const resetGame = useCallback(() => {
+    setBoard(shuffleBoard());
+    setTimeLeft(FIVE_MINUTES);
+    setStarted(false);
+    setCompleted(false);
+    setGameOver(false);
+  }, []);
+
+  /*
+   * =======================================================
+   * MOVE TILE
+   * =======================================================
+   */
+
+  const moveTile = useCallback(
+    (index) => {
+      if (completed || gameOver) return;
+
+      const emptyIndex = board.indexOf(0);
+
+      if (!getNeighbors(emptyIndex).includes(index)) {
+        return;
+      }
+
+      if (!started) {
+        setStarted(true);
+      }
+
+      setBoard((currentBoard) => {
+        const nextBoard = [...currentBoard];
+
+        [nextBoard[index], nextBoard[emptyIndex]] = [
+          nextBoard[emptyIndex],
+          nextBoard[index],
+        ];
+
+        if (isSolved(nextBoard)) {
+          setCompleted(true);
+        }
+
+        return nextBoard;
+      });
+    },
+    [board, completed, gameOver, started]
+  );
+
+  /*
+   * =======================================================
+   * COUNTDOWN TIMER
+   * =======================================================
+   */
+
+  useEffect(() => {
+    if (!started || completed || gameOver || scene !== "puzzle") {
       return;
     }
 
-    const newPuzzle = [...puzzle];
+    const timer = setInterval(() => {
+      setTimeLeft((currentTime) => {
+        if (currentTime <= 1) {
+          clearInterval(timer);
+          setGameOver(true);
+          return 0;
+        }
+        return currentTime - 1;
+      });
+    }, 1000);
 
-    [newPuzzle[index], newPuzzle[emptyIndex]] = [
-      newPuzzle[emptyIndex],
-      newPuzzle[index],
-    ];
+    return () => clearInterval(timer);
+  }, [started, completed, gameOver, scene]);
 
-    setPuzzle(newPuzzle);
+  /*
+   * =======================================================
+   * KEYBOARD CONTROLS
+   * =======================================================
+   */
 
-    // Check if solved
-    if (
-      newPuzzle.every(
-        (value, index) => value === solvedPuzzle[index]
-      )
-    ) {
-      setWon(true);
-    }
+  useEffect(() => {
+    if (scene !== "puzzle") return;
+
+    const handleKeyDown = (event) => {
+      if (completed || gameOver) return;
+
+      const empty = board.indexOf(0);
+
+      const row = Math.floor(empty / 3);
+      const col = empty % 3;
+
+      let target = null;
+
+      if (event.key === "ArrowUp" && row < 2) {
+        target = empty + 3;
+      }
+
+      if (event.key === "ArrowDown" && row > 0) {
+        target = empty - 3;
+      }
+
+      if (event.key === "ArrowLeft" && col < 2) {
+        target = empty + 1;
+      }
+
+      if (event.key === "ArrowRight" && col > 0) {
+        target = empty - 1;
+      }
+
+      if (target !== null) {
+        event.preventDefault();
+        moveTile(target);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [board, completed, gameOver, moveTile, scene]);
+
+  /*
+   * =======================================================
+   * INTRO / CLOSED DRAWER
+   * =======================================================
+   */
+
+  if (scene === "intro") {
+    return (
+      <div className="relative h-screen w-full overflow-hidden bg-black">
+        <img
+          src={overallSetting}
+          alt="Ancient box"
+          draggable="false"
+          className="absolute inset-0 h-full w-full select-none object-cover"
+        />
+
+        <div className="pointer-events-none absolute inset-0 bg-black/[0.05]" />
+
+        {/* PRECISE SVG DRAWER HOTSPOT */}
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full z-20 cursor-pointer"
+          onClick={openDrawer}
+          aria-label="Open drawer"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") openDrawer();
+          }}
+        >
+          <polygon
+            points="24.2,64.2 63.8,64.2 62.5,75.8 25.5,75.8"
+            className="fill-transparent stroke-transparent transition-all duration-300 hover:fill-[#d79c4e]/20 hover:stroke-[#d79c4e]/60"
+          />
+        </svg>
+
+        {/* INSTRUCTION — sized to the drawer front (same bounds as hotspot polygon) */}
+        <div className="absolute left-[24.2%] top-[64.2%] z-20 flex h-[11.6%] w-[39.6%] items-center justify-center border border-[#c18b48]/40 bg-[#160b05]/70 px-2 text-center text-[clamp(8px,1.1vw,12px)] tracking-[.18em] text-[#d2ac73] shadow-[0_5px_20px_rgba(0,0,0,.45)] pointer-events-none">
+          CLICK THE DRAWER TO BEGIN
+        </div>
+      </div>
+    );
   }
 
-  function shufflePuzzle() {
-    setPuzzle(createShuffledPuzzle());
-    setWon(false);
+  /*
+   * =======================================================
+   * DRAWER OPEN SCREEN
+   * =======================================================
+   */
+
+  if (scene === "drawer") {
+    return (
+      <div className="relative h-screen w-full overflow-hidden bg-black">
+        <img
+          src={drawerOpen}
+          alt="Ancient box with drawer open"
+          draggable="false"
+          className="absolute inset-0 h-full w-full select-none object-cover"
+        />
+
+        <div className="pointer-events-none absolute inset-0 bg-black/[0.08]" />
+
+        {/* PARCHMENT */}
+        {showParchment && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-6 backdrop-blur-[2px]">
+            <div className="relative max-h-[88vh] max-w-[850px] overflow-hidden shadow-[0_25px_90px_rgba(0,0,0,.85)]">
+              <img
+                src={codeParchment}
+                alt="Number to code parchment"
+                draggable="false"
+                className="block max-h-[78vh] w-auto max-w-[90vw] object-contain"
+              />
+
+              {/* CONTINUE BUTTON */}
+              <div className="absolute bottom-5 left-1/2 -translate-x-1/2">
+                <button
+                  type="button"
+                  onClick={continueToPuzzle}
+                  className="border border-[#d09a50] bg-[#2a1508]/95 px-8 py-3 text-xs tracking-[.2em] text-[#f1d09a] shadow-[0_8px_25px_rgba(0,0,0,.6)] transition-all duration-200 hover:bg-[#633812] hover:scale-[1.03]"
+                >
+                  CONTINUE TO PUZZLE
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
   }
 
-  function resetPuzzle() {
-    setPuzzle([...solvedPuzzle]);
-    setWon(false);
-  }
+  /*
+   * =======================================================
+   * NORMAL 2D SLIDING PUZZLE
+   * =======================================================
+   */
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+    <div className="relative h-screen w-full overflow-hidden bg-black text-[#f0d19a]">
+      {/* BACKGROUND */}
+      <img
+        src={emptyTopSymbolsSheet}
+        alt="Ancient box with empty top and symbol sheet"
+        draggable="false"
+        className="absolute inset-0 h-full w-full select-none object-cover"
+      />
 
-      <div className="w-full max-w-lg">
+      {/* Overlay */}
+      <div className="pointer-events-none absolute inset-0 bg-black/[0.04]" />
 
-        {/* Header */}
-        <div className="text-center mb-8">
-
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-            Sliding Puzzle
-          </h1>
-
-          <p className="text-slate-400 mt-3">
-            Arrange the tiles from 1 to 8
-          </p>
-
-        </div>
-
-
-        {/* Puzzle */}
-        <div className="grid grid-cols-3 gap-3 bg-slate-900 border border-slate-800 p-3 rounded-2xl">
-
-          {puzzle.map((number, index) => {
-
-            const isEmpty = number === 0;
-
-            return (
-              <button
-                key={index}
-                onClick={() => moveTile(index)}
-                disabled={isEmpty || won}
-                className={`
-                  aspect-square rounded-xl
-                  flex flex-col items-center justify-center
-                  transition-all duration-150
-
-                  ${
-                    isEmpty
-                      ? "bg-transparent cursor-default"
-                      : "bg-blue-600 hover:bg-blue-500 hover:scale-[0.97] active:scale-95"
-                  }
-                `}
-              >
-
-                {!isEmpty && (
-                  <>
-                    <span className="text-4xl sm:text-5xl font-bold">
-                      {number}
-                    </span>
-
-                    <span className="text-xs text-blue-200 mt-1">
-                      IMAGE {number}
-                    </span>
-                  </>
-                )}
-
-              </button>
-            );
-          })}
-
-        </div>
-
-
-        {/* Win message */}
-        <div className="h-14 flex items-center justify-center">
-
-          {won && (
-            <p className="text-green-400 font-bold text-lg">
-              🎉 Puzzle Solved!
+      {/* HUD - 5 MINUTE COUNTDOWN TIMER */}
+      <div className="absolute right-6 top-5 z-20 sm:right-10 sm:top-7">
+        <div className="border border-[#b77d3d]/60 bg-[#180c05]/80 px-6 py-3 shadow-[0_10px_35px_rgba(0,0,0,.5)]">
+          <div className="text-center">
+            <p className="text-[8px] tracking-[.25em] text-[#997142]">TIME REMAINING</p>
+            <p className={`font-mono text-xl ${timeLeft <= 30 ? "text-red-500 animate-pulse" : "text-[#e9c583]"}`}>
+              {formatTime(timeLeft)}
             </p>
-          )}
-
+          </div>
         </div>
-
-
-        {/* Buttons */}
-        <div className="grid grid-cols-2 gap-3">
-
-          <button
-            onClick={shufflePuzzle}
-            className="
-              py-3 rounded-xl
-              bg-blue-600 hover:bg-blue-500
-              font-semibold
-              transition
-            "
-          >
-            🔀 Shuffle
-          </button>
-
-          <button
-            onClick={resetPuzzle}
-            className="
-              py-3 rounded-xl
-              bg-slate-800 hover:bg-slate-700
-              font-semibold
-              transition
-            "
-          >
-            ↩ Reset
-          </button>
-
-        </div>
-
       </div>
 
+      {/* PERFECTLY ALIGNED PUZZLE AREA */}
+      <div className="absolute z-10 left-[11.7%] top-[13.8%] w-[38%] h-[67.5%] flex items-center justify-center portrait:left-[17%] portrait:w-[76%]">
+        <div className="w-full h-full aspect-square border border-[#70441e]/80 bg-[#080403]/90 p-1.5 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] portrait:h-auto portrait:max-h-full">
+          {/* 3x3 BOARD */}
+          <div className="grid grid-cols-3 gap-1.5 w-full h-full">
+            {board.map((tile, index) => {
+              if (tile === 0) {
+                return (
+                  <div
+                    key="empty"
+                    className="w-full h-full rounded-sm border border-[#3d2412] bg-[#090503] shadow-[inset_0_0_25px_rgba(0,0,0,.85)]"
+                  />
+                );
+              }
+
+              const emptyIndex = board.indexOf(0);
+              const movable = getNeighbors(emptyIndex).includes(index);
+
+              return (
+                <button
+                  key={tile}
+                  type="button"
+                  onClick={() => moveTile(index)}
+                  disabled={!movable || completed || gameOver}
+                  className={`relative w-full h-full overflow-hidden rounded-sm border border-[#9b6129] bg-[#3b1d0c] shadow-[0_4px_8px_rgba(0,0,0,.5)] transition-all duration-150 ${
+                    movable && !gameOver
+                      ? "cursor-pointer hover:scale-[1.015] hover:brightness-110"
+                      : "cursor-default"
+                  }`}
+                >
+                  <img
+                    src={TILES[tile]}
+                    alt={`Symbol ${tile}`}
+                    draggable="false"
+                    className="absolute inset-0 h-full w-full select-none object-cover"
+                  />
+
+                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-black/[0.32]" />
+
+                  <span className="pointer-events-none absolute inset-[2px] border border-[#e1a353]/25" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* BOTTOM LEFT CONTROLS */}
+      <div className="absolute bottom-6 left-6 z-20 sm:bottom-9 sm:left-10">
+        <button
+          type="button"
+          onClick={() => setShowInstructions(true)}
+          className="border border-[#815629] bg-[#160a04]/90 px-7 py-2.5 text-xs tracking-[.16em] text-[#cda66f] transition hover:bg-[#2e1709]"
+        >
+          INSTRUCTIONS
+        </button>
+      </div>
+
+      {/* INSTRUCTIONS MODAL */}
+      {showInstructions && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm"
+          onClick={() => setShowInstructions(false)}
+        >
+          <div
+            className="w-full max-w-lg border border-[#bd8442] bg-[#1b0d05] p-8 shadow-[0_30px_100px_rgba(0,0,0,.8)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className="font-serif text-3xl text-[#f0d09b]">
+              Instructions
+            </h2>
+
+            <div className="mt-6 space-y-4 text-sm leading-7 text-[#c3a47a]">
+              <p>Restore the eight sacred symbols to their original positions before time runs out.</p>
+              <p>A symbol can move only when it is directly beside the empty space.</p>
+              <p>Click a symbol to slide it into the empty position.</p>
+              <p>You can also use the arrow keys to control the puzzle.</p>
+              <p>You have 5 minutes to solve the puzzle.</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstructions(false)}
+              className="mt-7 w-full border border-[#bd8442] bg-[#6d3f17] px-6 py-3 text-xs tracking-[.2em] text-[#f1d29b] transition hover:bg-[#8a501d]"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* COMPLETION MODAL */}
+      {completed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
+          <div className="w-full max-w-lg border border-[#cf9447] bg-[#1b0d05] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.85)]">
+            <p className="text-[10px] tracking-[.35em] text-[#d29b54]">
+              RESTORATION COMPLETE
+            </p>
+
+            <h2 className="mt-3 font-serif text-4xl text-[#f2d49e]">
+              The Box Has Been Restored
+            </h2>
+
+            <p className="mt-4 text-sm leading-6 text-[#c2a279]">
+              The eight symbols have returned to their rightful positions.
+            </p>
+
+            <div className="mt-7 flex justify-center">
+              <div>
+                <p className="text-[8px] tracking-[.25em] text-[#8d6841]">TIME REMAINING</p>
+                <p className="font-mono text-2xl text-[#e4bb76]">{formatTime(timeLeft)}</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={resetGame}
+              className="mt-8 border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
+            >
+              PLAY AGAIN
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* GAME OVER MODAL (TIME OUT) */}
+      {gameOver && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5 backdrop-blur-sm">
+          <div className="w-full max-w-lg border border-[#8a2b2b] bg-[#1a0808] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.9)]">
+            <p className="text-[10px] tracking-[.35em] text-[#d25454]">
+              TIME HAS EXPIRED
+            </p>
+
+            <h2 className="mt-3 font-serif text-4xl text-[#f29e9e]">
+              Restoration Failed
+            </h2>
+
+            <p className="mt-4 text-sm leading-6 text-[#c27979]">
+              You ran out of time before the ancient box could be restored.
+            </p>
+
+            <button
+              type="button"
+              onClick={resetGame}
+              className="mt-8 border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
+            >
+              TRY AGAIN
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-export default App;
