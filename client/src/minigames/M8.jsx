@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import hintImage from '../assets/M8/parchment-hint.png'
 
@@ -8,10 +9,11 @@ const CODES = [
   '0010', '1011', '0110', '1000', '1111', '0100',
 ]
 
-// One glyph per letter A-Z. U and O are the pictograms shown on the parchment.
+// One glyph per letter A-Z. U and O are the pictograms shown on the parchment,
+// drawn as SVG by SymbolGlyph.
 const SYMBOLS = [
   '☉', '☾', '✦', '✧', '✶', '✷', '❖', '◈', '⊕', '⊗', '⌖', '⍟', '⎔',
-  '⏣', '◦\n⟋⟍', '⌬', '⊹', '⋇', '※', '⁂', '⌜⌝', '⌘', '⊛', '⟁', '⧖', '⋔',
+  '⏣', 'GLYPH_O', '⌬', '⊹', '⋇', '※', '⁂', 'GLYPH_U', '⌘', '⊛', '⟁', '⧖', '⋔',
 ]
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
@@ -38,6 +40,47 @@ const WORDS = [
     hint: 'A word associated with a boon or blessing.',
   },
 ]
+
+const GLYPH_PATHS = {
+  GLYPH_U: (
+    <>
+      <path d="M4 15V9h6" />
+      <path d="M20 15V9h-6" />
+    </>
+  ),
+  GLYPH_O: (
+    <>
+      <path d="M10 5 5 19" />
+      <path d="M14 5 19 19" />
+    </>
+  ),
+}
+
+function SymbolGlyph({ value }) {
+  const glyph = GLYPH_PATHS[value]
+
+  if (!glyph) return value
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="1.15em"
+      height="1.15em"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ display: 'block' }}
+      aria-hidden="true"
+    >
+      {glyph}
+    </svg>
+  )
+}
+
+const MAX_LIVES = 3
+const TIME_LIMIT = 5 * 60
 
 const RING_LENGTHS = {
   binary: CODES.length,
@@ -138,7 +181,22 @@ const ringIndex = (ring, angle) => {
    ONE ROTATING DISC — carries its own band, ticks and engraved text
    ================================================================ */
 
-function RingDisc({ kind, angle, spinning }) {
+// Where each entry sits on its disc. With a shift, every entry travels to
+// slot (index - shift); odd entries take the long way round so the letters
+// cross over each other while they rearrange.
+const entryAngle = (index, shift, step) => {
+  if (!shift) return index * step
+
+  let delta = -shift * step
+
+  if (delta <= -180) delta += 360
+
+  if (index % 2) delta -= 360 * Math.sign(delta)
+
+  return index * step + delta
+}
+
+function RingDisc({ kind, angle, spinning, shift = 0 }) {
   const values = RING_VALUES[kind]
   const step = 360 / values.length
   const { outer, text } = RING_GEOMETRY[kind]
@@ -169,12 +227,15 @@ function RingDisc({ kind, angle, spinning }) {
           key={`${kind}-${index}`}
           className="absolute left-1/2 top-1/2 h-0 w-0"
           style={{
-            transform: `rotate(${index * step}deg) translateY(-${text}cqw)`,
+            transform: `rotate(${entryAngle(index, shift, step)}deg) translateY(-${text}cqw)`,
+            transition: `transform 1500ms cubic-bezier(.65,0,.35,1) ${((index * 7) % values.length) * 28}ms`,
           }}
         >
           <span
-            className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-serif font-bold"
+            key={shift}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 select-none font-serif font-bold ${shift ? 'm8-hop' : ''}`}
             style={{
+              animationDelay: `${((index * 7) % values.length) * 28}ms`,
               color: look.ink,
               fontSize: look.size,
               letterSpacing: look.spacing,
@@ -185,7 +246,7 @@ function RingDisc({ kind, angle, spinning }) {
               opacity: 0.92,
             }}
           >
-            {value}
+            {kind === 'symbol' ? <SymbolGlyph value={value} /> : value}
           </span>
         </div>
       ))}
@@ -214,7 +275,26 @@ function WheelRim() {
   )
 }
 
-function WheelHub() {
+function PadlockIcon({ closed }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[56%] w-[56%] drop-shadow-[0_1px_0_rgba(255,230,170,.35)]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5" y="11" width="14" height="10" rx="1.5" fill="currentColor" fillOpacity=".2" />
+      <path d={closed ? 'M8 11V7.5a4 4 0 0 1 8 0V11' : 'M8 11V7.5a4 4 0 0 1 7.6-1.7'} />
+      <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function WheelHub({ locked, disabled, onLock }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-30">
       <div
@@ -224,26 +304,59 @@ function WheelHub() {
             'radial-gradient(circle at 38% 32%, #e2bb64 0%, #c58f2b 45%, #8e5d16 100%)',
         }}
       />
-      <div
-        className="absolute inset-[45%] rounded-full border-[0.2cqw] border-[#5e3c0a]"
+      <button
+        type="button"
+        onClick={onLock}
+        disabled={disabled}
+        aria-label={locked ? 'Lock and reveal the letter' : 'Lock calibration'}
+        title={locked ? 'Lock & reveal' : 'Lock calibration'}
+        className="
+          pointer-events-auto
+          absolute
+          inset-[43%]
+          grid
+          cursor-pointer
+          place-items-center
+          rounded-full
+          border-[0.25cqw]
+          border-[#4a2f08]
+          text-[#2b1804]
+          shadow-[inset_0_.2cqw_.3cqw_rgba(255,230,170,.45),0_.3cqw_.8cqw_rgba(0,0,0,.6)]
+          transition
+          hover:brightness-110
+          active:scale-95
+          disabled:cursor-default
+          disabled:opacity-60
+        "
         style={{
           background:
-            'radial-gradient(circle at 40% 35%, #d4a33b, #8a5a14)',
+            'radial-gradient(circle at 40% 32%, #f0cc78, #b98228 60%, #8a5a14)',
         }}
-      />
+      >
+        <PadlockIcon closed={locked} />
+      </button>
     </div>
   )
 }
 
 function ReadingWindow() {
+  const step = 360 / RING_LENGTHS.binary
+  const edge = (from) =>
+    `conic-gradient(from ${from}deg, rgba(255,243,196,.95) 0deg, rgba(255,243,196,.95) .55deg, transparent .55deg)`
+
   return (
     <div
-      className="pointer-events-none absolute left-1/2 z-20 w-[8%] -translate-x-1/2 border-x border-[#6e4a14]/50"
+      className="pointer-events-none absolute inset-[3.4%] z-20 rounded-full"
       style={{
-        top: '5%',
-        height: '35%',
-        background:
-          'linear-gradient(90deg, rgba(255,236,170,.0), rgba(255,236,170,.2), rgba(255,236,170,.0))',
+        background: [
+          edge(-step / 2),
+          edge(step / 2 - 0.55),
+          `conic-gradient(from ${-step / 2}deg, rgba(255,214,110,.36) 0deg, rgba(255,214,110,.36) ${step}deg, transparent ${step}deg)`,
+        ].join(', '),
+        WebkitMask:
+          'radial-gradient(circle closest-side, transparent 21.5%, #000 21.7%)',
+        mask: 'radial-gradient(circle closest-side, transparent 21.5%, #000 21.7%)',
+        filter: 'drop-shadow(0 0 1.2cqw rgba(255,214,110,.7))',
       }}
       aria-hidden="true"
     />
@@ -273,12 +386,13 @@ function PointerMarker() {
 
 const GRAB_FRICTION = 0.9
 const MIN_FLING = 0.03
+const ALL_RINGS = ['binary', 'letter', 'symbol']
 
-function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
+function CipherWheel({ angles, setAngles, locked, canLock, onLock, letterShift }) {
   const wheelRef = useRef(null)
   const drag = useRef(null)
   const frame = useRef(0)
-  const [moving, setMoving] = useState(null)
+  const [moving, setMoving] = useState([])
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
@@ -293,20 +407,33 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
     }
   }
 
-  const spin = (ring, delta) =>
-    setAngles((current) => ({ ...current, [ring]: current[ring] + delta }))
+  const spin = (group, delta) =>
+    setAngles((current) => {
+      const next = { ...current }
 
-  const snap = (ring) => {
-    const step = 360 / RING_LENGTHS[ring]
+      group.forEach((ring) => {
+        next[ring] = current[ring] + delta
+      })
 
-    setAngles((current) => ({
-      ...current,
-      [ring]: Math.round(current[ring] / step) * step,
-    }))
-    setMoving(null)
+      return next
+    })
+
+  const snap = (group) => {
+    setAngles((current) => {
+      const next = { ...current }
+
+      group.forEach((ring) => {
+        const step = 360 / RING_LENGTHS[ring]
+
+        next[ring] = Math.round(current[ring] / step) * step
+      })
+
+      return next
+    })
+    setMoving([])
   }
 
-  const coast = (ring, startVelocity) => {
+  const coast = (group, startVelocity) => {
     let velocity = startVelocity
     let last = performance.now()
 
@@ -316,11 +443,11 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
       velocity *= Math.pow(GRAB_FRICTION, dt / 16)
 
       if (Math.abs(velocity) < MIN_FLING) {
-        snap(ring)
+        snap(group)
         return
       }
 
-      spin(ring, velocity * dt)
+      spin(group, velocity * dt)
       frame.current = requestAnimationFrame(tick)
     }
 
@@ -333,23 +460,21 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
 
     if (!ring) return
 
-    if (!canSpin(ring)) {
-      onBlocked(ring)
-      return
-    }
-
     cancelAnimationFrame(frame.current)
     event.currentTarget.setPointerCapture(event.pointerId)
 
+    // once calibration is locked, all three rings turn as one disc
+    const group = locked ? ALL_RINGS : [ring]
+
     drag.current = {
-      ring,
+      group,
       id: event.pointerId,
       last: angle,
       time: performance.now(),
       velocity: 0,
     }
 
-    setMoving(ring)
+    setMoving(group)
   }
 
   const handleMove = (event) => {
@@ -370,7 +495,7 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
     grip.last = angle
     grip.time = now
 
-    spin(grip.ring, delta)
+    spin(grip.group, delta)
   }
 
   const handleUp = (event) => {
@@ -383,9 +508,9 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
     const idle = performance.now() - grip.time > 90
 
     if (idle || Math.abs(grip.velocity) < MIN_FLING) {
-      snap(grip.ring)
+      snap(grip.group)
     } else {
-      coast(grip.ring, grip.velocity)
+      coast(grip.group, grip.velocity)
     }
   }
 
@@ -400,29 +525,181 @@ function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
         relative
         mx-auto
         aspect-square
-        w-[min(100%,calc(100svh-11rem))]
+        w-[min(100%,calc(100svh-13rem))]
         touch-none
         select-none
         [container-type:inline-size]
-        ${moving ? 'cursor-grabbing' : 'cursor-grab'}
+        ${moving.length ? 'cursor-grabbing' : 'cursor-grab'}
       `}
       role="group"
       aria-label="Cipher wheel. Press a ring and drag around the centre to spin it."
     >
       <WheelRim />
 
-      {['binary', 'letter', 'symbol'].map((ring) => (
+      {ALL_RINGS.map((ring) => (
         <RingDisc
           key={ring}
           kind={ring}
           angle={angles[ring]}
-          spinning={moving === ring}
+          spinning={moving.includes(ring)}
+          shift={ring === 'letter' ? letterShift : 0}
         />
       ))}
 
       <ReadingWindow />
-      <WheelHub />
+      <WheelHub locked={locked} disabled={!canLock} onLock={onLock} />
       <PointerMarker />
+    </div>
+  )
+}
+
+
+/* ================================================================
+   SAND TIMER — bronze plaque with an hourglass that drains
+   ================================================================ */
+
+function SandTimer({ timeLeft }) {
+  const share = timeLeft / TIME_LIMIT
+  const urgent = timeLeft <= 60
+  const ink = urgent ? '#e7a08a' : '#f0d9a4'
+  const minutes = Math.floor(timeLeft / 60)
+  const seconds = String(timeLeft % 60).padStart(2, '0')
+
+  return (
+    <div
+      className="absolute right-1 top-1 z-20 flex items-center gap-3 border border-[#8b6938]/60 px-3 py-2 shadow-[0_6px_16px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,226,160,.18),inset_0_0_14px_rgba(0,0,0,.5)]"
+      style={{
+        background:
+          'linear-gradient(160deg, #2c2014 0%, #1a130c 55%, #241a10 100%)',
+      }}
+      role="timer"
+      aria-label={`${minutes} minutes ${seconds} seconds left`}
+    >
+      {/* engraved inner border */}
+
+      <span className="pointer-events-none absolute inset-[3px] border border-[#c79a52]/25" aria-hidden="true" />
+
+      {/* hourglass: top sand shrinks, bottom sand grows */}
+
+      <svg
+        viewBox="0 0 24 32"
+        className="relative h-8 w-6"
+        aria-hidden="true"
+      >
+        <defs>
+          <clipPath id="m8-glass-top">
+            <path d="M6 5h12c0 5-4 8-5.2 11h-1.6C10 13 6 10 6 5z" />
+          </clipPath>
+          <clipPath id="m8-glass-bottom">
+            <path d="M11.2 16h1.6c1.2 3 5.2 6 5.2 11H6c0-5 4-8 5.2-11z" />
+          </clipPath>
+        </defs>
+
+        <rect
+          x="4"
+          y={5 + 11 * (1 - share)}
+          width="16"
+          height={11 * share}
+          fill={ink}
+          opacity=".85"
+          clipPath="url(#m8-glass-top)"
+        />
+        <rect
+          x="4"
+          y={27 - 11 * (1 - share)}
+          width="16"
+          height={11 * (1 - share)}
+          fill={ink}
+          opacity=".85"
+          clipPath="url(#m8-glass-bottom)"
+        />
+        {share > 0 && share < 1 && (
+          <line x1="12" y1="16" x2="12" y2="27" stroke={ink} strokeWidth=".6" opacity=".7" />
+        )}
+
+        <path
+          d="M6 5h12c0 5-4 8-5.2 11 1.2 3 5.2 6 5.2 11H6c0-5 4-8 5.2-11C10 13 6 10 6 5z"
+          fill="none"
+          stroke="#c79a52"
+          strokeWidth="1.1"
+        />
+        <rect x="3" y="2" width="18" height="3" rx=".6" fill="#b58d4c" />
+        <rect x="3" y="27" width="18" height="3" rx=".6" fill="#b58d4c" />
+      </svg>
+
+      <div className="relative flex flex-col items-start leading-none">
+
+        <span className="text-[8px] tracking-[.32em] text-[#c79a52]/80">
+          SANDS
+        </span>
+
+        <span
+          className="mt-1 font-serif text-xl font-bold tracking-[.08em] tabular-nums"
+          style={{
+            color: ink,
+            textShadow: '0 1px 0 rgba(0,0,0,.8), 0 0 10px rgba(255,200,120,.15)',
+          }}
+        >
+          {minutes}:{seconds}
+        </span>
+
+      </div>
+    </div>
+  )
+}
+
+
+/* ================================================================
+   LIVES — CSS hearts that bob in place (GSAP)
+   ================================================================ */
+
+function Heart({ alive }) {
+  const fill = alive ? 'bg-rose-500' : 'bg-stone-700'
+
+  return (
+    <span className="relative block h-[12px] w-[12px] -rotate-45">
+      <span className={`absolute inset-0 ${fill}`} />
+      <span className={`absolute left-0 top-[-50%] h-full w-full rounded-full ${fill}`} />
+      <span className={`absolute left-[50%] top-0 h-full w-full rounded-full ${fill}`} />
+    </span>
+  )
+}
+
+function Hearts({ lives }) {
+  const scope = useRef(null)
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.to('.m8-heart-alive', {
+        y: -6,
+        duration: 0.42,
+        ease: 'power1.inOut',
+        repeat: -1,
+        yoyo: true,
+        stagger: 0.14,
+      })
+    }, scope)
+
+    return () => ctx.revert()
+  }, [lives])
+
+  return (
+    <div
+      ref={scope}
+      className="flex items-center gap-3 border border-amber-200/20 bg-amber-200/10 px-4 pb-1.5 pt-3"
+      aria-label={`${lives} lives left`}
+      role="img"
+    >
+      {Array.from({ length: MAX_LIVES }, (_, index) => (
+        <span
+          key={index}
+          className={`grid h-5 w-5 place-items-center drop-shadow-[0_2px_3px_rgba(0,0,0,.5)] ${
+            index < lives ? 'm8-heart-alive' : 'opacity-50'
+          }`}
+        >
+          <Heart alive={index < lives} />
+        </span>
+      ))}
     </div>
   )
 }
@@ -436,44 +713,32 @@ function InstructionsContent() {
   const steps = [
     {
       number: '01',
-      title: 'Choose an inscription',
+      title: 'Calibrate the rings',
       description:
-        'Read the two inscriptions on the recovered parchment and choose one to begin.',
+        'Press a ring and drag to spin it. Set the outer, middle and inner rings to the calibration clue, then press the lock at the centre.',
     },
     {
       number: '02',
-      title: 'Calibrate the three rings',
+      title: 'Reveal the letters',
       description:
-        'Press a ring and drag around the centre to spin it. Set the binary, letter and symbol rings to the calibration clue on the parchment, then press Lock Calibration.',
+        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
     },
     {
       number: '03',
-      title: 'Lock and reveal',
+      title: 'Mind your lives',
       description:
-        'Once calibrated, the letter and symbol rings lock in place. Only the outer binary ring still turns.',
+        'A wrong press costs a life. You have 3 lives and 5 minutes.',
     },
     {
       number: '04',
-      title: 'Decode the remaining letters',
-      description:
-        'Spin the outer binary ring until each code on the parchment reaches the pointer, then press Lock & Reveal to uncover its letter.',
-    },
-    {
-      number: '05',
-      title: 'Enter the hidden word',
-      description:
-        'Type the completed word into the answer box and press Check. If it is incorrect, review the revealed letters and try again.',
-    },
-    {
-      number: '06',
       title: 'Recover both words',
       description:
-        'Decode both inscriptions to complete the challenge.',
+        'A word is decoded when its last letter is revealed. Decode both inscriptions to win.',
     },
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
 
       <div
         className="
@@ -481,7 +746,7 @@ function InstructionsContent() {
           border
           border-[#c3a36c]/30
           bg-black/20
-          p-4
+          p-5
         "
       >
 
@@ -489,23 +754,18 @@ function InstructionsContent() {
           YOUR MISSION
         </p>
 
-        <p className="mt-2 font-serif text-xl leading-relaxed text-amber-50">
+        <p className="mt-1 font-serif text-xl leading-relaxed text-amber-50">
           Three rings. Two inscriptions. One ancient mystery.
-        </p>
-
-        <p className="mt-2 text-sm leading-relaxed text-stone-300">
-          An ancient cipher stands between you and two hidden words.
-          Align the rings, reveal the letters, and recover every inscription.
         </p>
 
       </div>
 
-      <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
 
         {steps.map((step) => (
           <div
             key={step.number}
-            className="flex gap-3"
+            className="flex gap-4 border border-amber-200/10 bg-black/15 p-4"
           >
 
             <div
@@ -533,7 +793,7 @@ function InstructionsContent() {
                 {step.title}
               </h3>
 
-              <p className="mt-1 text-xs leading-relaxed text-stone-400">
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-300">
                 {step.description}
               </p>
 
@@ -541,28 +801,6 @@ function InstructionsContent() {
 
           </div>
         ))}
-
-      </div>
-
-      <div
-        className="
-          rounded-none
-          border
-          border-amber-200/20
-          bg-amber-200/[.06]
-          p-3
-        "
-      >
-
-        <p className="text-xs font-semibold text-amber-200">
-          Remember
-        </p>
-
-        <p className="mt-1 text-xs leading-relaxed text-stone-300">
-          The gold marker at the top is the reading point. Match the
-          calibration clue before locking. Once calibrated, only the outer
-          binary ring needs to move.
-        </p>
 
       </div>
 
@@ -589,14 +827,15 @@ export default function M8({ onComplete }) {
 
   const [calibratedWords, setCalibratedWords] = useState({})
 
-  const [answers, setAnswers] = useState([
-    '',
-    '',
-  ])
-
   const [checked, setChecked] = useState({})
 
-  const [message, setMessage] = useState('')
+  const [shaking, setShaking] = useState(false)
+
+  const [lives, setLives] = useState(MAX_LIVES)
+
+  const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
+
+  const [finishedWord, setFinishedWord] = useState(null)
 
   const [gameStarted, setGameStarted] = useState(false)
 
@@ -637,6 +876,15 @@ export default function M8({ onComplete }) {
     indices.symbol === keyLetterIndex
 
 
+  // after calibration the letter ring rearranges itself so every letter sits
+  // beside its own binary code; the rings then turn together, so the gap
+  // between their pointer indices stays fixed
+  const letterShift =
+    calibrated
+      ? modulo(indices.binary - indices.letter, LETTERS.length)
+      : 0
+
+
   const aligned =
     calibrated &&
     targetIndex !== null &&
@@ -654,27 +902,60 @@ export default function M8({ onComplete }) {
     solvedCount === WORDS.length
 
 
+  const lost =
+    !allSolved &&
+    (lives <= 0 || timeLeft <= 0)
+
+
   useMinigameOutcome(
-    allSolved ? true : null,
+    allSolved ? true : lost ? false : null,
     onComplete
   )
 
 
-  /* ================================================================
-     RESET WHEEL
-     ================================================================ */
+  const clockRunning =
+    gameStarted &&
+    !instructionsOpen &&
+    !finishedWord &&
+    !allSolved &&
+    !lost
+
+
+  useEffect(() => {
+
+    if (!clockRunning) return undefined
+
+    const timer = setInterval(
+      () => setTimeLeft((left) => Math.max(0, left - 1)),
+      1000
+    )
+
+    return () => clearInterval(timer)
+
+  }, [clockRunning])
+
 
   const resetWheel =
-    (nextWord = word) => {
+    () => {
 
       setAngles({
         binary: 0,
         letter: 0,
         symbol: 0,
       })
+    }
 
-      setMessage(
-        `Align the rings for ${nextWord.label}.`
+
+  const flashError =
+    () => {
+
+      setShaking(true)
+
+      setLives((current) => Math.max(0, current - 1))
+
+      setTimeout(
+        () => setShaking(false),
+        450
       )
     }
 
@@ -686,13 +967,14 @@ export default function M8({ onComplete }) {
   const lockWheel =
     () => {
 
+      if (lost) return
+
+
       if (!calibrated) {
 
         if (!keyAligned) {
 
-          setMessage(
-            'Not quite — set the binary, letter and symbol rings to the calibration clue.'
-          )
+          flashError()
 
           return
         }
@@ -704,29 +986,24 @@ export default function M8({ onComplete }) {
           })
         )
 
-        setMessage(
-          `Calibrated. Turn the outer binary ring until ${word.codes[0]} reaches the pointer.`
-        )
-
         return
       }
+    }
 
 
-      if (!targetCode) {
+  /* ================================================================
+     REVEAL
+     ================================================================ */
 
-        setMessage(
-          'This inscription is complete. Check your answer or select another one.'
-        )
+  const revealLetter =
+    () => {
 
-        return
-      }
+      if (lost || !calibrated || !targetCode) return
 
 
       if (!aligned) {
 
-        setMessage(
-          `Not quite — place ${targetCode} on the outer binary ring.`
-        )
+        flashError()
 
         return
       }
@@ -748,25 +1025,18 @@ export default function M8({ onComplete }) {
       )
 
 
-      setChecked(
-        (current) => {
+      // last letter revealed: the inscription is decoded
+      if (position + 1 === word.codes.length) {
 
-          const updated = {
+        setChecked(
+          (current) => ({
             ...current,
-          }
+            [word.id]: 'correct',
+          })
+        )
 
-          delete updated[word.id]
-
-          return updated
-        }
-      )
-
-
-      setMessage(
-        position + 1 === word.codes.length
-          ? `${word.answer} is fully revealed. Enter it below to decode the inscription.`
-          : `${letter} revealed. Now find ${word.codes[position + 1]}.`
-      )
+        setFinishedWord(word.id)
+      }
     }
 
 
@@ -777,75 +1047,26 @@ export default function M8({ onComplete }) {
   const chooseWord =
     (index) => {
 
-      const nextWord =
-        WORDS[index]
-
       setActiveWord(index)
 
-      resetWheel(nextWord)
+      resetWheel()
     }
 
 
-  /* ================================================================
-     CHECK ANSWER
-     ================================================================ */
+  const continueAfterWord =
+    () => {
 
-  const submitAnswer =
-    (event) => {
-
-      event.preventDefault()
-
-
-      if (
-        revealed.length !==
-        word.codes.length
-      ) {
-
-        setChecked(
-          (current) => {
-
-            const updated = {
-              ...current,
-            }
-
-            delete updated[word.id]
-
-            return updated
-          }
+      const next =
+        WORDS.findIndex(
+          (item) =>
+            checked[item.id] !== 'correct'
         )
 
-        setMessage(
-          'Reveal every letter on the wheel before checking the word.'
-        )
+      setFinishedWord(null)
 
-        return
+      if (next !== -1) {
+        chooseWord(next)
       }
-
-
-      const correct =
-        answers[activeWord]
-          .trim()
-          .toUpperCase() ===
-        word.answer
-
-
-      setChecked(
-        (current) => ({
-          ...current,
-
-          [word.id]:
-            correct
-              ? 'correct'
-              : 'wrong',
-        })
-      )
-
-
-      setMessage(
-        correct
-          ? `${word.answer} decoded.`
-          : 'Incorrect word. Check the revealed letters and try again.'
-      )
     }
 
 
@@ -1080,6 +1301,8 @@ export default function M8({ onComplete }) {
           "
         >
 
+          <SandTimer timeLeft={timeLeft} />
+
           <header className="shrink-0 text-center">
 
             <p className="text-[9px] tracking-[.34em] text-amber-200/60">
@@ -1098,122 +1321,45 @@ export default function M8({ onComplete }) {
 
           </header>
 
-          <span
-            className="
-              shrink-0
-              border
-              border-amber-200/20
-              bg-amber-200/10
-              px-4
-              py-1.5
-              text-[10px]
-              tracking-[.2em]
-              text-amber-200
-              sm:text-xs
-            "
+          <div
+            className={`w-full ${shaking ? 'm8-shake' : ''} ${lost ? 'pointer-events-none opacity-60' : ''}`}
           >
-            {
-              !calibrated
-                ? 'CALIBRATE'
-                : targetCode
-                  ? `FIND ${targetCode}`
-                  : 'COMPLETE'
-            }
-          </span>
 
           <CipherWheel
             angles={angles}
             setAngles={setAngles}
-            canSpin={(ring) => !(calibrated && ring !== 'binary')}
-            onBlocked={() =>
-              setMessage(
-                'The letter and symbol rings are locked. Spin the outer binary ring.'
-              )
-            }
+            locked={calibrated}
+            letterShift={letterShift}
+            canLock={!calibrated && !lost}
+            onLock={lockWheel}
           />
-
-          <div className="flex shrink-0 items-stretch gap-2">
-
-            <button
-              type="button"
-              onClick={lockWheel}
-              disabled={calibrated && !targetCode}
-              className="
-                border
-                border-[#d2ae69]/25
-                bg-[#b58d4c]
-                px-6
-                py-3
-                text-xs
-                font-bold
-                text-[#21180d]
-                shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
-                transition
-                hover:bg-[#c6a360]
-                disabled:opacity-40
-              "
-            >
-              {calibrated ? 'Lock & Reveal' : 'Lock Calibration'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-
-                setDecoded(
-                  (current) => ({
-                    ...current,
-                    [word.id]: [],
-                  })
-                )
-
-                setCalibratedWords(
-                  (current) => ({
-                    ...current,
-                    [word.id]: false,
-                  })
-                )
-
-                setChecked(
-                  (current) => {
-
-                    const updated = {
-                      ...current,
-                    }
-
-                    delete updated[word.id]
-
-                    return updated
-                  }
-                )
-
-                resetWheel()
-
-              }}
-              className="
-                border
-                border-[#8b6938]/35
-                bg-[#17110c]
-                px-5
-                py-3
-                text-xs
-                text-stone-300
-                shadow-[inset_0_0_10px_rgba(0,0,0,.28)]
-                transition
-                hover:bg-[#221911]
-              "
-            >
-              Reset
-            </button>
 
           </div>
 
-          <p
-            className="min-h-[2.5em] max-w-md shrink-0 text-center text-xs leading-relaxed text-stone-400"
-            aria-live="polite"
+          <button
+            type="button"
+            onClick={revealLetter}
+            disabled={!calibrated || !targetCode || lost}
+            className="
+              absolute
+              bottom-12
+              right-3
+              border
+              border-[#d2ae69]/25
+              bg-[#b58d4c]
+              px-10
+              py-4
+              text-sm
+              font-bold
+              text-[#21180d]
+              shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
+              transition
+              hover:bg-[#c6a360]
+              disabled:opacity-40
+            "
           >
-            {message || 'Hold a ring and drag to spin it.'}
-          </p>
+            Reveal
+          </button>
 
         </section>
 
@@ -1251,6 +1397,12 @@ export default function M8({ onComplete }) {
               <rect width="100%" height="100%" fill="#1b140d" filter="url(#m8-wood)" />
             </svg>
 
+            <div className="relative z-10 flex shrink-0 items-center justify-center gap-3">
+
+              <Hearts lives={lives} />
+
+            </div>
+
             <p className="relative z-10 shrink-0 text-[9px] tracking-[.28em] text-amber-200/60">
               RECOVERED PARCHMENT
             </p>
@@ -1269,10 +1421,10 @@ export default function M8({ onComplete }) {
                 />
 
                 <div
-                  className={`pointer-events-none absolute inset-x-[2%] h-[48%] bg-[#1a1006]/55 transition-opacity duration-300 ${
+                  className={`pointer-events-none absolute inset-x-0 h-[52%] bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
                     activeWord === 0
-                      ? 'bottom-[3%] opacity-100'
-                      : 'top-[3%] opacity-100'
+                      ? 'bottom-0'
+                      : 'top-0'
                   }`}
                   aria-hidden="true"
                 />
@@ -1370,136 +1522,117 @@ export default function M8({ onComplete }) {
 
             </div>
 
-            {/* answer */}
-
-            <form
-              onSubmit={submitAnswer}
-              className="relative z-10 w-full shrink-0"
-            >
-
-              <label
-                className="mb-1 block text-[9px] font-bold tracking-[.19em] text-amber-200/60"
-                htmlFor="cipher-answer"
-              >
-                ENTER THE WORD
-              </label>
-
-              <div className="flex gap-2">
-
-                <input
-                  id="cipher-answer"
-                  value={
-                    answers[activeWord]
-                  }
-                  onChange={(event) => {
-
-                    setAnswers(
-                      (current) =>
-                        current.map(
-                          (answer, index) =>
-                            index === activeWord
-                              ? event.target.value
-                              : answer
-                        )
-                    )
-
-                    setChecked(
-                      (current) => {
-
-                        const updated = {
-                          ...current,
-                        }
-
-                        delete updated[word.id]
-
-                        return updated
-
-                      }
-                    )
-
-                  }}
-                  placeholder="Type decoded word…"
-                  autoComplete="off"
-                  className={`
-                    min-w-0
-                    flex-1
-                    border
-                    bg-[#0e0b08]/75
-                    px-3
-                    py-2
-                    font-mono
-                    uppercase
-                    tracking-[.12em]
-                    text-amber-100
-                    outline-none
-                    placeholder:normal-case
-                    placeholder:tracking-normal
-                    placeholder:text-stone-500
-                    ${
-                      checked[word.id] ===
-                      'wrong'
-                        ? 'border-rose-500'
-                        : checked[word.id] ===
-                          'correct'
-                          ? 'border-emerald-500'
-                          : 'border-[#80653b]/50'
-                    }
-                  `}
-                />
-
-                <button
-                  type="submit"
-                  className="
-                    shrink-0
-                    bg-[#b58d4c]
-                    px-4
-                    py-2
-                    text-xs
-                    font-bold
-                    text-[#21180d]
-                    transition
-                    hover:bg-[#c6a360]
-                  "
-                >
-                  Check
-                </button>
-
-              </div>
-
-              {checked[word.id] === 'wrong' && (
-                <p
-                  role="alert"
-                  className="mt-1.5 text-[11px] font-medium text-rose-400"
-                >
-                  ✕ Incorrect word. Check the revealed letters and try again.
-                </p>
-              )}
-
-              {checked[word.id] === 'correct' && (
-                <p
-                  role="status"
-                  className="mt-1.5 text-[11px] font-medium text-emerald-400"
-                >
-                  ✓ Correct! Inscription decoded.
-                </p>
-              )}
-
-              {revealed.length !==
-                word.codes.length &&
-                !checked[word.id] && (
-
-                  <p className="mt-1.5 text-[10px] text-stone-500">
-                    Reveal all letters before checking your answer.
-                  </p>
-
-                )}
-
-            </form>
-
           </section>
         </WoodFrame>
 
       </div>
+
+
+      {lost && (
+
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="sealed-title"
+        >
+
+          <div className="w-full max-w-md border border-rose-300/25 bg-[#191612] px-6 py-8 text-center shadow-[0_25px_100px_#000c]">
+
+            <p className="text-[9px] tracking-[.3em] text-rose-300/70">
+              ◆ THE CIPHER IS SEALED ◆
+            </p>
+
+            <h2
+              id="sealed-title"
+              className="mt-2 font-serif text-3xl text-amber-50"
+            >
+              {timeLeft <= 0 ? 'The sands have run out' : 'The wheel has turned against you'}
+            </h2>
+
+            <p className="mt-3 text-sm leading-relaxed text-stone-400">
+              {timeLeft <= 0
+                ? 'Time is up — the inscriptions remain unread.'
+                : 'Every life is spent — the inscriptions remain unread.'}
+            </p>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      <style>{`
+        @keyframes m8-shake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-10px); }
+          40% { transform: translateX(9px); }
+          60% { transform: translateX(-6px); }
+          80% { transform: translateX(4px); }
+        }
+        .m8-shake { animation: m8-shake 420ms ease-in-out; }
+        @keyframes m8-hop {
+          0%, 100% { scale: 1; }
+          45% { scale: 1.45; color: #7a3d00; text-shadow: 0 0 1.4cqw rgba(255,214,110,.95); }
+        }
+        .m8-hop { animation: m8-hop 1500ms cubic-bezier(.65,0,.35,1) both; }
+      `}</style>
+
+
+      {/* ==========================================================
+          INSCRIPTION DECODED
+          ========================================================== */}
+
+      {finishedWord && (
+
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="decoded-title"
+        >
+
+          <div className="w-full max-w-md border border-amber-200/25 bg-[#191612] text-center shadow-[0_25px_100px_#000c]">
+
+            <div className="border-b border-amber-200/15 bg-[#241a10] px-6 py-5">
+
+              <p className="text-[9px] tracking-[.3em] text-amber-200/70">
+                ◆ INSCRIPTION DECODED ◆
+              </p>
+
+              <h2
+                id="decoded-title"
+                className="mt-2 font-serif text-4xl tracking-[.18em] text-amber-50"
+              >
+                {WORDS.find((item) => item.id === finishedWord).answer}
+              </h2>
+
+            </div>
+
+            <div className="px-6 py-5">
+
+              <p className="text-sm leading-relaxed text-stone-300">
+                {allSolved
+                  ? 'Both inscriptions are recovered. The ancient cipher yields to you.'
+                  : 'The first inscription is decoded. You may move on to the next one.'}
+              </p>
+
+              <button
+                type="button"
+                onClick={continueAfterWord}
+                className="mt-5 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
+              >
+                {allSolved ? 'Close' : 'Next inscription →'}
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
 
 
       {/* ==========================================================
@@ -1531,7 +1664,7 @@ export default function M8({ onComplete }) {
             className="
               my-auto
               w-full
-              max-w-xl
+              max-w-3xl
               overflow-hidden
               rounded-none
               border
@@ -1546,9 +1679,9 @@ export default function M8({ onComplete }) {
                 border-b
                 border-amber-200/15
                 bg-[#241a10]
-                px-5
-                py-5
-                sm:px-7
+                px-6
+                py-6
+                sm:px-8
               "
             >
 
@@ -1592,11 +1725,11 @@ export default function M8({ onComplete }) {
 
             <div
               className="
-                max-h-[65vh]
+                max-h-[70vh]
                 overflow-y-auto
-                px-5
-                py-5
-                sm:px-7
+                px-6
+                py-6
+                sm:px-8
               "
             >
 
@@ -1613,12 +1746,12 @@ export default function M8({ onComplete }) {
                 border-t
                 border-white/10
                 bg-black/20
-                px-5
+                px-6
                 py-4
                 sm:flex-row
                 sm:items-center
                 sm:justify-between
-                sm:px-7
+                sm:px-8
               "
             >
 
