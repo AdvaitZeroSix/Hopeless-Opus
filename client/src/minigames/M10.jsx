@@ -60,6 +60,10 @@ const UI_POSITIONS = {
       "moon-moon": 0,
     },
   },
+  errorComponent: {
+    top: "45%",
+    left: "60%", 
+  },
 };
 
 // How close (as a fraction of the stage width) the cursor must be to the tray
@@ -169,6 +173,78 @@ function getTrayOffsets(index, currentState, weightsArray) {
       + cumulativeCorrection
       + currentHorizontalOffset,
   };
+}
+
+function WrongWeightBanner({ errorType, balanceState }) {
+  return (
+    <div
+      className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+      style={{
+        top: "7.5cqw",
+        fontFamily: "'Cinzel', serif",
+      }}
+    >
+      {/* Inner golden border with matte finish */}
+      <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+      <div className="flex items-center gap-2 mb-1">
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          {errorType === "empty" ? "Empty Tray" : "Imbalance Detected"}
+        </span>
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+      </div>
+
+      <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+        {errorType === "empty"
+          ? "Tray Is Empty"
+          : balanceState === "userHeavier"
+          ? "Scale Overburdened"
+          : "Counterweight Prevails"}
+      </h3>
+
+      <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
+        {errorType === "empty"
+          ? "Your tray is empty, retry."
+          : balanceState === "userHeavier"
+          ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
+          : "The counterweight drops — your tray is too light. Add more weight to the tray."}
+      </p>
+    </div>
+  );
+}
+
+function GameOverBanner() {
+  return (
+    <div
+      className="absolute z-50 pointer-events-none"
+      style={{
+        top: UI_POSITIONS.errorComponent.top,
+        left: UI_POSITIONS.errorComponent.left,
+        transform: "translate(-50%, -50%)",
+      }}
+    >
+      <div
+        className="relative rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-8 sm:px-10 py-4 sm:py-5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+        style={{ fontFamily: "'Cinzel', serif" }}
+      >
+        {/* Inner golden border with matte finish */}
+        <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+          <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Game Over
+          </span>
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        </div>
+
+        <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+          You ran out of attempts
+        </h3>
+      </div>
+    </div>
+  );
 }
 
 export default function BeamBalanceGame({ onComplete }) {
@@ -425,11 +501,20 @@ export default function BeamBalanceGame({ onComplete }) {
             src={IMAGE_ASSETS.ruleScroll}
             alt="Rules Scroll"
             draggable={false}
-            className="max-w-full max-h-[70vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
+            className="max-w-full max-h-[55vh] sm:max-h-[58vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
           />
+
+          <ul
+            className="mt-3 sm:mt-4 space-y-2 text-center text-sm sm:text-base md:text-lg font-large text-[#fef3c7] tracking-wide"
+            style={{ fontFamily: "'Cinzel', serif" }}
+          >
+            <li>• Check the background for equations</li>
+            <li>• Drag the weights and drop them near the balaance</li>
+          </ul>
+
           <button
             onClick={() => setIsInfoOpen(false)}
-            className="mt-6 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
+            className="mt-4 sm:mt-5 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
             style={{ fontFamily: "'Cinzel', serif" }}
           >
             Close
@@ -449,47 +534,18 @@ export default function BeamBalanceGame({ onComplete }) {
           containerType: "size",
         }}
       >
-        {/* Loss Banner with helpful status feedback */}
-        {hasChecked && !hasWon && (
-          <div
+        {/* Wrong Weight Banner (Imbalance or Empty Tray) */}
+        {hasChecked && !hasWon && attemptsLeft > 0 && (
+          <WrongWeightBanner
             key={`fail-banner-${checkKey}`}
-            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
-            style={{
-              top: "7.5cqw",
-              fontFamily: "'Cinzel', serif",
-            }}
-          >
-            {/* Inner golden border with matte finish */}
-            <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+            errorType={errorType}
+            balanceState={balanceState}
+          />
+        )}
 
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
-              <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-                {errorType === "empty" ? "Empty Tray" : "Imbalance Detected"}
-              </span>
-              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
-            </div>
-
-            <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
-              {errorType === "empty"
-                ? "Tray Is Empty"
-                : attemptsLeft <= 0
-                ? "Attempts Exhausted"
-                : balanceState === "userHeavier"
-                ? "Scale Overburdened"
-                : "Counterweight Prevails"}
-            </h3>
-
-            <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
-              {errorType === "empty"
-                ? "Your tray is empty, retry."
-                : attemptsLeft <= 0
-                ? "The mechanisms lock tight — all attempts have been spent."
-                : balanceState === "userHeavier"
-                ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
-                : "The counterweight drops — your tray is too light. Add more weight to the tray."}
-            </p>
-          </div>
+        {/* Game Over Banner (Centered when attempts run out, shifted left for visual equilibrium) */}
+        {attemptsLeft <= 0 && !hasWon && (
+          <GameOverBanner />
         )}
 
         {/* Win Celestial Halo & Aura */}

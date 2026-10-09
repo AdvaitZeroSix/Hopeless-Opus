@@ -112,8 +112,10 @@ function stateKey(towerOf, color) {
   return towerOf.join("") + "|" + color.join(",");
 }
 
-// BFS solver: shortest sequence of actions (moves + rotations) from the
-// current state to either goal pattern. Returns just the NEXT action.
+// BFS solver: shortest sequence of pot placements from the current state
+// to either goal pattern. A pot may be flipped while it is lifted, so a
+// rotation is bundled with that pot's placement instead of becoming a
+// separate, unhelpful hint.
 function findNextHintAction(towerOf, color) {
   const startKey = stateKey(towerOf, color);
   if (isGoal(towerOf, color)) return null;
@@ -125,34 +127,27 @@ function findNextHintAction(towerOf, color) {
     const cur = queue.shift();
     const { towerOf: to, color: co } = cur;
 
-    for (let t = 0; t < TOWER_COUNT; t++) {
-      const d = topDiskOfTower(to, t);
-      if (d === null) continue;
-      const newColor = co.slice();
-      newColor[d] = newColor[d] === "blue" ? "pink" : "blue";
-      const key = stateKey(to, newColor);
-      if (!visited.has(key)) {
-        visited.add(key);
-        const action = cur.firstAction || { type: "rotate", tower: t, disk: d };
-        if (isGoal(to, newColor)) return action;
-        queue.push({ towerOf: to, color: newColor, firstAction: action });
-      }
-    }
-
     for (let i = 0; i < TOWER_COUNT; i++) {
       const d = topDiskOfTower(to, i);
       if (d === null) continue;
       for (let j = 0; j < TOWER_COUNT; j++) {
         if (j === i) continue;
-        if (!canPlace(to, co, d, j)) continue;
-        const newTowerOf = to.slice();
-        newTowerOf[d] = j;
-        const key = stateKey(newTowerOf, co);
-        if (!visited.has(key)) {
-          visited.add(key);
-          const action = cur.firstAction || { type: "move", from: i, to: j, disk: d };
-          if (isGoal(newTowerOf, co)) return action;
-          queue.push({ towerOf: newTowerOf, color: co, firstAction: action });
+        // Try placing the lifted pot as-is, then try flipping it before
+        // placement. Both alternatives are one player move/hint.
+        for (const rotate of [false, true]) {
+          const newColor = rotate ? co.slice() : co;
+          if (rotate) newColor[d] = newColor[d] === "blue" ? "pink" : "blue";
+          if (!canPlace(to, newColor, d, j)) continue;
+
+          const newTowerOf = to.slice();
+          newTowerOf[d] = j;
+          const key = stateKey(newTowerOf, newColor);
+          if (!visited.has(key)) {
+            visited.add(key);
+            const action = cur.firstAction || { type: "move", from: i, to: j, disk: d, rotate };
+            if (isGoal(newTowerOf, newColor)) return action;
+            queue.push({ towerOf: newTowerOf, color: newColor, firstAction: action });
+          }
         }
       }
     }
@@ -402,14 +397,14 @@ export default function TowerOfHanoi({ onComplete }) {
       setHintPopup("No hint available.");
       return;
     }
+
     setHintsUsed((h) => h + 1);
-    if (action.type === "rotate") {
-      setHintTower(action.tower);
-      setHintPopup(`Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.tower + 1}, then rotate it.`);
-    } else {
-      setHintTower(action.from);
-      setHintPopup(`Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1} and place it on Tower ${action.to + 1}.`);
-    }
+    setHintTower(action.from);
+    setHintPopup(
+      action.rotate
+        ? `Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1}, rotate it, then place it on Tower ${action.to + 1}.`
+        : `Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1} and place it on Tower ${action.to + 1}.`
+    );
   }
 
   // held disk stays in its natural spot in the stack — just highlighted
