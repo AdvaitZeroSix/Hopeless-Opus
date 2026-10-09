@@ -165,15 +165,24 @@ loaded with `import.meta.glob` and sorted numerically).
 
 * The book fills the whole viewport; the two facing pages are anchored to the
   centre so their inner edges meet at the binding.
-* A coptic long-stitch binding sits in the gutter: eleven twisted cord wraps
-  over a spine cord, drawn in CSS gradients (`Binding`).
+* A hand-laced long-stitch binding sits in the gutter (`Binding`): twelve thin
+  cords drawn in CSS, jittered by a sine so no two match. Its height follows the
+  page the browser actually renders — the page images vary from 1.09 to 2.08 in
+  aspect, so each `Page` reports its natural ratio and the lacing is sized to the
+  shorter of the two facing pages rather than to the viewport.
 * Two facing pages are visible at a time.
 * `←` / `→` or the on-screen **PREVIOUS** / **NEXT** buttons turn the pages,
   with a 1100 ms CSS `rotateY` page-flip around the spine (`FLIP_MS` is the one
   knob for its duration), plus `m15-page-sway`, which lifts, bends and settles
   the sheet, and `m15-page-shade`, a shadow raking across it mid-turn.
 * The control bar uses the game's Cinzel face and gold-on-brown palette.
-* `Escape` or **CLOSE** dismisses the book; the end modal stays behind it.
+* **NEXT** (or `→`) on the last spread ends the minigame: it calls
+  `onComplete(won)`, so the story moves on to the node that result earns. There
+  is no close button; `Escape` only returns to the end screen.
+* M15 takes `onComplete` from `MinigameLoader`. Inside the story the end screen
+  also offers **CONTINUE**, which reports the same result for a player who skips
+  the letter. Opened standalone at `/m15` there is no story to return to, so that
+  button stays **PLAY AGAIN** / **TRY AGAIN**.
 * The puzzle's own arrow-key handler is inert once the game has ended, so there
   is no key conflict.
 

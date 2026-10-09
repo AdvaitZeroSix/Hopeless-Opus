@@ -191,7 +191,7 @@ function Binding({ height }) {
   );
 }
 
-function LetterBook({ onClose }) {
+function LetterBook({ onClose, onFinish }) {
   const [spread, setSpread] = useState(0);
   const [flip, setFlip] = useState(null); // { dir: 1 | -1, going: boolean }
   const [aspects, setAspects] = useState({});
@@ -223,11 +223,14 @@ function LetterBook({ onClose }) {
   const go = useCallback(
     (dir) => {
       if (flip) return;
-      if (dir === 1 && spread + 2 >= LETTER_PAGES.length) return;
+      if (dir === 1 && spread + 2 >= LETTER_PAGES.length) {
+        onFinish();
+        return;
+      }
       if (dir === -1 && spread === 0) return;
       setFlip({ dir, going: false });
     },
-    [flip, spread]
+    [flip, onFinish, spread]
   );
 
   // start at the untransformed angle for one frame so the transition runs
@@ -385,18 +388,9 @@ function LetterBook({ onClose }) {
         <button
           type="button"
           onClick={() => go(1)}
-          disabled={spread + 2 >= LETTER_PAGES.length}
-          className="border border-[#815629] bg-[#2a1508] px-6 py-2 text-[#f1d09a] transition hover:bg-[#633812] disabled:opacity-30 disabled:hover:bg-[#2a1508]"
+          className="border border-[#815629] bg-[#2a1508] px-6 py-2 text-[#f1d09a] transition hover:bg-[#633812]"
         >
           NEXT
-        </button>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="border border-[#bd8442] bg-[#6d3f17] px-6 py-2 text-[#f1d29b] transition hover:bg-[#8a501d]"
-        >
-          CLOSE
         </button>
       </div>
 
@@ -411,7 +405,7 @@ function LetterBook({ onClose }) {
    MAIN COMPONENT
 ========================================================= */
 
-export default function M15() {
+export default function M15({ onComplete }) {
   const [scene, setScene] = useState("intro");
   const [showParchment, setShowParchment] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -464,6 +458,11 @@ export default function M15() {
    * MOVE TILE
    * =======================================================
    */
+
+  const finishLetter = useCallback(() => {
+    setShowLetter(false);
+    onComplete?.(completed);
+  }, [completed, onComplete]);
 
   const moveTile = useCallback(
     (index) => {
@@ -835,10 +834,10 @@ export default function M15() {
 
               <button
                 type="button"
-                onClick={resetGame}
+                onClick={onComplete ? () => onComplete(true) : resetGame}
                 className="border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
               >
-                PLAY AGAIN
+                {onComplete ? "CONTINUE" : "PLAY AGAIN"}
               </button>
             </div>
           </div>
@@ -872,10 +871,10 @@ export default function M15() {
 
               <button
                 type="button"
-                onClick={resetGame}
+                onClick={onComplete ? () => onComplete(false) : resetGame}
                 className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
               >
-                TRY AGAIN
+                {onComplete ? "CONTINUE" : "TRY AGAIN"}
               </button>
             </div>
           </div>
@@ -883,7 +882,12 @@ export default function M15() {
       )}
 
       {/* OLD WOMAN'S LETTER */}
-      {showLetter && <LetterBook onClose={() => setShowLetter(false)} />}
+      {showLetter && (
+        <LetterBook
+          onClose={() => setShowLetter(false)}
+          onFinish={finishLetter}
+        />
+      )}
     </div>
   );
 }
