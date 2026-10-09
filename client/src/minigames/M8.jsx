@@ -1037,6 +1037,7 @@ export default function M8({ onComplete }) {
             />
             <feComposite in="darkgrain" in2="SourceGraphic" operator="over" />
           </filter>
+
           <filter id="m8-paper" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="9" result="blotch" />
             <feColorMatrix
@@ -1066,6 +1067,7 @@ export default function M8({ onComplete }) {
             </feMerge>
             <feComposite in="texture" in2="SourceGraphic" operator="over" />
           </filter>
+
           <filter id="m8-grain" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="21" result="grain" />
             <feColorMatrix
@@ -1079,7 +1081,7 @@ export default function M8({ onComplete }) {
         </defs>
       </svg>
 
-      {/* backdrop gradient layers removed; solid wash + grain + vignette above paint the scene */}
+      {/* backdrop gradient layers removed; solid wash + grain + vignette above paint */}
 
 
       {/* ==========================================================
