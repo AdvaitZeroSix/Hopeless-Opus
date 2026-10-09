@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  FastForward,
   GripVertical,
   Info,
   KeyRound,
@@ -34,6 +35,12 @@ const GAME_DURATION_MS = 15 * 60 * 1000
 const INK_FADE_START_MS = 30 * 1000
 const ACTIVE_SCREENS = new Set(['cipher', 'order'])
 const CIPHER_SENTENCE_IDS = [0, 2, 4, 6]
+const CIPHER_WORD_ROWS = {
+  0: [3, 3, 2],
+  2: [4, 3, 2],
+  4: [3, 5],
+  6: [2, 3, 2],
+}
 
 const INSTRUCTIONS = [
   'Press Start Game to begin a single 15-minute countdown. It keeps running while you decode, rearrange, or read the instructions.',
@@ -47,6 +54,7 @@ const INSTRUCTIONS = [
   'Press Check Order to submit your arrangement. If it is wrong, a message appears. Start dragging a line to clear the message, then rearrange and check again. A correct order wins the game.',
   'During the final 30 seconds, the poem’s ink fades slightly but stays readable. If time runs out, the game ends and you can restart from the game-over screen.',
   'Use the info button to open or close these instructions during either stage. Refreshing the page resets the timer and all progress.',
+  'Skip game lets you leave the puzzle. When playing in the story, it continues with an unfinished result. In the standalone preview, it returns you to story mode.',
 ]
 
 const KNOWN_SYMBOLS = [
@@ -230,91 +238,110 @@ function GameChrome({ remaining, infoOpen, onToggleInfo }) {
   )
 }
 
-function CipherText({ sentence, unlockedLetters }) {
+function CipherText({ sentence, unlockedLetters, artwork }) {
   const unlocked = new Set(unlockedLetters)
 
   return (
-    <p className="mb-[2.4rem] min-h-[5.2rem] text-center font-['DM_Mono',monospace] text-[clamp(1.35rem,2.8vw,2.35rem)] leading-[1.55] font-medium tracking-[0.055em] text-[#49301f] max-[800px]:text-[clamp(1.06rem,4.2vw,1.45rem)]" aria-label="Encrypted sentence">
-      {sentence.split(' ').map((word, wordIndex) => (
-        <span className="mr-[0.48em] inline-block whitespace-nowrap last:mr-0" key={wordIndex}>
-          {Array.from(word).map((glyph, glyphIndex) => {
-            const letter = GLYPH_TO_LETTER[glyph]
-            const isRevealed = letter && unlocked.has(letter)
-            return (
-              <span className={isRevealed ? 'text-[#9a431f] [text-shadow:0_0_12px_rgba(151,70,31,0.22)] transition-all duration-300' : ''} key={glyphIndex}>
-                {isRevealed ? letter : glyph}
-              </span>
-            )
-          })}
-        </span>
-      ))}
-    </p>
+    <div className="relative isolate flex min-h-[clamp(170px,22vh,225px)] items-center justify-center px-[clamp(1.5rem,4vw,3.5rem)] py-8 drop-shadow-[0_10px_12px_rgba(26,12,3,0.3)]">
+      {/* Reuse the artwork's blank paper and torn edges, not its baked-in text. */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <svg className="h-full w-full" viewBox="85 100 1750 370" preserveAspectRatio="none">
+          <image href={artwork} width="1920" height="1080" />
+        </svg>
+        <svg className="absolute top-[29.7%] left-[3.7%] h-[48.6%] w-[93.1%] [mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_90%,transparent)]" viewBox="150 160 1630 55" preserveAspectRatio="none">
+          <image href={artwork} width="1920" height="1080" />
+        </svg>
+      </div>
+      <p className="m-0 text-center font-['DM_Mono',monospace] text-[clamp(1.3rem,2.5vw,2.6rem)] leading-[1.7] font-medium tracking-[0.035em] text-[#49301f] max-[470px]:text-[1.1rem]" aria-label="Encrypted sentence">
+        {sentence.split(' ').map((word, wordIndex) => (
+          <span className="mr-[0.48em] inline-block whitespace-nowrap last:mr-0" key={wordIndex}>
+            {Array.from(word).map((glyph, glyphIndex) => {
+              const letter = GLYPH_TO_LETTER[glyph]
+              const isRevealed = letter && unlocked.has(letter)
+              return (
+                <span className={isRevealed ? 'text-[#9a431f] [text-shadow:0_0_12px_rgba(151,70,31,0.22)] transition-all duration-300' : ''} key={glyphIndex}>
+                  {isRevealed ? letter : glyph}
+                </span>
+              )
+            })}
+          </span>
+        ))}
+      </p>
+    </div>
   )
 }
 
-function AnswerSlots({ expected, value, caretIndex, caretVisible, onMoveCaret }) {
-  const words = expected.split(' ').map((word) => ({
+function AnswerSlots({ expected, value, caretIndex, caretVisible, onMoveCaret, wordRows }) {
+  const rawWords = expected.split(' ')
+  const words = rawWords.map((word, wordIndex) => ({
     letters: normalizedAnswer(word),
     punctuation: word.replace(/[A-Z]/gi, ''),
+    startIndex: normalizedAnswer(rawWords.slice(0, wordIndex).join('')).length,
   }))
+  const rows = wordRows.map((wordCount, rowIndex) => {
+    const startWordIndex = wordRows.slice(0, rowIndex).reduce((total, count) => total + count, 0)
+    return words.slice(startWordIndex, startWordIndex + wordCount)
+  })
   const expectedLength = normalizedAnswer(expected).length
 
   return (
     <div
-      className="flex min-h-[94px] cursor-text flex-wrap content-center justify-center gap-x-[0.9rem] gap-y-4 px-4 py-5 pr-[3.6rem] font-['DM_Mono',monospace] text-[clamp(0.82rem,1.3vw,1rem)] font-medium tracking-[0.025em] uppercase"
+      className="flex min-h-[180px] cursor-text flex-col justify-center gap-y-[clamp(1rem,2.5vh,1.8rem)] py-3 font-['DM_Mono',monospace] text-[clamp(1rem,2vw,1.55rem)] font-bold uppercase"
       aria-hidden="true"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onMoveCaret(value.length)
       }}
     >
-      {words.map((word, wordIndex) => {
-        const startIndex = words
-          .slice(0, wordIndex)
-          .reduce((offset, precedingWord) => offset + precedingWord.letters.length, 0)
+      {rows.map((row, rowIndex) => (
+        <div className="flex flex-wrap justify-center gap-x-[clamp(0.8rem,2.4vw,2.2rem)] gap-y-7" key={rowIndex}>
+          {row.map((word) => {
+            const startIndex = word.startIndex
 
-        return (
-          <span className="relative inline-flex items-end gap-[0.2rem] whitespace-nowrap" key={`${word.letters}-${wordIndex}`}>
-            {Array.from(word.letters).map((expectedCharacter, characterIndex) => {
-              const answerIndex = startIndex + characterIndex
-              const typedCharacter = value[answerIndex] || ''
-              const isCorrect = typedCharacter === expectedCharacter
-              const isCurrent = answerIndex === value.length
-              const slotColor = typedCharacter
-                ? isCorrect
-                  ? 'border-[#52724f] text-[#36543b]'
-                  : 'border-[#b24b3e] text-[#a1362d]'
-                : isCurrent
-                  ? 'border-[#9a431f] shadow-[0_2px_0_rgba(154,67,31,0.16)]'
-                  : 'border-[rgba(86,53,30,0.46)] text-[#3d291c]'
+            return (
+              <span className="relative inline-flex items-end gap-[clamp(0.2rem,0.6vw,0.55rem)] whitespace-nowrap" key={startIndex}>
+                {Array.from(word.letters).map((expectedCharacter, characterIndex) => {
+                  const answerIndex = startIndex + characterIndex
+                  const typedCharacter = value[answerIndex] || ''
+                  const isCorrect = typedCharacter === expectedCharacter
+                  const isCurrent = answerIndex === value.length
+                  const slotColor = typedCharacter
+                    ? isCorrect
+                      ? 'text-[#c2e9aa] after:bg-[#acd48d]'
+                      : 'text-[#ffb7a6] after:bg-[#e68974]'
+                    : isCurrent
+                      ? 'text-[#ffe4bb] after:bg-[#ffe4bb] after:shadow-[0_0_10px_rgba(255,218,164,0.4)]'
+                      : 'text-[#ebbf87] after:bg-[#deb07b]'
 
-              return (
-                <span
-                  className={`relative grid h-7 min-w-[1.05rem] place-items-center border-b-2 transition-[border-color,color,box-shadow] duration-150 ${slotColor}`}
-                  data-answer-index={answerIndex}
-                  key={answerIndex}
-                  onPointerDown={(event) => {
-                    event.preventDefault()
-                    const bounds = event.currentTarget.getBoundingClientRect()
-                    const clickedAfterCharacter = event.clientX > bounds.left + bounds.width / 2
-                    onMoveCaret(answerIndex + (clickedAfterCharacter ? 1 : 0))
-                  }}
-                >
-                  {typedCharacter}
-                  {caretVisible && caretIndex === answerIndex && (
-                    <span className="absolute top-[0.16rem] bottom-[0.16rem] -left-[0.08rem] w-px animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#5b2b18]" />
-                  )}
-                </span>
-              )
-            })}
+                  return (
+                    <span
+                      className={`relative grid h-10 w-[clamp(1.05rem,1.75vw,2.15rem)] place-items-center pb-2 transition-colors duration-150 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[clamp(3px,0.4vw,5px)] after:-skew-x-12 after:rounded-[80%_10%_65%_15%] after:content-[''] ${slotColor}`}
+                      data-answer-index={answerIndex}
+                      key={answerIndex}
+                      onPointerDown={(event) => {
+                        event.preventDefault()
+                        const bounds = event.currentTarget.getBoundingClientRect()
+                        const clickedAfterCharacter = event.clientX > bounds.left + bounds.width / 2
+                        onMoveCaret(answerIndex + (clickedAfterCharacter ? 1 : 0))
+                      }}
+                    >
+                      {typedCharacter}
+                      {caretVisible && caretIndex === answerIndex && (
+                        <span className="absolute top-[0.16rem] bottom-[0.16rem] -left-[0.08rem] w-[2px] animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#ffe4bb]" />
+                      )}
+                    </span>
+                  )
+                })}
             {word.punctuation && (
-              <span className="self-center text-[#4b3423]" aria-hidden="true">{word.punctuation}</span>
+              <span className="self-center text-[#ebbf87]" aria-hidden="true">{word.punctuation}</span>
             )}
-            {wordIndex === words.length - 1 && caretVisible && caretIndex === expectedLength && (
-              <span className="absolute top-[0.16rem] right-[-0.12rem] bottom-[0.16rem] w-px animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#5b2b18]" />
+            {startIndex + word.letters.length === expectedLength && caretVisible && caretIndex === expectedLength && (
+              <span className="absolute top-[0.16rem] right-[-0.12rem] bottom-[0.16rem] w-[2px] animate-[pulse_0.85s_steps(2,end)_infinite] bg-[#ffe4bb]" />
             )}
           </span>
         )
       })}
+        </div>
+      ))}
     </div>
   )
 }
@@ -398,20 +425,15 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
   }
 
   const answerState = currentAnswer.length === 0 ? 'empty' : currentIsCorrect ? 'correct' : 'incorrect'
-  const answerShellState = answerState === 'correct'
-    ? 'border-[rgba(52,117,70,0.72)] bg-[rgba(59,126,77,0.13)] shadow-[0_0_20px_rgba(59,126,77,0.1)]'
-    : answerState === 'incorrect'
-      ? 'border-[rgba(163,57,45,0.7)] bg-[rgba(139,47,37,0.1)] shadow-[inset_0_0_25px_rgba(139,47,37,0.06)]'
-      : 'border-[rgba(91,57,30,0.28)] bg-[rgba(80,45,20,0.08)]'
   const answerStatusColor = answerState === 'correct'
-    ? 'text-[#6fbb8b]'
+    ? 'text-[#c2e9aa]'
     : answerState === 'incorrect'
-      ? 'text-[#bd6963]'
-      : 'text-[#72563f]'
+      ? 'text-[#ffb7a6]'
+      : 'text-[#f2d2a8]'
 
   return (
-    <section className={`${styles.screen} grid grid-cols-[minmax(230px,310px)_minmax(0,1fr)] overflow-hidden max-[800px]:block max-[800px]:h-svh max-[800px]:overflow-y-auto`}>
-      <SceneBackdrop src={ASSETS.lineScenes[sentenceId]} overlayClass="bg-[rgba(31,15,5,0.58)]" />
+    <section className={`${styles.screen} h-auto! grid grid-cols-[minmax(230px,280px)_minmax(0,1fr)] max-[800px]:block`}>
+      <SceneBackdrop src={ASSETS.background} overlayClass="bg-[rgba(31,15,5,0.12)]" />
       <div className={styles.grain} aria-hidden="true" />
       <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
 
@@ -441,28 +463,27 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
         </div>
       </aside>
 
-      <main className="m-auto w-[min(100%,1120px)] px-[clamp(1.4rem,6vw,6.5rem)] pt-[clamp(6.4rem,11vh,8rem)] pb-8 max-[800px]:px-4 max-[800px]:pt-[1.6rem] max-[800px]:pb-8">
-        <header className="mb-[clamp(1.5rem,4vh,3.1rem)] flex items-end justify-between gap-8 max-[800px]:mb-5 max-[800px]:items-start">
-          <div><p className={styles.kicker}>TRIAL I · DECIPHER</p><h1 className="mt-[0.45rem] mb-0 font-['Cinzel',serif] text-[clamp(1.8rem,3.8vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.035em] text-[#eee6d5] max-[800px]:max-w-[400px] max-[800px]:text-[clamp(1.65rem,7vw,2.5rem)]">Restore what time concealed.</h1></div>
+      <main className="m-auto w-[min(100%,1320px)] px-[clamp(1rem,2.5vw,3rem)] pt-20 pb-12 max-[800px]:px-3 max-[800px]:pt-6 max-[800px]:pb-24">
+        <header className="mb-4 flex items-end justify-between gap-5 max-[800px]:items-start">
+          <div><p className={`${styles.kicker} text-[#edc890]`}>TRIAL I · DECIPHER</p><h1 className="mt-2 mb-0 font-['Cinzel',serif] text-[clamp(1.45rem,2.3vw,2.4rem)] leading-[1.15] font-medium text-[#eee6d5]">Restore what time concealed.</h1></div>
           <div className="shrink-0 font-['DM_Mono',monospace] text-[0.8rem] font-medium text-[#766f63]" aria-label={completedCount + ' of ' + cipherCount + ' sentences restored'}>
             <strong className="text-[2.1rem] text-[#efc980] max-[800px]:text-[1.55rem]">{String(session.currentCipherIndex + 1).padStart(2, '0')}</strong><span>/ {String(cipherCount).padStart(2, '0')}</span>
           </div>
         </header>
 
-        <div className="relative flex min-h-[355px] flex-col justify-center border border-[rgba(105,65,31,0.38)] bg-[rgba(238,205,151,0.96)] p-[clamp(1.5rem,4vw,3.4rem)] text-[#3f291a] shadow-[0_30px_80px_rgba(28,13,4,0.42),inset_0_0_70px_rgba(117,69,29,0.07)] backdrop-blur-sm max-[800px]:min-h-[340px] max-[470px]:px-4 max-[470px]:py-[1.35rem]">
-          <span className="absolute top-[13px] left-[13px] h-8 w-8 border-t border-l border-[rgba(105,65,31,0.46)]" aria-hidden="true" />
-          <span className="absolute top-[13px] right-[13px] h-8 w-8 border-t border-r border-[rgba(105,65,31,0.46)]" aria-hidden="true" />
-          <CipherText sentence={current.cipher} unlockedLetters={session.sentenceUnlocks[sentenceId]} />
-          <label className="mb-[0.55rem] flex justify-between text-[0.64rem] font-bold tracking-[0.16em] text-[#67462e] uppercase" htmlFor="decoded-answer">
-            Your translation <span className="font-['DM_Mono',monospace] tracking-[0.04em] text-[#816248]">{currentAnswer.length}/{currentExpectedAnswer.length}</span>
+        <div className="relative">
+          <CipherText sentence={current.cipher} unlockedLetters={session.sentenceUnlocks[sentenceId]} artwork={ASSETS.lineScenes[sentenceId]} />
+          <label className="mt-6 flex justify-between px-2 text-[0.64rem] font-bold tracking-[0.16em] text-[#f2d2a8] uppercase" htmlFor="decoded-answer">
+            Your translation <span className="font-['DM_Mono',monospace] tracking-[0.04em]">{currentAnswer.length}/{currentExpectedAnswer.length}</span>
           </label>
-          <div className={`relative min-h-[96px] border transition-[border-color,box-shadow,background] duration-200 focus-within:border-[rgba(231,193,124,0.52)] focus-within:shadow-[0_0_0_3px_rgba(221,176,96,0.06)] ${answerShellState}`}>
+          <div className="relative">
             <AnswerSlots
               expected={current.answer}
               value={currentAnswer}
               caretIndex={caretIndex}
               caretVisible={answerFocused}
               onMoveCaret={moveCaret}
+              wordRows={CIPHER_WORD_ROWS[sentenceId]}
             />
             <textarea
               className="pointer-events-none absolute inset-0 z-10 block h-full w-full resize-none border-0 bg-transparent p-0 opacity-0 outline-0"
@@ -479,11 +500,8 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
               aria-invalid={answerState === 'incorrect'}
               aria-describedby="answer-status"
             />
-            <span className={`pointer-events-none absolute top-1/2 right-4 z-20 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full border font-['DM_Mono',monospace] text-base font-medium ${answerState === 'correct' ? 'border-[rgba(52,117,70,0.42)] text-[#347546]' : answerState === 'incorrect' ? 'border-[rgba(163,57,45,0.42)] text-[#a3392d]' : 'border-transparent'}`} aria-hidden="true">
-              {answerState === 'correct' ? '✓' : answerState === 'incorrect' ? '×' : ''}
-            </span>
           </div>
-          <p className={`mt-[0.55rem] mb-0 min-h-[1.2rem] text-[0.66rem] ${answerStatusColor}`} id="answer-status" aria-live="polite">
+          <p className={`mt-3 mb-0 min-h-[1.2rem] text-center text-[0.75rem] ${answerStatusColor}`} id="answer-status" aria-live="polite">
             {answerState === 'correct'
               ? 'Sentence restored.'
               : answerState === 'incorrect'
@@ -492,7 +510,7 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
           </p>
         </div>
 
-        <footer className="mt-[1.65rem] grid grid-cols-[48px_minmax(180px,290px)_48px] items-center justify-center gap-4 max-[470px]:grid-cols-[42px_minmax(160px,1fr)_42px] max-[470px]:gap-[0.45rem]">
+        <footer className="mt-4 grid grid-cols-[48px_minmax(180px,290px)_48px] items-center justify-center gap-4 max-[470px]:grid-cols-[42px_minmax(160px,1fr)_42px] max-[470px]:gap-[0.45rem]">
           <button className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[rgba(213,187,139,0.28)] bg-[rgba(26,26,24,0.72)] text-[#d6cbb7] transition-[color,border-color,transform] duration-200 hover:scale-105 hover:border-[rgba(238,200,130,0.65)] hover:text-[#efc980] max-[470px]:h-[42px] max-[470px]:w-[42px] [&_svg]:w-5" type="button" onClick={() => navigate(-1)} aria-label="Previous sentence"><ChevronLeft aria-hidden="true" /></button>
           <div className="flex justify-center gap-[0.65rem] max-[470px]:gap-[0.35rem]" aria-label={completedCount + ' of ' + cipherCount + ' sentences restored'}>
             {session.cipherOrder.map((id, index) => (
@@ -507,7 +525,7 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
           </div>
           <button className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border border-[rgba(213,187,139,0.28)] bg-[rgba(26,26,24,0.72)] text-[#d6cbb7] transition-[color,border-color,transform] duration-200 hover:scale-105 hover:border-[rgba(238,200,130,0.65)] hover:text-[#efc980] max-[470px]:h-[42px] max-[470px]:w-[42px] [&_svg]:w-5" type="button" onClick={() => navigate(1)} aria-label="Next sentence"><ChevronRight aria-hidden="true" /></button>
         </footer>
-        <p className="mt-[0.8rem] mb-0 text-center text-[0.61rem] tracking-[0.08em] text-[#5f5b54] uppercase max-[470px]:text-[0.52rem]">Use ← → to move between inscriptions · navigation loops</p>
+        <p className="mt-[0.8rem] mb-0 text-center text-[0.61rem] tracking-[0.08em] text-[#edc890] uppercase max-[470px]:text-[0.52rem]">Use ← → to move between inscriptions · navigation loops</p>
       </main>
     </section>
   )
@@ -752,6 +770,7 @@ function M2({ onComplete }) {
   const [session, setSession] = useState(emptySession)
   const [remaining, setRemaining] = useState(GAME_DURATION_MS)
   const [infoOpen, setInfoOpen] = useState(false)
+  const skipRequested = useRef(false)
 
   useMinigameOutcome(session.screen === 'complete' ? true : session.screen === 'gameover' ? false : null, onComplete)
 
@@ -792,9 +811,24 @@ function M2({ onComplete }) {
     setInfoOpen(false)
   }
 
+  const skipGame = () => {
+    if (skipRequested.current || typeof onComplete !== 'function') return
+    skipRequested.current = true
+    setInfoOpen(false)
+    setSession((currentSession) => ({ ...currentSession, screen: 'skipped', deadline: null }))
+    onComplete(false)
+  }
+
   let activeScreen
 
   if (session.screen === 'instructions') activeScreen = <InstructionsScreen onStart={startGame} />
+  else if (session.screen === 'skipped') {
+    activeScreen = (
+      <section className={`${styles.screen} grid place-items-center p-6 text-center`}>
+        <p className="text-lg font-semibold" role="status">Continuing the story…</p>
+      </section>
+    )
+  }
   else if (session.screen === 'gameover') activeScreen = <GameOverScreen onRestart={restart} />
   else if (session.screen === 'complete') activeScreen = <CompletionScreen />
   if (session.screen === 'order') {
@@ -829,6 +863,24 @@ function M2({ onComplete }) {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
       {activeScreen}
+      {session.screen !== 'complete' && session.screen !== 'skipped' && (
+        typeof onComplete === 'function' ? (
+          <button
+            type="button"
+            onClick={skipGame}
+            className="fixed right-5 bottom-5 z-70 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[rgba(231,194,125,0.48)] bg-[#241b12] px-4 py-3 text-sm font-bold text-[#f0e8d8] shadow-lg transition-colors hover:bg-[#48321e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efc980]"
+          >
+            <FastForward className="h-4 w-4" aria-hidden="true" /> Skip game
+          </button>
+        ) : (
+          <a
+            href="/play"
+            className="fixed right-5 bottom-5 z-70 inline-flex items-center gap-2 rounded-full border border-[rgba(231,194,125,0.48)] bg-[#241b12] px-4 py-3 text-sm font-bold text-[#f0e8d8] shadow-lg transition-colors hover:bg-[#48321e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efc980]"
+          >
+            <FastForward className="h-4 w-4" aria-hidden="true" /> Skip game
+          </a>
+        )
+      )}
     </>
   )
 }

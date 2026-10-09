@@ -5,7 +5,7 @@
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A player-vs-computer speed-duel set in an ancient alchemist's study. Both alchemists hold the same 5
-> painted vessels (Saffron Flask, Lapis Alembic, Verdigris Mortar, Amethyst Retort, Cinnabar Crucible) on dark cards;
+> painted vessels (Amethyst Flask, Saffron Alembic, Lapis Mortar, Verdigris Retort, Cinnabar Crucible) on dark cards;
 > 2 vessels appear on the central workbench with re-mixed apparatus/colour combos every round. The player must find the
 > single hand vessel that shares neither apparatus nor colour with the centre — before the rival alchemist does.
 > Opens on a full instructions page with a Start Duel button. Ancient styling: painted desk-scene backdrop, wooden
@@ -13,20 +13,32 @@
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M14.jsx`](../../src/minigames/M14.jsx)
-> - Backdrop: [`client/src/assets/M14/Background.png`](../../../src/assets/M14/Background.png) (painted alchemist-desk scene)
-> - Vessels: [`Saffron_flask.png`](../../../src/assets/M14/Saffron_flask.png),
->   [`Lapis_Alembic.png`](../../../src/assets/M14/Lapis_Alembic.png),
->   [`Verdigris_Mortar.png`](../../../src/assets/M14/Verdigris_Mortar.png),
->   [`Amethyst_Retort.png`](../../../src/assets/M14/Amethyst_Retort.png),
->   [`Cinnabar_Crucible.png`](../../../src/assets/M14/Cinnabar_Crucible.png) — fixed shelf on both sides;
+> - Backdrop: [`client/src/assets/M14/backgroundNew.png`](../../src/assets/M14/backgroundNew.png) (painted round-table alchemist study)
+> - Vessels: [`Amethyst_Flask.png`](../../src/assets/M14/Amethyst_Flask.png),
+>   [`Saffron_Alembic.png`](../../src/assets/M14/Saffron_Alembic.png),
+>   [`Lapis_Mortar.png`](../../src/assets/M14/Lapis_Mortar.png),
+>   [`Verdigris_Retort.png`](../../src/assets/M14/Verdigris_Retort.png),
+>   [`Cinnabar_Crucible.png`](../../src/assets/M14/Cinnabar_Crucible.png) — fixed shelf on both sides;
 >   centre mixes render with inline SVG
+> - Hands: [`alchemisthand.png`](../../src/assets/M14/alchemisthand.png) (rival strike),
+>   [`playerhand.png`](../../src/assets/M14/playerhand.png) (player tap)
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m14`, `MG14`)
 > - Related docs: [Minigames index](./README.md)
 >
 > **Change log:**
+> - 2026-10-09 AdvaitZeroSix — added `Amethyst_Crucible`, `Cinnabar_Flask`, `Verdigris_Alembic` to the centre art: 8 valid puzzles
+>   (answers: Alembic, Mortar, Retort, Crucible — never the Flask).
+> - 2026-10-09 AdvaitZeroSix — shelves fan along the table rim; workbench vessels are now painted PNGs. The generator
+>   enumerates every pair of available painted combos that leaves exactly one shelf vessel (replaces the constructive
+>   SVG generator, SVG vessel art removed) and never repeats the previous round's puzzle. Old `Saffron_flask`,
+>   `Lapis_Alembic`, `Verdigris_Mortar`, `Amethyst_Retort` kept as centre-only art.
+> - 2026-10-09 AdvaitZeroSix — removed the wooden frames and card boxes: vessels sit directly on the table image —
+>   rival's shelf at the top, workbench pair in the centre, player's shelf at the bottom.
+> - 2026-10-08 AdvaitZeroSix — new painted vessels (Amethyst Flask, Saffron Alembic, Lapis Mortar, Verdigris Retort),
+>   `backgroundNew.png` backdrop, painted rival-hand strike asset and a player hand that taps the picked vessel.
 > - 2026-10-07 — fixed painted vessel PNGs as the shelf items on both sides (dark cards); centre keeps re-mixing
 >   SVG combos every round.
-> - 2026-10-07 — painted `Background.png` desk scene as the full-bleed backdrop (procedural parchment/wood layers removed).
+> - 2026-10-07 — painted `backgroundNew.png` desk scene as the full-bleed backdrop (procedural parchment/wood layers removed).
 > - 2026-10-06 AdvaitZeroSix — centred workbench (side tips removed); fixed `h-svh` viewport layout with no page
 >   scroll (overlays scroll internally if needed).
 > - 2026-10-06 AdvaitZeroSix — first-to-5 match (up to 9 duels); fuller coloured fills in flask/alembic/retort;
@@ -98,12 +110,19 @@ The game always opens on a full **instructions page** (stage `briefing`), never 
 
 Art direction: both shelves show the same five fixed painted vessels on dark cards (black-ground PNGs, colour names
 set in their own bright tone); the centre workbench re-mixes apparatus/colour combos every round, rendered with
-detailed inline SVG glassware. The backdrop is the painted `Background.png`
+detailed inline SVG glassware. The backdrop is the painted `backgroundNew.png`
 alchemist-desk scene (candle, books, mortar, flasks around a clear central sheet); shelves keep wood grain with brass
 corners via a shared `feTurbulence` filter. Wide `max-w-5xl` board, large vessels; the top strip shows only duel count
 and score — no title, no clock. Serif type throughout.
 
 ### 3.2 Round generator — exactly one solution, guaranteed
+
+> **Current implementation (2026-10-09):** the workbench only shows combos that have painted art
+> (`CENTRE_ART` in `M14.jsx`). At load, every pair of those combos is tested and kept only if exactly one shelf
+> vessel shares neither apparatus nor colour with either — the valid-puzzle list. Each round picks one at random,
+> never the same as the previous round. The number of distinct puzzles grows with the art available; the
+> constructive description below is the original design.
+
 
 Definitions: hand = 5 cards `H[0..4]`, each `(apparatus[i], colour[perm[i]])` with all apparatus distinct and all
 colours distinct. Centre = 2 cards `C[0], C[1]`. A hand card `H[k]` is **eliminated** if it shares its apparatus
@@ -146,8 +165,8 @@ Round sequence:
    - Player picks the solution → round win (player score +1).
    - Player picks a wrong vessel → round loss immediately (no second try; wrong pick highlighted red, solution
      revealed gold).
-   - Computer deadline hits first, or the hidden clock runs out → `strike`: input locks and the rival's open palm
-     (sleeved arm, back of hand showing, fingers spread and pointing down) drops from the top of the screen onto
+   - Computer deadline hits first, or the hidden clock runs out → `strike`: input locks and the rival's painted pointing hand
+     (`alchemisthand.png`, sleeved arm with brass cuff) drops from the top of the screen onto
      the answer on the rival shelf (measured from the card's live position, accelerating descent, gold press-flash), then the round concedes as `rival-first` / `timeout`.
 4. `reveal` pause, then next round deals fresh (new permutation + new solution). Scores persist across rounds.
 5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Play Again.

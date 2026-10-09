@@ -16,6 +16,7 @@
 > - Rendered via: `client/src/App.jsx` (`/m4a`)
 >
 > **Change log:**
+> - 2026-10-09 AdvaitZeroSix — renamed from `vishnu-sanctuary.md` to follow the `M<number>-<slug>` doc naming rule.
 > - 2026-09-09 sparrow7559 — first version. Documented the chakra/lotus/conch/mace
 >   prototype with mudras, score, and lives.
 > - 2026-09-17 Hopeless Opus team — rewrote to match M4A as built:
