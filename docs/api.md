@@ -98,3 +98,5 @@ Response: `{message,changed:number,skipped:number,interrupted:boolean}`. The coh
 ### Staging minigame scoring integration
 
 The shared Express app retains `/api/minigames` routes: POST `/start`, `/hint`, `/retry-reset`, `/skip`, `/complete` and GET `/status/:minigameId`. All require current authentication and apply blacklist, forced-password-change, event-pause and current-phase admission checks. Pause returns EVENT_PAUSED (423); disallowed phases return PHASE_LOCKED (423). Staging scoring behavior and embedded User.minigames records are retained; their aggregation into admin analytics and top-30 qualification remains pending.
+
+Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.

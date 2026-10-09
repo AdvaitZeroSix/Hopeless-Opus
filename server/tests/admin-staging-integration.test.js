@@ -99,4 +99,23 @@ test("staging scoring routes and story content coexist with admin gates", { time
     assert.equal((await post("/minigames/start", { minigameId: node.storyID })).data.code, "PHASE_LOCKED");
     assert.equal((await User.findById(team._id)).minigames.length, 2);
   });
+  await t.test("missing checkpoints recover through authenticated access without clearing scoring", async () => {
+    await User.updateOne({ _id: team._id }, { $set: { currentStoryId: "retired-node" } });
+    await GameControl.updateOne({ _id: "global" }, { $set: { "phases.1.open": false } });
+    assert.equal((await request("/story/current/me", { token })).data.code, "PHASE_LOCKED");
+    assert.equal((await User.findById(team._id)).currentStoryId, "retired-node");
+    await GameControl.updateOne({ _id: "global" }, { $set: { "phases.1.open": true, paused: true } });
+    assert.equal((await request("/story/current/me", { token })).data.code, "EVENT_PAUSED");
+    assert.equal((await User.findById(team._id)).currentStoryId, "retired-node");
+    await GameControl.updateOne({ _id: "global" }, { $set: { paused: false } });
+    assert.equal((await request("/story/current/me")).status, 401);
+    const recovered = await request("/story/current/me", { token });
+    assert.equal(recovered.status, 200);
+    assert.equal(recovered.data.story.storyID, "01a");
+    assert.equal(recovered.data.userState.points, 60);
+    const saved = await User.findById(team._id);
+    assert.equal(saved.currentStoryId, "01a");
+    assert.equal(saved.points, 60);
+    assert.equal(saved.minigames.length, 2);
+  });
 });

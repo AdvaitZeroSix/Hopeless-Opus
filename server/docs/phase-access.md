@@ -75,3 +75,5 @@ Points, inventory and sessions are preserved. The player access poll reloads a c
 The manual Phase 1 Continue path preserves staging's 55_phase2_bridge before 2_1001. The bulk shift still moves qualifying teams directly to 2_1001.
 
 `node --test tests/admin-staging-integration.test.js` verifies staging minigame scoring, hint/retry tracking and score preservation through story advancement, plus pause, phase revocation, blacklist and Phase 3 placeholder enforcement against a disposable MongoDB. Scoring routes are mounted in the shared app and apply the existing authenticated account checks and current event/phase gates.
+
+Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.

@@ -1,6 +1,6 @@
 import Story from "../models/storySchema.js";
 import User from "../models/user.js";
-import { STORY, STORY_PHASE, isPhaseEnding, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
+import { STORY, STORY_BY_ID, STORY_PHASE, isPhaseEnding, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
 import { assertPhaseAccess, phaseStatus, phaseRevisionFilter } from "../services/phaseAccess.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -32,7 +32,16 @@ export const getCurrentStory = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
   if (!user) throw new AppError(404, "User not found");
   assertPhaseAccess(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
-  const story = getDynamicStoryNode(getStory(user.currentStoryId || STORY[0].storyID), user);
+  let currentStoryId = user.currentStoryId || STORY[0].storyID;
+  if (!STORY_BY_ID.has(currentStoryId)) {
+    // Retain staging's missing-checkpoint recovery without overwriting an admin move.
+    assertPhaseAccess(user, control, 1);
+    const updated = await User.updateOne({ _id: user._id, currentStoryId: user.currentStoryId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: { currentStoryId: "01a" } });
+    if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
+    currentStoryId = "01a";
+    user.currentStoryId = currentStoryId;
+  }
+  const story = getDynamicStoryNode(getStory(currentStoryId), user);
   res.json({ story, userState: state(user) });
 });
 
