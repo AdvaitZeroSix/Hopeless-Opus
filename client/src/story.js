@@ -8,7 +8,7 @@
 // ponytail: localStorage fallback can go now that AuthPage issues a real JWT.
 import { api } from './lib/api.js'
 
-/** `MG*`, `2_MG*` and `3_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
+/** `MG*`, `2_MG*`, and `3_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
 export const isMinigame = (storyId) => /^(?:[23]_|\d+_)?MG/i.test(storyId || '')
 
 const get = async (path) => (await api.get(path)).data
@@ -24,8 +24,14 @@ export async function loadCurrentStory() {
     setLocalId(story.storyID)
     return story
   } catch {
-    const { story } = await get(`/story/node/${localId()}`)
-    return story
+    try {
+      const { story } = await get(`/story/node/${localId()}`)
+      return story
+    } catch {
+      setLocalId('01a')
+      const { story } = await get('/story/node/01a')
+      return story
+    }
   }
 }
 
