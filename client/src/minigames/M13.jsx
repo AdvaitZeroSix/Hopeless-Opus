@@ -5,11 +5,32 @@ import React, {
   useEffect,
 } from "react";
 
-import stage1Background from "../assets/M13/assets/stage1-background.png";
-import stage1Revealed from "../assets/M13/assets/stage1-revealed.png";
-import stage2Background from "../assets/M13/assets/stage2-background.png";
-import gearSystemBackground from "../assets/M13/assets/gearsystem.png";
-import magnetsImage from "../assets/M13/assets/magnetslol.png";
+import { M13_ASSETS } from "./minigameAssets.js";
+
+/*
+ * gear7 stays local: this branch flips it (orange half on top) and the copy
+ * on Cloudinary is still the original orientation. Re-upload it, then switch
+ * this back to M13_ASSETS.gearImage7.
+ */
+import gearImage7 from "../assets/M13/assets/gear7.png";
+
+const {
+  stage1Background,
+  stage1Revealed,
+  stage2Background,
+  gearSystemBackground,
+  magnetsImage,
+  gearImage1,
+  gearImage2,
+  gearImage3,
+  gearImage4,
+  gearImage5,
+  gearImage6,
+  gearImage8,
+  gearImage9,
+  gearImage10,
+  gearImage11,
+} = M13_ASSETS;
 
 /*
  * Use assets/blueprint.png when it exists, otherwise fall
@@ -25,17 +46,6 @@ const blueprintImage =
 import transitionVideo from "../assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4";
 import finalVideo from "../assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4";
 
-import gearImage1 from "../assets/M13/assets/gear1.png";
-import gearImage2 from "../assets/M13/assets/gear2.png";
-import gearImage3 from "../assets/M13/assets/gear3.png";
-import gearImage4 from "../assets/M13/assets/gear4.png";
-import gearImage5 from "../assets/M13/assets/gear5.png";
-import gearImage6 from "../assets/M13/assets/gear6.png";
-import gearImage7 from "../assets/M13/assets/gear7.png";
-import gearImage8 from "../assets/M13/assets/gear8.png";
-import gearImage9 from "../assets/M13/assets/gear9.png";
-import gearImage10 from "../assets/M13/assets/gear10.png";
-import gearImage11 from "../assets/M13/assets/gear11.png";
 
 
 const MAGNETS = [
@@ -221,7 +231,7 @@ const GEAR_NODES = [
 ];
 
 
-export default function M11() {
+export default function M13({ onComplete }) {
   const [stage, setStage] = useState(1);
 
   const [blueLightOn, setBlueLightOn] = useState(false);
@@ -804,7 +814,7 @@ export default function M11() {
           <div className="rounded-lg border border-white/10 bg-black/25 px-4 py-3 backdrop-blur-sm">
 
             <div className="font-mono text-[7px] uppercase tracking-[0.3em] text-[#c7b38d]/55">
-              M-11 · STAGE 01
+              M-13 · STAGE 01
             </div>
 
             <div className="mt-1 text-[10px] text-[#dfd0b0]/65">
@@ -1413,7 +1423,7 @@ export default function M11() {
 
 
               <div className="text-[10px] font-semibold uppercase tracking-[0.5em] text-[#d6ad59]">
-                M-11 · Gear System
+                M-13 · Gear System
               </div>
 
 
@@ -1455,8 +1465,18 @@ export default function M11() {
 
 
               <div className="mt-7 text-[8px] uppercase tracking-[0.4em] text-[#6f5b43]">
-                M-11 RESTORATION COMPLETE
+                M-13 RESTORATION COMPLETE
               </div>
+
+              {onComplete && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(true)}
+                  className="mt-6 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-xs uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] transition-all duration-200 hover:bg-[#b79551]/25"
+                >
+                  Continue →
+                </button>
+              )}
 
             </div>
 

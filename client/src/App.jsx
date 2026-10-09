@@ -1,83 +1,61 @@
-import M1A from './minigames/M1A.jsx'
-import M1b from './minigames/M1b.jsx'
-import M3 from './minigames/M3.jsx'
-import M4A from './minigames/M4A.jsx'
-import M4c from './minigames/M4c.jsx'
-import M5 from './minigames/M5.jsx'
-import M13 from './minigames/M13.jsx'
-import WhirlpoolGame from './minigames/M4B.jsx'
+import { Suspense } from "react";
+import GameSlide from "./components/GameSlide.jsx";
+import MinigameLoader from "./components/MinigameLoader.jsx";
+import { keyForRoute, NEXT_MINIGAME_ROUTES } from "./minigames/registry.js";
+import Home from "./pages/Home.jsx";
+import AboutUs from "./pages/AboutUs.jsx";
+import ContactUs from "./pages/contactus.jsx";
+import Rules from "./pages/Rules.jsx";
+import Leaderboard from "./pages/Leaderboard.jsx";
+import AuthPage from "./pages/AuthPage.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
+import Profile from "./pages/Profile.jsx";
 
-import Home from './pages/Home.jsx'
-import ContactUs from './pages/contactus.jsx'
-import Rules from './pages/Rules.jsx'
-import M17B from './minigames/M17B.jsx'
+// There is no router: the path is fixed for the lifetime of the page, so both
+// lookups resolve once at module load.
+const path = window.location.pathname.toLowerCase();
+
+// Minigames can be opened directly at their own routes for testing.
+// Passing onComplete ensures finishing a game advances to the next minigame.
+const directKey = keyForRoute(path === "/poem" ? "/m2" : path);
 
 function App() {
-  // Get the current URL
-  const path = window.location.pathname
-    .replace(/\/+$/, '')
-    .toLowerCase()
-
-  console.log('Current path:', path)
-
-  // =====================================================
-  // MINIGAMES
-  // =====================================================
-
-  if (path === '/m1a') {
-    return <M1A />
+  // Minigames report progress back to the team's story, so require a team
+  // the same way /play does rather than allowing anonymous play.
+  if (directKey) {
+    if (!localStorage.getItem("token")) {
+      window.location.replace("/login");
+      return null;
+    }
+    const handleDirectComplete = () => {
+      const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
+      window.location.href = next;
+    };
+    return <MinigameLoader id={directKey} onComplete={handleDirectComplete} />;
   }
 
-  if (path === '/m1b') {
-    return <M1b />
+  // The story needs a team to save progress against.
+  if (path === "/play") {
+    if (!localStorage.getItem("token")) {
+      window.location.replace("/login");
+      return null;
+    }
+    return <GameSlide />;
   }
-
-  if (path === '/m3') {
-    return <M3 />
+  if (path === "/rules") return <Rules />;
+  if (path === "/about") return <AboutUs />;
+  if (path === "/contact") return <ContactUs />;
+  if (path === "/leaderboard") return <Leaderboard />;
+  if (path === "/profile") return <Profile />;
+  if (path === "/login" || path === "/signin") {
+    return <AuthPage initialMode="login" />;
   }
-
-  if (path === '/m4a') {
-    return <M4A />
+  if (path === "/signup" || path === "/register") {
+    return <AuthPage initialMode="signup" />;
   }
+  if (path.startsWith('/reset-password/')) return <ResetPassword />;
 
-  if (path === '/m4c') {
-    return <M4c />
-  }
-
-  if (path === '/m5') {
-    return <M5 />
-  }
-
-  if (path === '/m13') {
-    return <M13 />
-  }
-
-  if (path === '/m17b') {
-    return <M17B />
-  }
-
-  if (path === '/whirlpool') {
-    return <WhirlpoolGame />
-  }
-
-
-  // =====================================================
-  // OTHER PAGES
-  // =====================================================
-
-  if (path === '/contact') {
-    return <ContactUs />
-  }
-
-  if (path === '/rules') {
-    return <Rules />
-  }
-
-  // =====================================================
-  // DEFAULT HOME PAGE
-  // =====================================================
-
-  return <Home />
+  return <Home />;
 }
 
-export default App
+export default App;

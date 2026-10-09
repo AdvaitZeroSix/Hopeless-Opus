@@ -1,0 +1,4223 @@
+[
+  {
+    "storyID": "2_1001",
+    "text": [
+      "The portal does not close so much as it unstitches, a single bright seam tearing along its length, and in the space of a heartbeat, the two of them are no longer standing in the same century, let alone the same room"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306722/hopeless_opus/story/phase2/2_1001ab.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1001a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1001a",
+    "text": [
+      "(Player 2 wakes to the smell of wet earth and something green and untamed. Ahead of her, a step-well descends into the ground in a slow spiral of stone, its lower steps swallowed by shadow long before they reach the water. Nearby, a cluster of figures move through the motions of a ritual unhurried, exact, the kind of precision that comes only from repetition across lifetimes. And carefully, deliberately, they keep their distance from one particular stretch of the steps.)",
+      "PLAYER 2: (disoriented, taking in the step-well and the sheer wrongness of it all) Where in god's name have I ended up?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306722/hopeless_opus/story/phase2/2_1001ab.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1001b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1001b",
+    "text": [
+      "(The ritual does not pause for her arrival. Hands trace old shapes in the air with the certainty of muscle memory centuries deep. Nothing here not the fabric, not the tools, not the low murmur of the chant belongs to the world she left behind.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306722/hopeless_opus/story/phase2/2_1001ab.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1001c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1001c",
+    "text": [
+      "(An old woman peels away from the gathering and crosses toward her- not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.)",
+      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask the way you stand, the way your eyes won't settle on any one thing for long. (her gaze lingers, cataloguing something Player 2 can't guess at) There is a stretch of this well that no one here will meet eyes with. Not from fear. From a habit worn smooth over years of looking away.",
+      "PLAYER 2: And you're telling me this because you think I'll do something about it?",
+      "OLD WOMAN: Because you are the one who will finally look. I've simply been waiting to see which day it would be."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306725/hopeless_opus/story/phase2/2_1001c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG8"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Old Woman",
+      "Player 2",
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "2_MG8",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1002a",
+      "2_1002d"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1002a",
+    "text": [
+      "(The clue draws her past the ritual's fading edges, into the hush of the stepwell's forgotten reach, the section no one else would enter. Wedged into a crack in the stone, half-swallowed by damp, she finds it: a book, its leather gone soft with age, unmistakably someone's, unmistakably kept.)",
+      "PLAYER 2: A journal, someone's whole life pressed into these pages, and left here for exactly no one to find. \"...seek the Acharya...\" Whoever you are, you clearly wanted somebody to come looking."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306727/hopeless_opus/story/phase2/2_1002a_MG8_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1002b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1002b",
+    "text": [
+      "(The name repeats, page after page, the Acharya , tangled among fragments she can only half assemble. Without quite deciding to, she lifts a stub of charcoal from the journal's spine and writes into its margin herself, as though the book had been waiting for her hand all along. Writing, voice barely above a whisper, then staring at the words a moment too long, as if daring them to be untrue)",
+      "PLAYER 2: Vijayanagara... fifteen-sixty-four. If that's really where I am, then whatever I'm looking for starts with this Acharya, and I don't have the first idea who that is."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306729/hopeless_opus/story/phase2/2_1002b_MG8_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1002c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1002c",
+    "text": [
+      "(Centuries away, on a page that has not yet been written, the same ink begins to surface and the story, like the girl who set it in motion, splits quietly in two.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306731/hopeless_opus/story/phase2/2_1002c_MG8_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_1002c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1002c",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1002d",
+    "text": [
+      "OLD WOMAN: You looked for the answer in the wrong place.",
+      "PLAYER: Then where am I supposed to look?",
+      "OLD WOMAN: Somewhere people stopped looking long ago."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306734/hopeless_opus/story/phase2/2_1002d_MG8_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1002e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Old Woman",
+      "Player 1",
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "2_1002e",
+    "text": [
+      "The old woman looks toward the outskirts of the city.",
+      "OLD WOMAN: Follow the road where the stones grow old. You will find what remains beneath them."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306736/hopeless_opus/story/phase2/2_1002e_MG8_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1002a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "2_1003f",
+    "text": [
+      "Player 1 finds himself stranded, alone, exactly where the portal once stood - except the portal is gone, and Student Plaza has never felt less like a place he knows. The circle that tore them apart has left nothing behind but a scorch mark in the stone, as if the world itself flinched and never quite recovered."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1003a",
+    "text": [
+      "(He turns in a slow circle, half-expecting her to simply reappear if he looks hard enough. The plaza offers nothing back — no sound, no movement, not even the ordinary hum of campus at night.)",
+      "PLAYER 1: (quiet, almost to himself) Okay. Okay, think, she was right here. She was standing right here, and now there's nothing, not even the...",
+      "(he gestures helplessly at the empty air where the portal used to be)",
+      "not even a mark to prove it happened, except that one."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003g"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "2_1003g",
+    "text": [
+      "A door appears at the side of the plaza - low, unassuming, and entirely new. It wasn't there an hour ago, and nothing about its presence explains itself. It opens onto a secret chamber beneath the ground, the air inside colder and older than anything that should exist under a university courtyard."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1003b",
+    "text": [
+      "(Player 1 hesitates at the threshold, every instinct telling him to turn back toward the surface, toward something that still makes sense. But there's nothing up there either, just an empty plaza and a girl who isn't in it anymore.)",
+      "PLAYER 1: (steadying himself, stepping down into the dark) If there's even a chance this leads somewhere near her, I don't really have the luxury of being careful about it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1003c",
+    "text": [
+      "(Player 1 panics, backing away from the rising fragments before his hands find something more familiar - the book. He flips through it desperately, searching for anything that makes sense, and stops cold on a page that wasn't blank a moment ago.)",
+      "PLAYER 1: (staring at the ink, disbelieving) This wasn't here - none of this was here five minutes ago. \"Vijayanagara... fifteen-sixty-four.\" Whatever's happening to her, it's happening right now, somewhere I can't follow, and I have absolutely no idea how to reach her."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1003d",
+    "text": [
+      "(He reads the line again, and again, as though repetition might make it explain itself. It doesn't. All it does is confirm that whatever this book has become, it's still listening to her even from wherever she's landed.)",
+      "PLAYER 1: (frustrated, more scared than he'll admit) Vijayanagara. That's-that's centuries. That's not a place I can just walk to and find her at the end of."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1003e",
+    "text": [
+      "(As if in answer, the drifting fragments pull together against the far wall, assembling themselves into the unmistakable shape of a lotus in full bloom. Light floods the chamber, sudden and total.)",
+      "PLAYER 1: (shielding his eyes, voice rising) Wha....?!",
+      "(The light swallows the rest of the sentence. Player 1 crumples to the chamber floor, unconscious, the lotus glowing quietly above him as though it has all the time in the world to wait for him to wake.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_1003e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1003e",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1004a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1004a",
+    "text": [
+      "Player 2 climbs out of the stepwell and back into the streets. The noise of the city slowly returns around her, temple bells mixing with the voices of traders, pilgrims and people moving through the evening streets.",
+      "PLAYER 2: Acharya...",
+      "She looks around, trying to make sense of the unfamiliar city.",
+      "PLAYER 2: Great. One name. No face. No idea where he is.",
+      "She takes a breath and starts walking.",
+      "PLAYER 2: Someone here has to know him."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306739/hopeless_opus/story/phase2/2_1004ab.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1004b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1004b",
+    "text": [
+      "She moves deeper into the city, watching the people around her. The streets are busy despite the unease hanging over the city.",
+      "PLAYER 2: Everyone seems to know something.",
+      "She notices priests, traders and guards moving through the streets.",
+      "PLAYER 2: So I just need to find the right person to ask.",
+      "She pauses.",
+      "PLAYER 2: And preferably someone who won't think I'm completely insane.",
+      "PLAYER 2: Alright. Let's find this Acharya."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306739/hopeless_opus/story/phase2/2_1004ab.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1004c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1004c",
+    "text": [
+      "Player 2 slows down, watching the streets split in different directions. Somewhere in this city is the man from the journal.",
+      "PLAYER 2: I could just find the Acharya and ask him myself.",
+      "She looks toward the temple quarter.",
+      "PLAYER 2: Or I could spend some time figuring out what kind of man I'm actually walking toward.",
+      "PLAYER 2: Either way, I need to find him."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306742/hopeless_opus/story/phase2/2_1004c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1005e",
+      "2_1006"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Meet the Acharya",
+      "Explore the City"
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1006",
+    "text": [
+      "Ancient Vijayanagara opens up around her all at once, market cries layered over temple bells, the press of a thousand ordinary lives moving through their ordinary day, entirely unaware that one of their own city's quiet questions is about to end in fire. If the Acharya's household guards its secrets behind stone, the city guards them behind something far harder to breach: the plain, stubborn unwillingness of people to speak of things that frighten them."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306752/hopeless_opus/story/phase2/2_1006_SCENE.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1006a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1005e",
+    "text": [
+      "The Acharya's lab does not announce itself with grandeur so much as with weight, a low stone building set apart from the rest of the city, ringed by instruments whose purpose she can only guess at, and a silence that feels deliberate rather than empty. Even from a distance, it is obvious this is not a place that welcomes the uninvited."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306750/hopeless_opus/story/phase2/2_1005d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1005a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1005a",
+    "text": [
+      "(A guard stands at the entrance, arms folded, watching her approach with the flat patience of someone who has turned away far more determined visitors than her.)",
+      "GUARD: The Acharya does not receive strangers, and stranger still is a woman who arrives from nowhere, dressed for no century I recognize, so before you ask me anything, understand that I will be asking you something first, and what you choose not to say will matter more than what you do."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306745/hopeless_opus/story/phase2/2_1005a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1005b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1005b",
+    "text": [
+      "PLAYER 2: \"I'm not here to cause trouble. I've come all this way because I need to speak to the Acharya. If there is something I need to prove before I can see him, then tell me what it is. I'd rather face it than stand here arguing with a man who has clearly decided not to make this easy for me.\"",
+      "GUARD: \"You speak as though reaching these doors was the difficult part. It is not. Many have travelled farther than you, endured more than you, and still found themselves turned away. The Acharya does not receive people simply because they have come seeking him. If you truly wish to stand before him, you will have to show that you are worth the trouble of letting through.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306747/hopeless_opus/story/phase2/2_1005bc.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1005c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1005c",
+    "text": [
+      "PLAYER 2: \"And how exactly am I supposed to show you that? You've barely spoken to me, and you already seem to have made up your mind about who I am.\"",
+      "GUARD: \"I have made up no such thing. That is why you are still standing here. There are things a person cannot prove by speaking about themselves, no matter how convincing their words may be. So you will be given a chance to prove them another way. Three things will be asked of you. How you face them will tell me far more than anything you could say to my face.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306747/hopeless_opus/story/phase2/2_1005bc.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1005d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1005d",
+    "text": [
+      "PLAYER 2: And these three things are?",
+      "GUARD: You will discover them"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306750/hopeless_opus/story/phase2/2_1005d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9A"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_MG9A",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007a",
+      "2_1007d"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1007a",
+    "text": [
+      "GUARD: \"Understanding is only the beginning. Many can see what is placed before them, but few think to question what they see. The Acharya was much the same. Years ago, there were… whispers about the work he had taken up. I would not repeat them to just anyone. People said he was attempting something that no man had any business attempting.\"",
+      "PLAYER 2: \"What was he trying to do?\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306764/hopeless_opus/story/phase2/2_1007abc_MG9_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1007b",
+    "text": [
+      "GUARD: \"I was never told. And I learned long ago not to ask too many questions about the Acharya's work. But I saw enough to know that the stories were not entirely made up. There was something he had been building… something that seemed to go against the very order of things. Time, matter, perhaps something beyond either. I cannot say for certain.\"",
+      "GUARD: Now you take the next step. What comes after this will not ask what you know, but what you are willing to do with it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306764/hopeless_opus/story/phase2/2_1007abc_MG9_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1007c",
+    "text": [
+      "GUARD: Go. Your next trial awaits."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306764/hopeless_opus/story/phase2/2_1007abc_MG9_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_MG9B",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1009a",
+      "2_1010a"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1007d",
+    "text": [
+      "PLAYER 2: \"I couldn't do it. I thought I understood what was being asked of me, but somewhere along the way, I lost sight of what I was actually looking for.\"",
+      "GUARD: \"It matters. Every choice matters, even the ones you wish you had made differently. But perhaps that is the point of these trials. The Acharya was never interested in whether a person could simply find an answer. He wanted to know what they would do when the answer was not so easily found.\"",
+      "PLAYER 2: So failing doesn't matter?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306766/hopeless_opus/story/phase2/2_1007d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Guard",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1007e",
+    "text": [
+      "GUARD: \"It matters. But not in the way you think. The Acharya spent years pursuing something that many believed could not be done. If the first failure had been enough to make him stop, I doubt those old stories would still be whispered about today.\"",
+      "GUARD: \"What matters is whether you understand why you failed, and whether you are willing to continue knowing that you might fail again.\"",
+      "PLAYER 2: Then what am I supposed to take from this?",
+      "GUARD: Take the knowledge that you were mistaken, and carry it without shame. The path ahead does not require you to have been perfect. It requires you to understand that your actions still have consequences, whether you were prepared for them or not."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306768/hopeless_opus/story/phase2/2_1007e.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Guard",
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1007f",
+    "text": [
+      "PLAYER 2: What lies ahead?",
+      "GUARD: A different kind of trial. One where knowing the right path will not be enough. You will have to decide what you are willing to carry once you choose it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306768/hopeless_opus/story/phase2/2_1007e.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1007c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1009a",
+    "text": [
+      "GUARD: \"The burden was yours. You carried it without complaint. The final trial awaits.\"",
+      "PLAYER: \"Final? You say that as though I should be relieved.\"",
+      "GUARD: \"Relief is for those who have finished their journey. You have only come closer to its end. The Acharya has spent years following a path much the same way. There were times when even he had little more than an idea to guide him.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1009b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Player 1",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1009b",
+    "text": [
+      "PLAYER: \"And what waits for me this time?\"",
+      "GUARD: \"Something that cannot be handed to you. You will have to make your own way with what you find.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1009c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1009c",
+    "text": [
+      "GUARD: \"You shall proceed to the final test\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9C"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_MG9C",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011a",
+      "2_1011b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1010a",
+    "text": [
+      "GUARD: \"You have failed to fulfil your responsibilies. You may attempt one final test to be deemed worthy enough to talk to the acharya\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1010b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1010b",
+    "text": [
+      "PLAYER: \"So I still have a chance?\"",
+      "GUARD: \"A chance, yes. But do not mistake it for mercy.\"",
+      "PLAYER: \"And why does the Acharya care whether I can do that?\"",
+      "GUARD: \"Because what he was trying to accomplish required the same thing. Years ago, he began working on something that even the scholars here could scarcely understand. He believed he could reach beyond the limits that govern us… beyond what a man is meant to touch.\"",
+      "PLAYER: \"What happened?\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1010c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Guard",
+      "Player 1",
+      "Guard",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1010c",
+    "text": [
+      "GUARD: \"For a while, nothing. Then the rumours began. That he was meddling with things that should remain untouched.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1009c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1011a",
+    "text": [
+      "ACHARYA: \"You found a way where there was none.\"",
+      "PLAYER: \"There was always a way. I just had to see it.\"",
+      "ACHARYA: \"Now you understand.\"",
+      "ACHARYA: \"Come. The path ahead awaits.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306782/hopeless_opus/story/phase2/2_1011a_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Acharya",
+      "Player 1",
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_1011b",
+    "text": [
+      "GUARD: \"You searched for what you needed, but overlooked what you already had.\"",
+      "PLAYER: \"So I was looking in the wrong place.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1011c",
+    "text": [
+      "GUARD: \"Perhaps. Resourcefulness is not the art of having many things. It is the art of seeing many possibilities in the few things before you.\"",
+      "GUARD: \"You may not have found the way today. But you have found where you must look next.\"",
+      "GUARD: \"Come, you may meet the Acharya now\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Guard",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1011d",
+    "text": [
+      "Player 2 meets acharya",
+      "ACHARYA: \"Come. Your journey continues.\""
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_1011e",
+    "text": [
+      "(He leads her to a half-finished instrument of brass and lotus-shaped petals, dominating the room like something caught mid-breath.)",
+      "ACHARYA: The Kamala Yantra. I've spent longer on this than anything else in my life.",
+      "PLAYER 2: What does it do?",
+      "ACHARYA: You shall see soon enough. You might want to take note of what I'm about to tell you."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_1011f",
+    "text": [
+      "(She writes as he speaks, the conjunction it's built for, the theory behind the reflection, years of failure behind this version.)",
+      "ACHARYA: Five petals. One alignment. A crystal, not a door if the theory holds.",
+      "PLAYER 2: And if it doesn't?",
+      "ACHARYA: Then I've built something neither of us understands."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011g"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_1011g",
+    "text": [
+      "(Her hand meets the brass alongside his. The vision takes them both at once fire, towers folding into smoke, an empire ending in one unbroken scream.)",
+      "ACHARYA: (breaking away, shaking) That's not a warning. That's what's coming.",
+      "PLAYER 2: (shaken) What do we do?",
+      "ACHARYA: I don't know. I can't unsee it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1011h"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_1011h",
+    "text": [
+      "ACHARYA: This isn't a shield. It's the blade already falling. Whatever we build with the Kamal Yantra won't protect us. It will only bring what I saw closer. I won't build something that could bring that destruction into this world.",
+      "ACHARYA: Whatever knowledge led to this must end here. The Kamal Yantra must never be completed.",
+      "(She looks toward the Yantra, shaken.)",
+      "(That night, Player 2 gathers the manuscripts by lamplight, hands unsteady.)",
+      "PLAYER 2: But if I don't build it, I don't get another chance. I won't reach home without it.",
+      "ACHARYA: And if you build it, you may make sure there is no home left to return to.",
+      "PLAYER 2: I'm sorry. This is the only way home I have left.",
+      "(She takes them and runs.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Acharya",
+      "Acharya",
+      null,
+      null,
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_1006a",
+    "text": [
+      "(Player 2 moves from stall to stall, testing the name like a key that might not fit any of these particular locks.)",
+      "PLAYER 2: I'm looking for a scholar. They call him the Acharya. Do you know of him or of something called the Kamala Yantra?",
+      "SHOPKEEPER: (hands stilling over her wares just slightly too long) That's not a name spoken carelessly in this market.",
+      "CITIZEN: (overhearing, not quite meeting her eyes) Ask elsewhere. Or better, don't ask at all."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306755/hopeless_opus/story/phase2/2_1006a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1006b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Shopkeeper",
+      "Citizen"
+    ]
+  },
+  {
+    "storyID": "2_1006b",
+    "text": [
+      "(The pattern repeats wherever she turns, polite deflection, sudden business elsewhere, doors that were open a moment ago quietly closing.)",
+      "PLAYER 2: (half to herself, frustration creeping in) Everyone knows the name. Nobody's willing to finish a sentence about it.",
+      "CITIZEN: (pausing just long enough to answer) Some names are like storms, stranger. We don't speak of them plainly here not because we don't know what they are, but because saying them aloud has a way of calling them closer."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306758/hopeless_opus/story/phase2/2_1006b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1006c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Citizen"
+    ]
+  },
+  {
+    "storyID": "2_1006c",
+    "text": [
+      "(Word of her questions moves faster than she does. By the time she circles back through the square, she's being watched not with hostility exactly, but with the careful attention of people deciding what to do about her.)",
+      "PRIEST: (stepping into her path, unhurried) You've been asking after things that are not freely given, girl. Word travels quickly in a city this small, and yours has reached ears that don't forgive carelessly.",
+      "PLAYER 2: Then tell me what it costs to be trusted, and I'll pay it.",
+      "PRIEST: (a faint, assessing smile) Trust isn't purchased. It's tested. Come we'll see what you're made of before we decide what you're owed."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306760/hopeless_opus/story/phase2/2_1006c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1006d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Priest",
+      "Player 2",
+      "Priest"
+    ]
+  },
+  {
+    "storyID": "2_1006d",
+    "text": [
+      "(He leads her toward the edge of the city, toward a crossing she hasn't had reason to notice until now a place, she quickly gathers, where trust in this city has always been proven, never simply claimed.)",
+      "PRIEST: Everyone who comes to us says they can be trusted. Words are cheap that way. So instead, we'll put you somewhere it actually costs something to choose well a crossing, a boat, more people needing passage than the boat was ever built to carry at once. Get everyone across safely, and leave no one behind who shouldn't be. Fail, and we'll know that too."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306762/hopeless_opus/story/phase2/2_1006d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9D"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Priest"
+    ]
+  },
+  {
+    "storyID": "2_MG9D",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1008a",
+      "2_1008b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1008a",
+    "text": [
+      "(The priest watches the last crossing complete without incident. Something in his posture eases — not warmth exactly, but the relief of a man who expected to be disappointed and yet, was not.)",
+      "PRIEST: (quiet, genuinely surprised) Not everyone manages that with a clear conscience and a clear head both. You've earned something today, stranger — though perhaps not everything.",
+      "(The priest looks toward the distant city, his expression turning thoughtful.)",
+      "PRIEST: There are whispers of the Acharya still moving through this city. They say he is building something unlike anything that has stood before.",
+      "PRIEST: Something meant to outlive kings, outlast generations... to make a kingdom that does not fade when its people do.",
+      "(A pause.)",
+      "PRIEST: I don't know whether such a thing can truly be built. But if it can, the answer may lie with the man who has been watching what remains of the Acharya's work.",
+      "(The priest looks back at Player 2.)",
+      "PRIEST: Find the guard investigating the temple's missing relic. He tests differently than we do.",
+      "PRIEST: If he trusts you, he may show you the path the rest of us cannot."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306771/hopeless_opus/story/phase2/2_1008a_MG9D_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1008c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Priest",
+      null,
+      "Priest",
+      "Priest",
+      null,
+      "Priest",
+      null,
+      "Priest",
+      "Priest"
+    ]
+  },
+  {
+    "storyID": "2_1008b",
+    "text": [
+      "(Midway through the trial, the river begins to rise unnaturally. Its current turns violent without warning. The priests exchange uneasy glances — this river has never flooded, not even during the fiercest monsoons.)",
+      "PRIEST: (shaken) This river has never answered to such a sign...",
+      "(The trial is stopped. The priests watch the raging water in uneasy silence.)",
+      "PRIEST: Perhaps the Moon God has brought you here for a purpose far greater than our ritual.",
+      "(The priest looks toward the distant city.)",
+      "PRIEST: There are old whispers about the Acharya. That he was building something meant to defy the nature of kingdoms themselves.",
+      "PRIEST: Something that would make this kingdom endure beyond its rulers... beyond its people... perhaps even beyond time.",
+      "(He pauses, as though uncertain whether he should have said this much.)",
+      "PRIEST: If you truly wish to understand what he was searching for, find the guard investigating the temple's missing relic.",
+      "PRIEST: He has been following the traces left behind. If he trusts you, he may lead you closer to the truth."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306774/hopeless_opus/story/phase2/2_1008b_MG9D_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1008c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Priest",
+      null,
+      "Priest",
+      null,
+      "Priest",
+      "Priest",
+      null,
+      "Priest",
+      "Priest"
+    ]
+  },
+  {
+    "storyID": "2_1008c",
+    "text": [
+      "(She finds the guard exactly where the priest directed her, pacing before a stripped-bare shrine, frustration written plainly across a face that clearly hasn't slept in pursuit of an answer.)",
+      "GUARD: (barely glancing up) If the priest sent you, I assume you're here about the Acharya.",
+      "(He finally looks at her.)",
+      "GUARD: You've picked a difficult trail. I have a relic missing, three suspects who all swear they're innocent, and now questions about a scholar who seems to have left more behind than anyone realised.",
+      "PLAYER 2: Then let me earn the answers. Give me the case. If I solve it, you tell me what you know about the Acharya.",
+      "GUARD: (studying her) Bold offer from someone who doesn't yet know what they're asking for.",
+      "GUARD: Fine. Prove me wrong, then. I'd honestly welcome it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306776/hopeless_opus/story/phase2/2_1008c_MG9D_.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9E"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Guard",
+      null,
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_MG9E",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012a",
+      "2_1012b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1012a",
+    "text": [
+      "(The guard studies her conclusion for a long moment, running back through the evidence in his own head before finally, grudgingly, nodding.)",
+      "GUARD: (exhaling, half relief and half disbelief) You actually saw it. Everyone else who looked at this board saw what they expected to see. You saw what was actually there.",
+      "(A beat, softening.)",
+      "GUARD: All right. You've earned your answer.",
+      "PLAYER 2: Then tell me about the Acharya. What was he really looking for?",
+      "GUARD: That's the trouble. I never understood what he was trying to build."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306787/hopeless_opus/story/phase2/2_1012a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Guard",
+      null,
+      "Guard",
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1012b",
+    "text": [
+      "(Before the investigation can be completed, another guard arrives with the suspected thief in custody. The thief confesses to stealing the relic, bringing the investigation to an abrupt end.)",
+      "GUARD: Well, it seems we've got our thief.",
+      "(The guard turns back to Player 2.)",
+      "GUARD: You were asking about the Acharya, weren't you?",
+      "PLAYER 2: Yes. What do you know about him?",
+      "GUARD: Enough to know that whatever he was working on, it wasn't something ordinary."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306790/hopeless_opus/story/phase2/2_1012b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Guard",
+      null,
+      "Guard",
+      "Player 2",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1012c",
+    "text": [
+      "(The guard grows thoughtful, as though deciding how much of what he knows is worth saying.)",
+      "GUARD: There was something peculiar about the Acharya.",
+      "PLAYER 2: What?",
+      "GUARD: He never seemed interested in the things everyone else was searching for. Gold, relics, power...",
+      "(He pauses, thinking.)",
+      "GUARD: He used to say that anything meant to last had to be given three things.",
+      "PLAYER 2: Three things?",
+      "GUARD: I never understood him. Something about what lies beneath the hands, what lies beyond the eyes... and what lies within the current.",
+      "PLAYER 2: And that was enough to build whatever he was working on?",
+      "GUARD: Apparently, he thought so.",
+      "(He shakes his head.)",
+      "GUARD: Scholars called it nonsense. The Acharya called it the only way to make something truly endure."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306792/hopeless_opus/story/phase2/2_1012cd.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Guard",
+      "Player 2",
+      "Guard",
+      null,
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2",
+      "Guard",
+      null,
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1012d",
+    "text": [
+      "GUARD: But if you really want to understand what he was building, there's someone you should speak to.",
+      "PLAYER 2: Who?",
+      "GUARD: An old potter out past the eastern kilns. She's outlived three generations of gossip in this city.",
+      "GUARD: If anyone's heard whispers about the Acharya and his forbidden instrument, it's her. Find her. She may know what the rest of us never understood."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306792/hopeless_opus/story/phase2/2_1012cd.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Guard"
+    ]
+  },
+  {
+    "storyID": "2_1012e",
+    "text": [
+      "(Player 2 finds her exactly where the guard promised an old woman seated among rows of drying clay, unbothered by the heat, unbothered, it seems, by very much at all. She doesn't look up as Player 2 approaches.)",
+      "POTTERWOMAN: (unhurried, already knowing why she's come) You'll be the one they've all been talking about. Asking after a name most people in this city have learned to swallow before it leaves their mouths.",
+      "PLAYER 2: I only want to know what you know.",
+      "POTTERWOMAN: (finally lifting her eyes, faint amusement in them) Everyone who comes here wants what I know. Very few of them have earned the patience it takes to actually be given it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306795/hopeless_opus/story/phase2/2_1012ef.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1012f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Potterwoman",
+      "Player 2",
+      "Potterwoman"
+    ]
+  },
+  {
+    "storyID": "2_1012f",
+    "text": [
+      "(She sets three ceremonial pots before Player 2, each a different size, each marked with two designs, one facing forward, one turned away.)",
+      "POTTERWOMAN: I won't hand you the truth the way the others handed you their tests. I'll hand you something slower. Something that asks whether you know how to be patient with a thing before you understand it. Finish this, and you'll have earned more than my answer, you'll have earned my trust in giving it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306795/hopeless_opus/story/phase2/2_1012ef.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG9F"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Potterwoman"
+    ]
+  },
+  {
+    "storyID": "2_MG9F",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013a",
+      "2_1013b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1013a",
+    "text": [
+      "(The final pot settles into place. For a moment, the arrangement seems to hold its breath before the marks along its surface align into a shape Player 2 has seen before, faint and half-forgotten, pressed into brass instead of clay.)",
+      "(Player 2 notices the intricate paintings covering the pots and studies them more closely.)",
+      "PLAYER 2: These paintings... are they signalling something?",
+      "(The potterwoman studies the arrangement, then looks at Player 2 with quiet surprise.)",
+      "POTTERWOMAN: Perhaps. Most people see only decoration. You noticed there was something more to it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306797/hopeless_opus/story/phase2/2_1013a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Potterwoman"
+    ]
+  },
+  {
+    "storyID": "2_1013b",
+    "text": [
+      "(One of the pots suddenly topples from the shelf and crashes onto the floor. Player 2 kneels down and carefully gathers the broken pieces, noticing an unusual painting on the inside of the vessel.)",
+      "PLAYER 2: These paintings... are they signalling something?",
+      "(The potterwoman falls silent as she looks at the broken pieces.)",
+      "POTTERWOMAN: (quietly) You noticed them too...",
+      "(She takes one of the pieces from Player 2 and studies the painting closely.)",
+      "POTTERWOMAN: They're not merely decorations."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306799/hopeless_opus/story/phase2/2_1013b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Potterwoman",
+      null,
+      "Potterwoman"
+    ]
+  },
+  {
+    "storyID": "2_1013c",
+    "text": [
+      "(The potterwoman sets the piece down and grows thoughtful, as though piecing together something she has spent years trying to understand.)",
+      "POTTERWOMAN: Those paintings have appeared in places connected to the Acharya.",
+      "PLAYER 2: The Acharya? What was he building?",
+      "POTTERWOMAN: I never knew its name. Only what I learned from the traces he left behind.",
+      "(She pauses.)",
+      "POTTERWOMAN: A body to hold its form. A mind to understand its purpose. And a force to make it breathe.",
+      "PLAYER 2: Are these steps to build something?",
+      "(The potterwoman looks at her, quietly surprised.)",
+      "POTTERWOMAN: Perhaps you are closer than I was.",
+      "(She sets down her tools and gives Player 2 her full attention.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306801/hopeless_opus/story/phase2/2_1013c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Potterwoman",
+      "Player 2",
+      "Potterwoman",
+      null,
+      "Potterwoman",
+      "Player 2",
+      null,
+      "Potterwoman",
+      null
+    ]
+  },
+  {
+    "storyID": "2_1013d",
+    "text": [
+      "POTTERWOMAN: What I know of the Acharya, I'll give you. But what you're truly looking for, you won't find in an old woman's memory.",
+      "PLAYER 2: Then where?",
+      "POTTERWOMAN: In the one person who was close enough to him to be trusted with it.",
+      "PLAYER 2: Who?",
+      "POTTERWOMAN: His own disciple. Ask for him by the temple colonnade. Tell him the potter sent you.",
+      "POTTERWOMAN: That alone should buy you more patience than most strangers are given."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306803/hopeless_opus/story/phase2/2_1013d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Potterwoman",
+      "Player 2",
+      "Potterwoman",
+      "Player 2",
+      "Potterwoman",
+      "Potterwoman"
+    ]
+  },
+  {
+    "storyID": "2_1013e",
+    "text": [
+      "(She finds him exactly where the potter said - a young man surrounded by half-sorted scrolls, the distracted urgency of someone trying to outrun a decision he hasn't finished making.)",
+      "SHISHYA: (not looking up at first) The potter doesn't send just anyone to me. Whatever the priests, the guard, and now she have all decided about you, I suppose it would be foolish of me to keep doubting what three of this city's more careful people have already agreed on.",
+      "PLAYER 2: Then tell me what they couldn't.",
+      "SHISHYA: I will. Though I don't think you'll thank me for it once you have it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306805/hopeless_opus/story/phase2/2_1013e.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Shishya",
+      "Player 2",
+      "Shishya"
+    ]
+  },
+  {
+    "storyID": "2_1013f",
+    "text": [
+      "(He tells her, in the careful, grieving voice of someone repeating something he still doesn't fully believe himself: the Acharya had a vision. Saw the empire's ending in it, whole and certain. And ordered with a finality that frightened even the people who love him, that the Kamala Yantra never be finished.)",
+      "SHISHYA: The city doesn't know yet. They still speak of him as a man building toward something that will save them. I don't have the heart to correct them, and I don't think he has the heart to do it himself. So the part no one else wants falls to me.",
+      "PLAYER 2: What part is that?",
+      "SHISHYA: Making sure no one ever finishes what he started."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306808/hopeless_opus/story/phase2/2_1013f.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013g"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Shishya",
+      "Player 2",
+      "Shishya"
+    ]
+  },
+  {
+    "storyID": "2_1013g",
+    "text": [
+      "(He leads her, at last, to where the final manuscripts are kept. He hesitates a moment too long at the threshold.)",
+      "SHISHYA: (not quite meeting her eyes) I'm meant to destroy these tonight. I've meant to for three nights running, and I haven't yet, and I don't entirely know why that is.",
+      "(In the space his hesitation leaves open, Player 2 takes the manuscripts quickly, quietly, without cruelty in it, only need, and runs before either of them has to decide what his silence meant.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306810/hopeless_opus/story/phase2/2_1013g.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_1013g"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Shishya",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1013g",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1014a",
+    "text": [
+      "Player 1 slowly regains consciousness on the chamber floor. His ears ring as he looks around.",
+      "PLAYER 1: “...What happened?”",
+      "PLAYER 1: “Where is it?”"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1014b",
+    "text": [
+      "He stumbles to his feet and searches the chamber. Nothing remains of the lotus fragments.",
+      "PLAYER 1: “No... no, no, no.”",
+      "He looks down at the book still clutched in his hand.",
+      "PLAYER 1: She actually went through a time machine?",
+      "(He checks the chamber again, desperately looking for anything.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2_1014c",
+    "text": [
+      "Player 1 climbs out of the chamber. The Student Plaza is almost unrecognizable in the pale light of dawn.",
+      "PLAYER 1: How long was I out?",
+      "He looks toward the empty plaza.",
+      "PLAYER 1: She's somewhere in 1564...",
+      "PLAYER 1: She is stranded there....I need to get her back anyhow.."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1014d",
+    "text": [
+      "He looks back at the book, replaying everything that happened.",
+      "PLAYER 1: The book. The clues. The machine...",
+      "He pauses.",
+      "PLAYER 1: It all started in the library.",
+      "His expression hardens.",
+      "PLAYER 1: If there's an answer...any kind of lead... that's where I'll find it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Player 1",
+      null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1014e",
+    "text": [
+      "Player 1 resolves to uncover the truth and find a way to bring Player 2 back."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_1014e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1014e",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013h"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1013h",
+    "text": [
+      "She looks down at the manuscripts, papers and notes she's stolen.",
+      "PLAYER 2: They wanted to destroy this....huff...all of this...",
+      "I'm not letting them.",
+      "I need to find a way to get back to my time, to hell with all this grand scheme.",
+      "I WILL BUILD IT MYSELF."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306810/hopeless_opus/story/phase2/2_1013g.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013i"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "2_1013i",
+    "text": [
+      "She hurriedly flips through the manuscripts, scanning diagrams and notes, trying to piece everything together.",
+      "PLAYER 2: Come on... come on.",
+      "PLAYER 2: There has to be something here.",
+      "PLAYER 2: How the hell am I supposed to build something I've barely even understood?",
+      "She stops at a page covered in diagrams of the Kamal Yantra.",
+      "PLAYER 2: Materials.",
+      "PLAYER 2: Knowledge.",
+      "PLAYER 2: Power.",
+      "PLAYER 2: Those are the three things I need.",
+      "She gathers the manuscripts and stuffs them back together, glancing nervously toward the direction of the Acharya's lab.",
+      "PLAYER 2: And I need to do it before he realizes where I am headed.",
+      "PLAYER 2: If he finds me with these...",
+      "She grips the papers tighter.",
+      "PLAYER 2: I'm not giving him the chance."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306810/hopeless_opus/story/phase2/2_1013g.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013j"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_1013j",
+    "text": [
+      "PLAYER 2: First, I need to figure out what I can actually do."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306810/hopeless_opus/story/phase2/2_1013g.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_201",
+      "2_3A",
+      "2_4a"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "I can find the materials to build it.",
+      "I can find someone who knows enough to teach me.",
+      "Or I can figure out how to power the thing."
+    ],
+    "characters": [
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_201",
+    "text": [
+      "PLAYER 2: Alright, lets try getting the materials first.",
+      "PLAYER 2: I need to figure out where I can actually find the materials though.",
+      "She looks down at the manuscripts again.",
+      "PLAYER 2: These notes have to mention something.",
+      "She rapidly flips through the pages."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306709/hopeless_opus/story/phase2/2_201.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_202"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_202",
+    "text": [
+      "PLAYER 2: Come on...",
+      "She stops.",
+      "A page contains several scattered geographical references, but most of them have been crossed out.",
+      "Two names remain.",
+      "PLAYER 2: Manmanhara Plateau...",
+      "She reads the next one.",
+      "PLAYER 2: Kudremukh Forest.",
+      "She looks between the two references."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306716/hopeless_opus/story/phase2/2_202.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_203"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_203",
+    "text": [
+      "PLAYER 2: Why these two?",
+      "She studies the diagrams around them.",
+      "Both locations have been marked with the same strange symbol.",
+      "PLAYER 2: Whatever I am looking for...",
+      "PLAYER 2: It is in one of these places."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306718/hopeless_opus/story/phase2/2_203.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_204"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_204",
+    "text": [
+      "PLAYER 2: So I have two leads.",
+      "PLAYER 2: Either way, one of them has to lead me to what I need."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306720/hopeless_opus/story/phase2/2_204.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2001b",
+      "2_2001a"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "I can head to the Manmanhara Plateau and see what is there.",
+      "Or I can follow the references into the Kudremukh Forest."
+    ],
+    "characters": [
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2001a",
+    "text": [
+      "PLAYER 2: Kudremukh...",
+      "(She checks the manuscript again.)",
+      "PLAYER 2: This is going to take a while.",
+      "PLAYER 2: The notes say the forest is somewhere beyond the old trade paths.",
+      "PLAYER 2: Guess I just follow those."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306646/hopeless_opus/story/phase2/2_2001a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2002a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2002a",
+    "text": [
+      "PLAYER 2: I have been walking for hours.",
+      "PLAYER 2: And I have not seen a single person.",
+      "(She looks around.)",
+      "PLAYER 2: The villages are getting farther and farther behind me.",
+      "PLAYER 2: Why would anyone hide something this far away?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306657/hopeless_opus/story/phase2/2_2002a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2003a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2003a",
+    "text": [
+      "PLAYER 2: There it is... Kudremukh Forest.",
+      "(She looks at the manuscript.)",
+      "PLAYER 2: This is definitely the place.",
+      "She looks toward the dense forest.",
+      "PLAYER 2: But where am I supposed to start?",
+      "(She notices a faint path disappearing between the trees.)",
+      "PLAYER 2: Guess that is as good a place as any."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306668/hopeless_opus/story/phase2/2_2003a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2004a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2004a",
+    "text": [
+      "PLAYER 2: This path is getting narrower.",
+      "PLAYER 2: And somehow, I am still not seeing anything.",
+      "She looks around.",
+      "PLAYER 2: Wait...",
+      "(She notices a strange rocky slope ahead.)",
+      "PLAYER 2: That is different.",
+      "(She checks the manuscript again.)",
+      "PLAYER 2: Where the earth breaks beneath the green...",
+      "She looks back at the slope.",
+      "PLAYER 2: An opening?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306678/hopeless_opus/story/phase2/2_2004a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2005a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2005a",
+    "text": [
+      "(She climbs toward the rocky slope and pushes aside the thick vegetation.)",
+      "PLAYER 2: There it is.",
+      "(A narrow opening disappears into the rock.)",
+      "PLAYER 2: So that is what the notes were talking about.",
+      "(She looks into the darkness.)",
+      "PLAYER 2: If the materials are somewhere around here...",
+      "PLAYER 2: They are probably inside.",
+      "(She steps into the cave.)",
+      "PLAYER 2: Let us find out."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306686/hopeless_opus/story/phase2/2_2005a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2006a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2001b",
+    "text": [
+      "PLAYER 2: Manmanhara Plateau...",
+      "(She checks the manuscript again.)",
+      "PLAYER 2: The notes say it is beyond the old mountain paths.",
+      "PLAYER 2: So I just keep climbing.",
+      "(She looks ahead at the rising terrain.)",
+      "PLAYER 2: This is going to be a long walk."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306651/hopeless_opus/story/phase2/2_2001b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2002b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2002b",
+    "text": [
+      "She finally reaches the top of the plateau.",
+      "PLAYER 2: There it is... Manmanhara.",
+      "(She looks across the wide open landscape.)",
+      "PLAYER 2: Nothing.",
+      "PLAYER 2: No buildings. No people.",
+      "She looks back at the manuscript.",
+      "PLAYER 2: So where exactly am I supposed to look?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306662/hopeless_opus/story/phase2/2_2002b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2003b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2003b",
+    "text": [
+      "(She walks across the plateau, checking the surroundings.)",
+      "PLAYER 2: Come on...",
+      "(She notices several unusually shaped stones scattered across the ground.)",
+      "PLAYER 2: Wait.",
+      "PLAYER 2: These are not random.",
+      "The stones form a rough line leading toward the edge of the plateau.",
+      "PLAYER 2: Someone put these here.",
+      "She checks the manuscript.",
+      "PLAYER 2: Maybe this is the clue."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306672/hopeless_opus/story/phase2/2_2003b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2004b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2004b",
+    "text": [
+      "(She follows the stones toward the edge.)",
+      "PLAYER 2: There is nothing here.",
+      "She looks down the rocky slope.",
+      "PLAYER 2: Unless...",
+      "PLAYER 2: That is not part of the cliff.",
+      "PLAYER 2: There has to be something there."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306682/hopeless_opus/story/phase2/2_2004b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2005b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2005b",
+    "text": [
+      "(She reaches the bottom of the rocky slope and pushes aside some loose vegetation.",
+      "A narrow opening appears in the rock.)",
+      "PLAYER 2: There it is.",
+      "PLAYER 2: So the plateau was not the destination.",
+      "PLAYER 2: It was just the way in.",
+      "PLAYER 2: Let us see what is inside."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306688/hopeless_opus/story/phase2/2_2005b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2006a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2006a",
+    "text": [
+      "She walks deeper into the cave.",
+      "PLAYER 2: It is getting wider.",
+      "PLAYER 2: What is that?",
+      "PLAYER 2: A balance?",
+      "PLAYER 2: And those must be the materials."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306691/hopeless_opus/story/phase2/2_2006a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2007a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2007a",
+    "text": [
+      "(She examines the balance. Several weights lie beside it, each marked with a different symbol.)",
+      "PLAYER 2: So I have the materials...",
+      "PLAYER 2: That which is worthy must bear its ordained weight.",
+      "PLAYER 2: Ordained weight...",
+      "She looks at the balance.",
+      "PLAYER 2: Alright.",
+      "PLAYER 2: Let us figure this out."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306693/hopeless_opus/story/phase2/2_2007a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG10"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_MG10",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2008a",
+      "2_2008b"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_2008a",
+    "text": [
+      "(The beam settles perfectly into balance.)",
+      "PLAYER 2: ...There.",
+      "(The mechanism clicks. The beam slowly lifts, revealing an inscription beneath it.)",
+      "PLAYER 2: The weight is true, and the path is revealed.",
+      "PLAYER 2: So this is the required weight...",
+      "(She carefully gathers the required materials and places them into her cloth bag.)",
+      "PLAYER 2: Got them."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306696/hopeless_opus/story/phase2/2_2008a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2010a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2008b",
+    "text": [
+      "The beam remains unbalanced.",
+      "The mechanism tilts sharply.",
+      "PLAYER 2: Wait—",
+      "CLUNK!",
+      "One of the stone supports gives way.",
+      "The beam crashes down onto the table, cracking its surface apart.",
+      "PLAYER 2: What the hell?!",
+      "A section of the stone table cracks open."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306698/hopeless_opus/story/phase2/2_2008b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2009b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      null,
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_2009b",
+    "text": [
+      "Inside is a hidden compartment containing the required material sample.",
+      "She notices an inscription engraved beside it.",
+      "PLAYER 2: ...So that is the answer.",
+      "The inscription reveals the answer to the beam balance question.",
+      "PLAYER 2: I did not need to solve the balance after all.",
+      "She carefully takes the material sample and places it into her cloth bag.",
+      "PLAYER 2: I will take the shortcut.",
+      "She looks back at the damaged mechanism.",
+      "PLAYER 2: Sorry.",
+      "She leaves."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306702/hopeless_opus/story/phase2/2_2009b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2010a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_2010a",
+    "text": [
+      "She tightens the cloth bag containing the materials.",
+      "PLAYER 2: Got them.",
+      "She looks back at the cave.",
+      "PLAYER 2: Now I have the materials.",
+      "She looks down at the manuscripts.",
+      "PLAYER 2: Two things left."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306711/hopeless_opus/story/phase2/2_2010a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_2011a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_2011a",
+    "text": [
+      "She looks down at the materials, then at the manuscripts in her other hand.",
+      "PLAYER 2: The Yantra needs more than just its parts.",
+      "She pauses.",
+      "PLAYER 2: I need to understand it...",
+      "PLAYER 2: Or I need to find the power to make it work."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306713/hopeless_opus/story/phase2/2_2011a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3A",
+      "2_4a"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Find someone who understands the Kamal Yantra and learn how it works.",
+      "Find a source of energy powerful enough to operate the Kamal Yantra."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3A",
+    "text": [
+      "Player 2 sits with the information she has gathered, trying to make sense of the diagrams and symbols.",
+      "PLAYER 2: I have the instructions.",
+      "PLAYER 2: I just don't understand them.",
+      "She turns another page.",
+      "PLAYER 2: Every answer leads to another question.",
+      "PLAYER 2: Materials... done. One part of the Yantra is already in my hands.",
+      "PLAYER 2: But knowing what it needs isn't enough. I need to know how to make it run.",
+      "She searches through the notes until a familiar diagram catches her eye.",
+      "PLAYER 2: Power source...",
+      "PLAYER 2: There has to be a way to make this thing move."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306963/hopeless_opus/story/phase2/2_3A.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3B",
+    "text": [
+      "Player 2 moves through the city, looking for anyone who might know more about the strange ideas she is trying to understand.",
+      "PLAYER 2: I am looking for someone learned. Someone who studies things most people do not.",
+      "CITIZEN: Then you should see the old library.",
+      "PLAYER 2: The library?",
+      "CITIZEN: Its oldest records hold the work of a certain alchemist. Most of what he wrote was never properly credited to him.",
+      "PLAYER 2: An alchemist?",
+      "CITIZEN: A strange one. He studied things other scholars thought impossible.",
+      "PLAYER 2: Like what?",
+      "CITIZEN: Time. Motion. The space between one moment and the next.",
+      "Player 2 pauses.",
+      "PLAYER 2: And where is he now?",
+      "CITIZEN: He keeps a study beyond the main quarter. His students still work there."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306562/hopeless_opus/story/phase2/2_3B.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3C"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Citizen",
+      "Player 2",
+      "Citizen",
+      "Player 2",
+      "Citizen",
+      "Player 2",
+      "Citizen",
+      null,
+      "Player 2",
+      "Citizen"
+    ]
+  },
+  {
+    "storyID": "2_3C",
+    "text": [
+      "Player 2 looks between the direction of the old library and the road leading toward the outer quarter.",
+      "PLAYER 2: So his work is in the library...",
+      "PLAYER 2: And he is still working on it somewhere in the city.",
+      "PLAYER 2: Good. At least I have somewhere to start."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306568/hopeless_opus/story/phase2/2_3C.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_lib1",
+      "2_3D_alc1"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "ANCIENT LIBRARY - Search through the alchemist's recorded work.",
+      "THE ALCHEMIST'S STUDY - Find the alchemist's students and learn from his ongoing work."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_lib1",
+    "text": [
+      "ANCIENT GRAND LIBRARY"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306600/hopeless_opus/story/phase2/2_3D_Lib1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_lib2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_3D_lib2",
+    "text": [
+      "Player 2 enters the ancient library. Dust hangs in the shafts of light between towering shelves, with manuscripts stacked far beyond what she expected.",
+      "PLAYER 2: So this is where they kept everything nobody wanted to forget.",
+      "She runs her fingers along the spines.",
+      "PLAYER 2: Let us see what they knew about time."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306604/hopeless_opus/story/phase2/2_3D_Lib2.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_lib3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_lib3",
+    "text": [
+      "After searching through old astronomical and philosophical texts, she finds repeated ideas about time behaving differently under different conditions.",
+      "PLAYER 2: Time is not as simple as a straight line.",
+      "She reads further, her expression changing.",
+      "PLAYER 2: They actually wrote about this.",
+      "PLAYER 2: Different observers. Different moments. Same event.",
+      "She discovers a collection of writings attributed to the mysterious alchemist mentioned earlier.",
+      "PLAYER 2: There you are.",
+      "She flips through his notes.",
+      "PLAYER 2: He was not trying to travel through time.",
+      "PLAYER 2: He was trying to make time... bend.",
+      "She stares at one particular diagram.",
+      "PLAYER 2: And somehow, the Yantra does exactly that."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306610/hopeless_opus/story/phase2/2_3D_Lib3.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_lib4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_lib4",
+    "text": [
+      "She finds the alchemist's later writings, where his ideas become less about alchemy itself and more about the possibility of manipulating time.",
+      "PLAYER 2: Materials... knowledge... power.",
+      "She reads further.",
+      "PLAYER 2: He is not describing a machine.",
+      "PLAYER 2: He is describing what a machine could be.",
+      "Her eyes move across the unfinished diagrams.",
+      "PLAYER 2: If all three can be brought together...",
+      "PLAYER 2: Maybe time can actually be bent.",
+      "She looks at the name written at the bottom of the page.",
+      "PLAYER 2: So this was your idea.",
+      "PLAYER 2: Now I just need to find you."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306615/hopeless_opus/story/phase2/2_3D_Lib4.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_lib5"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_lib5",
+    "text": [
+      "Player 2 closes the book, still staring at the name at the bottom of the page.",
+      "PLAYER 2: If he wrote all this... he must still be somewhere.",
+      "She steps outside and approaches someone nearby.",
+      "PLAYER 2: Excuse me. Do you know where I can find the alchemist?",
+      "CITIZEN: The alchemist? His laboratory is further in. You’ll find it past the old study.",
+      "PLAYER 2: Thank you."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306620/hopeless_opus/story/phase2/2_3D_Lib5.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3E"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Citizen",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_alc1",
+    "text": [
+      "ALCHEMIST’S HOME"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306574/hopeless_opus/story/phase2/2_3D_Alc1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_alc2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_3D_alc2",
+    "text": [
+      "Player 2 reaches the alchemist's study, tucked away from the main streets. The place feels more like a workshop than a scholar's home, with strange instruments, unfinished experiments and pages of calculations scattered everywhere.",
+      "PLAYER 2: So this is where he does all of it.",
+      "She notices several people working inside.",
+      "PLAYER 2: Students?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306579/hopeless_opus/story/phase2/2_3D_Alc2.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_alc3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_alc3",
+    "text": [
+      "One of the students notices her looking around and approaches cautiously.",
+      "STUDENT: You are looking for the alchemist?",
+      "PLAYER 2: Yes. I was told he studies things other scholars would not touch.",
+      "STUDENT: He studies what they refuse to understand.",
+      "PLAYER 2: Then I came to the right place."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306585/hopeless_opus/story/phase2/2_3D_Alc3.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_alc4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Student",
+      "Player 2",
+      "Student",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_3D_alc4",
+    "text": [
+      "The students show her some of the alchemist's unfinished work, filled with strange diagrams and observations about time.",
+      "PLAYER 2: These are about time.",
+      "STUDENT: His life's work.",
+      "PLAYER 2: He actually believes it can be changed?",
+      "STUDENT: He believes the right conditions might make it possible.",
+      "PLAYER 2: And you are helping him figure those conditions out?",
+      "STUDENT: We are trying."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306589/hopeless_opus/story/phase2/2_3D_Alc4.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3D_alc5"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Student",
+      "Player 2",
+      "Student",
+      "Player 2",
+      "Student"
+    ]
+  },
+  {
+    "storyID": "2_3D_alc5",
+    "text": [
+      "Player 2 studies the scattered notes, recognizing the same three ideas she has been chasing.",
+      "PLAYER 2: Materials. Knowledge. Power.",
+      "STUDENT: Those are the foundations of his theory.",
+      "PLAYER 2: Then I need to meet him.",
+      "STUDENT: You will have to go to the laboratory.",
+      "PLAYER 2: Where?",
+      "STUDENT: We will take you."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306594/hopeless_opus/story/phase2/2_3D_Alc5.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3E"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Student",
+      "Player 2",
+      "Student",
+      "Player 2",
+      "Student"
+    ]
+  },
+  {
+    "storyID": "2_3E",
+    "text": [
+      "The students lead Player 2 deeper into the study and through a narrow doorway. The laboratory beyond is crowded with glass vessels, strange instruments, dried herbs and stacks of handwritten notes. In the middle of it all sits an old man, carefully measuring a liquid while humming to himself.",
+      "ALCHEMIST: Ah. Visitors.",
+      "He looks up, squints at Player 2, then smiles.",
+      "ALCHEMIST: And judging by that expression, another person who has come to tell me my work is impossible.",
+      "PLAYER 2: Actually, I need your help.",
+      "ALCHEMIST: Oh, much better."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306624/hopeless_opus/story/phase2/2_3E.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3F"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Alchemist",
+      null,
+      "Alchemist",
+      "Player 2",
+      "Alchemist"
+    ]
+  },
+  {
+    "storyID": "2_3F",
+    "text": [
+      "The alchemist sets aside his work and looks at her with an amused curiosity.",
+      "ALCHEMIST: So, what brings you here?",
+      "PLAYER 2: I need knowledge. About time.",
+      "ALCHEMIST: Now that is an interesting problem.",
+      "PLAYER 2: I need to understand how the Kamal Yantra works.",
+      "The alchemist raises an eyebrow.",
+      "ALCHEMIST: And why do you want to build it?",
+      "PLAYER 2: I can't tell you. Not yet.",
+      "ALCHEMIST: Then I can't trust you with it.",
+      "ALCHEMIST: Knowledge is useful. Wisdom decides what to do with it.",
+      "PLAYER 2: So what, you test me?",
+      "ALCHEMIST: Precisely.",
+      "ALCHEMIST: Solve my little problem, and we'll see how much wisdom you actually have.",
+      "He places the apparatus before her.",
+      "PLAYER 2: And if I solve it?",
+      "ALCHEMIST: I'll give you everything you need to understand the Kamal Yantra.",
+      "PLAYER 2: Then let's begin.",
+      "ALCHEMIST: Gladly."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306628/hopeless_opus/story/phase2/2_3F.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG11"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Alchemist",
+      "Player 2",
+      "Alchemist",
+      "Player 2",
+      null,
+      "Alchemist",
+      "Player 2",
+      "Alchemist",
+      "Alchemist",
+      "Player 2",
+      "Alchemist",
+      "Alchemist",
+      null,
+      "Player 2",
+      "Alchemist",
+      "Player 2",
+      "Alchemist"
+    ]
+  },
+  {
+    "storyID": "2_MG11",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_3G",
+      "2_3G_2"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_3G",
+    "text": [
+      "The alchemist examines her completed work in silence. A small smile slowly appears on his face.",
+      "ALCHEMIST: Well... you have earned this.",
+      "He carefully takes an old scroll from his shelf, hesitates for a moment, then hands it to her.",
+      "ALCHEMIST: Not through obedience. Through intellect.",
+      "PLAYER 2: This is everything?",
+      "ALCHEMIST: The theory, the mechanism, and the principles behind the Kamal Yantra.",
+      "Player 2 takes the scroll, eyes fixed on its diagrams.",
+      "ALCHEMIST: Now you have the knowledge to build it. Remember however, this knowledge, this...POWER, in the wrong hands, will might as well end our world as we know it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306632/hopeless_opus/story/phase2/2_3G.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_201",
+      "2_4a"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find a source of energy to power it."
+    ],
+    "characters": [
+      null,
+      "Alchemist",
+      null,
+      "Alchemist",
+      "Player 2",
+      "Alchemist",
+      null,
+      "Alchemist"
+    ]
+  },
+  {
+    "storyID": "2_3G_2",
+    "text": [
+      "ALCHEMIST: You searched for the answer before understanding the question.",
+      "PLAYER 2: So I failed.",
+      "ALCHEMIST: You failed to solve the puzzle.",
+      "ALCHEMIST: And yet, you learned what the puzzle was trying to teach you.",
+      "He takes the scroll from his shelf and hands it to her.",
+      "ALCHEMIST: The Kamal Yantra cannot be understood by knowing its pieces alone. This scroll holds the principles, mechanisms, and forces that bind them together.",
+      "PLAYER 2: So even in failure, I was meant to learn something.",
+      "ALCHEMIST: Failure is only wasted when you learn nothing from it, my child."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306637/hopeless_opus/story/phase2/2_3G_2.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_201",
+      "2_4a"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find a source of energy to power it."
+    ],
+    "characters": [
+      "Alchemist",
+      "Player 2",
+      "Alchemist",
+      "Alchemist",
+      null,
+      "Alchemist",
+      "Player 2",
+      "Alchemist"
+    ]
+  },
+  {
+    "storyID": "2_4a",
+    "text": [
+      "PLAYER 2 : Materials... done. One part of the Yantra is already in my hands.",
+      "PLAYER 2:\nBut knowing what it needs isn't enough. I need to know how to make it run.",
+      "She searches through the notes until a familiar diagram catches her eye.",
+      "PLAYER 2:\nPower source...",
+      "PLAYER 2:\nThere has to be a way to make this thing move."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306812/hopeless_opus/story/phase2/2_4a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4b",
+    "text": [
+      "Player 2 spreads the stolen manuscripts across the floor, flipping rapidly between diagrams, notes and old maps.",
+      "PLAYER 2: There is something strange about the way they have written this.... They keep describing of the flow, not just water, but where it comes from, where it gathers, where it is made to move.",
+      "She traces one of the faded markings across a map.",
+      "PLAYER 2: The Sita River...",
+      "PLAYER 2: It is mentioned more than once. And every time, there is another reference beside it, Narasimha Mountain."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306815/hopeless_opus/story/phase2/2_4b1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4c",
+    "text": [
+      "She places the map beside the Yantra diagram, slowly realizing the markings line up.",
+      "PLAYER 2: The river runs down from the mountain.",
+      "PLAYER 2: If these notes are right, they were not interested in the river because it was there. They were interested in where the water begins.",
+      "She looks toward the mountain.",
+      "PLAYER 2: Whatever they are using to try and power this thing... I doubt they would have built it at the bottom of the river."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306820/hopeless_opus/story/phase2/2_4c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4e1",
+      "2_4d1"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "I can follow the Sita upstream and let it lead me there.",
+      "Or I can go straight to Narasimha Mountain and find the source myself."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4d1",
+    "text": [
+      "NARASIMHA MOUNTAINS"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306823/hopeless_opus/story/phase2/2_4d1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4d2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_4d2",
+    "text": [
+      "Player 2 makes her way up the mountain, following the sound of water through the dense terrain. The path keeps getting steeper, forcing her to climb over rocks and uneven ground.",
+      "PLAYER 2: The river is getting thinner the higher I go...",
+      "She pauses and looks down. The Sita River is now only a narrow silver line far below.",
+      "PLAYER 2: So the water is coming from somewhere up here.",
+      "She looks toward the peak.",
+      "PLAYER 2: Just keep moving."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306826/hopeless_opus/story/phase2/2_4d2.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4d3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4d3",
+    "text": [
+      "Further up, she notices a narrow stone path disappearing behind the rocks. Unlike the surrounding terrain, the stones appear deliberately placed.",
+      "PLAYER 2: This was not made by the mountain.",
+      "She follows it and finds a thin stream of water running through a carved channel beside the path.",
+      "PLAYER 2: Someone built this.",
+      "She pulls out the stolen manuscripts and compares the markings carved into the stone with the diagrams.",
+      "PLAYER 2: These symbols...",
+      "PLAYER 2: They are in the manuscripts.",
+      "She looks further up the channel.",
+      "PLAYER 2: Whatever they were doing here, they wanted the water to go somewhere specific."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306829/hopeless_opus/story/phase2/2_4d3.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4e1",
+    "text": [
+      "SITA RIVER"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306832/hopeless_opus/story/phase2/2_4e1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4e2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_4e2",
+    "text": [
+      "Player 2 reaches the Sita River and begins moving upstream, keeping the manuscripts tucked safely under her arm.",
+      "PLAYER 2: If the notes are right, the answer is not somewhere along the river.",
+      "PLAYER 2: It is wherever this water begins.",
+      "She looks at the current.",
+      "PLAYER 2: So... upstream it is."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306835/hopeless_opus/story/phase2/2_4e2.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4e3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4e3",
+    "text": [
+      "The river gradually becomes narrower as Player 2 follows it through the surrounding terrain. She occasionally checks the markings in the manuscripts against the landscape.",
+      "PLAYER 2: It is getting smaller.",
+      "She notices the current becoming increasingly shallow.",
+      "PLAYER 2: The water is barely moving now.",
+      "She looks ahead.",
+      "PLAYER 2: We are getting close.",
+      "The river begins to climb toward the base of Narasimha Mountain."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306838/hopeless_opus/story/phase2/2_4e3.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4e4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_4e4",
+    "text": [
+      "Player 2 follows the diminishing stream up the mountainside. The river is now little more than a narrow trail of water between the rocks.",
+      "PLAYER 2: How does a river just... disappear?",
+      "She notices faint stone markings beside the stream.",
+      "PLAYER 2: Wait.",
+      "She pulls out the manuscripts.",
+      "PLAYER 2: These again.",
+      "PLAYER 2: So someone knew exactly where this water was coming from.",
+      "She follows the markings upward.",
+      "PLAYER 2: Just a little further."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306841/hopeless_opus/story/phase2/2_4e4.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4f"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4f",
+    "text": [
+      "Player 2 finally arrives at the secluded spring near the peak of Narasimha Mountain.",
+      "A small pool sits beneath the rock, with water emerging from deep within the mountain before flowing down into the Sita River.",
+      "PLAYER 2: The source...",
+      "She looks around and notices something partially submerged beneath the water.",
+      "PLAYER 2: This looks like a mechanism."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306844/hopeless_opus/story/phase2/2_4f.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4g"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4g",
+    "text": [
+      "PLAYER 2: The source...",
+      "She looks closer at the structure.",
+      "PLAYER 2: This looks just like the mechanism from the manuscripts.",
+      "She compares the markings with her notes.",
+      "PLAYER 2: It matches...",
+      "She examines the mechanism.",
+      "PLAYER 2: So it is already built."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306847/hopeless_opus/story/phase2/2_4g.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4h"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4h",
+    "text": [
+      "She examines the structure.",
+      "PLAYER 2: If this thing controls the river...",
+      "She notices several movable sections in the mechanism.",
+      "PLAYER 2: These channels...",
+      "She follows them with her eyes.",
+      "PLAYER 2: They are controlling the water.",
+      "She activates the mechanism.",
+      "PLAYER 2: Let us see where it leads."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306850/hopeless_opus/story/phase2/2_4h.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4i"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4i",
+    "text": [
+      "PLAYER 2: Wait...",
+      "She looks downstream as the water begins rushing rapidly toward the settlements.",
+      "PLAYER 2: It is going straight towards the city!",
+      "She tries to close the mechanism.",
+      "PLAYER 2: Why won't it stop?",
+      "She looks at the moving channels.",
+      "PLAYER 2: I need to fix the pipeline mechanism before the settlements flood."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306853/hopeless_opus/story/phase2/2_4i.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG12"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_MG12",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4j",
+      "2_4k1"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_4j",
+    "text": [
+      "The player successfully traces the hidden channels and redirects the water.",
+      "The flow changes direction, moving toward the city-centre stepwell instead of the settlements.",
+      "PLAYER 2: There!",
+      "The water begins flowing through the new channel.",
+      "PLAYER 2: It is working.",
+      "A deep rumble comes from beneath the spring.",
+      "PLAYER 2: What was that?",
+      "The ancient mechanism settles into place.",
+      "PLAYER 2: So this was the power source."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306855/hopeless_opus/story/phase2/2_4j.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4L"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4k1",
+    "text": [
+      "The water continues flowing rapidly toward the settlements.",
+      "PLAYER 2: Damn it.",
+      "Suddenly, she hears footsteps behind her. She turns to find an old woman approaching from the mountain path.",
+      "The old woman steps closer, watching the mechanism.",
+      "OLD WOMAN: I tried this once.",
+      "PLAYER 2: You did?",
+      "OLD WOMAN: Many years ago. I never managed to solve it.",
+      "The old woman points toward the mechanism.",
+      "OLD WOMAN: But I still remember the first channels.",
+      "She helps Player 2 reconstruct the sequence.",
+      "OLD WOMAN: Try this one first.",
+      "PLAYER 2: And then this channel...",
+      "The water shifts direction.",
+      "The water finally redirects toward the stepwell."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306858/hopeless_opus/story/phase2/2_4k1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4L"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      null,
+      "Old Woman",
+      "Player 2",
+      "Old Woman",
+      null,
+      "Old Woman",
+      null,
+      "Old Woman",
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "2_4L",
+    "text": [
+      "The water finally reaches the stepwell.",
+      "Player 2 rushes back to the stepwell from the top of the mountain.",
+      "PLAYER 2: There...",
+      "She watches the water rush through the stone channel.",
+      "PLAYER 2: It is moving fast enough to turn something.",
+      "She looks at the mechanism around the well.",
+      "PLAYER 2: This was not built just to collect water.",
+      "PLAYER 2: It was built to harness it.",
+      "She looks down at the manuscripts, then back at the flowing water.",
+      "PLAYER 2: The Yantra does not need some mysterious source of power.",
+      "She looks toward the mechanism.",
+      "PLAYER 2: It needs this.",
+      "She folds the manuscripts back up.",
+      "PLAYER 2: Power... figured out.",
+      "PLAYER 2: Now I need the actual thing."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306864/hopeless_opus/story/phase2/2_4L.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_4m"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4m",
+    "text": [
+      "She lays the manuscripts out again, this time separating the diagrams from the notes.",
+      "PLAYER 2: The power is figured out.",
+      "PLAYER 2: Now I need the actual thing.",
+      "PLAYER 2: I can start finding the materials...",
+      "PLAYER 2: Oooor I can find someone who actually knows how this thing is supposed to be made.",
+      "She gathers everything and gets to her feet.",
+      "PLAYER 2: Either way, I don't have time to waste.",
+      "PLAYER 2: Materials first... or knowledge?"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306866/hopeless_opus/story/phase2/2_4m.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_201",
+      "2_3A"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Find the materials to build the Kamal Yantra.",
+      "Find someone who knows how to make it."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_4n",
+    "text": [
+      "PLAYER 2: Materials. Knowledge. Power.",
+      "PLAYER 2: I have everything now. I finally understand it.",
+      "PLAYER 2: After everything it took to get here... I can finally build the Kamal Yantra.",
+      "PLAYER 2: I’m going home."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306869/hopeless_opus/story/phase2/2_4n.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_501"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_501",
+    "text": [
+      "Player 2 follows the diminishing stream up the mountainside. The river is now little more than a narrow trail of water between the rocks.",
+      "PLAYER 2: How does a river just... disappear?",
+      "She notices faint stone markings beside the stream.",
+      "PLAYER 2: Wait.",
+      "She pulls out the manuscripts.",
+      "PLAYER 2: These again.",
+      "PLAYER 2: So someone knew exactly where this water was coming from.",
+      "She follows the markings upward.",
+      "PLAYER 2: Just a little further."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_501"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      "Narrator",
+      "Player 2",
+      "Narrator",
+      "Player 2",
+      "Player 2",
+      "Narrator",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_501",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_502"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_502",
+    "text": [
+      "(The library at this hour belongs entirely to the Librarian, the reading lamps dimmed to a single glow at his desk, the rest of the building settled into the particular stillness of a place that has outlived its visitors for the night. Player 1 finds him exactly where he always seems to be, as though the rest of the building simply arranges itself around wherever he happens to be sitting.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_503"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_503",
+    "text": [
+      "(Player 1 sets the book down on the desk between them, open to the page where the ink first began to move on its own.)",
+      "PLAYER 1: I need you to look at this and tell me I'm not losing my mind, because I've read this same line eleven times now and it still says something it shouldn't be able to say.",
+      "(The Librarian's eyes drop to the page, and something in his posture changes so completely, so instantly, that it's almost more alarming than the ink itself.)",
+      "LIBRARIAN: (very quietly) Vijayanagara. Fifteen-sixty -four."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_504"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_504",
+    "text": [
+      "(He doesn't reach for the book. He looks at it the way a person looks at a name they were hoping never to hear again, recognition arriving faster than composure can catch up to it.)",
+      "PLAYER 1: You know what that means. I can see it on your face, you know exactly what that means, so please, whatever it is, I need you to stop being careful with me and just say it.",
+      "LIBRARIAN: (taking a long breath) I know what it means because I have spent a very long time hoping it would never mean anything again."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_505"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_505",
+    "text": [
+      "(He sits, slowly, the weight of what he's about to say needing somewhere steady to land.)",
+      "LIBRARIAN: I had a student once. A long time ago, for me at least the nineteen-eighties. I'd already lost everything I understood about my own life by then, and I was still trying to make sense of what had happened. So I did something I had no right to do.",
+      "(He stops there, like the next sentence is a door he needs permission to open.)",
+      "LIBRARIAN: Ask me the wrong question and I'll find a way to talk around this for another hour. So ask me the one you actually want answered."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_506a",
+      "2_506b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "What exactly did you do to her?",
+      "What happened to her?"
+    ],
+    "characters": [
+      "Narrator",
+      "Librarian",
+      "Narrator",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_506a",
+    "text": [
+      "PLAYER 1: What exactly did you do to her?",
+      "LIBRARIAN: (quiet) I had built something. The Kamala Yantra  or what was left of my understanding of it, by then. I told myself I only wanted to know if the Kamal Yantra still worked."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_507a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_507a",
+    "text": [
+      "LIBRARIAN: It worked. That was the terrible part it worked, and far more thoroughly than I knew how to control. It wasn't supposed to do anything to her. It was meant to show her something, the way it once showed me something, and then let her go.",
+      "PLAYER 1: And instead?",
+      "LIBRARIAN: Instead it took her. Somewhere. I stood in that room and watched her disappear, and I did not know. I still do not know where she went, or when."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_508"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_506b",
+    "text": [
+      "PLAYER 1: What happened to her?",
+      "LIBRARIAN: She disappeared. I watched it happen, and I had no way of knowing where, or when, she'd gone."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_507b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_507b",
+    "text": [
+      "PLAYER 1: How does someone just disappear?",
+      "LIBRARIAN: (a long breath) Because of what I'd built. The Kamala Yantra — or what remained of my understanding of it. I only meant to test whether it still worked. It did. Far more thoroughly than I ever knew how to control."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_508"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_508",
+    "text": [
+      "LIBRARIAN: I searched every record I could get my hands on for years. Temple annexes, private collections, anything old enough to have swallowed a trace of her. And then, decades into looking, in a place that should have had nothing left worth finding, I found a journal. Old. Weathered in a way that only comes from real years, real weather, a real life lived out in it. Written in her hand.",
+      "PLAYER 1: What did it say?",
+      "LIBRARIAN: (meeting his eyes properly for the first time) It described a stepwell. And a stranger she was waiting for. Dated to a night that, as far as I can tell, hasn't happened yet."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_509"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_509",
+    "text": [
+      "PLAYER 1: (barely audible) She's there. Right now. Wherever she landed, she's there, and she's old enough to have written a journal, and she's waiting for.......",
+      "(He can't quite finish the sentence. The Librarian doesn't finish it for him.)",
+      "LIBRARIAN: (gently) I have never let myself say that sentence all the way to its end either."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_510"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_510",
+    "text": [
+      "PLAYER 1: Whoever she is to you, she's connected to what's happening to my friend right now. That can't be a coincidence.",
+      "LIBRARIAN: (worn thin) I stopped believing in coincidence a long time ago. I don't know what connects them yet. I only know I've been afraid of this exact night for a very long time, and it's finally arrived anyway."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_511"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "2_511",
+    "text": [
+      "(He doesn't say anything further. He simply turns the book toward Player 1, open to a blank page waiting, unmistakably, to be filled and for the first time since this began, neither of them looks away from what it might show them next.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_511"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_511",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_512"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_512",
+    "text": [
+      "(The Kamala Yantra stands complete. Five brass petals surround its central mechanism. Acharya makes the final adjustments while Player 2 watches.)",
+      "ACHARYA: Everything we gathered is finally here. The material, the calculations, and the energy are all in place. There is nothing left except the alignment.",
+      "PLAYER 2: And after all this, you still do not know what will happen when we activate it.",
+      "ACHARYA: I know what it was designed to do. I no longer trust that to be the same thing it will actually do.",
+      "PLAYER 2: Then we have reached the part where we stop asking whether it is safe."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_513"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_513",
+    "text": [
+      "(The five petals begin to glow faintly. The Yantra responds to Player 2's presence.)",
+      "ACHARYA: There is one final difficulty. The alignment has to be held perfectly while the instrument takes the charge.",
+      "PLAYER 2: And if I cannot hold it?",
+      "ACHARYA: Then the Yantra will take something else instead. We can attempt the alignment, or we can give it what it needs and bypass the final test.",
+      "PLAYER 2: What does it take?",
+      "ACHARYA: Whatever you are willing to sacrifice."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_514a",
+      "2_514b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Bypass the test (Make the sacrifice)",
+      "Attempt the alignment"
+    ],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_514a",
+    "text": [
+      "(Player 2 steps away from the Yantra. The glow around the petals begins to weaken.)",
+      "PLAYER 2: I have spent enough time gambling with things I cannot afford to lose. If something has to be given, take it and finish this.",
+      "ACHARYA: You understand that once the sacrifice is made, there is no taking it back.",
+      "PLAYER 2: I understand. I would rather lose something I can live without than lose the chance to go home.",
+      "(The sacrifice is taken. Points are deducted. The Yantra stabilizes.)",
+      "ACHARYA: Then it has accepted the price. The Yantra is ready."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_516c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Narrator",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_514b",
+    "text": [
+      "(Player 2 places her hands on the outer ring. Acharya takes his position beside the central mechanism.)",
+      "ACHARYA: Once you begin, do not force the alignment. Let the mechanism settle before you correct it, or the entire sequence will collapse.",
+      "PLAYER 2: You spent years building this thing, and your final advice is still “do not break it.”",
+      "ACHARYA: My final advice is to remember that precision matters more than courage here.",
+      "PLAYER 2: Then let us see whether all those years were worth it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG13"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_MG13",
+    "text": [
+      "Align the petals and stabilize the Kamala Yantra mechanism."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_515b",
+      "2_515c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Narrator"
+    ]
+  },
+  {
+    "storyID": "2_515b",
+    "text": [
+      "(The final petal settles into place. For a moment, nothing happens. Then the five petals begin to turn together, perfectly synchronized, and a pale light gathers beneath the central mechanism.)",
+      "PLAYER 2: It worked. Every part of it is holding exactly where it should.",
+      "ACHARYA: Don't move. Whatever happens next, don't disturb the alignment.",
+      "PLAYER 2: Acharya... that isn't reflecting anything.",
+      "ACHARYA: (staring at the opening forming between the petals) No. It isn't."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_516c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_515c",
+    "text": [
+      "(The final movement comes too quickly. One of the petals slips out of position, the mechanism shudders, and the light inside the Yantra fractures into unstable pulses.)",
+      "PLAYER 2: I lost it. I can't bring the alignment back.",
+      "ACHARYA: Don't force it. Once the sequence breaks, forcing it further will only make the instrument take more than it already has.",
+      "PLAYER 2: Then take the rest of the toll. Just finish it.",
+      "ACHARYA: You understand what you're asking me to do.",
+      "PLAYER 2: I understand. I am asking you to get us out of here.",
+      "(The toll is taken. The instability disappears. The Kamala Yantra settles.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_516c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Narrator"
+    ]
+  },
+  {
+    "storyID": "2_516c",
+    "text": [
+      "(For one unbearable second, the chamber holds its breath. The five petals are still. The central mechanism turns once, twice, and then stops. Everything they could build has been built. Everything they could choose has already been chosen.)",
+      "PLAYER 2: So that's it?",
+      "ACHARYA: The instrument is complete. Whatever happens now was never something either of us could control.",
+      "PLAYER 2: Then all we can do is see where it takes us.",
+      "ACHARYA: (after a long silence) Yes. I think that is all we have left."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_517a",
+      "2_517b",
+      "2_517c",
+      "2_517d"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Ending 1: The Door Beyond Time",
+      "Ending 2: Erased from the Sequence",
+      "Ending 3: The Spark of War",
+      "Ending 4: The Broken Thread"
+    ],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_517a",
+    "text": [
+      "(The Kamala Yantra activates. But instead of casting a reflection onto the chamber wall, the light gathers into a depth that should not exist. The darkness inside it has distance. Shape. Movement.)",
+      "PLAYER 2: That's not showing us the future.",
+      "ACHARYA: No.",
+      "PLAYER 2: Then what is it?",
+      "ACHARYA: A mistake.",
+      "(The opening widens.)",
+      "ACHARYA: I spent years trying to build a mirror that could look beyond its own time. Somewhere along the way, I gave it enough power to become a door.",
+      "PLAYER 2: Then I suppose we're about to find out where the door leads."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_518a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Narrator",
+      "Acharya",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_518a",
+    "text": [
+      "(The world returns all at once. Concrete. Electric light. The distant sound of a vehicle. A radio playing somewhere behind a wall. Nothing resembles the Vijayanagara they knew, yet nothing resembles the present they were trying to reach either.)",
+      "PLAYER 2: (slowly looking around) This isn't home.",
+      "ACHARYA: No.",
+      "PLAYER 2: It's not the present either.",
+      "ACHARYA: (taking in the unfamiliar world) No. But I have seen pieces of this place before.",
+      "PLAYER 2: In the visions.",
+      "ACHARYA: Perhaps. Or perhaps we have finally arrived somewhere the visions were trying to warn us about."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_519a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_519a",
+    "text": [
+      "(When the roar finally fades, there is no grand reveal, no answer waiting conveniently on the other side — only silence, and the two of them, still standing, still together, in a dark neither can yet name.)",
+      "ACHARYA: (quiet, catching his breath) I don't know where this is. I don't know when. But I built it — and it worked, and I built it with you standing beside me.",
+      "PLAYER 2: (a small, exhausted, genuine smile) Then that's enough for tonight. We did the impossible. Wherever this is — we'll face it together, the same way we got here.",
+      "(Whatever waits beyond the dark, for tonight, for this one unsteady, triumphant moment, it is enough simply to have succeeded.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Acharya",
+      "Player 2",
+      "Narrator"
+    ]
+  },
+  {
+    "storyID": "2_517b",
+    "text": [
+      "(The Yantra begins drawing energy back into itself. The brass petals rotate faster.)",
+      "PLAYER 2: It is taking the energy back. It is not stopping.",
+      "ACHARYA: It has become self-sustaining. The mechanism is no longer obeying the laws we built it around.",
+      "PLAYER 2: Then shut it down.",
+      "ACHARYA: I cannot. It is no longer opening a path through time. It is consuming the one we are standing in."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_518b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_518b",
+    "text": [
+      "(The walls begin flickering between existence and nothingness. Acharya's hands start fading.)",
+      "PLAYER 2: Your hands are disappearing.",
+      "ACHARYA: It has already begun removing me from the sequence.",
+      "PLAYER 2: Then we leave. There has to be another way.",
+      "ACHARYA: There was another way. We simply found it too late.",
+      "(He looks at Player 2.)",
+      "ACHARYA: Whatever remains of this world, remember that we were here."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_519b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_519b",
+    "text": [
+      "(Acharya disappears completely. The chamber continues dissolving.)",
+      "PLAYER 2: I am still here.",
+      "(Silence.)",
+      "PLAYER 2: If time can erase everything else, then let this be the one thing it cannot erase.",
+      "(She looks toward the fading manuscript.)",
+      "PLAYER 2: Someone has to remember that we existed.",
+      "(The final page disappears.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Acharya",
+      "Player 2",
+      "Narrator",
+      "Player 2",
+      "Narrator",
+      "Player 2",
+      "Narrator"
+    ]
+  },
+  {
+    "storyID": "2_517c",
+    "text": [
+      "(The Yantra's light shoots into the night sky. Bells begin ringing in the distance. Footsteps approach.)",
+      "PLAYER 2: Someone saw the activation.",
+      "ACHARYA: Everyone saw it. We have just announced the existence of something powerful enough to change the balance of this entire kingdom.",
+      "PLAYER 2: Then we destroy it before they reach us.",
+      "ACHARYA: We tried destroying knowledge once. It only taught us how quickly other people will fight to possess it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_518c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_518c",
+    "text": [
+      "(Soldiers enter the chamber. Acharya pushes the manuscripts toward Player 2.)",
+      "ACHARYA: Take the manuscripts and leave through the eastern passage.",
+      "PLAYER 2: I am not leaving you here.",
+      "ACHARYA: You must. They came for the instrument, not for you.",
+      "PLAYER 2: And what happens when they learn what it can do?",
+      "ACHARYA: Then this city will learn what happens when knowledge becomes a weapon."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_519c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_519c",
+    "text": [
+      "(The Yantra is carried away. Its light flashes across the city. Distant fires begin appearing.)",
+      "PLAYER 2: They are using it.",
+      "ACHARYA: Yes.",
+      "PLAYER 2: Can we stop them?",
+      "ACHARYA: Not anymore.",
+      "(Another flash illuminates the city.)",
+      "ACHARYA: All we can do now is survive long enough to remember what we started."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_520c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Narrator",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Narrator",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "2_520c",
+    "text": [
+      "(She will spend the rest of her life in this century, however much of it is left to her knowing, with absolute certainty, the exact moment the war that unmakes an empire first began. Not in some distant battlefield. Not in a king's miscalculation. In a room she stood inside, the night someone handed the world its first spark and called it hope.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Narrator"
+    ]
+  },
+  {
+    "storyID": "2_517d",
+    "text": [
+      "(The light holds for a moment — stable, almost obedient — before something deeper than the room gives way instead. Not the walls. Not the sky. The seam connecting this entire night to the one Player 1 is still standing inside of, centuries ahead, a closed book in his hands.)",
+      "ACHARYA: (reading the strain in the instrument, alarmed) Something is pulling against this from the other side — it isn't open enough yet to hold both ends!",
+      "PLAYER 2: (desperate) Then we push through. We don't stop now."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_518d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Acharya",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_518d",
+    "text": [
+      "(They don't stop. The Yantra answers, blazing brighter — and somewhere entirely outside this room, a thread that has held since the night Player 1 first opened that manuscript simply snaps.)",
+      "(Player 2 is thrown backward, alive, the light fading into an unfamiliar, undetermined elsewhere — not 1980, not home, not anywhere the story has a name for yet. The Acharya remains, shaken but present. The room, the night, the empire's fate: unresolved, uncertain, waiting.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_519d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_519d",
+    "text": [
+      "(But centuries away, Player 1 will never know any of that. The book on the desk in front of him simply stops being a book that matters. The ink does not return. The fragments do not rise again. Whatever thread once ran between them has nothing left, on either end, to hold.)",
+      "(Somewhere, she is still fighting to find her way home. He will spend the rest of his life not knowing there was ever anything left to fight for.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Narrator"
+    ]
+  }
+]

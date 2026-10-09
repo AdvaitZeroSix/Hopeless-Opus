@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import backgroundImage from "../assets/M9e/Background.png";
-import boardOutline from "../assets/M9e/BoardOutline.png";
-import headingBarImage from "../assets/M9e/Headingbar.png";
-import paperImage from "../assets/M9e/PaperBG.png";
-import lampImage from "../assets/M9e/TopLamp.png";
+import { M9E_ASSETS } from "./minigameAssets.js";
+import somaImg from "../assets/M9E/MG_9f_soma.png";
+import vardaImg from "../assets/M9E/MG_9f_varda.png";
+import devanImg from "../assets/M9E/MG_9f_devan.png";
+
+const {
+  background: backgroundImage,
+  boardOutline,
+  headingBar: headingBarImage,
+  paperBG: paperImage,
+  topLamp: lampImage,
+} = M9E_ASSETS;
 
 // ---------------------------------------------------------------------------
 // M9E - The Missing Relic (case-investigation prototype)
@@ -55,8 +62,8 @@ const CARDS = {
   L1: { id: "L1", category: "location", title: "Soma in the Courtyard", body: "Soma was seen tending the courtyard lamps after sealing the sanctum." },
   L2: { id: "L2", category: "location", title: "Devan at the Shrine", body: "Devan's unfinished tools remained beside his work at the eastern shrine." },
   L3: { id: "L3", category: "location", title: "Varda at the Market", body: "The merchant was seen at the market after the seventh bell." },
-  L4: { id: "L4", category: "location", title: "Shrine Attendant", body: "\u201CDevan remained at the eastern shrine when the seventh bell rang.\u201D" },
-  L5: { id: "L5", category: "location", title: "Potter's Testimony", body: "\u201CI noticed Varda near the temple earlier that afternoon.\u201D" },
+  L4: { id: "L4", category: "contradiction", title: "Shrine Attendant", body: "\u201CDevan remained at the eastern shrine when the seventh bell rang.\u201D" },
+  L5: { id: "L5", category: "contradiction", title: "Potter's Testimony", body: "\u201CI noticed Varda near the temple earlier that afternoon.\u201D" },
   E1: { id: "E1", category: "contradiction", title: "Varda's Claim", body: "\u201CI left before the seventh bell and went directly to the market.\u201D" },
   E2: { id: "E2", category: "contradiction", title: "The Marketkeeper", body: "\u201CThe merchant reached my stall only after the seventh bell.\u201D" },
   E3: { id: "E3", category: "contradiction", title: "Red Stone Dust", body: "Fine red stone dust was found around the relic pedestal and the eastern shrine." },
@@ -86,7 +93,12 @@ const CONTRA_EXPECTED = ["E1", "E2"];
 const METHOD_EXPECTED = ["M1", "M2"];
 
 const CULPRIT_OPTIONS = ["Soma", "Varda", "Devan"];
-const EVIDENCE_CATS = [
+
+const SUSPECT_ART = {
+  S1: somaImg,
+  S2: vardaImg,
+  S3: devanImg,
+};const EVIDENCE_CATS = [
   { key: "timeline", title: "Timeline" },
   { key: "location", title: "Locations" },
   { key: "contradiction", title: "Contradictions" },
@@ -130,6 +142,17 @@ function checkSections(placements) {
   return { timelineComplete, locationsComplete, contradictionComplete, methodComplete };
 }
 
+function isCorrectPlacement(cardId, section, slot) {
+  if (section === "timeline") return TIMELINE_EXPECTED[slot] === cardId;
+  if (section === "contradiction") return CONTRA_EXPECTED[slot] === cardId;
+  if (section === "locations") {
+    const row = LOCATION_ROWS.find((r) => r.suspect === slot);
+    return !!row && row.expected === cardId;
+  }
+  if (section === "method") return METHOD_EXPECTED.includes(cardId);
+  return false;
+}
+
 export default function M9E({ onComplete }) {
   const [placements, setPlacements] = useState(emptyPlacements);
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
@@ -145,6 +168,8 @@ export default function M9E({ onComplete }) {
   const [culpritLocked, setCulpritLocked] = useState(false);
   const [entryMethod, setEntryMethod] = useState(null);
   const [solved, setSolved] = useState(false);
+  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const reportedRef = useRef(false);
 
   const status = useMemo(() => checkSections(placements), [placements]);
@@ -178,6 +203,7 @@ export default function M9E({ onComplete }) {
         game: "M9E",
         culprit,
         entryMethod,
+        wrongAttempts,
         placements: {
           timeline: [...placements.timeline],
           locations: { ...placements.locations },
@@ -186,7 +212,7 @@ export default function M9E({ onComplete }) {
         },
       });
     }
-  }, [solved, culprit, entryMethod, placements, onComplete]);
+  }, [solved, culprit, entryMethod, placements, wrongAttempts, onComplete]);
 
   const removeFromSlots = (prev, cardId) => {
     const next = {
@@ -207,6 +233,9 @@ export default function M9E({ onComplete }) {
     if (!unlocked[section]) {
       setGuard("Not yet. Finish the earlier sections first.");
       return;
+    }
+    if (!isCorrectPlacement(cardId, section, slot)) {
+      setWrongAttempts((n) => n + 1);
     }
     setPlacements((prev) => {
       const cleared = removeFromSlots(prev, cardId);
@@ -269,6 +298,7 @@ export default function M9E({ onComplete }) {
       setCulpritLocked(true);
       setGuard("Varda. The Guard nods grimly. Now, how did he enter?");
     } else {
+      setWrongAttempts((n) => n + 1);
       setGuard(`${name}? The evidence refuses to fit. Reconsider: whose alibi broke?`);
     }
   };
@@ -280,6 +310,7 @@ export default function M9E({ onComplete }) {
       setSolved(true);
       setGuard("Case solved. The Guard clasps your shoulder. The Acharya lead is revealed.");
     } else {
+      setWrongAttempts((n) => n + 1);
       setGuard("No. The sanctum was sealed and unforced. Think: what path needs no key?");
     }
   };
@@ -316,39 +347,52 @@ export default function M9E({ onComplete }) {
 
       {/* Board: the frame PNG sits on top; panel offsets are measured from its 721x346 interior. */}
       <div className="relative m-auto aspect-[721/346] w-[min(96vw,calc(90vh*2.0838))] min-w-[1080px] shrink-0">
+        {/* Wrong-attempt counter: top right */}
+        <div
+          aria-live="polite"
+          aria-label={`Wrong attempts: ${wrongAttempts}`}
+          className="absolute right-[0.5%] top-[4%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+        >
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
+          <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+        </div>
         {/* ------------------------- Suspects (top left) ------------------------- */}
-        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[5.49%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[4%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-2 pt-[2%] ${DARK_PANEL}`}>
           <HeadingBar className="mx-auto w-[72%]">Suspects</HeadingBar>
           <div className="mt-3 flex min-h-0 flex-1 items-center gap-2">
             <PagerButton direction="prev" label="Previous suspect" onClick={() => setSuspectIdx((i) => (i + SUSPECTS.length - 1) % SUSPECTS.length)} />
             <article key={suspect.id} className={`h-full min-h-0 flex-1 overflow-y-auto pr-1 text-center ${SCROLL}`}>
-              <p className="m-0 text-xl font-bold text-[#f0d49a]">{suspect.name}</p>
+              <img
+                src={SUSPECT_ART[suspect.id]}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="mx-auto h-20 w-20 rounded-full border-2 border-[#8a6a3d] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
+              />
+              <p className="m-0 mt-1 text-xl font-bold text-[#f0d49a]">{suspect.name}</p>
               <p className="m-0 text-xs uppercase tracking-[0.2em] text-[#b98d4e]">{suspect.role}</p>
-              <blockquote className="mx-0 my-2 text-sm italic leading-relaxed text-[#eed9ab]">
+              <blockquote className="mx-0 my-1.5 text-[13px] italic leading-snug text-[#eed9ab]">
                 &ldquo;{suspect.statement}&rdquo;
               </blockquote>
-              <p className="m-0 text-xs text-[#a9854f]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
+              <p className="m-0 text-sm font-semibold text-[#e3c684]">Claims: {suspect.claimedLocation} · {suspectIdx + 1}/{SUSPECTS.length}</p>
             </article>
             <PagerButton direction="next" label="Next suspect" onClick={() => setSuspectIdx((i) => (i + 1) % SUSPECTS.length)} />
           </div>
         </section>
 
         {/* ----------------------- Evidence tray (bottom left) ---------------------- */}
-        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[32.6%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[34.1%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
           <div className="flex items-center gap-2">
             <PagerButton direction="prev" label="Previous evidence section" onClick={() => setActiveCat((i) => (i + EVIDENCE_CATS.length - 1) % EVIDENCE_CATS.length)} />
             <HeadingBar className="flex-1">{EVIDENCE_CATS[activeCat].title}</HeadingBar>
             <PagerButton direction="next" label="Next evidence section" onClick={() => setActiveCat((i) => (i + 1) % EVIDENCE_CATS.length)} />
           </div>
-          <p className="m-0 mt-2 text-[11px] leading-snug text-[#a9854f]">
-            Section {activeCat + 1}/{EVIDENCE_CATS.length} · {activeCards.length} left. Drag a card to a slot, or tap card then slot. Tap a placed card to return it.
-          </p>
           <div key={EVIDENCE_CATS[activeCat].key} className={`mt-2 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto pb-1 pr-1 ${SCROLL}`}>
             {activeCards.map((card) => (
               <TrayCard key={card.id} card={card} selected={selectedId === card.id} onSelect={handleSelect} />
             ))}
             {activeCards.length === 0 && (
-              <p className="col-span-2 rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-xs text-[#a9854f]">All placed.</p>
+              <p className="col-span-2 rounded border border-dashed border-[#6b4c2a] p-2.5 text-center text-sm text-[#a9854f]">All placed.</p>
             )}
           </div>
         </section>
@@ -379,8 +423,8 @@ export default function M9E({ onComplete }) {
           <div className="relative z-10 mt-3 grid min-h-0 flex-1 grid-cols-[22%_24%_1fr] gap-x-[3%]">
             {/* Locations: Soma + Devan on the left, Varda under the centre card */}
             <div className="grid min-h-0 grid-rows-2 gap-4">
-              <LocationNote tilt="-rotate-[3deg]" {...locationSlot("Soma")} />
-              <LocationNote tilt="rotate-[1.5deg]" {...locationSlot("Devan")} />
+              <LocationNote tilt="-rotate-[3deg]" showPhoto={status.timelineComplete} {...locationSlot("Soma")} />
+              <LocationNote tilt="rotate-[1.5deg]" showPhoto={status.timelineComplete} {...locationSlot("Devan")} />
             </div>
 
             <div className="grid min-h-0 grid-rows-[1.3fr_1fr] gap-4">
@@ -430,7 +474,7 @@ export default function M9E({ onComplete }) {
                   )}
                 </div>
               </section>
-              <LocationNote tilt="-rotate-[2deg]" className="ml-[14%]" {...locationSlot("Varda")} />
+              <LocationNote tilt="-rotate-[2deg]" className="ml-[14%]" showPhoto={status.timelineComplete} {...locationSlot("Varda")} />
             </div>
 
             <div className="grid min-h-0 grid-rows-[1fr_1.15fr] gap-4">
@@ -490,7 +534,7 @@ export default function M9E({ onComplete }) {
       <div
         role="status"
         aria-live="polite"
-        className={`fixed bottom-4 right-4 z-40 flex w-[min(24rem,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
+        className={`fixed bottom-4 right-4 z-40 flex w-[min(50vw,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
       >
         <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-lg font-bold text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
           G
@@ -500,6 +544,50 @@ export default function M9E({ onComplete }) {
           <p className="m-0 mt-1 font-serif text-base leading-snug text-[#eed9ab]">{guard}</p>
         </div>
       </div>
+
+      {showIntro && (
+        <div role="dialog" aria-modal="true" aria-labelledby="m9e-how-title" className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4">
+          <div className={`w-[min(36rem,calc(100vw-2rem))] border-2 border-[#8a6a3d] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Temple Guard briefing</p>
+            <h2 id="m9e-how-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">How to play</h2>
+            <ul className="m-0 mt-3 list-disc space-y-2 pl-5 font-serif text-[15px] leading-snug text-[#eed9ab] marker:text-[#8a6a3d]">
+              <li>Examine the suspects, timeline, locations, evidence, and method clues provided.</li>
+              <li>
+                Arrange the relevant cards in the four investigation sections:
+                <ul className="m-0 mt-1.5 list-disc space-y-1.5 pl-5 marker:text-[#8a6a3d]">
+                  <li><strong>Timeline</strong> — place the events in the correct order.</li>
+                  <li><strong>Who Was Where?</strong> — match each suspect to their location.</li>
+                  <li><strong>Find the Contradiction</strong> — identify the suspect whose statement conflicts with the evidence.</li>
+                  <li><strong>How Was It Done?</strong> — determine how the relic could have been stolen.</li>
+                </ul>
+              </li>
+              <li>Not every card is required. Some cards are distractions or red herrings.</li>
+              <li>Use the evidence carefully to uncover the truth behind the missing relic.</li>
+              <li>Once all four sections are correctly completed, identify the culprit and how they entered the sanctum.</li>
+              <li>Every wrong attempt is counted — there is no timer, so reason carefully to keep the count low.</li>
+              <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowIntro(false)}
+              className="mt-5 w-full cursor-pointer border-2 border-[#8a6a3d] bg-[#33220f] px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition hover:brightness-125"
+            >
+              Start investigating
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!showIntro && (
+        <button
+          type="button"
+          onClick={() => setShowIntro(true)}
+          aria-label="Show instructions"
+          className="fixed right-4 top-4 z-40 cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition hover:brightness-125"
+        >
+          Instructions
+        </button>
+      )}
     </main>
   );
 }
@@ -572,13 +660,23 @@ function ClueBox({ title, solved, compact, children }) {
   );
 }
 
-function LocationNote({ row, tilt, className, ...slotProps }) {
+function LocationNote({ row, tilt, className, showPhoto, ...slotProps }) {
+  const suspectId = (SUSPECTS.find((s) => s.name === row.suspect) || {}).id;
   return (
-    <div className={`flex min-h-0 flex-col ${tilt} ${className ?? ""}`}>
+    <div className={`relative flex min-h-0 flex-col ${tilt} ${className ?? ""}`}>
       <span className="relative z-10 mx-auto -mb-2 w-fit whitespace-nowrap border border-[#b8996a] bg-[#efe0bf] px-3 py-0.5 text-center text-[clamp(0.65rem,0.95vw,0.95rem)] font-semibold text-[#3a2512] shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
         {row.suspect}&rsquo;s Location
       </span>
       <Slot label={`${row.suspect}'s location`} className="min-h-0 flex-1" {...slotProps} />
+      {showPhoto && suspectId && SUSPECT_ART[suspectId] && (
+        <img
+          src={SUSPECT_ART[suspectId]}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute -bottom-3 -right-3 z-20 h-16 w-16 rounded-md border-2 border-[#8a6a3d] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
+        />
+      )}
     </div>
   );
 }
@@ -637,8 +735,8 @@ function TrayCard({ card, selected, onSelect }) {
           : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
       }`}
     >
-      <span className="block text-xs font-bold leading-snug">{card.title}</span>
-      <span className="mt-0.5 block font-serif text-[12px] leading-snug text-[#2e1f0e]">{card.body}</span>
+      <span className="block text-sm font-bold leading-snug">{card.title}</span>
+      <span className="mt-0.5 block font-serif text-[14px] leading-snug text-[#2e1f0e]">{card.body}</span>
     </button>
   );
 }
@@ -697,8 +795,8 @@ function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onCl
       <div className={`h-full overflow-y-auto pr-0.5 ${SCROLL}`}>
         {card ? (
           <>
-            <span className="block text-[11px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
-            <span className="mt-0.5 block font-serif text-[11px] leading-[1.3] text-[#2e1f0e]">{card.body}</span>
+            <span className="block text-[13px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
+            <span className="mt-0.5 block font-serif text-[13px] leading-[1.3] text-[#2e1f0e]">{card.body}</span>
           </>
         ) : (
           <span className="block text-[11px] italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>

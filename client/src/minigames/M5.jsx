@@ -1,11 +1,8 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import lensBlurry from "../assets/M5/lens-blurry.png";
-import lensClear from "../assets/M5/lens-clear.png";
-import gameBg from "../assets/M5/gamebg.png";
-import background from "../assets/M5/Background.jpg";
-import knob3 from "../assets/M5/knob3.png";
-import knob10 from "../assets/M5/knob10.png";
+import { M5_ASSETS } from "./minigameAssets.js";
+
+const { lensBlurry, lensClear, gameBg, background, knob3, knob10 } = M5_ASSETS;
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";
@@ -18,14 +15,14 @@ const KNOB_ONE_STEP = 7;
 const KNOB_TWO_STEP = 3;
 const MAX_BLUR_PX = 10;
 
+// Each "on" entry carries its symbol ("." or "-") so the readout can
+// show it at the exact moment the light turns on.
 const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
   ...[...letter].flatMap((symbol, symbolIndex) => [
     {
       state: "on",
-      duration:
-        symbol === "."
-          ? UNIT_MS
-          : UNIT_MS * 3,
+      symbol,
+      duration: symbol === "." ? UNIT_MS : UNIT_MS * 3,
     },
     ...(symbolIndex < letter.length - 1
       ? [{ state: "off", duration: UNIT_MS }]
@@ -33,6 +30,7 @@ const morseTimingConfig = MORSE_PATTERN.split(" ").flatMap((letter) => [
   ]),
   {
     state: "off",
+    letterGap: true,
     duration: UNIT_MS * 5,
   },
 ]);
@@ -51,12 +49,8 @@ function Knob({ value, onStep, image, disabled }) {
 
     return (
       (Math.atan2(
-        event.clientY -
-          box.top -
-          box.height / 2,
-        event.clientX -
-          box.left -
-          box.width / 2,
+        event.clientY - box.top - box.height / 2,
+        event.clientX - box.left - box.width / 2,
       ) *
         180) /
       Math.PI
@@ -161,11 +155,67 @@ function Knob({ value, onStep, image, disabled }) {
   );
 }
 
-function StoneBeamView() {
+/**
+ * Shows the Morse symbols above the lens. A dot or dash appears the
+ * moment the light turns on, glows while the light is lit, and stays
+ * visible afterwards. The readout clears when the signal loops.
+ */
+function MorseReadout({ pulse }) {
+  const entries = morseTimingConfig.slice(0, pulse + 1);
+  const isLit = morseTimingConfig[pulse]?.state === "on";
+
+  return (
+    <div
+      className="mb-4 flex min-h-[1.5rem] w-[300px] shrink-0 flex-wrap items-center justify-center gap-[6px]"
+      role="img"
+      aria-label="Received Morse signal"
+    >
+      {entries.map((entry, index) => {
+        if (entry.state === "on") {
+          const isCurrent = isLit && index === pulse;
+
+          return (
+            <span
+              key={index}
+              className={`block h-2 rounded-full transition-all duration-100 ${
+                entry.symbol === "."
+                  ? "w-2"
+                  : "w-6"
+              } ${
+                isCurrent
+                  ? "bg-[#fff4bd] shadow-[0_0_10px_3px_rgba(255,225,143,0.7)]"
+                  : "bg-[#e2b759]"
+              }`}
+            />
+          );
+        }
+
+        // Wider spacer between letters
+        if (entry.letterGap) {
+          return (
+            <span
+              key={index}
+              className="block w-3"
+            />
+          );
+        }
+
+        return null;
+      })}
+    </div>
+  );
+}
+
+function StoneBeamView({ onPulse }) {
   const [pulse, setPulse] = useState(0);
 
   const isLit =
     morseTimingConfig[pulse].state === "on";
+
+  // Tell the parent which step of the signal we're on
+  useEffect(() => {
+    onPulse?.(pulse);
+  }, [pulse, onPulse]);
 
   useEffect(() => {
     let timeout;
@@ -256,25 +306,33 @@ function StoneBeamView() {
 function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
+  const [hasGuessed, setHasGuessed] = useState(false);
 
   const confirm = (event) => {
     event.preventDefault();
 
+    // Only one guess is allowed.
+    if (hasGuessed) return;
+
     const success =
       answer.trim().toUpperCase() === MORSE_WORD;
 
+    setHasGuessed(true);
     setResult(
       success
         ? "success"
         : "failure",
     );
 
+    // Correct answer = win.
+    // Wrong answer = lose and skip the game.
     onComplete?.(success);
   };
 
   const reset = () => {
     setAnswer("");
     setResult("idle");
+    setHasGuessed(false);
     onReset();
   };
 
@@ -291,18 +349,20 @@ function MorseInputForm({ onReset, onComplete }) {
         <div className="mt-1 flex gap-2">
           <input
             id="morse-answer"
-            className="min-w-0 flex-1 border border-[#9d9170] bg-[#08141d] px-3 py-2 text-[#f7e4b2] outline-none focus:border-[#f2cb71]"
+            className="min-w-0 flex-1 border border-[#9d9170] bg-[#08141d] px-3 py-2 text-[#f7e4b2] outline-none focus:border-[#f2cb71] disabled:cursor-default disabled:opacity-60"
             value={answer}
             onChange={(event) =>
               setAnswer(event.target.value)
             }
             placeholder="Enter the signal"
             autoComplete="off"
+            disabled={hasGuessed}
           />
 
           <button
-            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216]"
+            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] disabled:cursor-default disabled:opacity-50"
             type="submit"
+            disabled={hasGuessed}
           >
             Confirm
           </button>
@@ -319,7 +379,7 @@ function MorseInputForm({ onReset, onComplete }) {
         >
           {result === "success"
             ? "The stone answers. The path is open."
-            : "The sea keeps its secret. Read the signal again."}
+            : "The signal fades. The path remains closed."}
         </p>
       )}
 
@@ -343,6 +403,9 @@ function TelescopeScene({ onComplete }) {
 
   const [morseReset, setMorseReset] =
     useState(0);
+
+  // Current step of the light signal, reported by StoneBeamView
+  const [pulse, setPulse] = useState(0);
 
   const clear = blur === 0;
 
@@ -386,11 +449,17 @@ function TelescopeScene({ onComplete }) {
 
       {/* Game content */}
       <section className="relative z-[3] mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center justify-center">
+        {/* Morse readout, synced with the light */}
+        {clear && (
+          <MorseReadout pulse={pulse} />
+        )}
+
         {/* Lens */}
         <div className="relative aspect-square w-[300px] shrink-0 overflow-hidden rounded-full shadow-[0_12px_45px_#000b]">
           {clear ? (
             <StoneBeamView
               key={morseReset}
+              onPulse={setPulse}
             />
           ) : (
             <img
@@ -459,7 +528,7 @@ function TelescopeScene({ onComplete }) {
           </>
         )}
 
-        {/* Morse stage */}
+        {/* Signal stage */}
         {clear && (
           <div className="mt-5 w-full">
             <MorseInputForm
@@ -607,9 +676,7 @@ function LighthouseScene({ onNext }) {
 
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
-                <strong>
-                  Adjust the lens:
-                </strong>{" "}
+                <strong>Adjust the lens:</strong>{" "}
                 drag either knob like a dial.
                 Knob I changes the blur by 7
                 per rotation step, while Knob
@@ -621,25 +688,26 @@ function LighthouseScene({ onNext }) {
               </li>
 
               <li>
-                <strong>
-                  Watch the beam:
-                </strong>{" "}
+                <strong>Watch the signal:</strong>{" "}
                 once the lens clears, observe
-                the lighthouse signal. Short
-                flashes are Morse dots, long
-                flashes are dashes, and the
-                pauses separate symbols and
-                letters.
+                the lighthouse flashes. Short
+                flashes and long flashes form a
+                sequence, while the pauses
+                separate symbols and letters.
+                Read the full sequence carefully
+                and work out the word being sent.
               </li>
 
               <li>
-                <strong>
-                  Answer the signal:
-                </strong>{" "}
-                decode the Morse message,
-                type it into the input field,
-                and press Confirm to open the
-                path.
+                <strong>Answer the word:</strong>{" "}
+                type the word you believe the
+                lighthouse is sending into the
+                input field and press Confirm.
+                You have only one chance to enter
+                the word. A correct answer means
+                you win and the story continues.
+                A wrong answer means you lose,
+                and the game is skipped.
               </li>
             </ol>
           </section>

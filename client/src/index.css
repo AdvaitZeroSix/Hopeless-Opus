@@ -1,8 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Cinzel:wght@400;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-cinzel: 'Cinzel', serif;
+  --color-m19-brass: #d6b46d;
+  --color-m19-bronze: #4b321d;
+  --color-m19-wood: #987039;
+  --color-m19-ink: #211508;
+  --color-m19-panel-dark: #24150e;
+  --color-m19-panel-light: #61432a;
+  --color-m19-grain: #130b0780;
+  --color-m19-aged: #936a39;
+  --color-m19-parchment: #e5d0a1;
 }
 
 html {
@@ -41,4 +50,40 @@ canvas {
 button:focus-visible {
   outline: 2px solid #d9fff7;
   outline-offset: 3px;
+}
+
+/* Story text: brush-calligraphy face (Monzana, free personal-use licence; see docs) */
+@font-face {
+  font-family: 'Monzana Cursive Brush Script';
+  src: url('/fonts/MonzanaCursiveBrushScript.ttf') format('truetype');
+  font-display: swap;
+}
+
+.ink-font {
+  font-family: 'Monzana Cursive Brush Script', 'Ma Shan Zheng', cursive;
+  word-spacing: 0.35em;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 2px rgba(43, 29, 14, 0.5);
+}
+
+/* Each line fades onto the parchment as it appears */
+@keyframes ink-fade {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.ink-line {
+  animation: ink-fade 1.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-line {
+    animation: none;
+  }
 }

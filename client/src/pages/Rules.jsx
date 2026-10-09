@@ -1,6 +1,8 @@
-import backgroundVideo from "../assets/home-page-bg.mp4";
 import Navbar from "../components/Navbar.jsx";
-import quillManuscript from "../assets/rules/quill-manuscript.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const backgroundVideo = assetMap['assets/home-page-bg.mp4'];
+const quillManuscript = assetMap['assets/rules/quill-manuscript.png'];
 
 export default function RulesAndRegulations() {
   const rules = [

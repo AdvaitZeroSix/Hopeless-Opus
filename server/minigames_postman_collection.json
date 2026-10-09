@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "Hopeless Opus - Minigames API Tests",
+    "description": "Postman Collection for testing server-authoritative minigame scoring and status endpoints on port 8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Start Minigame (MG1A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/start",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "start"]
+        },
+        "description": "Initializes a session for minigame MG1A."
+      }
+    },
+    {
+      "name": "2. Unlock Hint (MG1A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/hint",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "hint"]
+        },
+        "description": "Unlocks a hint for MG1A (records hintsUsed for scoring divisor calculation)."
+      }
+    },
+    {
+      "name": "3. Record Retry / Reset (MG1A)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\",\n  \"deductLife\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/retry-reset",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "retry-reset"]
+        },
+        "description": "Increments retry count and optionally deducts a life."
+      }
+    },
+    {
+      "name": "4. Complete Minigame (MG1A - Win)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG1A\",\n  \"won\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/complete",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "complete"]
+        },
+        "description": "Completes the minigame, calculates points via blackboard formula, and updates team total."
+      }
+    },
+    {
+      "name": "5. Check Minigame Status (MG1A)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/status/MG1A",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "status", "MG1A"]
+        },
+        "description": "Fetches current session status and rules for MG1A."
+      }
+    },
+    {
+      "name": "6. Skip Minigame (MG2)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minigameId\": \"MG2\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/minigames/skip",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "minigames", "skip"]
+        },
+        "description": "Skips MG2 and deducts 5 points."
+      }
+    }
+  ]
+}

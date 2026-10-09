@@ -1,12 +1,14 @@
 # M5 — The Lighthouse Signal
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-09-09
+> **Date modified**: 2026-10-06
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A two-scene puzzle. First a lighthouse intro; then a telescope
 > console where the player turns two dials to bring the blur to exactly 0, watches
-> the lighthouse flash Morse code, and types the decoded word (`LUNA`).
+> the lighthouse flash a signal, and types the decoded word (`LUNA`). The player
+> gets one chance to submit the word. A correct answer wins and continues the
+> story; an incorrect answer loses and skips the game before continuing.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M5.jsx`](../../src/minigames/M5.jsx)
@@ -14,6 +16,8 @@
 >
 > **Change log:**
 > - 2026-09-09 sparrow7559 — first version.
+> - 2026-10-06 — updated signal-answer logic to allow one guess only and
+>   continue the story on both win and loss.
 
 ---
 
@@ -26,7 +30,6 @@ scene classes. Two scenes switched by local state:
    **Start Game** button.
 2. **`telescope`** — the actual puzzle.
 
-There is no timer, no lives, and no score. It is a pure decode puzzle.
 
 ## 2. Working principle
 
