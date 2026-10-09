@@ -64,6 +64,7 @@ export const startMinigame = async (req, res) => {
         score: 0,
       };
       user.minigames.push(game);
+      user.markModified("minigames");
       await user.save();
     }
 
@@ -111,6 +112,7 @@ export const unlockHint = async (req, res) => {
     }
 
     game.hintsUsed += 1;
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -156,6 +158,7 @@ export const recordRetryOrReset = async (req, res) => {
       game.livesLeft -= 1;
     }
 
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -224,6 +227,7 @@ export const skipMinigame = async (req, res) => {
     game.score = skipPenalty;
 
     user.points = (user.points || 0) + skipPenalty;
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -300,6 +304,7 @@ export const completeMinigame = async (req, res) => {
     game.score = finalScore;
 
     user.points = (user.points || 0) + finalScore;
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({

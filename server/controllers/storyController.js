@@ -216,6 +216,7 @@ export const makeChoice = async (req, res) => {
           won: false,
           score: 0,
         });
+        user.markModified("minigames");
       }
     }
 
