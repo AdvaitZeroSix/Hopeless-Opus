@@ -69,7 +69,7 @@ function getCellBorders(row, col) {
   return borders;
 }
 
-export default function M17B() {
+export default function M17B({ onComplete }) {
   /*
     0 = Empty
     1 = Swords
@@ -86,6 +86,15 @@ export default function M17B() {
   const [showInvalidPopup, setShowInvalidPopup] = useState(false);
 
   const popupTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (gameComplete && onComplete) {
+      const timer = setTimeout(() => {
+        onComplete(true);
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [gameComplete, onComplete]);
 
   /* =========================================================
      LOCK PAGE SCROLL
@@ -1035,6 +1044,7 @@ export default function M17B() {
           {gameComplete && (
             <div
               className="
+                flex items-center gap-3
                 px-4
                 py-1.5
                 border
@@ -1050,7 +1060,16 @@ export default function M17B() {
                 shadow-[0_2px_8px_rgba(0,0,0,0.35)]
               "
             >
-              ✦ The Seven Sacred Lotuses Have Been Restored ✦
+              <span>✦ The Seven Sacred Lotuses Have Been Restored ✦</span>
+              {onComplete && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(true)}
+                  className="px-2.5 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-sans font-bold text-xs uppercase cursor-pointer transition shadow"
+                >
+                  Continue →
+                </button>
+              )}
             </div>
           )}
         </div>
