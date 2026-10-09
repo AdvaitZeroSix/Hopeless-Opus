@@ -818,14 +818,10 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_35A",
-      "3_35B"
+      "3_MG15"
     ],
     "levelEnd": true,
-    "choice": [
-      "Unlock the ancient box",
-      "Force the latch open"
-    ],
+    "choice": [],
     "characters": [
       null,
       "Player 2",
@@ -836,6 +832,23 @@
       null,
       "Player 2",
       "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_MG15",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_35A",
+      "3_35B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -962,14 +975,10 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_41A",
-      "3_41B"
+      "3_MG16"
     ],
     "levelEnd": true,
-    "choice": [
-      "Solve the moving wall puzzle",
-      "Navigate through the shifting corridors"
-    ],
+    "choice": [],
     "characters": [
       null,
       "Player 1",
@@ -978,6 +987,23 @@
       "Librarian",
       "Player 1",
       "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_MG16",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_41A",
+      "3_41B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
