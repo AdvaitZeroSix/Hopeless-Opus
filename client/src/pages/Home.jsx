@@ -1,20 +1,21 @@
-import backgroundVideo from '../assets/homefinal.mp4'
 import Navbar from '../components/Navbar.jsx'
 import { useRef, useState } from 'react'
+import backgroundVideo from '../assets/homefinal.mp4'
+import backgroundAudio from '../assets/bahubali_epic.mp3'
 
 function Home() {
-  const videoRef = useRef(null)
+  const audioRef = useRef(null)
   const [muted, setMuted] = useState(true)
 
   const toggleSound = () => {
-    const video = videoRef.current
-    if (!video) return
+    const audio = audioRef.current
+    if (!audio) return
 
     const next = !muted
-    video.muted = next
-    video.volume = 1
+    audio.muted = next
+    audio.volume = 1
 
-    if (!next) void video.play()
+    if (!next) void audio.play()
 
     setMuted(next)
   }
@@ -25,7 +26,6 @@ function Home() {
       id="home"
     >
       <video
-        ref={videoRef}
         className="absolute inset-0 z-[-3] h-full w-full object-cover object-center"
         autoPlay
         muted
@@ -35,6 +35,8 @@ function Home() {
       >
         <source src={backgroundVideo} type="video/mp4" />
       </video>
+
+      <audio ref={audioRef} src={backgroundAudio} loop muted aria-hidden="true" />
 
       <button
         type="button"

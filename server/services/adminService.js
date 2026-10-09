@@ -6,7 +6,7 @@ import GameControl from "../models/gameControl.js";
 import MinigameSession from "../models/minigameSession.js";
 import { hashPassword, comparePassword } from "../utils/password.js";
 import AppError from "../utils/AppError.js";
-import { STORY, STORY_BY_ID, STORY_PHASE, PHASES, loadControl, isMinigame } from "./storyContent.js";
+import { STORY, STORY_BY_ID, STORY_PHASE, PHASES, loadControl, isMinigame, phaseEndingIds, isPhaseEnding } from "./storyContent.js";
 import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "./phaseAccess.js";
 
 export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
@@ -120,11 +120,11 @@ export async function nodeCatalog() {
   return { nodes: STORY.map((node) => ({ storyId: node.storyID, label: node.text?.[0] || node.storyID })), control: await loadControl() };
 }
 
-const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: PHASES[phase - 2].endNode }] });
+const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
 
 export async function phaseOverview() {
   const [control, teams] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean()]);
-  return { revision: control.revision, paused: control.paused, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => team.currentStoryId === PHASES[phase.phase - 2].endNode).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+  return { revision: control.revision, paused: control.paused, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
 }
 
 export async function phaseTeams({ phase, search, filter, page, limit }) {
@@ -143,7 +143,7 @@ export async function phaseTeams({ phase, search, filter, page, limit }) {
 export async function shiftPhase(actor, body) {
   const control = await loadControl();
   if (body.revision !== control.revision) throw new AppError(409, "Phase availability changed. Refresh and review it.");
-  if (body.transition === "2_to_3") throw new AppError(400, "Phase 3 story content and a real leaderboard are not available yet.");
+  if (body.transition === "2_to_3") throw new AppError(400, "Phase 3 leaderboard qualification and release are not implemented yet.");
   if (control.paused) throw new AppError(423, "Resume the event before shifting teams.");
   const source = PHASES[0], destination = PHASES[1];
   const startedAt = new Date();

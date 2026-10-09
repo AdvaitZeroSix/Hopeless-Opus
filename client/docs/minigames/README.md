@@ -23,8 +23,11 @@
 | M9b | The Gathering Path | [`M9b.jsx`](../../src/minigames/M9b.jsx) | `/m9b` | [M9b-gathering-path.md](./M9b-gathering-path.md) |
 | M11 | Little Alchemy: The Celestial Compass | [`M11.jsx`](../../src/minigames/M11.jsx) | `/m11` | [M11-little-alchemy.md](./M11-little-alchemy.md) |
 | M9C | The Merchant's Web | [`M9C.jsx`](../../src/minigames/M9C.jsx) | `/m9c` | [M9C-merchant-web.md](./M9C-merchant-web.md) |
+| M9E | The Missing Relic | [`M9E.jsx`](../../src/minigames/M9E.jsx) | `/m9e` | [M9E-the-missing-relic.md](./M9E-the-missing-relic.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | `/whirlpool` | [M4B-whirlpool.md](./M4B-whirlpool.md) |
-| M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [vishnu-sanctuary.md](./vishnu-sanctuary.md) |
+| M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [M4A-vishnu-sanctuary.md](./M4A-vishnu-sanctuary.md) |
+| M19 | The Keeper's Study | [`M19.jsx`](../../src/minigames/M19.jsx) | `/m19` | [M19-keepers-study.md](./M19-keepers-study.md) |
+| M14 | Flask Flex: The Alchemist's Duel | [`M14.jsx`](../../src/minigames/M14.jsx) | `/m14` | [M14-flask-flex.md](./M14-flask-flex.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame
 components are registered in `src/minigames/registry.js`; M9a is currently a
@@ -37,5 +40,5 @@ built:
 
 - [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
   — full design for the Vishnu sanctuary puzzle. `M4A.jsx` is the
-  frontend-only prototype of that plan; [`vishnu-sanctuary.md`](./vishnu-sanctuary.md)
+  frontend-only prototype of that plan; [`M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md)
   documents the prototype as built.

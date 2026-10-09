@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import { logout } from "../lib/api";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
-import assetMap from '../story/cloudinaryAssetMap.json';
-
-const hoLogo = assetMap['assets/ho_logo.png'];
-const backgroundVideo = assetMap['assets/home-page-bg.mp4'];
+const hoLogo = assetMap["assets/ho_logo.png"] || assetMap["ho_logo.png"];
+const backgroundVideo =
+  assetMap["assets/home-page-bg.mp4"] ||
+  assetMap["assets/homefinal.mp4"] ||
+  assetMap["homefinal.mp4"];
 
 const concaveMask = (() => {
   const r = "clamp(10px, 3vmin, 24px)";
@@ -61,22 +63,23 @@ function StatCard({ label, value }) {
 }
 
 export default function Profile() {
-  const [profileData, setProfileData] = useState(null);
-  const [rank, setRank] = useState(10);
-
-  useEffect(() => {
+  const [profileData] = useState(() => {
     try {
       const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        setProfileData(JSON.parse(storedUser));
-      } else {
-        window.location.href = "/login";
-      }
+      return storedUser ? JSON.parse(storedUser) : null;
     } catch (error) {
       console.error("Failed to load user:", error);
+      return null;
+    }
+  });
+
+  const rank = 10;
+
+  useEffect(() => {
+    if (!profileData) {
       window.location.href = "/login";
     }
-  }, []);
+  }, [profileData]);
 
   async function handleLogout() {
     await logout();
@@ -92,6 +95,8 @@ export default function Profile() {
       </div>
     );
   }
+
+  const teamLeader = profileData.teamLeader || {};
 
   return (
     <div className="relative isolate h-[100dvh] w-full flex flex-col bg-[#17100b] overflow-hidden">
@@ -115,7 +120,9 @@ export default function Profile() {
         aria-hidden="true"
       />
 
-      <Navbar />
+      <div className="relative z-30">
+        <Navbar />
+      </div>
 
       <div className="flex-1 min-h-0 w-full overflow-hidden font-serif p-[clamp(6px,2vmin,24px)] relative flex justify-center items-center">
         <div className="w-full h-full max-w-6xl flex flex-col justify-center items-center min-w-0 min-h-0 drop-shadow-[0_0_3px_#1a0f08] drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
@@ -123,7 +130,7 @@ export default function Profile() {
             className="w-full max-h-full bg-[#f3ebdc] p-[clamp(3px,1vmin,6px)] relative shrink min-h-0 flex"
             style={concaveMask}
           >
-            {/* STATIC FRAME - Restored old layout classes[cite: 2] */}
+            {/* STATIC FRAME */}
             <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl relative m-[clamp(6px,1.5vmin,12px)] bg-[#f3ebdc] w-full min-h-0 flex flex-col overflow-hidden">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(1rem,3vmin,1.875rem)] text-[#331F11] bg-[#f3ebdc] px-2 z-10">
                 ⚜
@@ -132,7 +139,7 @@ export default function Profile() {
                 ⚜
               </div>
 
-              {/* Added Logout Button into the restored frame */}
+              {/* Logout Button */}
               <button
                 onClick={handleLogout}
                 className="absolute top-[clamp(6px,2vmin,16px)] right-[clamp(6px,2vmin,16px)] px-[clamp(8px,1.5vmin,24px)] py-[clamp(4px,1vmin,12px)] bg-[#331F11] text-[#f3ebdc] text-[clamp(0.75rem,1.5vmin,1.125rem)] font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg z-20"
@@ -140,7 +147,7 @@ export default function Profile() {
                 Logout
               </button>
 
-              {/* CONTENT - Removed duplicated header block from new profile layout[cite: 1, 2] */}
+              {/* CONTENT */}
               <div className="flex-1 min-h-0 overflow-hidden p-[clamp(10px,3vmin,40px)] flex flex-col justify-evenly gap-[clamp(6px,2vmin,28px)] portrait:gap-[clamp(10px,2.5vh,40px)]">
                 <div className="text-center md:text-left md:w-1/2 min-w-0">
                   <h1
@@ -175,16 +182,19 @@ export default function Profile() {
                   <div className="flex flex-col gap-[clamp(4px,1.4vmin,16px)] min-w-0">
                     <Field
                       label="Full Name"
-                      value={profileData.teamLeader.name}
+                      value={teamLeader.name || ""}
                     />
-                    <Field label="Email" value={profileData.teamLeader.email} />
+                    <Field
+                      label="Email"
+                      value={teamLeader.email || ""}
+                    />
                     <Field
                       label="Registration Id"
-                      value={profileData.teamLeader.registrationNumber}
+                      value={teamLeader.registrationNumber || ""}
                     />
                     <Field
                       label="Phone No"
-                      value={profileData.teamLeader.phone}
+                      value={teamLeader.phone || ""}
                     />
                   </div>
                 </div>
@@ -194,7 +204,7 @@ export default function Profile() {
                     label="Rank"
                     value={`#${rank !== null ? rank : "N/A"}`}
                   />
-                  <StatCard label="Points" value={profileData.points} />
+                  <StatCard label="Points" value={profileData.points ?? 0} />
                 </div>
               </div>
             </div>

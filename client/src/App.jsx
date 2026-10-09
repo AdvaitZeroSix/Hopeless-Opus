@@ -23,7 +23,13 @@ const path = window.location.pathname.toLowerCase();
 const directKey = keyForRoute(path === "/poem" ? "/m2" : path);
 
 function App() {
+  // Minigames report progress back to the team's story, so require a team
+  // the same way /play does rather than allowing anonymous play.
   if (directKey) {
+    if (!localStorage.getItem("token")) {
+      window.location.replace("/login");
+      return null;
+    }
     const handleDirectComplete = () => {
       const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
       window.location.href = next;

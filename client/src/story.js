@@ -7,8 +7,8 @@
 // be bypassed by falling back to public story previews.
 import { api } from './lib/api.js'
 
-/** `MG*` and `2_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
-export const isMinigame = (storyId) => /^(?:2_)?MG/i.test(storyId || '')
+/** `MG*`, `2_MG*` and `3_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
+export const isMinigame = (storyId) => /^(?:[23]_|\d+_)?MG/i.test(storyId || '')
 
 const get = async (path) => (await api.get(path)).data
 const post = async (path, body) => (await api.post(path, body)).data

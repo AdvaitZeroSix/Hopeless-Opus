@@ -1,7 +1,7 @@
 # Admin API and Account Extensions
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-10
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Contract for the first admin workspace; this document covers additions rather than every existing endpoint.
@@ -13,6 +13,7 @@
 > - [Runbook](../server/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-07 sashamakam — add PATCH shared-password editing and actorEmail in audit responses.
 > - 2026-10-07 sashamakam — return a one-time generated admin-reset password for manual sharing.
@@ -41,7 +42,7 @@ The localhost development UI can run with `VITE_ADMIN_PREVIEW=true` using browse
 | /audit | page,limit → entries(actorName,actorEmail,action,target,reason,status,createdAt),total,page,limit |
 | /nodes | nodes(storyId,label) from the bundled graph and control(paused,notice,revision) |
 
-Phase completion, verified score, hints, active time and independent attempts are explicitly unavailable. Missing completion/duration data is null, not zero.
+The admin analytics adapter still marks verified score, hints, active time and independent attempts as unavailable. Phase completion is tracked separately through phase-access endpoints. Staging minigame scoring is retained, but its embedded records are not yet aggregated into the admin analytics or leaderboard. Missing completion/duration data is null, not zero.
 
 ## 3. Writes
 
@@ -66,7 +67,7 @@ POST password reset generates a password and requires no email configuration. PA
 
 User.mustChangePassword defaults false. While true, protected gameplay/admin calls return 403 PASSWORD_CHANGE_REQUIRED; /users/me and /users/change-password remain accessible. Change-password verifies the old password, changes it for both emails, clears forced-change and sessions/recovery tokens; sign in again. Tokens include member identity and preserve one active session/team. Individual blacklists block that email plus Team ID login; the other email remains usable. Protected calls check the current blacklist; ACCOUNT_BLACKLISTED marks restrictions, although revoked sessions can instead return 401.
 
-GET /api/story/status returns paused,notice,revision without player data and is readable while paused. Story reads use both bundled phase graphs; /admin/nodes exposes IDs from both. Phase 2 2_MG* branches and inventory-based remaining-pillar choices are preserved. Pause returns 423 EVENT_PAUSED. Authenticated transitions require the exact saved checkpoint/current session and write milestone inventory with the checkpoint. Public previews do not save progress or award scores.
+GET /api/story/status returns paused,notice,revision without player data and is readable while paused. Story lookup and /admin/nodes include all three bundled phase graphs; authenticated gameplay still gates Phase 3 release. Phase 2 2_MG* branches and inventory-based remaining-pillar choices are preserved. Pause returns 423 EVENT_PAUSED. Authenticated transitions require the exact saved checkpoint/current session and write milestone inventory with the checkpoint. Public previews do not save progress or award scores.
 
 Schemas: [User](../server/docs/models/user.md), [GameControl](../server/docs/models/game-control.md), [ModerationFlag](../server/docs/models/moderation-flag.md), [AdminAudit](../server/docs/models/admin-audit.md).
 
@@ -86,10 +87,14 @@ All `/api/admin` routes require admin authentication. Unknown fields are rejecte
 | PATCH `/api/admin/teams/:id/phase` | `{phase:2..3,selected:boolean,revision,confirmedTeamId,reason}`; 400 if selecting an unfinished team or unavailable phase, 409 on stale team revision/checkpoint |
 | GET `/api/story/phase-access` | Authenticated team only; `access` status above plus global revision/paused; no-store; may be read while event paused |
 
-At Phase 1 ending 55, story progression requires Phase 2 selection and opening. At Phase 2 ending 2_4n, Phase 3 content is unavailable and progress stays saved. Reading/advancing a current Phase 2 node also requires its team selection and opening, so manual checkpoint edits cannot bypass the phase gate. Rejected authenticated story requests return 423 with code PHASE_LOCKED. Existing public story previews never persist progress or change qualification. Completion timestamps are saved atomically with authenticated checkpoint advancement; exact ending checkpoints also qualify for admin selection. Closing gates preserves checkpoint, points and inventory. Phase 3 UI/API is reserved but blocked until the story graph and its endpoints exist. No automatic daily cutoff or scheduled release is implemented.
+At Phase 1 ending 55, story progression requires Phase 2 selection and opening. At Phase 2 endings 2_519a, 2_519b, 2_519d and 2_520c, Phase 3 release is unavailable and progress stays saved. Reading/advancing a current Phase 2 node also requires its team selection and opening, so manual checkpoint edits cannot bypass the phase gate. Rejected authenticated story requests return 423 with code PHASE_LOCKED. Existing public story previews never persist progress or change qualification. Completion timestamps are saved atomically with authenticated checkpoint advancement; exact ending checkpoints also qualify for admin selection. Closing gates preserves checkpoint, points and inventory. The Phase 3 graph is retained, but UI/API admission is reserved and blocked until leaderboard qualification and release controls are integrated. No automatic daily cutoff or scheduled release is implemented.
 
 ### Phase shifts
 
-POST `/api/admin/phases/shift` (admin only) accepts `{transition:"1_to_2"|"2_to_3",revision,reason}`. No team list or checkpoint is accepted; unknown fields return 400. `1_to_2` selects all user teams saved at Phase 1's final node 55, opens Phase 2 and moves their shared checkpoint to 2_1001. Unfinished teams and teams already inside another phase are unchanged. Points, inventory and sessions are preserved; Phase 1 completion is recorded if absent. Paused events return 423, stale revisions return 409, and no qualifying teams return 400 without opening the phase. `2_to_3` is a top-30 leaderboard placeholder and returns 400 without mutation until a real leaderboard and Phase 3 content are integrated.
+POST `/api/admin/phases/shift` (admin only) accepts `{transition:"1_to_2"|"2_to_3",revision,reason}`. No team list or checkpoint is accepted; unknown fields return 400. `1_to_2` selects all user teams saved at Phase 1's final node 55, opens Phase 2 and moves their shared checkpoint to 2_1001. Unfinished teams and teams already inside another phase are unchanged. Points, inventory and sessions are preserved; Phase 1 completion is recorded if absent. Paused events return 423, stale revisions return 409, and no qualifying teams return 400 without opening the phase. `2_to_3` is a top-30 leaderboard placeholder and returns 400 without mutation until real leaderboard qualification and Phase 3 release controls are integrated.
 
 Response: `{message,changed:number,skipped:number,interrupted:boolean}`. The cohort is evaluated across all searches/pages in bounded 200-team batches, with no total-count cap; team IDs beyond the highest existing ID captured at shift start are excluded. Atomic per-team updates compare the checkpoint and selection revision. Concurrently changed teams are skipped. Global changes between batches interrupt further movement and are reported. This is not a transaction across all teams; partial writes may remain after failures. Audit `phase.shift` records totals/direction; `phase.shift-batch` records affected team IDs and checkpoints; both include authenticated actorEmail. The former generic `/phases/teams/actions` endpoint is removed.
+
+### Staging minigame scoring integration
+
+The shared Express app retains `/api/minigames` routes: POST `/start`, `/hint`, `/retry-reset`, `/skip`, `/complete` and GET `/status/:minigameId`. All require current authentication and apply blacklist, forced-password-change, event-pause and current-phase admission checks. Pause returns EVENT_PAUSED (423); disallowed phases return PHASE_LOCKED (423). Staging scoring behavior and embedded User.minigames records are retained; their aggregation into admin analytics and top-30 qualification remains pending.

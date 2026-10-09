@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { M12_ASSETS } from "./minigameAssets.js";
 
-const { mazeBackground, floodMeter, gameStartVideo } = M12_ASSETS;
+const { mazeBackground, floodMeter, gameStartVideo, background } = M12_ASSETS;
 
 // The maze is rendered from the real artwork (`FINAL MAZE.png`) rather than
 // procedural shapes. Collision still never touches that image at runtime --
@@ -317,7 +317,8 @@ function M12({ globalTimer = null, onComplete }) {
 
   return (
     <main
-      className="relative flex h-screen w-full flex-col overflow-hidden bg-[#0f2026] font-serif text-[#ead9a7]"
+      className="relative flex h-screen w-full flex-col overflow-hidden bg-[#0f2026] bg-cover bg-center font-serif text-[#ead9a7]"
+      style={{ backgroundImage: `url("${background}")` }}
       aria-label="Circular stepwell maze"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/40 bg-[#152e35] px-4 py-3 sm:px-6">

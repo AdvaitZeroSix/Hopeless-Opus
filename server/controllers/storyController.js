@@ -1,6 +1,6 @@
 import Story from "../models/storySchema.js";
 import User from "../models/user.js";
-import { STORY, STORY_PHASE, PHASES, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
+import { STORY, STORY_PHASE, isPhaseEnding, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
 import { assertPhaseAccess, phaseStatus, phaseRevisionFilter } from "../services/phaseAccess.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -53,7 +53,7 @@ async function advanceTeam(req, res, levelEnd = false) {
   const currentPhase = STORY_PHASE.get(storyId) || 1;
   assertPhaseAccess(user, control, currentPhase);
   const node = getDynamicStoryNode(getStory(storyId), user);
-  if (storyId === PHASES[currentPhase - 1].endNode && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
+  if (isPhaseEnding(storyId, currentPhase) && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
   const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success });
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
@@ -62,8 +62,8 @@ async function advanceTeam(req, res, levelEnd = false) {
   const nextPhase = STORY_PHASE.get(destination);
   if (nextPhase !== currentPhase) assertPhaseAccess(user, control, nextPhase);
   const fields = { currentStoryId: nextStory.storyID, inventory: user.inventory };
-  if (storyId === PHASES[currentPhase - 1].endNode && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
-  if (destination === PHASES[nextPhase - 1].endNode && !user.phaseCompletion?.[nextPhase]) fields[`phaseCompletion.${nextPhase}`] = new Date();
+  if (isPhaseEnding(storyId, currentPhase) && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
+  if (isPhaseEnding(destination, nextPhase) && !user.phaseCompletion?.[nextPhase]) fields[`phaseCompletion.${nextPhase}`] = new Date();
   const updated = await User.updateOne({ _id: user._id, currentStoryId: storyId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: fields });
   if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
   res.json({ nextStory: isMinigame(nextStory.storyID) ? null : nextStory, minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null, userState: state(user) });

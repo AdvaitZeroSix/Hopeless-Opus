@@ -73,7 +73,7 @@ function analytics() {
     generatedAt: new Date().toISOString(),
   }
 }
-const phaseEnds = { 1: '55', 2: '2_4n' }
+const phaseEnds = { 1: '55', 2: '2_519a' }
 const eligibleFor = (team, phase) => Boolean(team.phaseCompletion[phase - 1] || team.currentStoryId === phaseEnds[phase - 1])
 function phaseTeam(team, phase) {
   const selected = Boolean(team.phaseAccess[phase])
@@ -120,7 +120,7 @@ export function writePreview({ path, body = {}, method = 'post' }) {
   let result
   if (path === 'phases/shift') {
     if (body.revision !== control.revision) fail('Phase availability changed. Refresh and review it.')
-    if (body.transition === '2_to_3') fail('Phase 3 story content and a real leaderboard are unavailable.')
+    if (body.transition === '2_to_3') fail('Phase 3 qualification and release are unavailable.')
     if (control.paused) fail('Resume the event before shifting teams.')
     const candidates = teams.filter((team) => team.currentStoryId === phaseEnds[1])
     if (!candidates.length) fail('No teams are at the final node of Phase 1.')

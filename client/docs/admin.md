@@ -1,7 +1,7 @@
 # Admin Dashboard
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-10
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: The protected /admin workspace for teams, analytics, operations and moderation.
@@ -15,6 +15,7 @@
 > - [Admin contract](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
 > - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
@@ -99,6 +100,6 @@ The admin workspace uses a light archival navigation rail, an espresso overview 
 
 Phase 1 starts open for all registered teams. Phases 2 and 3 start closed. The Phase shift dropdown offers Phase 1 → Phase 2 (all teams at the last node) and Phase 2 → Phase 3 (top 30 leaderboard teams). After confirmation with a reason, the first shift opens Phase 2 and moves all teams currently at node 55 to 2_1001, across every page and search. Both members share the new checkpoint. Teams elsewhere, including those already in Phase 2, stay at their saved node. Points, inventory and sessions are preserved. The player refreshes its saved checkpoint through the five-second access poll; admin progress refreshes every ten seconds.
 
-Phase 2 → Phase 3 remains an unavailable placeholder: this checkout has only a sample leaderboard and no Phase 3 graph. It makes no ranking request or database change. Integrating the real leaderboard and Phase 3 content is required before this shift can select its top 30 cohort.
+Phase 2 → Phase 3 remains an unavailable placeholder: the admin leaderboard is still a sample. Staging's Phase 3 graph is retained, but its release controls are intentionally unavailable. It makes no ranking request or database change. Integrating real leaderboard qualification and Phase 3 release is required before this shift can select its top 30 cohort.
 
-Per-phase availability dropdowns remain for opening/closing access independently. Opening alone does not move teams; closing blocks reads and progression while retaining saved state. Shift teams is disabled while the event is paused or no teams are waiting. A stale confirmation is rejected. Server batches cover all waiting teams without a 1,000-team cap, recording affected IDs and the authenticated admin email. Concurrently changed teams are skipped; event-setting changes between batches interrupt the shift and are reported. Each team moves atomically, but the whole event shift is not a transaction. Review partial results in the audit log before retrying. Completion is recorded at endings 55 and 2_4n; there is no automatic daily cutoff or scheduler.
+Per-phase availability dropdowns remain for opening/closing access independently. Opening alone does not move teams; closing blocks reads and progression while retaining saved state. Shift teams is disabled while the event is paused or no teams are waiting. A stale confirmation is rejected. Server batches cover all waiting teams without a 1,000-team cap, recording affected IDs and the authenticated admin email. Concurrently changed teams are skipped; event-setting changes between batches interrupt the shift and are reported. Each team moves atomically, but the whole event shift is not a transaction. Review partial results in the audit log before retrying. Completion is recorded at Phase 1 ending 55 and Phase 2 endings 2_519a, 2_519b, 2_519d and 2_520c; there is no automatic daily cutoff or scheduler.

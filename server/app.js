@@ -5,6 +5,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import storyRoutes from "./routes/storyRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import minigameRoutes from "./routes/minigameRoutes.js";
 
 import adminRoutes from "./routes/adminRoutes.js";
 import errorHandler from "./middlewares/errorHandler.js";
@@ -34,6 +35,7 @@ app.get("/api/health", (_req, res) => res.json({ ok: true }));
 // Mount auth and story routes
 app.use("/api/users", userRoutes);
 app.use("/api/story", storyRoutes);
+app.use("/api/minigames", minigameRoutes);
 
 app.use("/api/admin", adminRoutes);
 app.use(errorHandler);

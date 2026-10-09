@@ -1,8 +1,8 @@
-import { PHASES, STORY_PHASE } from "./storyContent.js";
+import { PHASES, STORY_PHASE, isPhaseEnding } from "./storyContent.js";
 import AppError from "../utils/AppError.js";
 
 export function phaseFinished(team, phase) {
-  return Boolean(team.phaseCompletion?.[phase] || team.currentStoryId === PHASES[phase - 1]?.endNode);
+  return Boolean(team.phaseCompletion?.[phase] || isPhaseEnding(team.currentStoryId, phase));
 }
 
 export function phaseSettings(control) {
@@ -11,7 +11,7 @@ export function phaseSettings(control) {
 
 export function phaseStatus(team, control, target) {
   const currentPhase = STORY_PHASE.get(team.currentStoryId) || 1;
-  const atBoundary = team.currentStoryId === PHASES[currentPhase - 1]?.endNode;
+  const atBoundary = isPhaseEnding(team.currentStoryId, currentPhase);
   const phase = target || (atBoundary && currentPhase < 3 ? currentPhase + 1 : currentPhase);
   const settings = phaseSettings(control).find((entry) => entry.phase === phase);
   const selected = phase === 1 || Boolean(team.phaseAccess?.[phase]);
@@ -22,7 +22,7 @@ export function phaseStatus(team, control, target) {
     : !selected ? "not_selected" : !settings.open ? "phase_closed"
       : (atBoundary && phase > currentPhase && !eligible) ? "previous_phase_incomplete" : null;
   const messages = {
-    content_unavailable: `Phase ${phase} story content has not been added yet. Your progress is saved.`,
+    content_unavailable: `Phase ${phase} release is not available yet. Your progress is saved.`,
     not_selected: `Your team is waiting for an administrator to select it for Phase ${phase}.`,
     phase_closed: `Phase ${phase} has not been opened by an administrator. Your progress is saved.`,
     previous_phase_incomplete: "Finish the current phase before entering the next one.",

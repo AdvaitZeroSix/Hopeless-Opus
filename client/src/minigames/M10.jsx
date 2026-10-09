@@ -23,7 +23,7 @@ const STAGE_ASPECT = 16 / 9;
 
 const UI_POSITIONS = {
   beamBalance: {
-    top: "50%",
+    top: "53%",
     left: "30%",
     width: "55cqw",
   },
@@ -49,9 +49,9 @@ const UI_POSITIONS = {
     row2Offset: 2.25,
     row3Offset: 5.75,
     stateOffsets: {
-      targetHeavier: { top: 0, left: 0 },
-      equal: { top: 6, left: 0.5 },
-      userHeavier: { top: 12.3, left: 1.2 },
+      targetHeavier: { top: 1, left: 0 },
+      equal: { top: 8, left: 0.5 },
+      userHeavier: { top: 15.3, left: 1.2 },
     },
     spacingCorrections: {
       "diamond-moon": -0.3,
@@ -59,6 +59,10 @@ const UI_POSITIONS = {
       "diamond-diamond": 0,
       "moon-moon": 0,
     },
+  },
+  errorComponent: {
+    top: "45%",
+    left: "60%", 
   },
 };
 
@@ -74,15 +78,11 @@ const SNAP_TARGET_OFFSET = { x: 0, y: 0 };
 // The tray lays out 4 + 3 + 1 weights (see getTrayPosition).
 const MAX_TRAY_WEIGHTS = 8;
 
-// Buttons / banner scale with the stage (laptop/desktop sizes only).
+// Buttons scale with the stage (laptop/desktop sizes only).
 const BUTTON_STYLE = {
-  fontSize: "max(13px, 1.3cqw)",
-  padding: "max(8px, 0.8cqw) max(16px, 2cqw)",
-};
-const BANNER_STYLE = {
-  fontSize: "max(16px, 2cqw)",
-  padding: "max(10px, 1cqw) max(20px, 3cqw)",
-  whiteSpace: "nowrap",
+  fontSize: "max(11px, 1.1cqw)",
+  padding: "max(5px, 0.55cqw) max(12px, 1.4cqw)",
+  fontFamily: "'Cinzel', serif",
 };
 
 // Desktop-only guard: phones / tablets / tiny windows see a notice instead.
@@ -175,6 +175,78 @@ function getTrayOffsets(index, currentState, weightsArray) {
   };
 }
 
+function WrongWeightBanner({ errorType, balanceState }) {
+  return (
+    <div
+      className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+      style={{
+        top: "7.5cqw",
+        fontFamily: "'Cinzel', serif",
+      }}
+    >
+      {/* Inner golden border with matte finish */}
+      <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+      <div className="flex items-center gap-2 mb-1">
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          {errorType === "empty" ? "Empty Tray" : "Imbalance Detected"}
+        </span>
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+      </div>
+
+      <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+        {errorType === "empty"
+          ? "Tray Is Empty"
+          : balanceState === "userHeavier"
+          ? "Scale Overburdened"
+          : "Counterweight Prevails"}
+      </h3>
+
+      <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
+        {errorType === "empty"
+          ? "Your tray is empty, retry."
+          : balanceState === "userHeavier"
+          ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
+          : "The counterweight drops — your tray is too light. Add more weight to the tray."}
+      </p>
+    </div>
+  );
+}
+
+function GameOverBanner() {
+  return (
+    <div
+      className="absolute z-50 pointer-events-none"
+      style={{
+        top: UI_POSITIONS.errorComponent.top,
+        left: UI_POSITIONS.errorComponent.left,
+        transform: "translate(-50%, -50%)",
+      }}
+    >
+      <div
+        className="relative rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-8 sm:px-10 py-4 sm:py-5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+        style={{ fontFamily: "'Cinzel', serif" }}
+      >
+        {/* Inner golden border with matte finish */}
+        <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+          <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Game Over
+          </span>
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        </div>
+
+        <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+          You ran out of attempts
+        </h3>
+      </div>
+    </div>
+  );
+}
+
 export default function BeamBalanceGame({ onComplete }) {
   const [placedWeights, setPlacedWeights] = useState([]);
 
@@ -186,6 +258,10 @@ export default function BeamBalanceGame({ onComplete }) {
   const [balanceState, setBalanceState] = useState("targetHeavier");
   const [hasWon, setHasWon] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
+  const [checkKey, setCheckKey] = useState(0);
+  const [attemptsLeft, setAttemptsLeft] = useState(3);
+  const [errorType, setErrorType] = useState(null);
+  const [lossReported, setLossReported] = useState(false);
 
   const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
@@ -201,8 +277,18 @@ export default function BeamBalanceGame({ onComplete }) {
     latestRef.current = { placed: placedWeights, balanceState };
   }, [placedWeights, balanceState]);
 
-  // A wrong check isn't a loss (the player just retries), so only a win is reported.
-  useMinigameOutcome(hasWon ? true : null, onComplete);
+  // Delay calling the lose API so the player sees the loss card first
+  useEffect(() => {
+    if (attemptsLeft <= 0 && !hasWon) {
+      const timer = setTimeout(() => {
+        setLossReported(true);
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [attemptsLeft, hasWon]);
+
+  // Reports a win, or failure when attempts run out.
+  useMinigameOutcome(hasWon ? true : lossReported ? false : null, onComplete);
 
   // --- Drag helpers ---
   const getStageRect = () => stageRef.current?.getBoundingClientRect();
@@ -239,7 +325,8 @@ export default function BeamBalanceGame({ onComplete }) {
 
   // --- Handlers ---
   const handleWeightPointerDown = (e, weightObj) => {
-    // Left mouse button (or touch / pen) only.
+    // Left mouse button (or touch / pen) only; disallow if game finished
+    if (hasWon || attemptsLeft <= 0) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
 
@@ -249,6 +336,7 @@ export default function BeamBalanceGame({ onComplete }) {
     if (!stageRect) return;
 
     setHasChecked(false);
+    setErrorType(null);
     setIsOverBalance(false);
     setDrag({
       ...weightObj,
@@ -310,20 +398,36 @@ export default function BeamBalanceGame({ onComplete }) {
   }, [dragId, dragType]);
 
   const handleCheck = () => {
+    if (hasWon || attemptsLeft <= 0) return;
+
+    setHasChecked(true);
+    setCheckKey((k) => k + 1);
+
+    if (placedWeights.length === 0) {
+      // Empty tray: DO NOT reduce attempt
+      setErrorType("empty");
+      setBalanceState("targetHeavier");
+      setHasWon(false);
+      return;
+    }
+
     const mCount = placedWeights.filter((w) => w.type === "moon").length;
     const dCount = placedWeights.filter((w) => w.type === "diamond").length;
-
     const totalUserWeight = mCount * MOON_VALUE + dCount * DIAMOND_VALUE;
-    setHasChecked(true);
 
     if (totalUserWeight === TARGET_WEIGHT) {
+      setErrorType(null);
       setBalanceState("equal");
       setHasWon(true);
-    } else if (totalUserWeight > TARGET_WEIGHT) {
-      setBalanceState("userHeavier");
-      setHasWon(false);
     } else {
-      setBalanceState("targetHeavier");
+      setErrorType("wrongWeight");
+      setAttemptsLeft((prev) => Math.max(0, prev - 1));
+
+      if (totalUserWeight > TARGET_WEIGHT) {
+        setBalanceState("userHeavier");
+      } else {
+        setBalanceState("targetHeavier");
+      }
       setHasWon(false);
     }
   };
@@ -335,6 +439,12 @@ export default function BeamBalanceGame({ onComplete }) {
     setBalanceState("targetHeavier");
     setHasWon(false);
     setHasChecked(false);
+    setCheckKey(0);
+    setErrorType(null);
+    if (attemptsLeft <= 0) {
+      setAttemptsLeft(3);
+      setLossReported(false);
+    }
   };
 
   const getCurrentBalanceImage = () => {
@@ -366,11 +476,28 @@ export default function BeamBalanceGame({ onComplete }) {
     type === "moon" ? IMAGE_ASSETS.moonWeight : IMAGE_ASSETS.diamondWeight;
 
   return (
-    // OUTER SCREEN: fills any device. Letterbox bars get a blurred copy of the
-    // background so there are no ugly empty edges.
+    // OUTER SCREEN: fills any device with the full background image without blur bars.
     <div className="relative h-dvh w-screen overflow-hidden flex items-center justify-center bg-black select-none">
+      <style>{`
+        @keyframes weight-fall {
+          0% { transform: translateY(-16px) scale(1.08); opacity: 0.85; }
+          100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        @keyframes banner-drop {
+          0% { opacity: 0; transform: translate(-50%, -28px) scale(0.9); }
+          60% { opacity: 1; transform: translate(-50%, 4px) scale(1.03); }
+          100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        @keyframes float-particle {
+          0% { transform: translateY(0) scale(0.6); opacity: 0; }
+          25% { opacity: 1; }
+          75% { opacity: 0.85; }
+          100% { transform: translateY(-75px) scale(1.25); opacity: 0; }
+        }
+      `}</style>
+
       <div
-        className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-60"
+        className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${IMAGE_ASSETS.background})` }}
       />
 
@@ -381,11 +508,21 @@ export default function BeamBalanceGame({ onComplete }) {
             src={IMAGE_ASSETS.ruleScroll}
             alt="Rules Scroll"
             draggable={false}
-            className="max-w-full max-h-[70vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
+            className="max-w-full max-h-[55vh] sm:max-h-[58vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
           />
+
+          <ul
+            className="mt-3 sm:mt-4 space-y-2 text-center text-sm sm:text-base md:text-lg font-large text-[#fef3c7] tracking-wide"
+            style={{ fontFamily: "'Cinzel', serif" }}
+          >
+            <li>• Check the background for equations</li>
+            <li>• Drag the weights and drop them near the balaance</li>
+          </ul>
+
           <button
             onClick={() => setIsInfoOpen(false)}
-            className="mt-6 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold py-3 px-12 rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all"
+            className="mt-4 sm:mt-5 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
+            style={{ fontFamily: "'Cinzel', serif" }}
           >
             Close
           </button>
@@ -393,30 +530,102 @@ export default function BeamBalanceGame({ onComplete }) {
       )}
 
       {/* STAGE: largest box of the fixed aspect ratio that fits the screen.
-          container-type: size makes "cqw" units = % of THIS box's width. */}
+          container-type: size makes "cqw" units = % of THIS box's width.
+          Contains only the interactive game elements; background spans fullscreen. */}
       <div
         ref={stageRef}
-        className={`relative bg-cover bg-center ${drag ? "cursor-grabbing" : ""}`}
+        className={`relative ${drag ? "cursor-grabbing" : ""}`}
         style={{
           width: `min(100vw, calc(100dvh * ${STAGE_ASPECT}))`,
           height: `min(100dvh, calc(100vw / ${STAGE_ASPECT}))`,
           containerType: "size",
-          backgroundImage: `url(${IMAGE_ASSETS.background})`,
         }}
       >
-        {/* Correct / Incorrect Messages */}
-        {hasChecked && (
+        {/* Wrong Weight Banner (Imbalance or Empty Tray) */}
+        {hasChecked && !hasWon && attemptsLeft > 0 && (
+          <WrongWeightBanner
+            key={`fail-banner-${checkKey}`}
+            errorType={errorType}
+            balanceState={balanceState}
+          />
+        )}
+
+        {/* Game Over Banner (Centered when attempts run out, shifted left for visual equilibrium) */}
+        {attemptsLeft <= 0 && !hasWon && (
+          <GameOverBanner />
+        )}
+
+        {/* Win Celestial Halo & Aura */}
+        {hasWon && (
           <div
-            className={`absolute left-1/2 transform -translate-x-1/2 rounded-sm font-serif font-bold shadow-[0_0_20px_rgba(0,0,0,0.8)] transition-all duration-300 z-50 border-2 tracking-wide ${
-              hasWon
-                ? "bg-[#4a2e15]/95 text-[#fcd34d] border-[#b45309] animate-pulse"
-                : "bg-[#291e1a]/95 text-[#fca5a5] border-[#7f1d1d]"
-            }`}
-            style={{ top: "10cqw", ...BANNER_STYLE }}
+            className="pointer-events-none absolute z-20 flex items-center justify-center"
+            style={{
+              top: UI_POSITIONS.beamBalance.top,
+              left: UI_POSITIONS.beamBalance.left,
+              width: "55cqw",
+              height: "35cqw",
+              transform: "translate(-50%, -50%)",
+            }}
           >
-            {hasWon
-              ? "Perfect Balance Achieved."
-              : "The scale tips. Adjust your weights."}
+            <div className="absolute w-[46cqw] h-[46cqw] rounded-full border-2 border-amber-400/40 animate-ping [animation-duration:2.8s]" />
+            <div className="absolute w-[36cqw] h-[36cqw] rounded-full border border-yellow-300/35 animate-ping [animation-duration:3.4s] [animation-delay:600ms]" />
+            <div className="absolute w-[52cqw] h-[52cqw] rounded-full border border-dashed border-amber-400/30 animate-[spin_24s_linear_infinite]" />
+            <div className="absolute w-[42cqw] h-[42cqw] rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.35)_0%,rgba(217,119,6,0.12)_50%,transparent_75%)] animate-pulse" />
+          </div>
+        )}
+
+        {/* Win Floating Sparkles / Stardust */}
+        {hasWon && (
+          <div className="pointer-events-none absolute inset-0 z-35 overflow-hidden">
+            {Array.from({ length: 28 }).map((_, i) => {
+              const left = 14 + (i * 2.7) + ((i % 5) * 1.8);
+              const top = 36 + ((i % 4) * 5.5);
+              const delay = (i * 0.1).toFixed(2);
+              const size = 3 + (i % 4) * 2;
+              return (
+                <div
+                  key={`sparkle-${i}`}
+                  className="absolute rounded-full bg-gradient-to-t from-amber-400 to-yellow-200 shadow-[0_0_10px_#f59e0b]"
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    animation: `float-particle 2.4s ease-out infinite`,
+                    animationDelay: `${delay}s`,
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Win Heraldic Victory Banner */}
+        {hasWon && (
+          <div
+            key={`win-banner-${checkKey}`}
+            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl px-8 sm:px-10 py-4 sm:py-5 flex flex-col items-center text-center border-2 border-[#d4af37] bg-[#cf4444] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] animate-[banner-drop_0.5s_cubic-bezier(0.16,1,0.3,1)_both]"
+            style={{
+              top: "7.5cqw",
+              fontFamily: "'Cinzel', serif",
+            }}
+          >
+            {/* Inner golden border with matte finish */}
+            <div className="absolute inset-1.5 rounded-lg border border-[#fde047]/60 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[#fef08a] text-sm drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">✦</span>
+              <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+                Sacred Equilibrium
+              </span>
+              <span className="text-[#fef08a] text-sm drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">✦</span>
+            </div>
+            <h3 className="text-lg sm:text-2xl font-bold tracking-[0.14em] uppercase text-[#fffbeb] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]">
+              Perfect Balance Achieved
+            </h3>
+            <p className="text-xs sm:text-sm font-medium text-[#fef3c7] mt-1.5 max-w-md leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+              The divine scales rest in harmony. Unlocking chamber...
+            </p>
           </div>
         )}
 
@@ -427,11 +636,50 @@ export default function BeamBalanceGame({ onComplete }) {
         >
           <button
             onClick={() => setIsInfoOpen(true)}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
+            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
-            Clue
+            Instructions
           </button>
+        </div>
+
+        {/* Attempts Counter (top middle) */}
+        <div
+          className="absolute z-50 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-sm border-2 border-[#57534e] bg-[#292524]/95 shadow-[0_4px_6px_rgba(0,0,0,0.5)]"
+          style={{
+            top: "2.5cqw",
+            fontFamily: "'Cinzel', serif",
+            fontSize: "max(11px, 1.1cqw)",
+          }}
+        >
+          <span className="text-[#d6d3d1] font-bold tracking-wider">
+            Attempts:
+          </span>
+          <span
+            className={`font-bold tracking-wider ${
+              attemptsLeft === 1
+                ? "text-rose-400 animate-pulse"
+                : attemptsLeft === 0
+                ? "text-rose-500"
+                : "text-amber-300"
+            }`}
+          >
+            {attemptsLeft} / 3
+          </span>
+          <div className="flex items-center gap-1 ml-0.5">
+            {[1, 2, 3].map((num) => (
+              <span
+                key={num}
+                className={`text-[10px] sm:text-xs transition-colors ${
+                  num <= attemptsLeft
+                    ? "text-amber-400 drop-shadow-[0_0_5px_rgba(251,191,36,0.8)]"
+                    : "text-stone-600"
+                }`}
+              >
+                ◆
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Action Controls (top right) */}
@@ -441,14 +689,19 @@ export default function BeamBalanceGame({ onComplete }) {
         >
           <button
             onClick={handleCheck}
-            className="bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] font-serif tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all"
+            disabled={hasWon || attemptsLeft <= 0}
+            className={`bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all ${
+              hasWon || attemptsLeft <= 0
+                ? "opacity-40 cursor-not-allowed pointer-events-none"
+                : "cursor-pointer"
+            }`}
             style={BUTTON_STYLE}
           >
             Check Balance
           </button>
           <button
             onClick={handleReset}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] font-serif tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all"
+            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
             style={BUTTON_STYLE}
           >
             Reset
@@ -469,13 +722,17 @@ export default function BeamBalanceGame({ onComplete }) {
             src={getCurrentBalanceImage()}
             alt="Beam Balance"
             draggable={false}
-            className={`w-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ${
-              isOverBalance ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]" : ""
+            className={`w-full object-contain transition-all duration-300 ${
+              hasWon
+                ? "drop-shadow-[0_0_35px_rgba(251,191,36,0.9)] brightness-110"
+                : isOverBalance
+                  ? "drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]"
+                  : "drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)]"
             }`}
           />
         </div>
 
-        {/* Weights placed ON the balance */}
+        {/* Weights placed ON the balance (smoothly falling with tray tilt) */}
         <div className="pointer-events-none absolute inset-0">
           {placedWeights.map((weight, index) => {
             const pos = getTrayPosition(index, balanceState, placedWeights);
@@ -485,11 +742,16 @@ export default function BeamBalanceGame({ onComplete }) {
                 src={weightSrc(weight.type)}
                 alt={`Placed ${weight.type}`}
                 draggable={false}
-                className="absolute object-contain transition-all duration-500 ease-in-out drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
+                className={`absolute object-contain animate-[weight-fall_0.35s_cubic-bezier(0.25,1,0.5,1)_both] ${
+                  hasWon
+                    ? "drop-shadow-[0_0_15px_rgba(251,191,36,0.8)] brightness-110"
+                    : "drop-shadow-[0_10px_10px_rgba(0,0,0,0.8)]"
+                }`}
                 style={{
                   width: UI_POSITIONS.weights.traySize,
                   top: pos.top,
                   left: pos.left,
+                  transition: "top 0.65s cubic-bezier(0.34, 1.25, 0.64, 1), left 0.65s cubic-bezier(0.34, 1.25, 0.64, 1)",
                 }}
               />
             );

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
-import { Check, Heart, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Heart, Info, RotateCcw, Sparkles, X } from "lucide-react";
 import { M9A_ASSETS } from "./minigameAssets.js";
 
 const {
@@ -15,7 +15,6 @@ const {
   chosenFrame,
   panelFrame,
 } = M9A_ASSETS;
-
 
 const CARDS = [
   {
@@ -136,13 +135,18 @@ function PrincipleCard({
           <img className="size-full object-cover" src={card.image} alt="" draggable="false" />
         </span>
 
-        <span className="absolute inset-0 flex items-center justify-center overflow-hidden text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
-          <span className="relative mx-[12%] flex max-h-[58%] flex-col items-center gap-3 rounded-sm bg-black/55 px-[8%] py-[10%] text-center shadow-[0_0_1.5rem_#000] backdrop-blur-[1px] max-[560px]:gap-1.5 max-[560px]:px-[5%] max-[560px]:py-[7%]">
-            <span className="text-[clamp(0.55rem,1vw,0.78rem)] font-bold tracking-[0.18em] text-[#c99551]">{card.numeral}</span>
-            <span className="font-serif text-[clamp(0.58rem,1.08vw,0.84rem)] font-bold leading-[1.45] max-[560px]:text-[clamp(0.42rem,2vw,0.62rem)] max-[560px]:leading-tight">{card.teaching}</span>
+        {inSelection && (
+          <span className="absolute inset-0 flex items-center justify-center overflow-hidden text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
+            <span className="relative mx-[6%] flex max-h-[84%] w-[88%] flex-col items-center gap-[clamp(0.2rem,0.65vh,0.45rem)] overflow-hidden rounded-sm bg-black/60 px-[5%] py-[5%] text-center shadow-[0_0_1.5rem_#000] backdrop-blur-[1px]">
+              <span className="flex w-full shrink-0 items-center justify-center gap-1 border-b border-[#c9955155] pb-[clamp(0.12rem,0.45vh,0.3rem)] font-['Cinzel',Georgia,serif] text-[clamp(0.5rem,0.9vw,0.76rem)] font-bold uppercase tracking-[0.08em] text-[#f3d996] [text-shadow:0_2px_4px_#000]">
+                <span>{card.label}</span>
+                <span className="text-[#c99551]" aria-hidden="true">· {card.numeral}</span>
+              </span>
+              <span className="font-serif text-[clamp(0.5rem,0.94vw,0.8rem)] font-semibold leading-[1.16] text-[#ead2a1]">{card.teaching}</span>
+            </span>
           </span>
-        </span>
+        )}
       </span>
     </button>
   );
@@ -230,6 +234,7 @@ function M9a({ onComplete }) {
   const [feedback, setFeedback] = useState("");
   const [attemptLocked, setAttemptLocked] = useState(false);
   const [dragGhost, setDragGhost] = useState(null);
+  const [showInstructions, setShowInstructions] = useState(false);
   const pointerDrag = useRef(null);
   const suppressClick = useRef(null);
 
@@ -251,12 +256,14 @@ function M9a({ onComplete }) {
   const startGame = () => {
     setLives(MAX_LIVES);
     resetRound();
+    setShowInstructions(false);
     setScreen("game");
   };
 
   const restartFromInstructions = () => {
     setLives(MAX_LIVES);
     resetRound();
+    setShowInstructions(false);
     setScreen("instructions");
   };
 
@@ -353,10 +360,10 @@ function M9a({ onComplete }) {
   }
 
   return (
-    <main className={`${PAGE_CLASS} px-[clamp(0.75rem,3vw,2.5rem)] pb-10 pt-5 max-[560px]:px-2`} style={WOOD_BACKGROUND_STYLE}>
+    <main className={`${PAGE_CLASS} flex h-svh flex-col overflow-hidden px-[clamp(0.45rem,2vw,1.5rem)] py-2`} style={WOOD_BACKGROUND_STYLE}>
       <SceneDecor />
-      <header className="relative mx-auto min-h-11 w-full max-w-[74rem] text-center max-[560px]:pt-12">
-        <div className="absolute left-0 top-1 flex gap-1.5 border border-[#d7b9688c] bg-[#090704d9] px-2.5 py-2 shadow-[0_0.5rem_1.5rem_#0008] max-[560px]:left-1/2 max-[560px]:-translate-x-1/2" aria-label={`${lives} of ${MAX_LIVES} lives remaining`}>
+      <header className="relative mx-auto min-h-10 w-full max-w-[74rem] shrink-0">
+        <div className="absolute left-0 top-0 flex min-h-10 items-center gap-1.5 border border-[#d7b9688c] bg-[#090704e8] px-2.5 py-1.5 shadow-[0_0.5rem_1.5rem_#0008]" aria-label={`${lives} of ${MAX_LIVES} lives remaining`}>
           {Array.from({ length: MAX_LIVES }, (_, index) => (
             <Heart
               key={index}
@@ -366,79 +373,125 @@ function M9a({ onComplete }) {
             />
           ))}
         </div>
-        <p className="m-0 pt-3 text-[0.72rem] font-bold uppercase tracking-[0.24em] text-[#f1cf8c] [text-shadow:0_2px_5px_#000] max-[560px]:pt-0">M9a · The Six Teachings</p>
+        <button
+          className="absolute right-0 top-0 grid size-10 cursor-pointer place-items-center border border-[#d7b9688c] bg-[#090704e8] text-[#f1cf8c] shadow-[0_0.5rem_1.5rem_#0008] transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-125"
+          type="button"
+          aria-label="Open instructions"
+          aria-expanded={showInstructions}
+          aria-controls="m9a-quick-instructions"
+          onClick={() => setShowInstructions(true)}
+        >
+          <Info className="size-5" aria-hidden="true" />
+        </button>
       </header>
 
-      <section className="mx-auto mt-4 w-full max-w-[74rem]" aria-labelledby="m9a-prompt">
-        <h1 id="m9a-prompt" className="mx-auto mb-[clamp(1.2rem,3vw,2rem)] grid max-w-[58rem] gap-1 rounded-sm border border-[#d7b96873] bg-[#080604c7] px-4 py-3 text-center text-[clamp(1rem,2.25vw,1.55rem)] font-normal leading-[1.45] text-[#f8edcf] shadow-[0_1rem_2rem_#0007]">
-          <span>Six teachings stand before you.</span>
-          <span className="text-[#f0d68d]">Four speak truth. Two speak falsehood.</span>
-          <span>Determine which three principles shall open the way.</span>
-        </h1>
-
-        <section className="grid grid-cols-3 items-start gap-[clamp(0.55rem,1.25vw,1rem)] md:grid-cols-6" aria-label="Available principle cards">
-          {availableCards.map((card) => (
-            <PrincipleCard
-              key={card.id}
-              card={card}
-              onChoose={() => chooseSourceCard(card.id)}
-              onPointerDown={(event) => beginPointerDrag(event, card.id)}
-              onPointerMove={movePointerDrag}
-              onPointerUp={finishPointerDrag}
-              onPointerCancel={cancelPointerDrag}
-            />
-          ))}
-        </section>
-
-        <p className="mb-3 mt-4 min-h-5 text-center font-serif text-sm italic leading-6 text-[#f2ddb0] [text-shadow:0_2px_4px_#000]" aria-live="polite">
-          {selectionFull
-            ? "Tap each chosen card to reveal its teaching."
-            : selected.length > 0
-              ? "Tap any chosen card to reveal it now, or keep adding cards."
-              : "Drag three cards below, or tap a card to place it immediately."}
-        </p>
-
-        <div className="mx-auto mb-2 flex w-full max-w-[48rem] items-center justify-between px-[7%] text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#f0c77e] [text-shadow:0_2px_4px_#000]">
-          <span>Chosen Principles</span>
-          <small className="text-[0.72rem] tracking-[0.08em] text-[#f5dfb5]">{selected.length} / 3</small>
-        </div>
+      {showInstructions && (
         <section
-          className="relative mx-auto aspect-[762/422] w-full max-w-[48rem] bg-[length:100%_100%] bg-center bg-no-repeat shadow-[0_1.2rem_2.8rem_#0009]"
-          style={{ backgroundImage: `url(${chosenFrame})` }}
-          data-m9a-drop-zone
-          aria-label={`Answer box. ${selected.length} of 3 cards placed.`}
+          id="m9a-quick-instructions"
+          className="fixed right-2 top-14 z-40 w-[min(23rem,calc(100vw-1rem))] bg-[#02070bf5] bg-[length:100%_100%] bg-center bg-no-repeat px-9 pb-8 pt-10 text-left shadow-[0_1.5rem_4rem_#000d] sm:right-5 sm:top-16"
+          style={PANEL_BACKGROUND_STYLE}
+          role="dialog"
+          aria-labelledby="m9a-quick-instructions-title"
         >
-          <div className="absolute bottom-[15%] left-[7%] right-[7%] top-[15%] grid grid-cols-3 gap-[3%]">
-            {Array.from({ length: 3 }, (_, index) => {
-              const card = selectedCards[index];
-              return card ? (
-                <PrincipleCard
-                  key={card.id}
-                  card={card}
-                  inSelection
-                  flipped={flipped.has(card.id)}
-                  onFlip={() => revealCard(card.id)}
-                />
-              ) : (
-                <div className="h-full w-full" key={`slot-${index}`} aria-hidden="true" />
-              );
-            })}
-          </div>
+          <button
+            className="absolute right-4 top-4 grid size-8 cursor-pointer place-items-center rounded-full border border-[#d7b96888] bg-black/60 text-[#f1cf8c] transition-colors hover:bg-[#6f4d24]"
+            type="button"
+            aria-label="Close instructions"
+            onClick={() => setShowInstructions(false)}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+          <h2 id="m9a-quick-instructions-title" className="m-0 pr-8 text-lg font-normal uppercase tracking-[0.12em] text-[#fff6df]">How to Play</h2>
+          <ol className="mb-0 mt-4 grid list-none gap-2 p-0">
+            {INSTRUCTIONS.map((instruction, index) => (
+              <li className="grid grid-cols-[1.65rem_1fr] gap-2 font-serif text-xs leading-5 text-[#ded4bc]" key={instruction}>
+                <span className="grid size-6 place-items-center rounded-full border border-[#d7b96866] font-['Cinzel',Georgia,serif] text-[0.55rem] font-bold text-[#f0d68d]" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <span>{instruction}</span>
+              </li>
+            ))}
+          </ol>
         </section>
+      )}
 
-        <p className={`mx-auto mt-3 min-h-6 text-center font-serif text-sm italic leading-6 [text-shadow:0_2px_4px_#000] ${feedback ? "text-[#ffd0c6]" : "text-[#f2ddb0]"}`} role="status">
-          {feedback || "Read all three teachings before you check your answer."}
-        </p>
+      <section className="mx-auto flex min-h-0 w-full max-w-[74rem] flex-1 flex-col justify-start gap-[clamp(0.45rem,1.2vh,0.85rem)] sm:justify-center" aria-labelledby="m9a-prompt">
+        <div className="grid shrink-0 gap-[clamp(0.35rem,0.8vh,0.6rem)]">
+          <h1 id="m9a-prompt" className="mx-auto grid w-full max-w-[64rem] gap-0.5 rounded-sm border border-[#d7b96873] bg-[#080604c7] px-3 py-2 text-center text-[clamp(0.74rem,1.45vw,1.1rem)] font-normal leading-[1.25] text-[#f8edcf] shadow-[0_0.6rem_1.4rem_#0007]">
+            <span>Six teachings stand before you.</span>
+            <span className="text-[#f0d68d]">Four speak truth. Two speak falsehood.</span>
+            <span>Determine which three principles shall open the way.</span>
+          </h1>
 
-        <div className="mt-3 flex justify-center gap-3 max-[560px]:sticky max-[560px]:bottom-2 max-[560px]:z-10">
-          <button className={`${PRIMARY_BUTTON_CLASS} border-[#d7b968] bg-[#151927] text-[#e4d7b8] shadow-[inset_0_0_0_1px_#ffffff0a,0_0.55rem_1.5rem_#0005] max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={resetRound} disabled={selected.length === 0}>
-            <RotateCcw className="size-4" aria-hidden="true" />
-            Redo
-          </button>
-          <button className={`${PRIMARY_BUTTON_CLASS} max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={checkAnswer} disabled={!canCheck}>
-            <Check className="size-4" aria-hidden="true" />
-            Check
-          </button>
+          <section className="mx-auto grid w-full max-w-[54rem] grid-cols-3 items-start justify-items-center gap-x-3 gap-y-2 px-[8%] sm:grid-cols-6 sm:gap-[clamp(0.3rem,0.85vw,0.75rem)] sm:px-0" aria-label="Available principle cards">
+            {availableCards.map((card) => (
+              <div className="w-[clamp(4rem,18vw,4.5rem)] shrink-0 sm:w-[clamp(5rem,11vw,8rem)]" key={card.id}>
+                <PrincipleCard
+                  card={card}
+                  onChoose={() => chooseSourceCard(card.id)}
+                  onPointerDown={(event) => beginPointerDrag(event, card.id)}
+                  onPointerMove={movePointerDrag}
+                  onPointerUp={finishPointerDrag}
+                  onPointerCancel={cancelPointerDrag}
+                />
+              </div>
+            ))}
+          </section>
+
+          <p className="m-0 min-h-4 text-center font-serif text-[clamp(0.74rem,1.45vw,0.9rem)] italic leading-5 text-[#f2ddb0] [text-shadow:0_2px_4px_#000]" aria-live="polite">
+            {selectionFull
+              ? "Tap each chosen card to reveal its teaching."
+              : selected.length > 0
+                ? "Tap any chosen card to reveal it now, or keep adding cards."
+                : "Drag three cards below, or tap a card to place it immediately."}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
+          <div className="flex w-full max-w-[43rem] shrink-0 items-center justify-between px-[7%] text-[clamp(0.72rem,1.2vw,0.86rem)] font-bold uppercase tracking-[0.14em] text-[#f0c77e] [text-shadow:0_2px_4px_#000]">
+            <span>Chosen Principles</span>
+            <small className="text-[clamp(0.76rem,1.2vw,0.9rem)] tracking-[0.08em] text-[#f5dfb5]">{selected.length} / 3</small>
+          </div>
+          <section
+            className="relative aspect-[762/422] h-[clamp(10rem,28svh,20rem)] w-auto max-w-full bg-[length:100%_100%] bg-center bg-no-repeat shadow-[0_0.8rem_2rem_#0009] sm:h-[clamp(11rem,31svh,21rem)]"
+            style={{ backgroundImage: `url(${chosenFrame})` }}
+            data-m9a-drop-zone
+            aria-label={`Answer box. ${selected.length} of 3 cards placed.`}
+          >
+            <div className="absolute bottom-[12%] left-[6%] right-[6%] top-[12%] grid grid-cols-3 gap-[3%]">
+              {Array.from({ length: 3 }, (_, index) => {
+                const card = selectedCards[index];
+                return card ? (
+                  <PrincipleCard
+                    key={card.id}
+                    card={card}
+                    inSelection
+                    flipped={flipped.has(card.id)}
+                    onFlip={() => revealCard(card.id)}
+                  />
+                ) : (
+                  <div className="h-full w-full" key={`slot-${index}`} aria-hidden="true" />
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <div className="grid shrink-0 gap-1.5">
+          <p className={`m-0 min-h-4 text-center font-serif text-[clamp(0.74rem,1.45vw,0.9rem)] italic leading-5 [text-shadow:0_2px_4px_#000] ${feedback ? "text-[#ffd0c6]" : "text-[#f2ddb0]"}`} role="status">
+            {feedback || "Read all three teachings before you check your answer."}
+          </p>
+
+          <div className="flex justify-center gap-3">
+            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm border-[#d7b968] bg-[#151927] text-[#e4d7b8] shadow-[inset_0_0_0_1px_#ffffff0a,0_0.55rem_1.5rem_#0005] max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={resetRound} disabled={selected.length === 0}>
+              <RotateCcw className="size-5" aria-hidden="true" />
+              Redo
+            </button>
+            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={checkAnswer} disabled={!canCheck}>
+              <Check className="size-5" aria-hidden="true" />
+              Check
+            </button>
+          </div>
         </div>
       </section>
 

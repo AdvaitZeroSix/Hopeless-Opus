@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import { logout } from '../lib/api'
-import loginButtonImage from '../assets/loginbutton.png'
+import loginBtn from '../assets/loginbutton.png'
 
 const logoImage = assetMap['assets/HO logo Background Removed.png']
 
@@ -148,7 +148,7 @@ function Navbar() {
           aria-label="Login"
         >
           <img
-            src={loginButtonImage}
+            src={loginBtn}
             alt="Login"
             className="h-[50px] w-auto object-contain max-[780px]:h-[34px]"
           />

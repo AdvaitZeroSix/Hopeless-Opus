@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
-import { preloadMinigameAssets, LOADING_ASSETS } from '../minigames/minigameAssets.js'
-
-const { loadingBg, gearLeft, gearRight } = LOADING_ASSETS
+import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
+import loadingBg from '../assets/loading/loading_bg.jpg'
+import gearLeft from '../assets/loading/gear_left.png'
+import gearRight from '../assets/loading/gear_right.png'
 
 
 const TITLE_MAP = {
@@ -29,6 +30,14 @@ const TITLE_MAP = {
   MG10: "The Celestial Scale",
   MG11: "The Celestial Compass",
   MG12: "The Stepwell Maze",
+  MG13: "The Bridge of Knots",
+  MG14: "The Alchemist's Duel",
+  MG15: "Sacred Box Restoration",
+  MG16: "The Wall Shifter",
+  MG17A: "The Lotus Trial",
+  MG17B: "Sacred Tile Match",
+  MG18: "The Summation Wheel",
+  MG19: "The Clock & Radio Vault",
 }
 
 const DESCRIPTIONS = {
@@ -54,6 +63,14 @@ const DESCRIPTIONS = {
   MG10: 'Balance the weights upon the celestial scales.',
   MG11: 'Align the stars and chart your celestial navigation.',
   MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
+  MG13: 'Untangle and cross the sacred bridges of knots.',
+  MG14: 'Outsmart the rival alchemist and claim the true apparatus.',
+  MG15: 'Slide the sacred symbols into their rightful places before time runs out.',
+  MG16: 'Shift the walls to complete every square before your moves run out.',
+  MG17A: 'Conquer the sacred lotus trial and prove your mastery.',
+  MG17B: 'Match the ancient sacred tiles to awaken the sanctuary.',
+  MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
+  MG19: 'Tune the frequencies and deduce the dial symbols to unlock the vault.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
@@ -174,7 +191,7 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  */
 export default function MinigameLoader({ id, onComplete }) {
   const rawKey = (id || '').toUpperCase()
-  const key = rawKey.replace(/^2_/, '')
+  const key = rawKey.replace(/^[23]_/, '')
   const game = minigameFor(key)
   const Component = game?.Component
   const puzzleTitle = TITLE_MAP[key] || key

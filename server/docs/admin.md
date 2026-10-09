@@ -1,7 +1,7 @@
 # Admin Operations
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-10
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Protected admin services, recovery, moderation and runtime story controls.
@@ -14,6 +14,7 @@
 > - [API](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
 > - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
@@ -80,4 +81,4 @@ Verify `/api/health`, sign in as the dedicated staff account, and check the exis
 
 ## Phase admission controls
 
-See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 is a top-30 leaderboard placeholder and rejects writes while the real leaderboard and Phase 3 graph are absent. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
+See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 is a top-30 leaderboard placeholder and rejects writes until real leaderboard qualification and Phase 3 release controls are integrated. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.

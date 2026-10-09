@@ -1,8 +1,8 @@
 # Phase Access
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-08
-> **Status**: Implemented for Phases 1 and 2; Phase 3 content unavailable
+> **Date modified**: 2026-10-10
+> **Status**: Implemented for Phases 1 and 2; Phase 3 release unavailable
 > **Classification**: game progression feature
 > **Summary**: Per-team qualification and manual event-day release.
 >
@@ -13,6 +13,7 @@
 > - [API](../../docs/api.md), [Admin UI](../../client/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
 > - 2026-10-08 sashamakam — initial qualification and manual phase release.
@@ -20,7 +21,7 @@
 ## How it works
 
 Phase membership comes from the bundled story files, rather than guessing ID
-prefixes. Phase 1 ends at 55 and Phase 2 ends at 2_4n. The next phase requires
+prefixes. Phase 1 ends at 55. Phase 2 completion checkpoints are 2_519a, 2_519b, 2_519d and 2_520c; 2_4n is now an intermediate node. The next phase requires
 installed content, an admin-selected team, and an opened phase. Phase 1 defaults
 open for all registrations. Phase 2 defaults closed; all selections default false.
 
@@ -54,10 +55,7 @@ the existing event pause. Later requests are blocked.
 
 ## Phase 3 and verification
 
-Phase 3 has no bundled graph, start or ending in this checkout. Its controls
-remain visible but unavailable; the server rejects opening or selecting it.
-Adding it requires integrating its graph/start/end into storyContent and adding
-the new completion boundary as appropriate, then covering its admission path.
+Staging supplies a Phase 3 graph, which is retained for story lookup and the admin node catalog. Its release remains deliberately unavailable: start/end admission metadata is unset and the legacy contentAvailable flag is false. The server rejects opening, selection and gameplay admission even if a checkpoint is manually moved there. Enabling it requires integrating real leaderboard qualification and the release boundary, then covering its admission path.
 
 `node --test tests/phase-access.test.js` uses a separate temporary MongoDB and
 tests authentication, incomplete teams, selection/opening combinations, stale
@@ -72,4 +70,8 @@ POST /api/admin/phases/shift accepts transition 1_to_2 or 2_to_3, the global rev
 
 The server processes ordered batches of up to 200 current qualifiers, bounded by the highest existing team ID captured at shift start. It has no 1,000-team ceiling. Each team update compares the final-node checkpoint and selection revision; changes are skipped rather than overwritten. Each batch audit records before checkpoints and changed/skipped team IDs. A parent audit records totals, direction and the authenticated admin email. Global settings are checked between batches; intervening changes stop the shift and return interrupted=true. Updates are individually atomic, not an all-or-nothing transaction; a process/database failure can leave partial work with pending/failed audits. In-flight team updates may finish before a global gate change is observed; later player requests obey the latest gate.
 
-Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 is explicitly unavailable until a real leaderboard and Phase 3 story graph/start/end are integrated; the placeholder does not use sample rankings or default points. The API rejects the placeholder action without changing the database. Tests verify all-final-node movement, automatic opening, role checks, validation, stale confirmations, paused-event rejection, no rewind, preserved data and a 1,001-team shift with bounded audits.
+Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 is explicitly unavailable until real leaderboard qualification and Phase 3 release controls are integrated; the placeholder does not use sample rankings or default points. The API rejects the placeholder action without changing the database. Tests verify all-final-node movement, automatic opening, role checks, validation, stale confirmations, paused-event rejection, no rewind, preserved data and a 1,001-team shift with bounded audits.
+
+The manual Phase 1 Continue path preserves staging's 55_phase2_bridge before 2_1001. The bulk shift still moves qualifying teams directly to 2_1001.
+
+`node --test tests/admin-staging-integration.test.js` verifies staging minigame scoring, hint/retry tracking and score preservation through story advancement, plus pause, phase revocation, blacklist and Phase 3 placeholder enforcement against a disposable MongoDB. Scoring routes are mounted in the shared app and apply the existing authenticated account checks and current event/phase gates.
