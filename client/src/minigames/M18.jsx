@@ -101,7 +101,7 @@ export default function M18({ onComplete }) {
   // Frontend 5-minute timer persisted to localStorage
   const [timeLeft, setTimeLeft] = useState(() => {
     const savedTime = localStorage.getItem("m18_timer");
-    return savedTime !== null ? parseInt(savedTime, 10) : 5 * 60;
+    return savedTime !== null ? parseInt(savedTime, 10) : 10;
   });
 
   const timeUp = timeLeft <= 0;
@@ -780,13 +780,11 @@ export default function M18({ onComplete }) {
 
           {/* Time's Up failure overlay */}
           {timeUp && !isSolved && (
-            <div className="absolute inset-0 bg-[#0d0906]/90 rounded-full flex flex-col items-center justify-center p-6 text-center backdrop-blur-sm border-2 sm:border-4 border-rose-500 shadow-[0_0_50px_rgba(244,63,94,0.45)] animate-fade-in pointer-events-none z-30 font-cinzel">
-              <div className="text-4xl sm:text-5xl">⏳</div>
-              <div className="text-rose-400 font-extrabold text-xl sm:text-2xl md:text-3xl tracking-widest uppercase mt-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                Time&apos;s Up!
-              </div>
-              <div className="text-[#dfd2bd] text-sm sm:text-base font-semibold mt-1">
-                Vault mechanism locked. Challenge failed.
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 font-cinzel">
+              <div className="bg-black/85 px-5 sm:px-7 py-2 sm:py-3 rounded-xl shadow-2xl">
+                <span className="text-rose-500 font-extrabold text-2xl sm:text-3xl md:text-4xl tracking-widest uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  Vault Remains Closed
+                </span>
               </div>
             </div>
           )}

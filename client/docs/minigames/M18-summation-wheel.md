@@ -1,7 +1,7 @@
 # M18 — Summation Wheel
 
 > **Author**: abhiraj
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-09
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A concentric radial arithmetic puzzle set in an ancient stone vault chamber. The player rotates two concentric rings under a 5-minute countdown to align 12 radial columns such that every column sums to a target value (15).
@@ -12,6 +12,7 @@
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js)
 >
 > **Change log:**
+> - 2026-10-09 — defeat resolution update: aligned failure overlay with winning style; replaced full-wheel circular mask and hourglass emoji with a compact, localized dark text backdrop displaying rose "Vault Remains Closed" text centered over the wheel.
 > - 2026-10-09 — winning resolution update: deferred `onComplete(true)` by 2500ms via `setTimeout` to show the win message before calling the winning API; simplified celebration overlay to a green "Vault Unlocked" text with a localized dark text backdrop (no emojis, no full-wheel mask).
 > - 2026-10-08 — converted all typography to `Cinzel` serif; enlarged UI controls; redesigned instructions modal with rustic stone/parchment aesthetic; etched Roman numeral `XV` into stone chamber masonry as the target clue.
 > - 2026-10-08 — integrated 5-minute client-side countdown timer persisted via `localStorage` (`m18_timer`); replaced top header title with live countdown pill; added defeat resolution on expiration and "Time's Up!" lock overlay.
@@ -126,7 +127,7 @@ $$\text{colSum}[\text{col}] = \sum_{\text{layer}=0}^{2} \text{PUZZLE\_DATA}[\tex
   - Action: Immediately displays the green `"Vault Unlocked"` text banner with a localized dark text box over the wheel (with zero full-wheel black overlay or emojis). Local storage key `"m18_timer"` is cleared immediately, and `onComplete(true)` is deferred by 2500ms via `setTimeout` to ensure the win message is visible before triggering the winning API call and scene progression.
 - **Defeat (`timeUp`)**:
   - Condition: `timeLeft <= 0 && !isSolved`.
-  - Action: Displays the "Time's Up!" lock overlay (`⏳`), clears `"m18_timer"`, disables ring dragging and step buttons, and defers `onComplete(false)` by 2500ms to report failure.
+  - Action: Displays the rose `"Vault Remains Closed"` text banner with a localized dark text box over the center of the wheel (matching the win condition's compact presentation with zero full-wheel overlay or emojis). Clears `"m18_timer"`, disables ring dragging and step buttons, and defers `onComplete(false)` by 2500ms via `setTimeout` to report failure.
 
 ---
 
@@ -146,7 +147,7 @@ The visual presentation combines 4 high-resolution PNG texture layers with light
    - Central circular disc displaying `TARGET` and `?` (revealing `15` upon solve).
    - Optional calibration guides (`DEBUG_CALIBRATION = true`).
 8. **Solved Celebration Text**: Localized dark text box displaying green "Vault Unlocked" text over the center of the wheel when `isSolved` is true.
-9. **Time's Up Overlay**: Crimson-bordered lockout backdrop when `timeUp && !isSolved` is true.
+9. **Time's Up Failure Text**: Localized dark text box displaying rose "Vault Remains Closed" text over the center of the wheel when `timeUp && !isSolved` is true (matching the victory text style).
 
 ### 4.2 Artwork Calibration
 All raw ring assets share a slight eccentric center in their transparent frames at $Y \approx 47.38\%$. To ensure rotation around $(50\%, 50\%)$ produces zero visual wobble:
