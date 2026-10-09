@@ -769,15 +769,11 @@ export default function M18({ onComplete }) {
 
           {/* Solved celebration overlay */}
           {isSolved && (
-            <div className="absolute inset-0 bg-[#0d0906]/90 rounded-full flex flex-col items-center justify-center p-6 text-center backdrop-blur-md border-2 sm:border-4 border-emerald-500 shadow-[0_0_60px_rgba(16,185,129,0.6)] animate-fade-in pointer-events-none z-30 font-cinzel">
-              <div className="text-emerald-400 font-extrabold text-xl sm:text-2xl md:text-3xl tracking-widest uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                Vault Unlocked!
-              </div>
-              <div className="text-amber-300 font-bold text-xs sm:text-sm tracking-widest uppercase mt-1">
-                Puzzle Completed
-              </div>
-              <div className="text-[#dfd2bd] text-xs sm:text-sm font-semibold mt-1">
-                All {SECTORS} columns sum to XV ({TARGET_SUM}).
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 font-cinzel">
+              <div className="bg-black/85 px-5 sm:px-7 py-2 sm:py-3 rounded-xl shadow-2xl">
+                <span className="text-emerald-400 font-extrabold text-2xl sm:text-3xl md:text-4xl tracking-widest uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  Vault Unlocked
+                </span>
               </div>
             </div>
           )}
