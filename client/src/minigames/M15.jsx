@@ -268,7 +268,7 @@ export default function M15() {
 
         <div className="pointer-events-none absolute inset-0 bg-black/[0.05]" />
 
-        {/* PRECISE SVG DRAWER HOTSPOT */}
+        {/* PRECISE DRAWER FACE HOTSPOT (PARALLELOGRAM) */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -282,13 +282,13 @@ export default function M15() {
           }}
         >
           <polygon
-            points="24.2,64.2 63.8,64.2 62.5,75.8 25.5,75.8"
-            className="fill-transparent stroke-transparent transition-all duration-300 hover:fill-[#d79c4e]/20 hover:stroke-[#d79c4e]/60"
+            points="28.5,66.2 50.2,81.5 50.2,94.2 28.5,78.8"
+            className="fill-transparent stroke-transparent transition-all duration-300 hover:fill-[#d79c4e]/25 hover:stroke-[#d79c4e]/70"
           />
         </svg>
 
-        {/* INSTRUCTION — sized to the drawer front (same bounds as hotspot polygon) */}
-        <div className="absolute left-[24.2%] top-[64.2%] z-20 flex h-[11.6%] w-[39.6%] items-center justify-center border border-[#c18b48]/40 bg-[#160b05]/70 px-2 text-center text-[clamp(8px,1.1vw,12px)] tracking-[.18em] text-[#d2ac73] shadow-[0_5px_20px_rgba(0,0,0,.45)] pointer-events-none">
+        {/* BOTTOM INSTRUCTION */}
+        <div className="absolute bottom-7 left-1/2 z-20 -translate-x-1/2 border border-[#c18b48]/40 bg-[#160b05]/70 px-5 py-2.5 text-center text-[10px] tracking-[.18em] text-[#d2ac73] shadow-[0_5px_20px_rgba(0,0,0,.45)] pointer-events-none">
           CLICK THE DRAWER TO BEGIN
         </div>
       </div>
@@ -373,8 +373,8 @@ export default function M15() {
       </div>
 
       {/* PERFECTLY ALIGNED PUZZLE AREA */}
-      <div className="absolute z-10 left-[11.7%] top-[13.8%] w-[38%] h-[67.5%] flex items-center justify-center portrait:left-[17%] portrait:w-[76%]">
-        <div className="w-full h-full aspect-square border border-[#70441e]/80 bg-[#080403]/90 p-1.5 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] portrait:h-auto portrait:max-h-full">
+      <div className="absolute z-10 left-[10.2%] top-[13.8%] w-[38%] h-[67.5%] flex items-center justify-center">
+        <div className="w-full h-full aspect-square border border-[#70441e]/80 bg-[#080403]/90 p-1.5 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.9)]">
           {/* 3x3 BOARD */}
           <div className="grid grid-cols-3 gap-1.5 w-full h-full">
             {board.map((tile, index) => {
@@ -446,6 +446,24 @@ export default function M15() {
 
             <div className="mt-6 space-y-4 text-sm leading-7 text-[#c3a47a]">
               <p>Restore the eight sacred symbols to their original positions before time runs out.</p>
+
+              {/* GOAL LAYOUT */}
+              <div>
+                <p className="text-[10px] tracking-[.25em] text-[#d29b54]">SOLVE IT LIKE THIS</p>
+                <div className="mx-auto mt-3 grid w-fit grid-cols-3 gap-1">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((tile) => (
+                    <div key={tile} className="relative h-14 w-14 overflow-hidden border border-[#9b6129] bg-[#3b1d0c]">
+                      <img src={TILES[tile]} alt={`Symbol ${tile}`} draggable="false" className="absolute inset-0 h-full w-full select-none object-cover" />
+                      <span className="absolute left-1 top-0.5 font-mono text-[11px] font-bold text-[#f1d09a] [text-shadow:0_1px_3px_rgba(0,0,0,.9)]">
+                        {tile}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="h-14 w-14 border border-[#3d2412] bg-[#090503] shadow-[inset_0_0_15px_rgba(0,0,0,.85)]" />
+                </div>
+                <p className="mt-2 text-center font-mono text-xs tracking-[.2em] text-[#8d6841]">1 2 3 / 4 5 6 / 7 8 ☐</p>
+              </div>
+
               <p>A symbol can move only when it is directly beside the empty space.</p>
               <p>Click a symbol to slide it into the empty position.</p>
               <p>You can also use the arrow keys to control the puzzle.</p>
