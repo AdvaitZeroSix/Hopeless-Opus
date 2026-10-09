@@ -31,6 +31,9 @@ const TITLE_MAP = {
   MG11: "The Celestial Compass",
   MG12: "The Stepwell Maze",
   MG16: "The Wall Shifter",
+  MG17A: "The Lotus Trial",
+  MG17B: "Sacred Tile Match",
+  MG18: "The Summation Wheel",
 }
 
 const DESCRIPTIONS = {
@@ -57,6 +60,9 @@ const DESCRIPTIONS = {
   MG11: 'Align the stars and chart your celestial navigation.',
   MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
   MG16: 'Shift the walls to complete every square before your moves run out.',
+  MG17A: 'Conquer the sacred lotus trial and prove your mastery.',
+  MG17B: 'Match the ancient sacred tiles to awaken the sanctuary.',
+  MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
@@ -177,7 +183,7 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  */
 export default function MinigameLoader({ id, onComplete }) {
   const rawKey = (id || '').toUpperCase()
-  const key = rawKey.replace(/^2_/, '')
+  const key = rawKey.replace(/^[23]_/, '')
   const game = minigameFor(key)
   const Component = game?.Component
   const puzzleTitle = TITLE_MAP[key] || key
