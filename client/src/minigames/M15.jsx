@@ -373,8 +373,8 @@ export default function M15() {
       </div>
 
       {/* PERFECTLY ALIGNED PUZZLE AREA */}
-      <div className="absolute z-10 left-[10.2%] top-[13.8%] w-[38%] h-[67.5%] flex items-center justify-center">
-        <div className="w-full h-full aspect-square border border-[#70441e]/80 bg-[#080403]/90 p-1.5 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.9)]">
+      <div className="absolute z-10 left-[11.7%] top-[13.8%] w-[38%] h-[67.5%] flex items-center justify-center portrait:left-[17%] portrait:w-[76%]">
+        <div className="w-full h-full aspect-square border border-[#70441e]/80 bg-[#080403]/90 p-1.5 rounded-sm shadow-[inset_0_0_20px_rgba(0,0,0,0.9)] portrait:h-auto portrait:max-h-full">
           {/* 3x3 BOARD */}
           <div className="grid grid-cols-3 gap-1.5 w-full h-full">
             {board.map((tile, index) => {
