@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import tile1 from "../assets/M15/1.png";
 import tile2 from "../assets/M15/2.png";
@@ -93,7 +94,7 @@ function formatTime(seconds) {
    MAIN COMPONENT
 ========================================================= */
 
-export default function M15() {
+export default function M15({ onComplete }) {
   const [scene, setScene] = useState("intro");
   const [showParchment, setShowParchment] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -102,6 +103,8 @@ export default function M15() {
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+
+  useMinigameOutcome(completed ? true : gameOver ? false : null, onComplete);
 
   /*
    * =======================================================
@@ -504,13 +507,25 @@ export default function M15() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={resetGame}
-              className="mt-8 border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
-            >
-              PLAY AGAIN
-            </button>
+            <div className="mt-8 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onComplete) onComplete(true);
+                  else window.location.href = "/m16";
+                }}
+                className="border border-[#e4bb76] bg-[#8c531e] px-9 py-3 text-xs font-bold tracking-[.2em] text-[#fff2d6] shadow-lg transition hover:bg-[#a66324]"
+              >
+                CONTINUE →
+              </button>
+              <button
+                type="button"
+                onClick={resetGame}
+                className="border border-[#cf9447] bg-[#704017] px-6 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
+              >
+                PLAY AGAIN
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -531,13 +546,24 @@ export default function M15() {
               You ran out of time before the ancient box could be restored.
             </p>
 
-            <button
-              type="button"
-              onClick={resetGame}
-              className="mt-8 border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
-            >
-              TRY AGAIN
-            </button>
+            <div className="mt-8 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={resetGame}
+                className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
+              >
+                TRY AGAIN
+              </button>
+              {onComplete && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(false)}
+                  className="border border-[#666] bg-[#222] px-6 py-3 text-xs tracking-[.2em] text-[#ccc] transition hover:bg-[#333]"
+                >
+                  GIVE UP →
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
