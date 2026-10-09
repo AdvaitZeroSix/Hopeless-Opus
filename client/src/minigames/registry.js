@@ -30,13 +30,14 @@ export const MINIGAMES = {
   MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
-  M15: { route: '/m15', Component: lazy(() => import('./M15.jsx')) },
-  MG17A: { route: '/m17a', Component: lazy(() => import('./M17A.jsx')) },
-  MG19: { route: '/m19', Component: lazy(() => import('./M19.jsx')) },
-  MG16: { route: '/m16', Component: lazy(() => import('./M16.jsx')) },
-  MG14: { route: '/m14', Component: lazy(() => import('./M14.jsx')) },
   MG13: { route: '/m13', Component: lazy(() => import('./M13.jsx')) },
-  MG17B: { route: '/m17b', Component: lazy(() => import('./M17B.jsx')) },
+  MG14: { route: '/m14', Component: lazy(() => import('./M14.jsx')) },
+  MG15: { route: '/m15', Component: lazy(() => import('./M15.jsx')) },
+  MG16: { route: '/m16', Component: lazy(() => import('./M16.jsx')) },
+  MG17A: { route: '/m17a', Component: lazy(() => import('./M17B.jsx')) },
+  MG17B: { route: '/m17b', Component: lazy(() => import('./M17A.jsx')) },
+  MG18: { route: '/m18', Component: lazy(() => import('./M18.jsx')) },
+  MG19: { route: '/m19', Component: lazy(() => import('./M19.jsx')) },
 };
 
 export const NEXT_MINIGAME_ROUTES = {
@@ -63,11 +64,17 @@ export const NEXT_MINIGAME_ROUTES = {
   MG11: "/m12",
   MG12: "/m13",
   MG13: "/play",
-  M13: "/play",
+  MG14: "/m15",
+  MG15: "/m16",
+  MG16: "/m17a",
+  MG17A: "/m17b",
+  MG17B: "/m18",
+  MG18: "/m19",
+  MG19: "/play",
 };
 
 export const minigameFor = (storyId) => {
-  const clean = (storyId || "").toUpperCase().replace(/^2_/, "");
+  const clean = (storyId || "").toUpperCase().replace(/^[23]_/, "");
   return MINIGAMES[clean] || (clean === "MG9A" ? MINIGAMES.M9A : null);
 };
 
