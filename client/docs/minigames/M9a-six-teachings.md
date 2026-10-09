@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-07
+> **Date modified**: 2026-10-08
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,8 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-08 sparrow7559 — enlarged the gameplay prompt, cards, answer frame, status text, and controls; narrow screens now use a three-by-two source-card grid so the artwork stays readable while the full game remains within one viewport.
+> - 2026-10-08 sparrow7559 — rebuilt the gameplay screen as three balanced sections, separated the corner HUD controls from the puzzle content, removed the redundant gameplay title, and resized revealed-card names and teachings to remain inside every card.
 > - 2026-10-07 sparrow7559 — stopped rendering teaching text behind source cards so hovering cannot expose mirrored text.
 > - 2026-10-07 sparrow7559 — added a top-right instructions icon that opens a compact in-game instructions panel without changing the one-viewport layout.
 > - 2026-10-07 sparrow7559 — compacted the gameplay board so the prompt, six source cards, answer frame, feedback, and controls remain inside one viewport without page scrolling.
@@ -42,7 +44,7 @@ play at `/m9a` but is not attached to a story node yet.
 - **Mouse or touch:** drag a principle card into the answer box.
 - **Tap/click fallback:** tap/click a source card to place it immediately.
 - **Reveal:** immediately after a card enters the answer box, tap/click it to
-  flip it and read its teaching. The other slots do not need to be filled first.
+  flip it and read its name and teaching. The other slots do not need to be filled first.
   A revealed card stays face-up for the rest of that attempt, including while
   the pointer remains over it.
 - **Redo:** returns all selected cards to the source bank without consuming a
@@ -100,8 +102,11 @@ validate completion.
   still requires three selected and revealed cards.
 - M9a is styled entirely with Tailwind utility classes inside `M9a.jsx`; it has
   no separate stylesheet.
-- The gameplay screen is height-constrained to one viewport and uses a six-card
-  row plus viewport-relative answer-frame sizing to avoid page scrolling.
+- The gameplay screen is height-constrained to one viewport and uses a larger
+  three-by-two source-card grid on narrow screens, a six-card row on wider
+  screens, a centered answer frame, and compact feedback/actions. Lives stay in
+  the upper-left corner and the instructions control stays in the upper-right so
+  neither overlaps the puzzle prompt.
 - Artwork lives in `client/src/assets/M9A/`: the wood texture is the page
   background, the named tarot art supplies the six card faces, the blank tarot
   is the teaching side, the three-slot frame is the answer box, and the ornate

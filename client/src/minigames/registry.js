@@ -30,6 +30,8 @@ export const MINIGAMES = {
   MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
+  M15: { route: '/m15', Component: lazy(() => import('./M15.jsx')) },
+  MG17A: { route: '/m17a', Component: lazy(() => import('./M17A.jsx')) },
   MG19: { route: '/m19', Component: lazy(() => import('./M19.jsx')) },
   MG16: { route: '/m16', Component: lazy(() => import('./M16.jsx')) },
   MG15: { route: '/m15', Component: null },
@@ -79,18 +81,34 @@ export const minigameFor = (storyId) => {
 
 /** Direct-play key lookup: "/m1a" -> "MG1A" */
 export const keyForRoute = (path) => {
-  const norm = (path || "").toLowerCase();
-  if (norm === "/whirlpool" || norm === "/m4b") return "MG4B";
-  if (norm === "/poem") return "MG2";
-  if (norm === "/m1bd") return "MG1BD";
-  if (norm === "/mg13" || norm === "/m13") return "MG13";
+  const raw = (path || '').toLowerCase().trim()
+  if (!raw) return null
+  if (raw === '/whirlpool' || raw === '/m4b') return 'MG4B'
+  if (raw === '/poem') return 'MG2'
+  if (raw === '/m1bd') return 'MG1BD'
+  if (raw === '/mg13' || raw === '/m13') return 'MG13'
+
+  // Strip leading /minigames/ or /minigame/ if present (e.g. /minigame/m1a -> /m1a)
+  const norm = raw.replace(/^\/minigames?\//, '/')
+
   const entry = Object.entries(MINIGAMES).find(([key, game]) => {
-    const keyPath = "/" + key.toLowerCase();
-    const altRoute = game.route ? game.route.replace(/^\/m(\d)/, "/mg$1") : "";
-    return game.route === norm || keyPath === norm || altRoute === norm;
-  });
-  return entry ? entry[0] : null;
-};
+    const keyPath = '/' + key.toLowerCase()
+    const altRoute = game.route ? game.route.replace(/^\/m(\d)/, '/mg$1') : ''
+    return game.route === norm || keyPath === norm || altRoute === norm
+  })
+  if (entry) return entry[0]
+
+  const slug = norm.replace(/^\//, '')
+  const upper = slug.toUpperCase()
+  const candidate = upper.startsWith('MG')
+    ? upper
+    : upper.startsWith('M')
+    ? `MG${upper.slice(1)}`
+    : `MG${upper}`
+  if (MINIGAMES[candidate]) return candidate
+
+  return null
+}
 
 /** Direct-play lookup: "/m1a" -> the component, for App.jsx's path switch. */
 export const componentForRoute = (path) => {
