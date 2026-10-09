@@ -1,0 +1,2693 @@
+[
+  {
+    "storyID": "3_1",
+    "text": [
+      "The silence in the library has gone on long enough that Player 1 has stopped expecting it to break on its own.",
+      "PLAYER 1: You said she's connected to what's happening to her. You still haven't told me how.",
+      "LIBRARIAN: (quiet, resigned) Because the how isn't a sentence. It's a lifetime. Mine, mostly. Hers, by the end of it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_2",
+    "text": [
+      "LIBRARIAN: If you want to understand what's coming for your friend, you need to understand what already happened to me. Sit. I won't be able to say this twice.",
+      "PLAYER 1: (sitting slowly) Then say it once, and say all of it.",
+      "LIBRARIAN: (a long breath, eyes somewhere far past the room) It begins the night the Kamala Yantra finally worked."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_3",
+    "text": [
+      "Jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_4",
+    "text": [
+      "Grass. Damp, cold, impossibly ordinary grass, pressed against a body that has no business being whole, let alone conscious. The Acharya lies where the light threw him, cut deep in a dozen places, one arm bent wrong, the notebook he lunged for still locked, somehow, in his fist."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_5"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_5",
+    "text": [
+      "A young woman finds him before dawn, drawn out by a flash she can't explain and won't stop asking about. She kneels, checks for breath, finds it, and makes a decision that will outlast her.",
+      "YOUNG WOMAN: (to herself, steadying her voice) Okay. Okay, you're not dying on my lawn. Not tonight."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_6"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Young Woman"
+    ]
+  },
+  {
+    "storyID": "3_6",
+    "text": [
+      "She drags him, inch by inch, into the small laboratory behind her house, more a converted shed than a proper study, but lined floor to ceiling with the half-finished evidence of a mind that doesn't know how to stop asking questions. Days pass in fevers and stitched wounds and a stranger's mumbled apologies to people who aren't in the room. He wakes, finally, to find her at her desk, elbow-deep in a half-built circuit, entirely unbothered by the impossible man bleeding on her workbench.",
+      "ACHARYA: You should have let the ground keep me.",
+      "YOUNG WOMAN: (not looking up) I considered it. You talk in your sleep about things that don't exist yet. That bought you a few more days of my attention."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_7"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Young Woman"
+    ]
+  },
+  {
+    "storyID": "3_7",
+    "text": [
+      "ACHARYA: (studying her workbench, the circuits, the formulas, the sheer density of ambition crammed into one small room) You built all of this. Alone.",
+      "YOUNG WOMAN: Nobody else was going to.",
+      "ACHARYA: (something shifting behind his eyes- recognition, maybe, or opportunity) I am a scientist too. From further away than you'd believe, if I told you plainly. An accident with a machine meant to move through time brought me here. I have a project in mind that needs exactly the kind of mind you clearly have. Work with me, and I promise you'll see things no one in this decade has dreamed of yet."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_8"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Acharya",
+      "Young Woman",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_8",
+    "text": [
+      "Years fold into each other the way they do when work consumes a life, late nights, small breakthroughs. She never quite notices how much of the real design stays locked behind his closed door. He is careful that way. He has always been careful that way."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_9"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_9",
+    "text": [
+      "One night, the work stalls on a piece she's built three times over, each version rejected without explanation. She sets down her tools and doesn't pick them back up.",
+      "YOUNG WOMAN: I've built everything you've asked for. Every subpart, every circuit, every piece you hand me like a child doing a sum she isn't allowed to see the purpose of. I think I've more than earned the purpose by now.",
+      "ACHARYA: (not looking up from his notes, voice carefully even) Some purposes are heavier than the hands that ask for them.",
+      "YOUNG WOMAN: Then let me decide if I can carry it. I've carried everything else you've handed me without complaint.",
+      "ACHARYA: (finally setting down his pen, a long silence stretching before he speaks again) You may not thank me for it.",
+      "YOUNG WOMAN: I'll decide that myself. I always have."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_10"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      "Young Woman"
+    ]
+  },
+  {
+    "storyID": "3_10",
+    "text": [
+      "He tells her. All of it- slowly at first, like a man testing ice he already knows is cracked, then faster, as though the telling has taken on a momentum of its own. The Kamala Yantra. The vision of an empire's fall. The throne he nearly held and has never once stopped mourning. By the time he finishes, the room has gone very quiet, and something in her face has closed like a door being locked from the inside.",
+      "YOUNG WOMAN: (quiet, careful, each word placed like a stone she doesn't trust to hold her weight) So this was never about time travel. Not really. It was about going back far enough to finish becoming a king.",
+      "ACHARYA: (without apology, almost gentle in his certainty) It was always both. One simply requires the other, it always has, since the very first night I touched that instrument and watched an empire burn behind my eyes.",
+      "YOUNG WOMAN: (steadying herself, more to herself than to him) And all of this, everything I've built with you was only ever a means to that.",
+      "ACHARYA: Everything is a means to something, in the end. I simply stopped pretending otherwise a long time before you did."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_11"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_11",
+    "text": [
+      "(Months pass in near-silence—not estrangement, but a colder partnership. The prototype is finished regardless, standing between them one evening like a verdict neither has the courage to read.)",
+      "ACHARYA: (circling the machine, inspecting perfect welds) Component tests mean little now. At some point, we must see if it can actually carry a living subject across time.",
+      "YOUNG WOMAN: You think we're ready? I assumed we had months of smaller tests left.",
+      "ACHARYA: We could test pieces for a decade and learn nothing. As you always say, a theory means nothing until the world has the opportunity to disagree with it.",
+      "YOUNG WOMAN: You want me to be the test subject.",
+      "ACHARYA: I do. Because I trust our work. If our calculations hold, you'll be the first to cross time and return with proof.",
+      "YOUNG WOMAN: And if something goes wrong?",
+      "ACHARYA: Then we learn where we failed. But we've come too far to let fear make the decision for us now."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_12"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_12",
+    "text": [
+      "Years of quiet, patient research follow- archives and libraries and the particular solitude of a man who has learned not to need company for his ambitions to grow. One evening, deep in a volume on the Deccan's old wars, a single page changes the shape of everything that comes after.",
+      "ACHARYA: (reading, very still, the words seeming to arrive slower than his eyes can move across them) Talikota. Fifteen sixty-four. (a long breath, and then a slow, terrible kind of smile)",
+      "ACHARYA: They've already written down exactly how it ends. Every date. Every misstep. Every hour the empire bled out while men who should have known better argued over which god had abandoned them first."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_13"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_13",
+    "text": [
+      "If the Acharya knows precisely when the empire breaks, he no longer needs to prevent the fall blindly- he can arrive at the exact moment, be seen to stop it, and let gratitude do what conquest never could. A savior wears a crown far more easily than a invader does. He spends the better part of two more decades refining a second machine, built this time beneath the old stepwell grounds- what a future century will call Kamath Circle, and then Student Plaza- keyed to a single, irreplaceable lotus-shaped mechanism."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_14"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_14",
+    "text": [
+      "JUMP IN TIME"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_15"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_15",
+    "text": [
+      "Player 2 steps out into what she initially mistakes for another part of campus. The roads are paved, the buildings are unmistakably modern enough to fool her for a moment- until a black-and-white television flickers through an open window, playing a song she recognizes from another era. Posters of Sridevi and Amitabh Bachchan line a nearby wall. A newspaper on a tea stall finally gives her the year: 1987.",
+      "PLAYER 2: (staring at the newspaper, then at the television) No. That can't be right. I was supposed to arrive at Student Plaza, and now I'm standing in a world that is forty years behind it.",
+      "(She folds the newspaper and looks around again, trying to find something familiar. Nothing does.)",
+      "PLAYER 2: I need to get back. If the Kamala Yantra could take me this far, then there has to be something here that explains how to make it take me home."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_16"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_16",
+    "text": [
+      "Her search eventually leads her to Hastha Shilpa village again. The familiar architecture triggers fragments of memory from the places she and Player 1 visited before the portal- the same motifs, the same lotus imagery, but younger and untouched by the passage of time.",
+      "PLAYER 2: (running her fingers across an old carving) We've seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning.",
+      "(She notices two possible leads: a collection of old pottery and a series of preserved paintings.)",
+      "PLAYER 2: If whoever built the Yantra left anything behind, it won't be sitting in plain sight. I'll have to find the trail before I can follow it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_17"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_17",
+    "text": [
+      "Player 2 moves deeper into Hastha Shilp. Two collections catch her attention: a room filled with traditional pottery and another lined with old paintings.",
+      "PLAYER 2: (looking between the two rooms) We found the same symbols here years ago, but we never understood why they kept appearing. If there's something left behind by whoever started this, it's probably hidden in one of these collections."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_18A",
+      "3_18B"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Examine the traditional pottery collection",
+      "Inspect the preserved painting gallery"
+    ],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_18A",
+    "text": [
+      "Player 2 enters the pottery section. Rows of clay vessels sit behind glass, many marked with faded geometric patterns. One particular vessel carries the same lotus-shaped symbol she saw on the Kamala Yantra.",
+      "PLAYER 2: (examining the markings) This isn't decoration. I've seen this pattern before, and whoever made it wasn't trying to make the vessel beautiful. They were trying to leave something behind."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_19A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_19A",
+    "text": [
+      "She notices that several vessels form a deliberate sequence when viewed from above. Rearranging them reveals a concealed compartment beneath one of the displays.",
+      "PLAYER 2: Someone went to an extraordinary amount of trouble to hide something in a place where nobody would think to look.",
+      "(Inside is a small bundle of handwritten pages, along with a reference to an old family journal.)",
+      "PLAYER 2: This mentions an Alchemist. If these pages belonged to him, then the journal might contain whatever he couldn't leave here."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_20"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_18B",
+    "text": [
+      "Player 2 enters the painting gallery. Most of the paintings depict ordinary scenes, but one catches her attention- a scholar standing beside an elaborate circular instrument.",
+      "PLAYER 2: (moving closer) That's the Yantra.",
+      "(She studies the painting. The instrument is almost identical to the Kamala Yantra, except the five lotus petals are arranged differently.)",
+      "PLAYER 2: This was painted before I ever saw it. So whoever made this knew about the instrument long before it reached me."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_19B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_19B",
+    "text": [
+      "She notices faint markings hidden beneath the frame and carefully follows them across several paintings. Together, they form a sequence leading toward a concealed compartment.",
+      "PLAYER 2: These paintings aren't telling a story. They're pointing toward one.",
+      "(Behind the final frame, she discovers an old reference to an Alchemist and the location of his preserved writings.)",
+      "PLAYER 2: An Alchemist's journal. Whatever happened here, he knew enough to write it down."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_20"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_20",
+    "text": [
+      "Player 2 arrives at an old library tucked away from the main galleries. Inside, she finds a small collection of preserved manuscripts and journals. At the centre sits the alchemist's journal, kept behind a locked display.",
+      "PLAYER 2: So this is where they kept his work... Before she can reach it, a man steps forward.",
+      "DESCENDANT: You won't be reading that.",
+      "PLAYER 2: I'm looking for the alchemist's writings.",
+      "DESCENDANT: Then you've found them.",
+      "PLAYER 2: Who are you?",
+      "DESCENDANT: His descendant. And the one entrusted with deciding who gets to read what he left behind.",
+      "PLAYER 2: Then I suppose I'll have to convince you."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_21"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Descendant",
+      "Player 2",
+      "Descendant",
+      "Player 2",
+      "Descendant",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_21",
+    "text": [
+      "PLAYER 2: (looking at the journal) Every path I've taken so far has led me somewhere I was never supposed to find. Maybe this is where I finally learn why.",
+      "DESCENDANT: My family has protected this journal for generations. Most of us thought it contained nothing more than the unfinished work of a brilliant man.",
+      "PLAYER 2: And you don't believe that anymore?",
+      "DESCENDANT: I stopped believing that the moment I saw the way you looked at it. Whatever he left inside was meant for someone who had already lived through what he was trying to understand. (He places the journal in front of her.)",
+      "DESCENDANT: Let's see what it remembers."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_MG14"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Descendant",
+      "Player 2",
+      "Descendant",
+      "Descendant"
+    ]
+  },
+  {
+    "storyID": "3_MG14",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_22A",
+      "3_22B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_22A",
+    "text": [
+      "DESCENDANT: Your sharpness is not ordinary. You earned this.",
+      "PLAYER 2: You’ll let me read it?",
+      "DESCENDANT: What my ancestors preserved for generations was never meant for unworthy hands but since you have proved your worth, go ahead.",
+      "PLAYER 2: She opens the book and finds page after page of diagrams, equations, and writings on the nature of time."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_23"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Descendant",
+      "Player 2",
+      "Descendant",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_22B",
+    "text": [
+      "DESCENDANT: Wait... I...I remember that face from somewhere...",
+      "DESCENDANT: ....You are the mighty soul who once challenged the Acharya, only to disappear with him forever.",
+      "DESCENDANT: A soul such as yours must have a purpose behind returning here, my ancestors have always had the theory of someone traveling through time...",
+      "DESCENDANT: Read the book. You have earned the right to know what my ancestors preserved."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_23"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Descendant",
+      "Descendant",
+      "Descendant",
+      "Descendant"
+    ]
+  },
+  {
+    "storyID": "3_23",
+    "text": [
+      "Time is not a road upon which one may walk freely, but a circle in which every journey must find its return. To travel from one age to another is possible only when the journey already belongs to the turning of time. The traveller may enter the past, but the past must have already carried them there. The traveller may return to the future, but the future must already contain their return. Thus, a journey through time is not the creation of a new path. It is the completion of one that was always there."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_24"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_24",
+    "text": [
+      "But should one journey where no journey was meant to be, the circle breaks. To change what has already happened is to create a cause without its consequence. To create what was never meant to happen is to create a consequence without its cause. Such contradictions tear a rift within time. Through these rifts, moments begin to bleed into one another. The past may reach into the present, and the future may intrude upon the past. What was, what is, and what will be cease to remain apart."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_25"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_25",
+    "text": [
+      "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_26"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_26",
+    "text": [
+      "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_27"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_27",
+    "text": [
+      "After reading the diary, she reaches for the old Polaroid from her pocket. Her fingers tremble as she looks at the photograph of herself and Player 1.",
+      "PLAYER 2: I spent so long trying to find my way back to this moment...",
+      "PLAYER 2: But this moment was never waiting for me."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_28"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_28",
+    "text": [
+      "Her eyes linger on the photograph of herself and Player 1. Tears slowly gather in her eyes.",
+      "PLAYER 2: All this time... I thought I was trying to find a way home.",
+      "PLAYER 2: But there was never a way home.",
+      "PLAYER 2: If I build the Yantra again, I return to Student Plaza.",
+      "PLAYER 2: And the moment I travel through it...",
+      "PLAYER 2: The rift opens. Time collapses.",
+      "PLAYER 2: Billions die... including him....",
+      "PLAYER 2: I cannot condemn an entire world to oblivion for the sake of one life."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_29"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_29",
+    "text": [
+      "She looks at the Polaroid one last time and holds it against her chest.",
+      "PLAYER 2: I will never go home.",
+      "PLAYER 2: I will never see him again.",
+      "PLAYER 2: This life will be my prison... and my sentence.",
+      "PLAYER 2: But if my suffering is the price of keeping billions alive...",
+      "PLAYER 2: Then let history remember me as the one who chose to disappear.",
+      "PLAYER 2: I accept it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_30"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_30",
+    "text": [
+      "Ten years pass. Far beyond the city, away from roads and settlements, she builds a life where no one will find her. She lives alone, in a small shelter surrounded by wilderness. Days become seasons. Seasons become years. She grows older in silence, carrying the Polaroid with her, but never returning to the city. The world moves forward without her. And she remains behind, a forgotten woman, living with the knowledge that her solitude is the price of everyone else's existence."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_31"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_31",
+    "text": [
+      "One morning. She finishes her usual chores around the small shelter.",
+      "PLAYER 2: That's enough for today.",
+      "PLAYER 2: I could use a cup of tea.",
+      "Go to the nearby tea stall.",
+      "Go to the market and buy some supplies."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_32A",
+      "3_32B"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Go to the nearby tea stall.",
+      "Go to the market and buy some supplies."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_32A",
+    "text": [
+      "On her way to the tea stall, she accidentally bumps into a woman. The woman's bag falls, spilling its contents onto the ground.",
+      "PLAYER 2: I'm sorry. Here, let me...",
+      "(She picks up the scattered manuscripts and strange mechanical devices. As she looks up at the woman, her face catches her attention.)",
+      "PLAYER 2: I've seen her somewhere before. (She glances back at the manuscripts and devices.)",
+      "PLAYER 2: And what exactly is she carrying...?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_33"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_32B",
+    "text": [
+      "She walks through the market, gathering supplies. Among the crowd, a woman catches her attention.",
+      "PLAYER 2: That woman. She watches as the woman purchases several intricate mechanical components.",
+      "PLAYER 2: Why does she look so familiar?",
+      "PLAYER 2: And what does she need all those mechanisms for?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_33"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_33",
+    "text": [
+      "( Suspicious and determined, Player 2 follows the woman away from the crowded area and into a quiet side alley. The woman stops outside an old workshop, hurriedly dropping her heavy bag onto a crate as she searches her pockets for a key.)",
+      "(Hearing a sudden crash from inside, she quickly grabs her bag and disappears inside. Player 2 waits, but nothing happens.)",
+      "PLAYER 2: She's not coming back out...",
+      "(She looks toward the workshop, then down at the notes and objects she had gathered earlier.)",
+      "PLAYER 2: Wait. I've been looking in the wrong place. (She pulls one of the old manuscripts from her own bag and examines it.)",
+      "PLAYER 2: Maybe there's something here I missed. (She turns away from the workshop.)",
+      "PLAYER 2: I need to go through everything properly."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_34"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_34",
+    "text": [
+      "(Back at her place, Player 2 empties her bag onto the table, spreading out the manuscripts and objects she collected earlier.)",
+      "PLAYER 2: Alright... let's see what I've been missing.",
+      "(As she pulls out the last few items, something heavy remains at the bottom of the bag.)",
+      "PLAYER 2: What the...",
+      "(She reaches inside and pulls out a small, weathered ancient box. Strange symbols cover its surface.)",
+      "PLAYER 2: ...Where did this come from?",
+      "(She turns the box over in her hands. A familiar lotus-like symbol is engraved across its surface.)",
+      "PLAYER 2: I've seen this before. (She looks back at the contents scattered across the table.)",
+      "PLAYER 2: It was in my bag the whole time?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_35A",
+      "3_35B"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Unlock the ancient box",
+      "Force the latch open"
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_35A",
+    "text": [
+      "VIDEO OF WIN"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_36"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_35B",
+    "text": [
+      "VIDEO OF LOSE"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_36"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_36",
+    "text": [
+      "PLAYER 2: (reading) She knew what the Acharya was trying to do. He wasn't trying to understand time anymore; he wanted to use it to reach a moment where history itself could be bent around him. (She lowers the letter, staring at the final lines.)",
+      "PLAYER 2: He never intended to stop with the empire. He wanted to return at the right moment, save what everyone else would lose, and make himself the man they would all remember as their savior. (Her grip tightens around the letter.)",
+      "PLAYER 2: She believed I was the only person who could stop him. I don't know why she trusted me with that, but I know what I'm going to do with it.",
+      "PLAYER 2: I'm going to find the Acharya before he gets what he wants."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_37"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_37",
+    "text": [
+      "JUMP IN TIME"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_38"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_38",
+    "text": [
+      "The scene cuts sharply to the present. Player 1 stands alone in the underground chamber, still trying to make sense of everything that has happened. The Librarian watches from the doorway."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_39"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_39",
+    "text": [
+      "PLAYER 1: You knew all of this was happening, and you still expected me to stand here and wait while she was somewhere out there alone.",
+      "LIBRARIAN: I expected you to understand that knowing where she is and knowing how to bring her back are two very different things.",
+      "PLAYER 1: Then tell me how to bring her back.",
+      "(The Librarian studies him for a long moment before slowly approaching the hidden door.)",
+      "LIBRARIAN: I will. But if you want my help, you have to prove that you are capable of reaching the answer without destroying the very thing you are trying to save."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_40"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      null,
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_40",
+    "text": [
+      "The Librarian places his hand against the stone wall. A concealed mechanism responds, and an enormous section of the chamber shifts aside, revealing a room filled with massive walls mounted on mechanical tracks.",
+      "PLAYER 1: What exactly am I looking at?",
+      "LIBRARIAN: A test. Those walls are not here to keep you out; they are here to see whether you can find your way through something designed to change every time you think you've understood it.",
+      "PLAYER 1: And if I pass?",
+      "LIBRARIAN: Then you earn the power source at the end of the corridors, and I will tell you everything I know. (The machinery groans somewhere deep inside the chamber.)",
+      "PLAYER 1: And if I don't?",
+      "LIBRARIAN: Then you will learn why desperation is sometimes more dangerous than ignorance."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_41A",
+      "3_41B"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "Solve the moving wall puzzle",
+      "Navigate through the shifting corridors"
+    ],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_41A",
+    "text": [
+      "(Player 1 carefully shifts the enormous walls, reconstructing the three required patterns. After the final arrangement locks into place, a hidden passage opens.)",
+      "PLAYER 1: (breathing heavily as he reaches the end) You could have just told me what was waiting here.",
+      "LIBRARIAN: I could have. But then you would have learned the answer without learning whether you were ready to use it. (Player 1 takes the ancient battery-like power source from its chamber.)",
+      "PLAYER 1: I've got it. Now you keep your promise."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_42A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_42A",
+    "text": [
+      "(Player 1 returns to the Librarian carrying the ancient power source. Whether he solved the room or tore through it, there is no patience left in his voice.)",
+      "PLAYER 1: You have the power source, you have the notebook, and you've known about all of this longer than I have. So please stop giving me pieces of the truth and tell me what happened to her.",
+      "LIBRARIAN: (quietly) What happened to her is not something that can be explained by where she went. It can only be understood by knowing why she was there in the first place.",
+      "PLAYER 1: Then start at the beginning.",
+      "LIBRARIAN: There was a man who believed time could be conquered, and a girl who eventually discovered what he was willing to sacrifice to make that belief real. (The Librarian looks toward the ancient power source in Player 1's hands.)",
+      "LIBRARIAN: And if you truly want to bring your friend home, you are going to have to understand both of them. All of it. Not just the parts that are easy to forgive."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_43A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_43A",
+    "text": [
+      "JUMP IN TIME"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_44A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_44A",
+    "text": [
+      "(The Acharya walks the circle of land that will, centuries from now, carry his own quiet name without anyone ever knowing it.)",
+      "ACHARYA: Kamath Circle. Of course it's here. Everything I've ever built insists on returning to the same scar in the ground.",
+      "(He paces its edges slowly, measuring something only he can see, the ghost of a stepwell beneath the modern paving, the exact angle the old ritual once faced the sky.)",
+      "ACHARYA: They buried you under concrete and called it progress. But you remember what you were, don't you. You're still waiting for someone to ask properly.",
+      "ACHARYA: This time, I won't need a borrowed laboratory or a girl's trust to build what I need. This time, I know exactly how long I have, and exactly what it costs to spend it well."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_45A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      null,
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_45A",
+    "text": [
+      "(The digging begins soon after, slow, deliberate, hidden under the guise of ordinary construction work that draws no curious eyes. By 2001, the machine stands finished beneath it, patient, exact, keyed to a lotus mechanism two decades in the making.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_46"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_41B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_42B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_42B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_43B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_43B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_44B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_44B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_45B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_45B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_46"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_46",
+    "text": [
+      "He stands over the finished device the night it's completed, and for once, allows himself something close to satisfaction.",
+      "ACHARYA: Fifteen years, this time, instead of a reckless handful of weeks. No shortcuts. No test subjects I have to watch disappear into light I can't follow. Just patience, and the certainty that patience always outlasts whoever doubts it.",
+      "ACHARYA: Let her come looking, if she's going to. I'll be ready for her this time, in every sense the first version of me never was.",
+      "(Elsewhere in that same stretch of years, Player 2 reads the Old Woman's letter for what feels like the thousandth time, the paper gone soft at its folds.)",
+      "PLAYER 2: (low, final) He's close. I can feel it the way you feel weather turning. I'm done waiting to be ready. I'm going to find him before he finishes what he started.",
+      "(She folds the letter away and looks, for a long moment, at the small photograph tucked beside it herself, Player 1, a life she hasn't let herself miss out loud in longer than she can count.)",
+      "PLAYER 2: I didn't come this far through this much to let him finish quietly while I'm still catching my breath. Whatever he's building, wherever he's building it, I'll be standing in front of it before he gets to turn the key."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_47"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Acharya",
+      null,
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_47",
+    "text": [
+      "PLAYER 2: The same lotus appears in every record connected to his research. If the Old Woman knew about it, then she must have known where it came from.",
+      "PLAYER 2: Moon God Temple. Vijayanagara priests. A relic sealed away from anyone who might misuse it.",
+      "PLAYER 2: If Acharya needs that relic, then I know where he's going next."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_48"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_48",
+    "text": [
+      "(Player 2 arrives outside the Moon God Temple. The structure is old and partially hidden from the surrounding settlement, its entrance marked with the same lotus symbol she has seen throughout her journey.)",
+      "PLAYER 2: This is it. The same lotus, the same pattern, and the same warning.",
+      "PLAYER 2: She knew this place would matter. She just didn't know whether I would reach it before he did. (She looks toward the sealed entrance.)",
+      "PLAYER 2: Then I had better hope she was right about everything else."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_49"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_49",
+    "text": [
+      "(Inside the entrance hall, Player 2 finds two sealed passages. The North Door bears a grid of lotus symbols; the South Door is covered in coloured tiles and numbers.)",
+      "PLAYER 2: Two entrances, both protected by completely different mechanisms. (She examines the inscriptions.)",
+      "PLAYER 2: The priests weren't choosing who entered. They were testing whether whoever came here understood what they were trying to protect. (She looks between the two doors.)",
+      "PLAYER 2: North or South. Either way, I'm getting inside."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_MG17A",
+      "3_MG17B"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "North Door (Lotus Grid)",
+      "South Door (Coloured Tiles & Numbers)"
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_MG17A",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_50A",
+      "3_50B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_MG17B",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_50C",
+      "3_50D"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_50A",
+    "text": [
+      "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
+      "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_50B",
+    "text": [
+      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it.)",
+      "PLAYER 2: Whoever built this expected people to fail eventually. They even left a way through for those who were willing to pay for it. (She activates the mechanism.)",
+      "PLAYER 2: I didn't come this far to turn around now."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_50C",
+    "text": [
+      "(The final tile falls into place. The colours align and the door releases with a heavy metallic sound.)",
+      "PLAYER 2: The symbols weren't random. They were another way of asking the same question. (She steps through.)",
+      "PLAYER 2: What did the priests think was dangerous enough to hide this deeply?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_50D",
+    "text": [
+      "(The final tile refuses to fit. Player 2 stares at the door, then at the brutal mechanism beside it.)",
+      "PLAYER 2: Apparently, the temple wants something from everyone who enters. (She hesitates only briefly before activating it.)",
+      "PLAYER 2: Fine. Take your price. I'm still going in."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_51",
+    "text": [
+      "(Player 2 enters a vast inner chamber. At its centre rests an ancient lotus-shaped relic on a stone pedestal.)",
+      "PLAYER 2: So this is what he needs. (She compares the relic to the symbol drawn in the Old Woman's letter.)",
+      "PLAYER 2: The lotus wasn't just a symbol. It was the key.",
+      "ACHARYA: I was beginning to wonder how long it would take you to understand that. (Player 2 freezes.)",
+      "PLAYER 2: You followed me.",
+      "ACHARYA: No. You followed the trail I left behind. I merely waited for you to reach the end of it. (He steps out of the shadows.)",
+      "PLAYER 2: Then you already knew this was here.",
+      "ACHARYA: I knew enough to know that neither of us was going to leave this chamber with what we came for."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_52"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_52",
+    "text": [
+      "(He disappears into the darkness with the relic.)",
+      "(Player 2 catches up at the next chamber. A series of concentric circles begins rotating beneath the mechanism, each covered in numbers.)",
+      "PLAYER 2: He needs the key, and this mechanism is the only thing standing between him and it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_MG18"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_MG18",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53A",
+      "3_53B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_53A",
+    "text": [
+      "(The final circle turns into position. The mechanism releases the key.)",
+      "PLAYER 2: (grabbing it) I have it. Whatever you're planning, you're not taking this one from me. (A shadow moves behind her.)",
+      "ACHARYA: I admire the confidence. (He strikes, catches the key and tears it from her hand.)",
+      "PLAYER 2: How did you-",
+      "ACHARYA: You solved the mechanism. I only needed you to do it quickly."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53ACont1"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_53ACont1",
+    "text": [
+      "The Acharya rushes toward Student Plaza, clutching the Lotus Key. The young woman already waits beside the finished machine.",
+      "YOUNG WOMAN: After all these years... we can finally finish it. The Acharya inserts the Lotus Key and begins setting the controls.",
+      "YOUNG WOMAN: What are you doing?",
+      "ACHARYA: Stand there.",
+      "YOUNG WOMAN: Why? The Yantra begins to power up.",
+      "YOUNG WOMAN: What-",
+      "ACHARYA: I need to know if it works. He activates the machine.",
+      "YOUNG WOMAN: Wait-what are you- The Yantra erupts with light. She disappears.",
+      "ACHARYA: ... He stares at the empty space before him.",
+      "ACHARYA: It works."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53ACONT2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Young Woman",
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_53ACONT2",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53ACONT3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_53ACONT3",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_54A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_54A",
+    "text": [
+      "Player 2 runs until the ruins of the Acharya's quarters are far behind her. She finally stops, barely able to breathe. She looks down at the lotus petal clutched tightly in her hand.",
+      "PLAYER 2: The petal... She stares at it.",
+      "PLAYER 2: I've seen this before. Fragments of her memories begin returning, the clues, the poems, the hidden pieces, the places she searched.",
+      "PLAYER 2: No...",
+      "PLAYER 2: I was the one who left them. She slowly realizes the truth.",
+      "PLAYER 2: Every fragment. Every clue.",
+      "PLAYER 2: I was following the path I had already created."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_55A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_55A",
+    "text": [
+      "She looks toward the road she had just escaped from.",
+      "PLAYER 2: Then those clues weren't leading me to the fragments.",
+      "PLAYER 2: They were leading me to myself. She remembers the exact words she once deciphered, the locations she once searched, and the path that brought her here.",
+      "PLAYER 2: If my younger self found them exactly as I did...",
+      "PLAYER 2: Then I have to leave them exactly as I found them.",
+      "PLAYER 2: The same places. The same fragments. The same words.",
+      "PLAYER 2: Otherwise... the loop never begins."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_56A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_56A",
+    "text": [
+      "Player 2 returns to the places she once searched, carrying the fragments with her. One by one, she hides them exactly where she remembers finding them. Then she sits down and begins writing.",
+      "PLAYER 2: I remember every word.",
+      "PLAYER 2: Every line that led me here. She writes the same verses she once spent years deciphering.",
+      "PLAYER 2: If I was meant to find them...",
+      "PLAYER 2: Then I have to be the one who leaves them for me."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_57A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_57A",
+    "text": [
+      "Years later, 2007. Player 2 watches from a distance as a newborn child is brought into the world. She realizes what this means.",
+      "PLAYER 2: So this is where it begins. She looks down at her own hands. Her fingers begin losing their colour.",
+      "PLAYER 2: No... She watches helplessly as the colour slowly drains from her body.",
+      "PLAYER 2: Not yet. Her voice fades with her. Her body becomes nothing more than a dark silhouette. She reaches toward the child one last time.",
+      "PLAYER 2: I was never meant to be part of this world anymore. She disappears into a mere shadow."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_58A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_58A",
+    "text": [
+      "She is no longer fully human. She exists only as a shadow, unable to speak, unable to touch, unable to return to the life she once knew. Years pass. From a distance, she watches. She watches Player 1 and Player 2 in 2026. She watches them laugh. Argue. Search. Struggle. And every time Player 2 comes close to discovering the path she once walked, the shadow is already there. Watching. Waiting. Unable to change a thing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_59"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_59",
+    "text": [
+      "The Acharya returns to his chamber, staring at the empty place where the lotus key once lay.",
+      "ACHARYA: The only key... gone. He searches for another way. There is none. Days become months. The work slowly gathers dust.",
+      "ACHARYA: Perhaps some doors were never meant to be opened. He finally abandons the machine and returns to an ordinary life. Years pass. He grows older, quieter, until the man who once sought to conquer time becomes the librarian of MIT."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_60"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_60",
+    "text": [
+      "Years later, the Acharya walks through the library after closing hours. He stops before the restricted section. Among the forgotten shelves, he places the book containing everything he once learned about the Yantra.",
+      "ACHARYA: Let it stay here.",
+      "ACHARYA: Some knowledge is better forgotten than pursued. He pushes the book deep into the shelf and closes the restricted section. He never looks for it again."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_61"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_61",
+    "text": [
+      "The restricted section falls silent. Years pass. Dust settles over the forgotten shelves. The book remains exactly where the Acharya left it, waiting for the person who will eventually find it. And somewhere beyond the library, a shadow watches the world continue. The cycle has closed. And yet, it has only just begun."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_62"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_62",
+    "text": [
+      "JUMP IN TIME"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_63"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_53B",
+    "text": [
+      "(The circles continue rotating as Player 2 struggles to align them. The mechanism locks before she can complete the sequence.)",
+      "ACHARYA: You should have known that you were running out of time. (The key slides into his hand.)",
+      "PLAYER 2: You won't get away with this.",
+      "ACHARYA: I don't need to get away. I only need to reach the place where you can no longer stop me.",
+      "(He's gone before she can close the distance. She's left alone with a machine that no longer needs her permission for anything.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53BCONT1"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      null
+    ]
+  },
+  {
+    "storyID": "3_53BCONT1",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53BCONT2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_53BCONT2",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_53BCONT3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_53BCONT3",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_54B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_54B",
+    "text": [
+      "(He begins setting the coordinates, fingers moving with the ease of a man who has rehearsed this exact motion ten thousand times in his own head.)",
+      "ACHARYA: (not even looking at her now) Fifteen sixty-five. The exact hour everything starts to burn. I'll be standing in it long before you work out how to follow me.",
+      "PLAYER 2: You don't get to just walk away from this, not after everything you've already taken!",
+      "ACHARYA: I'm not walking away from anything. I'm walking toward everything I was always owed."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_55B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_55B",
+    "text": [
+      "(He steps backward into the light. It swallows him whole, and the machine does not go quiet behind him. It does the opposite.)",
+      "(The tear begins small, a single hairline fracture in the air above Kamath Circle, no larger than a closed fist.)",
+      "(Player 2 watches it from exactly where she stands, too late to stop it, too close to look away.)",
+      "PLAYER 2: What have you done!!!"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_56B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_56B",
+    "text": [
+      "(Centuries earlier, the Old Woman looks up from the stepwell she has tended for decades, and sees the same fracture open directly above her, small, precise, undeniable.)",
+      "OLD WOMAN: So. It's finally happening.",
+      "(In the present, Player 1 stands in Student Plaza as the same tear opens overhead, the sky he's looked at every ordinary day of his life, splitting now like old glass.)",
+      "PLAYER 1: (stepping back, disbelieving) No. No, no, no....",
+      "(In all three places, at once, the fracture widens, slowly first, almost gently, then faster, the air itself seeming to strain and tear further with every passing second, light bleeding through the seam in colors none of them have names for.)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_57B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Old Woman",
+      null,
+      "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "3_57B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_58B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_58B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_63",
+    "text": [
+      "PLAYER 1: I know what she chose.",
+      "PLAYER 1: But I can't accept that this is where her life ends.",
+      "PLAYER 1: If you know a way to reach her... please.",
+      "PLAYER 1: Show me."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_64"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 1",
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_64",
+    "text": [
+      "LIBRARIAN: You don't know what you are asking me to undo.",
+      "PLAYER 1: Then tell me.",
+      "LIBRARIAN: She chose this life because she understood what would happen if she tried to leave it.",
+      "PLAYER 1: I know.",
+      "PLAYER 1: I'm asking you to help me anyway."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_65"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_65",
+    "text": [
+      "LIBRARIAN: You don't understand what you're asking me to undo. She chose this life knowing exactly what it would cost her.",
+      "PLAYER 1: I know. But knowing why she chose it doesn't make it easier to accept.",
+      "LIBRARIAN: I cannot bring her back for you. At most, I can guide you through what the Acharya left behind and give you everything I know.",
+      "PLAYER 1: Then give me that. I'll do the rest myself."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_66"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_66",
+    "text": [
+      "LIBRARIAN: Then understand what you're asking for. Time travel has consequences, and for her, they may be greater than you realize.",
+      "PLAYER 1: I'll bear them. The Librarian turns toward the old ledger and carefully takes out a small vial.",
+      "LIBRARIAN: Then perhaps this is all I can give you. He pours the solution over the old book.",
+      "PLAYER 1: What is this?",
+      "LIBRARIAN: Something the Acharya left behind."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_67"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_67",
+    "text": [
+      "The solution spreads across the pages. Slowly, the blank parchment begins to darken. Faint lines emerge, followed by diagrams, equations, and densely written notes.",
+      "PLAYER 1: Those pages... they were never blank.",
+      "LIBRARIAN: No. They were waiting to be revealed, I never thought I would use this vial again in my life.",
+      "PLAYER 1: These are the Acharya's notes.",
+      "LIBRARIAN: His work, MY work on the machine he built in the Kamath Circle.",
+      "PLAYER 1: Then this is it... This is how we reach her. I will build that time machine again, I dont know how long it will take, but I will reach there."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_68"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_68",
+    "text": [
+      "Player 1 studies the diagrams, then stops.",
+      "PLAYER 1: Wait...",
+      "PLAYER 1: The core.",
+      "LIBRARIAN: You remember the test.",
+      "PLAYER 1: That wasn't a test to prove I was worthy of this place.",
+      "LIBRARIAN: No.",
+      "PLAYER 1: You were making sure I could obtain the power source the machine needed.",
+      "LIBRARIAN: The Acharya left instructions for every part of it. Even the core.",
+      "PLAYER 1: Let's bring her back."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_69"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_69",
+    "text": [
+      "Player 1 reaches into his pocket and pulls out the old Polaroid. It is a photograph of him and Player 2, taken before everything fell apart. He stares at it for a long moment. His expression softens, but his eyes carry years of exhaustion.",
+      "PLAYER 1: We took this when everything was still normal. He runs his thumb over the photograph.",
+      "PLAYER 1: You waited long enough.",
+      "PLAYER 1: I'm coming for you. He carefully puts the Polaroid back into his pocket.",
+      "PLAYER 1: I will get you back. No matter what it takes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_70"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1",
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_70",
+    "text": [
+      "Years pass. As Player 1 works on the machine, the Librarian continues studying the book and the Acharya's records.",
+      "LIBRARIAN: I've spent years trying to understand this book.",
+      "PLAYER 1: And?",
+      "LIBRARIAN: It isn't simply carrying information through time.",
+      "LIBRARIAN: The book itself is caught inside time."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_71"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_71",
+    "text": [
+      "LIBRARIAN: You told me you saw her writing in these pages.",
+      "PLAYER 1: Yes. She wrote the date herself. 1564.",
+      "LIBRARIAN: And you saw it while holding the same book in the present.",
+      "LIBRARIAN: That should be impossible.",
+      "PLAYER 1: Unless...?",
+      "LIBRARIAN: Unless the book is temporally entangled.",
+      "LIBRARIAN: Its past and present are not separate. They are part of the same loop."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_72"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_72",
+    "text": [
+      "LIBRARIAN: I've traced every record I could find. The book has no true beginning... and no true end.",
+      "LIBRARIAN: But there is one point where its timeline converges.",
+      "PLAYER 1: The moment I saw her writing.",
+      "LIBRARIAN: Exactly.",
+      "LIBRARIAN: For that brief moment, the book's past and present occupied the same point in time.",
+      "LIBRARIAN: That's why you could read her words as she wrote them, six centuries apart."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_73"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_73",
+    "text": [
+      "PLAYER 1: Then what would happen to the book in the future if it doesn’t have an end?",
+      "LIBRARIAN: It completes its journey.",
+      "LIBRARIAN: There will come a point in our future when this very book must be taken back through time.",
+      "PLAYER 1: Back to where?",
+      "LIBRARIAN: To the beginning of its own history.",
+      "LIBRARIAN: Only... there is no beginning.",
+      "LIBRARIAN: The book is passed through the cycle because it has always been passed through the cycle. Nobody can tell when and how, in what circumstance this book will return in time."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_74"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_74",
+    "text": [
+      "Five years pass. Player 1 works relentlessly, piece by piece. He travels for materials, studies the Acharya's designs, builds components, tears them apart, and rebuilds them. The Librarian guides him through the process, correcting his calculations and helping him decipher the knowledge hidden within the book. Years of work slowly turn scattered parts into a machine. Five years later, Player 1 places the final component into position. Before them stands a crude, heavily improvised prototype which is nothing like the original Yantra, but functional.",
+      "PLAYER 1: It's not much...",
+      "LIBRARIAN: It doesn't need to be.",
+      "PLAYER 1: It works. It works for atleast one travel, and thats all that I need. Player 1 stares at the machine. For the first time in years, there is hope in his eyes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_75"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_75",
+    "text": [
+      "Player 1 stands before the machine, adjusting the final controls.",
+      "PLAYER 1: I know when she has to be taken from.",
+      "PLAYER 1: But I don't know where the machine needs to anchor itself.",
+      "PLAYER 1: You said the book's cycle has a fixed point. You know where she is.",
+      "LIBRARIAN: I do.",
+      "PLAYER 1: Then set it. The Librarian studies him for a moment, almost amused.",
+      "LIBRARIAN: You trust me with the one thing that determines whether you ever see her again?",
+      "PLAYER 1: I don't have another choice. The Librarian gives a faint, knowing smirk.",
+      "LIBRARIAN: No. You don't.",
+      "LIBRARIAN: Very well."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_76"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_76",
+    "text": [
+      "The Librarian enters the coordinates and date. The machine begins to awaken. Rings of metal rotate around its central core, locking into alignment. The core begins to glow as energy races through the intricate mechanisms, filling the chamber with a deep mechanical hum.",
+      "PLAYER 1: It's actually working...",
+      "LIBRARIAN: Wait. The machine reaches full power. The air around it begins to distort.",
+      "LIBRARIAN: Not yet. The Librarian takes the old book from the table.",
+      "PLAYER 1: What are you doing?",
+      "LIBRARIAN: Completing the cycle. He throws the book into the machine.",
+      "PLAYER 1: NOOOOOOO !!!"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_77"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_77",
+    "text": [
+      "The book is caught within the machine's rotating field. Its pages violently begin turning. Ink tears itself from the parchment, every word and diagram being ripped from the pages as though time itself is extracting them.",
+      "PLAYER 1: What the hell-",
+      "LIBRARIAN: The book must return with the knowledge it came with. The final traces of ink vanish. The now-empty book is hurled into the centre of the temporal field.",
+      "LIBRARIAN: And now... it goes back to where it should have been."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_78"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_78",
+    "text": [
+      "A blinding flash erupts. The book disappears. The machine convulses. Its mechanisms overload, sparks erupting from every joint as the entire structure begins to tear itself apart. The machine collapses into silence."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_79"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_79",
+    "text": [
+      "FLASHBACK - VIJAYANAGARA, 1564 The young Player 2 crashes onto the ground. Beside her, the empty book falls into the dust. She slowly looks toward it.",
+      "PLAYER 2: ...The book. She reaches for it. The pages are blank.",
+      "PLAYER 2: Where did you come from? She opens it, unaware that the cycle has just begun."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_80"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_80",
+    "text": [
+      "Player 1 stares at the ruined machine, struggling to understand what just happened.",
+      "PLAYER 1: What did you do?",
+      "LIBRARIAN: Did you truly think I would help you do this without thinking it through?",
+      "LIBRARIAN: I may have surrendered my place in this world long ago, but I never surrendered my purpose.",
+      "LIBRARIAN: She destroyed everything I stood for. Everything I spent my life preserving. The Acharya's work, the knowledge, the order of time itself.",
+      "LIBRARIAN: And now you want to drag her back and shatter what remains?",
+      "PLAYER 1: You knew this would happen.",
+      "LIBRARIAN: Of course I knew.",
+      "LIBRARIAN: I will not let her reclaim the life she abandoned.",
+      "LIBRARIAN: And I will not let this world burn merely because you cannot accept the price of her own existence."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_81"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_81",
+    "text": [
+      "PLAYER 1: You had no right to decide her fate!",
+      "LIBRARIAN: Neither did she!",
+      "PLAYER 1: I'm bringing her back!",
+      "LIBRARIAN: Not if I can stop you! Player 1 tackles him to the ground. The Librarian manages to break free and strikes him hard across the head.",
+      "PLAYER 1: You.. His vision blurs. The world falls silent. Everything goes black."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_82"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_82",
+    "text": [
+      "Player 1 slowly regains consciousness. He looks around. The chamber is cramped and chaotic with scattered papers, broken instruments, old photographs and scribbled notes cover almost every surface. Then he notices the walls. Photographs of Player 2. Some from her childhood. Some from her years in the past. Some from the present. Every single one has been violently crossed out.",
+      "PLAYER 1: ...What the hell? He stumbles to his feet and rushes toward the door.",
+      "PLAYER 1: I need to get out of here. Now."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_83"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_83",
+    "text": [
+      "(placeholder)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_MG19"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_MG19",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_84A",
+      "3_84B"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_84A",
+    "text": [
+      "Player 1 forces the chamber door open and steps outside. He finds himself in the middle of nowhere. The building is completely isolated, surrounded by barren land and dense wilderness, with no sign of civilization for miles. Then he sees the Librarian standing outside, waiting for him.",
+      "PLAYER 1: You... The memories of everything he has seen rush back into his mind.",
+      "PLAYER 1: You kept her there."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_85A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_85A",
+    "text": [
+      "Bloodlust fills Player 1's eyes. He lunges at the Librarian, tackling him to the ground.",
+      "LIBRARIAN: Wait...",
+      "PLAYER 1: You took everything from her. Player 1 grabs him by the throat and tightens his grip.",
+      "LIBRARIAN: If you kill me... you become no different-",
+      "PLAYER 1: You don't get to say that. His grip tightens. The Librarian's struggle slowly stops. Player 1 finally lets go."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_86A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_86A",
+    "text": [
+      "Player 1 stumbles away from the body. He walks further into the empty wilderness before his legs finally give out. He drops to his knees, staring at his bloodstained hands.",
+      "PLAYER 1: ...What did I do? His breathing becomes heavier.",
+      "PLAYER 1: I just... His voice breaks.",
+      "PLAYER 1: I killed him. He covers his face as the weight of what he has done finally settles in.",
+      "PLAYER 1: What have I become...?"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 1",
+      "Player 1",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_90A",
+    "text": [
+      "(The End)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_84B",
+    "text": [
+      "Player 1 fails to escape the chamber. The door opens. The Librarian walks in carrying a metal case. He places it on the table and opens it.",
+      "LIBRARIAN: So you couldn't get out.",
+      "PLAYER 1: Stay away from me.",
+      "LIBRARIAN: You and your friend have ruined enough for me.",
+      "LIBRARIAN: She's already lost.",
+      "LIBRARIAN: Now it's your turn to pay for what you both took from me. He picks up one of the instruments.",
+      "LIBRARIAN: I'll take every last bit of pain you have left to give."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_85B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_85B",
+    "text": [
+      "The chamber door slams shut. Player 1, in complete horror of what is about to happen to him, crawls backwards while the librarian approaches him with a tool. Time passes."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_86B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_86B",
+    "text": [
+      "The shadowy figure stands outside, hidden in the darkness. Player 1's screams echo through the chamber. The sounds of struggle continue. Then-silence. The shadow remains frozen. A single tear slips down her face. She slowly takes the old Polaroid from her pocket. The photograph has darkened with age, but the faint outlines of the two friends can still be seen."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_87B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_87B",
+    "text": [
+      "Inside the chamber, Player 1 is badly wounded. The Librarian stands over him. He can barely stand.",
+      "Turn back and fight the Librarian, no matter what happens.",
+      "Use what strength remains and get out while there is still a chance."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_88B",
+      "3_88C"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "CHOICE 1 — KEEP FIGHTING",
+      "CHOICE 2 — ESCAPE"
+    ],
+    "characters": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_88B",
+    "text": [
+      "Player 1 forces himself back onto his feet.",
+      "PLAYER 1: I'm not dying here. He attacks the Librarian. The two fight desperately as the already-damaged chamber begins to collapse around them. The walls crack. The ceiling gives way. Neither manages to escape. The entire structure comes crashing down. From far away, the shadow watches the building disappear beneath the rubble. She drops the Polaroid. She falls to her knees.",
+      "SHADOW FIGURE: No... She stares at the ruins. She has lost him. And this time, there is nothing left to save."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_89B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Shadow Figure"
+    ]
+  },
+  {
+    "storyID": "3_89B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_90B",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_88C",
+    "text": [
+      "Player 1 crawls toward the door, barely conscious. Behind him, the Librarian watches.",
+      "LIBRARIAN: Go.",
+      "LIBRARIAN: Run back to the life you came from. Player 1 forces the door open and disappears into the darkness. Outside, the shadow watches him emerge. She clutches the Polaroid against her chest. She knows what he has been through. She knows what he has lost. And she knows she cannot follow him. The shadow turns away and disappears into the night."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_89C"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Librarian",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "3_89C",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90C"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_90C",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  }
+]

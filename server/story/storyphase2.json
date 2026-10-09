@@ -52,8 +52,10 @@
   {
     "storyID": "2_1001c",
     "text": [
-      "(An old woman peels away from the gathering and crosses toward her- not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.)",
-      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask the way you stand, the way your eyes won't settle on any one thing for long. (her gaze lingers, cataloguing something Player 2 can't guess at) There is a stretch of this well that no one here will meet eyes with. Not from fear. From a habit worn smooth over years of looking away.",
+      "(An old woman peels away from the gathering and crosses toward her—not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.)",
+      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask—the way you stand, the way your eyes won't settle on any one thing for long.",
+      "(Her gaze lingers, cataloguing something Player 2 can't guess at.)",
+      "OLD WOMAN: There is a stretch of this well that no one here will meet eyes with. Not from fear. From a habit worn smooth over years of looking away.",
       "PLAYER 2: And you're telling me this because you think I'll do something about it?",
       "OLD WOMAN: Because you are the one who will finally look. I've simply been waiting to see which day it would be."
     ],
@@ -65,6 +67,8 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
+      null,
+      "Old Woman",
       null,
       "Old Woman",
       "Player 2",
@@ -132,6 +136,22 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306731/hopeless_opus/story/phase2/2_1002c_MG8_.png",
     "backgroundMusic": null,
     "nextID": [
+      "2_img_jumpin_1002c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1002c",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
       "2_1003f"
     ],
     "levelEnd": false,
@@ -144,7 +164,7 @@
     "storyID": "2_1002d",
     "text": [
       "OLD WOMAN: You looked for the answer in the wrong place.",
-      "PLAYER: Then where am I supposed to look?",
+      "PLAYER 2: Then where am I supposed to look?",
       "OLD WOMAN: Somewhere people stopped looking long ago."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306734/hopeless_opus/story/phase2/2_1002d_MG8_.png",
@@ -156,14 +176,14 @@
     "choice": [],
     "characters": [
       "Old Woman",
-      "Player 1",
+      "Player 2",
       "Old Woman"
     ]
   },
   {
     "storyID": "2_1002e",
     "text": [
-      "The old woman looks toward the outskirts of the city.",
+      "(The old woman looks toward the outskirts of the city.)",
       "OLD WOMAN: Follow the road where the stones grow old. You will find what remains beneath them."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306736/hopeless_opus/story/phase2/2_1002e_MG8_.png",
@@ -296,13 +316,29 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_1004a"
+      "2_img_jumpin_1003e"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
       "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1003e",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1004a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
@@ -849,7 +885,7 @@
       "(He leads her to a half-finished instrument of brass and lotus-shaped petals, dominating the room like something caught mid-breath.)",
       "ACHARYA: The Kamala Yantra. I've spent longer on this than anything else in my life.",
       "PLAYER 2: What does it do?",
-      "ACHARYA: Shows me what's coming, before it arrives uninvited. A mirror, not a door. At least, that's the hope."
+      "ACHARYA: You shall see soon enough. You might want to take note of what I'm about to tell you."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -912,8 +948,12 @@
   {
     "storyID": "2_1011h",
     "text": [
-      "ACHARYA: This isn't a shield. It's the blade already falling. It shall not be built.",
+      "ACHARYA: This isn't a shield. It's the blade already falling. Whatever we build with the Kamal Yantra won't protect us. It will only bring what I saw closer. I won't build something that could bring that destruction into this world.",
+      "ACHARYA: Whatever knowledge led to this must end here. The Kamal Yantra must never be completed.",
+      "(She looks toward the Yantra, shaken.)",
       "(That night, Player 2 gathers the manuscripts by lamplight, hands unsteady.)",
+      "PLAYER 2: But if I don't build it, I don't get another chance. I won't reach home without it.",
+      "ACHARYA: And if you build it, you may make sure there is no home left to return to.",
       "PLAYER 2: I'm sorry. This is the only way home I have left.",
       "(She takes them and runs.)"
     ],
@@ -926,7 +966,11 @@
     "choice": [],
     "characters": [
       "Acharya",
+      "Acharya",
       null,
+      null,
+      "Player 2",
+      "Acharya",
       "Player 2",
       null
     ]
@@ -1476,13 +1520,29 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306810/hopeless_opus/story/phase2/2_1013g.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_1014a"
+      "2_img_jumpin_1013g"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
       "Shishya",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1013g",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
@@ -1584,6 +1644,22 @@
     "storyID": "2_1014e",
     "text": [
       "Player 1 resolves to uncover the truth and find a way to bring Player 2 back."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_1014e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1014e",
+    "text": [
+      "jump in time"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -2669,16 +2745,16 @@
       "PLAYER 2: I need to understand how the Kamal Yantra works.",
       "The alchemist raises an eyebrow.",
       "ALCHEMIST: And why do you want to build it?",
-      "PLAYER 2: I cannot tell you. Not yet.",
-      "ALCHEMIST: Then I cannot trust you with it.",
+      "PLAYER 2: I can't tell you. Not yet.",
+      "ALCHEMIST: Then I can't trust you with it.",
       "ALCHEMIST: Knowledge is useful. Wisdom decides what to do with it.",
       "PLAYER 2: So what, you test me?",
       "ALCHEMIST: Precisely.",
-      "ALCHEMIST: Solve my little problem, and we will see how much wisdom you actually have.",
+      "ALCHEMIST: Solve my little problem, and we'll see how much wisdom you actually have.",
       "He places the apparatus before her.",
       "PLAYER 2: And if I solve it?",
-      "ALCHEMIST: I will give you everything you need to understand the Kamal Yantra.",
-      "PLAYER 2: Then let us begin.",
+      "ALCHEMIST: I'll give you everything you need to understand the Kamal Yantra.",
+      "PLAYER 2: Then let's begin.",
       "ALCHEMIST: Gladly."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306628/hopeless_opus/story/phase2/2_3F.png",
@@ -3361,7 +3437,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_502"
+      "2_img_jumpin_501"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3375,6 +3451,22 @@
       "Player 2",
       "Narrator",
       "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_501",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_502"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -3601,12 +3693,28 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_512"
+      "2_img_jumpin_511"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_511",
+    "text": [
+      "jump in time"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_512"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -3626,7 +3734,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Player 2",
+      null,
       "Acharya",
       "Player 2",
       "Acharya",
@@ -3655,7 +3763,7 @@
       "Attempt the alignment"
     ],
     "characters": [
-      "Player 2",
+      null,
       "Acharya",
       "Player 2",
       "Acharya",
@@ -3676,7 +3784,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_516c"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3742,7 +3850,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_516c"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3768,7 +3876,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_516c"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3882,7 +3990,9 @@
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
-    "nextID": [],
+    "nextID": [
+      "3_1"
+    ],
     "levelEnd": true,
     "choice": [],
     "characters": [

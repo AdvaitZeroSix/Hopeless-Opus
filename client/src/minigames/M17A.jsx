@@ -268,7 +268,7 @@ function InstructionsModal({ open, onClose }) {
 
 /* ----------------------------- Main component ----------------------------- */
 
-export default function TileMatchGame({ duration = 600, onWin, onLose, className = "" }) {
+export default function TileMatchGame({ duration = 600, onWin, onLose, onComplete, className = "" }) {
   const [slots, setSlots] = useState(freshSlots);
   const [status, setStatus] = useState("idle"); // idle | running | won | lost
   const [showHelp, setShowHelp] = useState(true); // instructions pop up on load
@@ -277,8 +277,8 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
   // Timer depends only on game status: opening Instructions never pauses it.
   const [timeLeft] = useCountdown(duration, running);
 
-  const cb = useRef({ onWin, onLose });
-  cb.current = { onWin, onLose };
+  const cb = useRef({ onWin, onLose, onComplete });
+  cb.current = { onWin, onLose, onComplete };
 
   const swap = useCallback((from, to) => {
     if (from === to) return;
@@ -294,6 +294,9 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
     if (running && isSolved(slots)) {
       setStatus("won");
       cb.current.onWin?.({ timeLeft });
+      if (cb.current.onComplete) {
+        setTimeout(() => cb.current.onComplete(true), 1200);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slots]);
@@ -302,6 +305,9 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
     if (running && timeLeft === 0) {
       setStatus("lost");
       cb.current.onLose?.();
+      if (cb.current.onComplete) {
+        setTimeout(() => cb.current.onComplete(false), 1200);
+      }
     }
   }, [running, timeLeft]);
 

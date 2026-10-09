@@ -7,9 +7,10 @@ import User from "../models/user.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// storyreal.json (Phase 1) and storyphase2.json (Phase 2) are the source of truth.
+// storyreal.json (Phase 1), storyphase2.json (Phase 2), and storyphase3.json (Phase 3) are the source of truth.
 const phase1Path = path.join(__dirname, "../story/storyreal.json");
 const phase2Path = path.join(__dirname, "../story/storyphase2.json");
+const phase3Path = path.join(__dirname, "../story/storyphase3.json");
 
 const STORY_PHASE1 = fs.existsSync(phase1Path)
   ? JSON.parse(fs.readFileSync(phase1Path, "utf-8"))
@@ -17,13 +18,16 @@ const STORY_PHASE1 = fs.existsSync(phase1Path)
 const STORY_PHASE2 = fs.existsSync(phase2Path)
   ? JSON.parse(fs.readFileSync(phase2Path, "utf-8"))
   : [];
+const STORY_PHASE3 = fs.existsSync(phase3Path)
+  ? JSON.parse(fs.readFileSync(phase3Path, "utf-8"))
+  : [];
 
-const STORY = [...STORY_PHASE1, ...STORY_PHASE2];
+const STORY = [...STORY_PHASE1, ...STORY_PHASE2, ...STORY_PHASE3];
 const STORY_BY_ID = new Map(STORY.map((s) => [s.storyID, s]));
 const getLocalStoryJson = () => STORY;
 
-// Matches both Phase 1 (MG1A, MG2) and Phase 2 (2_MG8, 2_MG9A, etc.) minigame handoffs
-const isMinigameId = (id) => Boolean(id && (/^(?:2_)?MG/i.test(id) || id.startsWith("M")));
+// Matches Phase 1 (MG1A, MG2), Phase 2 (2_MG8, 2_MG9A), and Phase 3 (3_MG14, 3_MG17A, etc.) minigame handoffs
+const isMinigameId = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
 
 const findStoryNode = async (storyID) => STORY_BY_ID.get(storyID) || null;
 
