@@ -36,10 +36,10 @@ for (const node of story) {
   }
 }
 
-// 01a is story start, 2_4n is dynamically unlocked when all 3 pillars are complete, 3_1 is Phase 3 start, 2_516c holds Phase 2 endings
-const seen = new Set(["01a", "2_4n", "3_1", "2_516c"]);
+// 01a is story start, 2_4n is dynamically unlocked when all 3 pillars are complete
+const seen = new Set(["01a", "2_4n"]);
 for (const id of seen) nodes.get(id)?.nextID?.forEach((n) => seen.add(n));
 const orphans = story.map((s) => s.storyID).filter((id) => !seen.has(id));
-assert.deepEqual(orphans, [], `unreachable from 01a / 2_4n / 3_1 / 2_516c: ${orphans}`);
+assert.deepEqual(orphans, [], `unreachable from 01a / 2_4n: ${orphans}`);
 
 console.log(`ok — ${story.length} nodes, ${registered.size} minigame nodes registered`);

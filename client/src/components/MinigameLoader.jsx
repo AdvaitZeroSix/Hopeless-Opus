@@ -34,8 +34,8 @@ const TITLE_MAP = {
   MG14: "The Alchemist's Duel",
   MG15: "Sacred Box Restoration",
   MG16: "The Wall Shifter",
-  MG17A: "Sacred Tile Match",
-  MG17B: "The Lotus Trial",
+  MG17A: "The Lotus Trial",
+  MG17B: "Sacred Tile Match",
   MG18: "The Summation Wheel",
   MG19: "The Clock & Radio Vault",
 }
@@ -67,8 +67,8 @@ const DESCRIPTIONS = {
   MG14: 'Outsmart the rival alchemist and claim the true apparatus.',
   MG15: 'Slide the sacred symbols into their rightful places before time runs out.',
   MG16: 'Shift the walls to complete every square before your moves run out.',
-  MG17A: 'Match the ancient sacred tiles to awaken the sanctuary.',
-  MG17B: 'Conquer the sacred lotus trial and prove your mastery.',
+  MG17A: 'Conquer the sacred lotus trial and prove your mastery.',
+  MG17B: 'Match the ancient sacred tiles to awaken the sanctuary.',
   MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
   MG19: 'Tune the frequencies and deduce the dial symbols to unlock the vault.',
 }
