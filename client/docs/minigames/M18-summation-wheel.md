@@ -1,7 +1,7 @@
 # M18 — Summation Wheel
 
 > **Author**: abhiraj
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-09
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A concentric radial arithmetic puzzle set in an ancient stone vault chamber. The player rotates two concentric rings under a 5-minute countdown to align 12 radial columns such that every column sums to a target value (15).
@@ -12,6 +12,9 @@
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js)
 >
 > **Change log:**
+> - 2026-10-09 — defeat resolution update: aligned failure overlay with winning style; replaced full-wheel circular mask and hourglass emoji with a compact, localized dark text backdrop displaying rose "Vault Remains Closed" text centered over the wheel.
+> - 2026-10-09 — winning resolution update: deferred `onComplete(true)` by 2500ms via `setTimeout` to show the win message before calling the winning API; simplified celebration overlay to a green "Vault Unlocked" text with a localized dark text backdrop (no emojis, no full-wheel mask).
+> - 2026-10-08 — converted all typography to `Cinzel` serif; enlarged UI controls; redesigned instructions modal with rustic stone/parchment aesthetic; etched Roman numeral `XV` into stone chamber masonry as the target clue.
 > - 2026-10-08 — integrated 5-minute client-side countdown timer persisted via `localStorage` (`m18_timer`); replaced top header title with live countdown pill; added defeat resolution on expiration and "Time's Up!" lock overlay.
 > - 2026-10-08 — documented M18 component architecture, rotation math, hit testing, responsive cover scaling, and victory resolution.
 > - 2026-10-08 — resolved edge black bars by transitioning stage to viewport-covering `max()` scaling while locking wheel coordinates to stone aperture.
@@ -67,8 +70,8 @@ The player's goal is to rotate the middle and inner rings until the three number
 - **Timeout Lockout**: Reaching `0:00` halts further interactions, disables step buttons, prevents ring dragging, and presents a "Time's Up!" lockout overlay.
 
 ### 2.4 Auxiliary Controls
-- **Instructions**: Toggles a 5-point explanation modal explaining objective, ring rules, controls, and tracker badges. Opens automatically on first launch with a "Start Game" CTA.
-- **Hint (Reveal Target)**: Reveals the mystery target sum (`15`) in the center hub and header pill. Once revealed, column sum badges around the rim that equal 15 highlight in emerald green (`#4ade80`), providing visual feedback on puzzle progress.
+- **Instructions**: Toggles an enlarged rustic stone-and-parchment modal outlining the core alignment rules, drag/step controls, and countdown timer. Opens automatically on first launch with an "Enter Chamber" CTA.
+- **Hint (Chamber Guidance)**: Rather than revealing `15` directly in the UI button, the hint activates a luminous amber aura on the Roman numeral **`XV`** etched into the stone masonry arch above the aperture hole, with bottom guidance directing the player to inspect the wall inscription.
 
 ---
 
@@ -121,10 +124,10 @@ $$\text{colSum}[\text{col}] = \sum_{\text{layer}=0}^{2} \text{PUZZLE\_DATA}[\tex
 
 - **Victory (`isSolved`)**:
   - Condition: `sums.every(s => s === TARGET_SUM)`.
-  - Action: Displays the celebratory "Vault Unlocked!" circular overlay (`🔓`), removes `"m18_timer"` from `localStorage`, and triggers `onComplete(true)` to advance the story loader.
+  - Action: Immediately displays the green `"Vault Unlocked"` text banner with a localized dark text box over the wheel (with zero full-wheel black overlay or emojis). Local storage key `"m18_timer"` is cleared immediately, and `onComplete(true)` is deferred by 2500ms via `setTimeout` to ensure the win message is visible before triggering the winning API call and scene progression.
 - **Defeat (`timeUp`)**:
   - Condition: `timeLeft <= 0 && !isSolved`.
-  - Action: Displays the "Time's Up!" lock overlay (`⏳`), disables ring dragging and step buttons, and triggers `onComplete(false)` to report failure.
+  - Action: Displays the rose `"Vault Remains Closed"` text banner with a localized dark text box over the center of the wheel (matching the win condition's compact presentation with zero full-wheel overlay or emojis). Clears `"m18_timer"`, disables ring dragging and step buttons, and defers `onComplete(false)` by 2500ms via `setTimeout` to report failure.
 
 ---
 
@@ -134,16 +137,17 @@ $$\text{colSum}[\text{col}] = \sum_{\text{layer}=0}^{2} \text{PUZZLE\_DATA}[\tex
 The visual presentation combines 4 high-resolution PNG texture layers with lightweight SVG text overlays:
 
 1. **Background**: `background.jpeg` (`1024 × 572`), centered and scaled to cover the viewport.
-2. **Layer 1 (Outer Fixed)**: `layer1.png` + fixed SVG text for Ring 0 numbers.
-3. **Layer 2 Wrapper (Middle Rotating)**: `<div>` rotated by `currentVisualAngles[1]`, containing `layer2.png` + SVG text for Ring 1 numbers.
-4. **Layer 3 Wrapper (Inner Rotating)**: `<div>` rotated by `currentVisualAngles[2]`, containing `layer3.png` + SVG text for Ring 2 numbers.
-5. **Layer 4 (Center Hub Fixed)**: `layer4.png` (brass hub boss).
-6. **Fixed Top SVG Overlay**:
-   - 12 outer rim circular badges displaying real-time column sums.
-   - Central circular disc displaying `TARGET` and `?` (or `15` when revealed).
+2. **Masonry Inscription**: Roman numeral `XV` etched into the stone arch above the aperture hole at `top: 5.5%`, illuminating when Hint is active.
+3. **Layer 1 (Outer Fixed)**: `layer1.png` + fixed SVG text for Ring 0 numbers in `Cinzel` font.
+4. **Layer 2 Wrapper (Middle Rotating)**: `<div>` rotated by `currentVisualAngles[1]`, containing `layer2.png` + SVG text for Ring 1 numbers in `Cinzel` font.
+5. **Layer 3 Wrapper (Inner Rotating)**: `<div>` rotated by `currentVisualAngles[2]`, containing `layer3.png` + SVG text for Ring 2 numbers in `Cinzel` font.
+6. **Layer 4 (Center Hub Fixed)**: `layer4.png` (brass hub boss).
+7. **Fixed Top SVG Overlay**:
+   - 12 outer rim circular badges displaying real-time column sums in `Cinzel` font.
+   - Central circular disc displaying `TARGET` and `?` (revealing `15` upon solve).
    - Optional calibration guides (`DEBUG_CALIBRATION = true`).
-7. **Solved Celebration Overlay**: Rounded backdrop with unlock message when `isSolved` is true.
-8. **Time's Up Overlay**: Crimson-bordered lockout backdrop when `timeUp && !isSolved` is true.
+8. **Solved Celebration Text**: Localized dark text box displaying green "Vault Unlocked" text over the center of the wheel when `isSolved` is true.
+9. **Time's Up Failure Text**: Localized dark text box displaying rose "Vault Remains Closed" text over the center of the wheel when `timeUp && !isSolved` is true (matching the victory text style).
 
 ### 4.2 Artwork Calibration
 All raw ring assets share a slight eccentric center in their transparent frames at $Y \approx 47.38\%$. To ensure rotation around $(50\%, 50\%)$ produces zero visual wobble:
