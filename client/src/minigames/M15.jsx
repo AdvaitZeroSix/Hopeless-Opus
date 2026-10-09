@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import tile1 from "../assets/M15/1.png";
 import tile2 from "../assets/M15/2.png";
@@ -14,6 +13,17 @@ import overallSetting from "../assets/M15/overall setting.png";
 import drawerOpen from "../assets/M15/drawer open.png";
 import emptyTopSymbolsSheet from "../assets/M15/empty top w symbols sheet.png";
 import codeParchment from "../assets/M15/symbolsWcorrespondingNos.png";
+
+// ponytail: glob instead of 18 import lines; sorted numerically, not "1,10,11..."
+const LETTER_PAGES = Object.entries(
+  import.meta.glob("../assets/Old Woman Letter/*.png", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  })
+)
+  .sort(([a], [b]) => parseInt(a.match(/(\d+)\.png$/)[1], 10) - parseInt(b.match(/(\d+)\.png$/)[1], 10))
+  .map(([, url]) => url);
 
 const TILES = {
   1: tile1,
@@ -91,6 +101,307 @@ function formatTime(seconds) {
 }
 
 /* =========================================================
+   OLD WOMAN'S LETTER — TWO-PAGE FLIPBOOK
+========================================================= */
+
+// ponytail: object-right / object-left pushes each page against the spine, so
+// the two sheets meet in the middle instead of floating in their own half
+function Page({ src, label, side, onAspect }) {
+  return (
+    <div className="h-full w-1/2 overflow-hidden bg-[#0d0703]">
+      {src && (
+        <img
+          src={src}
+          alt={label}
+          draggable="false"
+          onLoad={(event) =>
+            onAspect?.(
+              src,
+              event.currentTarget.naturalWidth / event.currentTarget.naturalHeight
+            )
+          }
+          className={`h-full w-full select-none object-contain ${
+            side === "left" ? "object-right" : "object-left"
+          }`}
+        />
+      )}
+    </div>
+  );
+}
+
+const FLIP_MS = 1100; // ponytail: one knob for the turn; keyframes read it too
+
+// ponytail: hand-laced long stitch. Thin dull cord, never a striped tube —
+// the jitter is a sine so it looks tied by hand without a table of values.
+const STITCHES = Array.from({ length: 12 }, (_, i) => ({
+  width: 7.4 + Math.sin(i * 2.3) * 1.1,
+  tilt: Math.sin(i * 1.7) * 2.4,
+  shift: Math.cos(i * 2.9) * 0.4,
+  knot: 42 + Math.sin(i * 3.1) * 14,
+}));
+
+function Binding({ height }) {
+  return (
+    <div
+      className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+      style={{ height }}
+    >
+      {/* pages falling into the gutter */}
+      <div className="absolute inset-y-0 left-1/2 w-[6vw] -translate-x-1/2 bg-[radial-gradient(ellipse_at_center,rgba(10,5,2,.7)_0%,rgba(10,5,2,.3)_50%,transparent_100%)]" />
+
+      <div
+        className="relative flex h-full flex-col justify-between"
+        style={{ paddingBlock: height * 0.04 }}
+      >
+        {STITCHES.map((stitch, index) => (
+          <div
+            key={index}
+            className="relative"
+            style={{
+              width: `${stitch.width}vw`,
+              minWidth: "58px",
+              transform: `translateY(${stitch.shift}vh) rotate(${stitch.tilt}deg)`,
+            }}
+          >
+            {/* the cord itself — thin, dull, lit from above */}
+            <div
+              className="h-[0.55vh] min-h-[4px] w-full rounded-full shadow-[0_1px_2px_rgba(0,0,0,.8)]"
+              style={{
+                background:
+                  "linear-gradient(to bottom, #8a7046 0%, #6a5330 45%, #42301a 75%, #241a0d 100%)",
+              }}
+            />
+
+            {/* where it sinks into the gutter it goes dark */}
+            <div className="absolute inset-y-0 left-1/2 h-full w-[26%] -translate-x-1/2 rounded-full bg-[#1a1208]/70" />
+
+            {/* the wrap knot sits off-centre, as a tied one does */}
+            <div
+              className="absolute top-1/2 h-[1.05vh] min-h-[7px] w-[0.75vw] min-w-[6px] -translate-y-1/2 rounded-[45%] shadow-[0_1px_2px_rgba(0,0,0,.85)]"
+              style={{
+                left: `${stitch.knot}%`,
+                background:
+                  "linear-gradient(to bottom, #7d6440 0%, #523d22 55%, #241a0d 100%)",
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LetterBook({ onClose, onFinish }) {
+  const [spread, setSpread] = useState(0);
+  const [flip, setFlip] = useState(null); // { dir: 1 | -1, going: boolean }
+  const [aspects, setAspects] = useState({});
+  const [viewport, setViewport] = useState(() => ({
+    w: window.innerWidth,
+    h: window.innerHeight,
+  }));
+
+  useEffect(() => {
+    const onResize = () =>
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const noteAspect = useCallback((src, aspect) => {
+    setAspects((current) =>
+      current[src] ? current : { ...current, [src]: aspect }
+    );
+  }, []);
+
+  // the pages vary in aspect, so the lacing has to follow whatever object-contain
+  // actually renders rather than the full viewport
+  const renderedHeight = (src) => {
+    const aspect = aspects[src];
+    return aspect ? Math.min(viewport.h, viewport.w / 2 / aspect) : viewport.h;
+  };
+
+  const go = useCallback(
+    (dir) => {
+      if (flip) return;
+      if (dir === 1 && spread + 2 >= LETTER_PAGES.length) {
+        onFinish();
+        return;
+      }
+      if (dir === -1 && spread === 0) return;
+      setFlip({ dir, going: false });
+    },
+    [flip, onFinish, spread]
+  );
+
+  // start at the untransformed angle for one frame so the transition runs
+  useEffect(() => {
+    if (!flip || flip.going) return;
+    const id = requestAnimationFrame(() =>
+      setFlip((current) => current && { ...current, going: true })
+    );
+    return () => cancelAnimationFrame(id);
+  }, [flip]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        go(1);
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        go(-1);
+      }
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [go, onClose]);
+
+  // pages that stay put; the flipping sheet covers whichever half is mid-turn
+  const staticLeft = flip?.dir === -1 ? LETTER_PAGES[spread - 2] : LETTER_PAGES[spread];
+  const staticRight = flip?.dir === 1 ? LETTER_PAGES[spread + 3] : LETTER_PAGES[spread + 1];
+
+  const front = flip
+    ? LETTER_PAGES[flip.dir === 1 ? spread + 1 : spread - 1]
+    : null;
+  const back = flip ? LETTER_PAGES[flip.dir === 1 ? spread + 2 : spread] : null;
+
+  const angle = flip
+    ? flip.dir === 1
+      ? flip.going
+        ? -180
+        : 0
+      : flip.going
+      ? 0
+      : -180
+    : 0;
+
+  const endFlip = () => {
+    if (!flip) return;
+    setSpread(spread + 2 * flip.dir);
+    setFlip(null);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-60 overflow-hidden bg-[#0d0703]"
+      style={{ perspective: "2600px" }}
+    >
+      <style>{`
+        @keyframes m15-page-sway {
+          0%   { transform: skewY(0deg) translateZ(0); }
+          30%  { transform: skewY(2.6deg) translateZ(28px); }
+          60%  { transform: skewY(-2deg) translateZ(34px); }
+          85%  { transform: skewY(.8deg) translateZ(10px); }
+          100% { transform: skewY(0deg) translateZ(0); }
+        }
+        /* light rakes across the sheet as it stands up, then flattens out */
+        @keyframes m15-page-shade {
+          0%   { opacity: 0; }
+          45%  { opacity: .55; }
+          70%  { opacity: .35; }
+          100% { opacity: 0; }
+        }
+      `}</style>
+
+      <div className="flex h-full w-full">
+        <Page src={staticLeft} label="Letter page" side="left" onAspect={noteAspect} />
+        <Page src={staticRight} label="Letter page" side="right" onAspect={noteAspect} />
+      </div>
+
+      {/* FLIPPING SHEET */}
+      {flip && (
+        <div
+          onTransitionEnd={endFlip}
+          className="absolute inset-y-0 left-1/2 z-20 w-1/2"
+          style={{
+            transformStyle: "preserve-3d",
+            transformOrigin: "left center",
+            transform: `rotateY(${angle}deg)`,
+            transition: `transform ${FLIP_MS}ms cubic-bezier(.42,.02,.35,1)`,
+          }}
+        >
+          {/* sway: the sheet lifts, bends and settles while it swings */}
+          <div
+            className="absolute inset-0"
+            style={{
+              transformStyle: "preserve-3d",
+              transformOrigin: "left center",
+              animation: `m15-page-sway ${FLIP_MS}ms ease-in-out`,
+            }}
+          >
+            <div
+              className="absolute inset-0 shadow-[0_0_28px_rgba(0,0,0,.65)]"
+              style={{ backfaceVisibility: "hidden" }}
+            >
+              <img
+                src={front}
+                alt=""
+                draggable="false"
+                className="h-full w-full select-none bg-[#0d0703] object-contain object-left"
+              />
+              <span
+                className="pointer-events-none absolute inset-0 bg-linear-to-l from-black/70 via-black/20 to-transparent"
+                style={{ animation: `m15-page-shade ${FLIP_MS}ms ease-in-out` }}
+              />
+            </div>
+
+            <div
+              className="absolute inset-0 shadow-[0_0_28px_rgba(0,0,0,.65)]"
+              style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+            >
+              <img
+                src={back}
+                alt=""
+                draggable="false"
+                className="h-full w-full select-none bg-[#0d0703] object-contain object-right"
+              />
+              <span
+                className="pointer-events-none absolute inset-0 bg-linear-to-l from-transparent via-black/20 to-black/70"
+                style={{ animation: `m15-page-shade ${FLIP_MS}ms ease-in-out` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Binding
+        height={Math.min(renderedHeight(staticLeft), renderedHeight(staticRight))}
+      />
+
+      <div className="absolute bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 border border-[#bd8442]/50 bg-[#1b0d05]/90 px-5 py-2.5 font-cinzel text-[11px] tracking-[.2em] text-[#cda66f] shadow-[0_10px_35px_rgba(0,0,0,.6)] backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          disabled={spread === 0}
+          className="border border-[#815629] bg-[#2a1508] px-6 py-2 text-[#f1d09a] transition hover:bg-[#633812] disabled:opacity-30 disabled:hover:bg-[#2a1508]"
+        >
+          PREVIOUS
+        </button>
+
+        <span className="text-[#a8824f]">
+          {spread + 1}–{Math.min(spread + 2, LETTER_PAGES.length)} / {LETTER_PAGES.length}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => go(1)}
+          className="border border-[#815629] bg-[#2a1508] px-6 py-2 text-[#f1d09a] transition hover:bg-[#633812]"
+        >
+          NEXT
+        </button>
+      </div>
+
+      <p className="absolute top-4 left-1/2 z-40 -translate-x-1/2 font-cinzel text-[10px] tracking-[.3em] text-[#8d6841]">
+        USE THE ARROW KEYS TO TURN THE PAGES
+      </p>
+    </div>
+  );
+}
+
+/* =========================================================
    MAIN COMPONENT
 ========================================================= */
 
@@ -103,8 +414,7 @@ export default function M15({ onComplete }) {
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
-
-  useMinigameOutcome(completed ? true : gameOver ? false : null, onComplete);
+  const [showLetter, setShowLetter] = useState(false);
 
   /*
    * =======================================================
@@ -140,6 +450,7 @@ export default function M15({ onComplete }) {
     setStarted(false);
     setCompleted(false);
     setGameOver(false);
+    setShowLetter(false);
   }, []);
 
   /*
@@ -147,6 +458,11 @@ export default function M15({ onComplete }) {
    * MOVE TILE
    * =======================================================
    */
+
+  const finishLetter = useCallback(() => {
+    setShowLetter(false);
+    onComplete?.(completed);
+  }, [completed, onComplete]);
 
   const moveTile = useCallback(
     (index) => {
@@ -507,23 +823,21 @@ export default function M15({ onComplete }) {
               </div>
             </div>
 
-            <div className="mt-8 flex items-center justify-center gap-4">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  if (onComplete) onComplete(true);
-                  else window.location.href = "/m16";
-                }}
-                className="border border-[#e4bb76] bg-[#8c531e] px-9 py-3 text-xs font-bold tracking-[.2em] text-[#fff2d6] shadow-lg transition hover:bg-[#a66324]"
+                onClick={() => setShowLetter(true)}
+                className="border border-[#cf9447] bg-[#2a1508] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#633812]"
               >
-                CONTINUE →
+                READ THE LETTER
               </button>
+
               <button
                 type="button"
-                onClick={resetGame}
-                className="border border-[#cf9447] bg-[#704017] px-6 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
+                onClick={onComplete ? () => onComplete(true) : resetGame}
+                className="border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
               >
-                PLAY AGAIN
+                {onComplete ? "CONTINUE" : "PLAY AGAIN"}
               </button>
             </div>
           </div>
@@ -546,26 +860,33 @@ export default function M15({ onComplete }) {
               You ran out of time before the ancient box could be restored.
             </p>
 
-            <div className="mt-8 flex items-center justify-center gap-4">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
-                onClick={resetGame}
+                onClick={() => setShowLetter(true)}
+                className="border border-[#a83737] bg-[#2a0d0d] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#4a1515]"
+              >
+                READ THE LETTER
+              </button>
+
+              <button
+                type="button"
+                onClick={onComplete ? () => onComplete(false) : resetGame}
                 className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
               >
-                TRY AGAIN
+                {onComplete ? "CONTINUE" : "TRY AGAIN"}
               </button>
-              {onComplete && (
-                <button
-                  type="button"
-                  onClick={() => onComplete(false)}
-                  className="border border-[#666] bg-[#222] px-6 py-3 text-xs tracking-[.2em] text-[#ccc] transition hover:bg-[#333]"
-                >
-                  GIVE UP →
-                </button>
-              )}
             </div>
           </div>
         </div>
+      )}
+
+      {/* OLD WOMAN'S LETTER */}
+      {showLetter && (
+        <LetterBook
+          onClose={() => setShowLetter(false)}
+          onFinish={finishLetter}
+        />
       )}
     </div>
   );
