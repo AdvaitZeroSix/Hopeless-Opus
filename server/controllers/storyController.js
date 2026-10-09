@@ -304,42 +304,45 @@ export const updateUserStoryOnLevelEnd = async (req, res) => {
         user.minigames.push(session);
       }
 
-      // Compute time taken (server fallback or client reported)
-      const elapsedServer = session.startedAt
-        ? Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)
-        : 0;
-      const actualTimeTaken =
-        timeTakenSeconds !== undefined ? Number(timeTakenSeconds) : elapsedServer;
+      // Only calculate score and award points if not already completed
+      if (!session.completed) {
+        // Compute time taken (server fallback or client reported)
+        const elapsedServer = session.startedAt
+          ? Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)
+          : 0;
+        const actualTimeTaken =
+          timeTakenSeconds !== undefined ? Number(timeTakenSeconds) : elapsedServer;
 
-      const totalHints =
-        hintsUsed !== undefined ? Number(hintsUsed) : session.hintsUsed || 0;
-      const totalRetries =
-        retries !== undefined ? Number(retries) : session.retries || 0;
+        const totalHints =
+          hintsUsed !== undefined ? Number(hintsUsed) : session.hintsUsed || 0;
+        const totalRetries =
+          retries !== undefined ? Number(retries) : session.retries || 0;
 
-      // Score calculation using the official decay formula
-      const earnedScore = calculateScore({
-        baseScore: rules.baseScore || 100,
-        timerSeconds: rules.timerSeconds || 300,
-        timeTakenSeconds: actualTimeTaken,
-        hintsUsed: totalHints,
-        retries: totalRetries,
-        skipped: Boolean(skipped),
-        won: success === true && !skipped,
-      });
+        // Score calculation using the official decay formula
+        const earnedScore = calculateScore({
+          baseScore: rules.baseScore || 100,
+          timerSeconds: rules.timerSeconds || 300,
+          timeTakenSeconds: actualTimeTaken,
+          hintsUsed: totalHints,
+          retries: totalRetries,
+          skipped: Boolean(skipped),
+          won: success === true && !skipped,
+        });
 
-      // Update session metrics
-      session.completed = true;
-      session.completedAt = new Date();
-      session.timeTakenSeconds = actualTimeTaken;
-      session.hintsUsed = totalHints;
-      session.retries = totalRetries;
-      session.skipped = Boolean(skipped);
-      session.won = success === true && !skipped;
-      session.score = earnedScore;
+        // Update session metrics
+        session.completed = true;
+        session.completedAt = new Date();
+        session.timeTakenSeconds = actualTimeTaken;
+        session.hintsUsed = totalHints;
+        session.retries = totalRetries;
+        session.skipped = Boolean(skipped);
+        session.won = success === true && !skipped;
+        session.score = earnedScore;
 
-      // Update total player score
-      user.points = Math.max(0, (user.points || 0) + earnedScore);
-      user.markModified("minigames");
+        // Update total player score
+        user.points = Math.max(0, (user.points || 0) + earnedScore);
+        user.markModified("minigames");
+      }
     }
 
     let nextStoryId;
