@@ -300,10 +300,17 @@ export default function M1A({ onComplete }) {
   const [gameStatus, setGameStatus] = useState("playing");
   const [lives, setLives] = useState(MAX_LIVES);
 
-  useMinigameOutcome(
-    gameStatus === "playing" ? null : gameStatus === "won",
-    onComplete,
-  );
+  const hintsCount = Object.values(hintsUnlocked).filter(Boolean).length;
+  const outcome =
+    gameStatus === "playing"
+      ? null
+      : {
+          won: gameStatus === "won",
+          hintsUsed: hintsCount,
+          retries: MAX_LIVES - lives,
+        };
+
+  useMinigameOutcome(outcome, onComplete);
 
   const [hintsUnlocked, setHintsUnlocked] = useState(() =>
     Object.fromEntries(riddles.map(({ id }) => [id, false])),

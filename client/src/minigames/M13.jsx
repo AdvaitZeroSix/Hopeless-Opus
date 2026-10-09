@@ -4,8 +4,17 @@ import React, {
   useState,
   useEffect,
 } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import { M13_ASSETS } from "./minigameAssets.js";
+
+const TIMER_SECONDS = 15 * 60;
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
 
 const {
   stage1Background,
@@ -234,6 +243,33 @@ export default function M13({ onComplete }) {
 
   const [stage, setStage] =
     useState(1);
+
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
+  const [lost, setLost] = useState(false);
+  const [won, setWon] = useState(false);
+
+  useEffect(() => {
+    if (won || lost) return undefined;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setLost(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [won, lost]);
+
+  const outcome = useMemo(() => {
+    if (won) return { won: true };
+    if (lost) return { won: false };
+    return null;
+  }, [won, lost]);
+
+  useMinigameOutcome(outcome, onComplete);
 
 
   /* =======================================================
@@ -660,6 +696,9 @@ export default function M13({ onComplete }) {
   const resetGame = () => {
 
     setStage(1);
+    setSecondsLeft(TIMER_SECONDS);
+    setLost(false);
+    setWon(false);
 
     setBlueLightOn(false);
     setStage1ReadyToContinue(false);
@@ -767,6 +806,12 @@ export default function M13({ onComplete }) {
           <p className="font-mono text-[10px] uppercase tracking-[0.5em] text-[#d0b789]/75">
             Restoration Chamber
           </p>
+
+          <div className="mt-1 flex items-center justify-center gap-2">
+            <span className="rounded border border-[#c0a365]/60 bg-[#101522]/80 px-3 py-1 font-mono text-xs font-bold text-[#f4e6c4]">
+              Time: {formatTime(secondsLeft)}
+            </span>
+          </div>
 
           <h1 className="mt-2 font-serif text-3xl font-semibold tracking-[0.12em] text-[#f4e6c4] drop-shadow-[0_3px_10px_rgba(0,0,0,0.8)] md:text-4xl">
             The Astral Mechanism
@@ -882,6 +927,22 @@ export default function M13({ onComplete }) {
           </div>
 
         </div>
+
+        {lost && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+              <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+              <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+              <button
+                type="button"
+                onClick={resetGame}
+                className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
+              >
+                Try Again
+              </button>
+            </div>
+          </div>
+        )}
 
       </div>
     );
@@ -1087,6 +1148,12 @@ export default function M13({ onComplete }) {
 
               <div className="text-[13px] uppercase tracking-[0.5em] text-[#c1a47d]/70">
                 Magnetic Testing Chamber
+              </div>
+
+              <div className="mt-1 flex items-center justify-center gap-2">
+                <span className="rounded border border-[#c0a365]/60 bg-[#17120e]/80 px-3 py-1 font-mono text-xs font-bold text-[#f0e2c8]">
+                  Time: {formatTime(secondsLeft)}
+                </span>
               </div>
 
               <h2 className="mt-1 font-serif text-3xl text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
@@ -1339,6 +1406,22 @@ export default function M13({ onComplete }) {
               </button>
             )}
 
+            {lost && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+                <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+                  <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+                  <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+                  <button
+                    type="button"
+                    onClick={resetGame}
+                    className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              </div>
+            )}
+
           </div>
 
         </main>
@@ -1388,13 +1471,18 @@ export default function M13({ onComplete }) {
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={resetGame}
-            className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
-          >
-            Reset game
-          </button>
+          <div className="flex items-center gap-3">
+            <span className="rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
+              Time: {formatTime(secondsLeft)}
+            </span>
+            <button
+              type="button"
+              onClick={resetGame}
+              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
+            >
+              Reset game
+            </button>
+          </div>
 
         </div>
 
@@ -1561,15 +1649,13 @@ export default function M13({ onComplete }) {
 
         {gearComplete && (
           <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3">
-            {onComplete && (
-              <button
-                type="button"
-                onClick={() => onComplete(true)}
-                className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
-              >
-                Continue →
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setWon(true)}
+              className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+            >
+              Continue →
+            </button>
             <button
               type="button"
               onClick={resetGame}
@@ -1577,6 +1663,22 @@ export default function M13({ onComplete }) {
             >
               Restart M-13
             </button>
+          </div>
+        )}
+
+        {lost && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+              <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+              <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+              <button
+                type="button"
+                onClick={resetGame}
+                className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
+              >
+                Try Again
+              </button>
+            </div>
           </div>
         )}
 

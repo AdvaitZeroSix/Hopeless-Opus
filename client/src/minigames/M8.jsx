@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 
 const CODES = [
@@ -695,6 +695,25 @@ export default function M8({ onComplete }) {
 
   const [instructionsOpen, setInstructionsOpen] = useState(true)
 
+  const [secondsLeft, setSecondsLeft] = useState(180)
+
+  const [timeUp, setTimeUp] = useState(false)
+
+  useEffect(() => {
+    if (!gameStarted || allSolved || timeUp) return
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer)
+          setTimeUp(true)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [gameStarted, allSolved, timeUp])
+
 
   const indices = useMemo(
     () => ({
@@ -756,8 +775,14 @@ export default function M8({ onComplete }) {
     solvedCount === WORDS.length
 
 
+  const outcome = allSolved
+    ? { won: true }
+    : timeUp
+    ? { won: false }
+    : null
+
   useMinigameOutcome(
-    allSolved ? true : null,
+    outcome,
     onComplete
   )
 
@@ -1083,41 +1108,46 @@ export default function M8({ onComplete }) {
 
 
       {/* ==========================================================
-          INSTRUCTIONS BUTTON
+          INSTRUCTIONS BUTTON & TIMER
           ========================================================== */}
 
       {gameStarted && (
 
-        <button
-          type="button"
-          onClick={() => setInstructionsOpen(true)}
-          className="
-            fixed
-            right-3
-            top-3
-            z-40
-            flex
-            items-center
-            gap-2
-            rounded-none
-            border
-            border-amber-200/25
-            bg-[#211b14]/95
-            px-4
-            py-3
-            text-sm
-            font-semibold
-            text-amber-100
-            shadow-lg
-            backdrop-blur
-            transition
-            hover:border-amber-200/60
-            hover:bg-[#382b1b]
-            sm:right-5
-            sm:top-4
-          "
-          aria-label="Open game instructions"
-        >
+        <div className="fixed right-3 top-3 z-40 flex items-center gap-2 sm:right-5 sm:top-4">
+          <div className="flex items-center gap-2 border border-amber-200/25 bg-[#211b14]/95 px-3 py-2 text-xs font-semibold text-amber-100 shadow-lg backdrop-blur sm:px-4 sm:py-3 sm:text-sm">
+            <span className="text-[10px] uppercase tracking-wider text-amber-200/60 sm:text-xs">Time</span>
+            <span className="font-mono text-sm font-bold text-amber-100 sm:text-base">
+              {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setInstructionsOpen(true)}
+            className="
+              flex
+              items-center
+              gap-2
+              rounded-none
+              border
+              border-amber-200/25
+              bg-[#211b14]/95
+              px-3
+              py-2
+              text-xs
+              font-semibold
+              text-amber-100
+              shadow-lg
+              backdrop-blur
+              transition
+              hover:border-amber-200/60
+              hover:bg-[#382b1b]
+              sm:px-4
+              sm:py-3
+              sm:text-sm
+            "
+            aria-label="Open game instructions"
+          >
 
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -1151,7 +1181,7 @@ export default function M8({ onComplete }) {
           Instructions
 
         </button>
-
+      </div>
       )}
 
 

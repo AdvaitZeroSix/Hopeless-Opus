@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import { M9C_ASSETS } from "./minigameAssets.js";
@@ -371,19 +371,40 @@ export default function M9C({ onComplete }) {
   const [history, setHistory] = useState([]);
 
   const [result, setResult] = useState(null);
+  const [resets, setResets] = useState(0);
+  const [skipped, setSkipped] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(900);
+  const [timeUp, setTimeUp] = useState(false);
 
   const exchangesUsed = history.length;
 
   const isGameOver = result !== null;
 
-  useMinigameOutcome(
-    result === "won"
-      ? true
-      : result === "lost"
-        ? false
-        : null,
-    onComplete
-  );
+  useEffect(() => {
+    if (showInstructions || isGameOver || timeUp || skipped) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          setResult("lost");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [showInstructions, isGameOver, timeUp, skipped]);
+
+  const outcome = skipped
+    ? { skipped: true, retries: resets }
+    : result === "won"
+    ? { won: true, retries: resets }
+    : result === "lost" || timeUp
+    ? { won: false, retries: resets }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
 
   const performExchange = ({
     nextCoins,
@@ -498,7 +519,7 @@ export default function M9C({ onComplete }) {
   };
 
   const restartGame = () => {
-
+    setResets((r) => r + 1);
     setCoins(STARTING_COINS);
     setInventory([]);
     setUsedBargains([]);
@@ -571,34 +592,40 @@ export default function M9C({ onComplete }) {
 
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
 
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
                   PURSE
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
+                <div className="mt-1 font-mono text-lg font-black text-white">
                   🪙 {coins}
                 </div>
 
               </div>
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
 
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
-                  EXCHANGES
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  DEALS
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
-                  {exchangesUsed}
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {exchangesUsed}/{MAX_EXCHANGES}
+                </div>
 
-                  <span className="mx-1 text-[#776247]">
-                    /
-                  </span>
+              </div>
 
-                  {MAX_EXCHANGES}
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  TIME
+                </div>
+
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
                 </div>
 
               </div>
@@ -756,12 +783,20 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          <button
-            onClick={restartGame}
-            className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-sm font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            ↻ &nbsp; START OVER
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={restartGame}
+              className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-xs font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ↻ START OVER
+            </button>
+            <button
+              onClick={() => setSkipped(true)}
+              className="shrink-0 border-[3px] border-[#594025] bg-[#755938] py-2 font-mono text-xs font-black tracking-wider text-[#f1cf85] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#856540] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ⏭ SKIP
+            </button>
+          </div>
 
           <button
             onClick={() => setShowInstructions(true)}

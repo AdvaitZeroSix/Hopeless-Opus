@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
 import somaImg from "../assets/M9E/MG_9f_soma.png";
 import vardaImg from "../assets/M9E/MG_9f_varda.png";
@@ -168,9 +169,28 @@ export default function M9E({ onComplete }) {
   const [culpritLocked, setCulpritLocked] = useState(false);
   const [entryMethod, setEntryMethod] = useState(null);
   const [solved, setSolved] = useState(false);
+  const [skipped, setSkipped] = useState(false);
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [showIntro, setShowIntro] = useState(true);
-  const reportedRef = useRef(false);
+
+  const outcome = skipped
+    ? { skipped: true, retries: wrongAttempts }
+    : solved
+    ? {
+        won: true,
+        retries: wrongAttempts,
+        culprit,
+        entryMethod,
+        placements: {
+          timeline: [...placements.timeline],
+          locations: { ...placements.locations },
+          contradiction: [...placements.contradiction],
+          method: [...placements.method],
+        },
+      }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
 
   const status = useMemo(() => checkSections(placements), [placements]);
   const placed = useMemo(() => placedIdSet(placements), [placements]);
@@ -195,24 +215,6 @@ export default function M9E({ onComplete }) {
     status.locationsComplete &&
     status.contradictionComplete &&
     status.methodComplete;
-
-  useEffect(() => {
-    if (solved && !reportedRef.current) {
-      reportedRef.current = true;
-      onComplete?.({
-        game: "M9E",
-        culprit,
-        entryMethod,
-        wrongAttempts,
-        placements: {
-          timeline: [...placements.timeline],
-          locations: { ...placements.locations },
-          contradiction: [...placements.contradiction],
-          method: [...placements.method],
-        },
-      });
-    }
-  }, [solved, culprit, entryMethod, placements, wrongAttempts, onComplete]);
 
   const removeFromSlots = (prev, cardId) => {
     const next = {
@@ -347,14 +349,22 @@ export default function M9E({ onComplete }) {
 
       {/* Board: the frame PNG sits on top; panel offsets are measured from its 721x346 interior. */}
       <div className="relative m-auto aspect-[721/346] w-[min(96vw,calc(90vh*2.0838))] min-w-[1080px] shrink-0">
-        {/* Wrong-attempt counter: top right */}
-        <div
-          aria-live="polite"
-          aria-label={`Wrong attempts: ${wrongAttempts}`}
-          className="absolute right-[0.5%] top-[4%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
-        >
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
-          <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+        {/* Controls: top right */}
+        <div className="absolute right-[0.5%] top-[4%] z-20 flex flex-col items-end gap-1.5">
+          <div
+            aria-live="polite"
+            aria-label={`Wrong attempts: ${wrongAttempts}`}
+            className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
+            <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+          </div>
+          <button
+            onClick={() => setSkipped(true)}
+            className="border-2 border-[#8a6a3d] bg-[#2a1c12] px-3 py-1 font-serif text-xs font-bold uppercase tracking-wider text-[#e3c684] shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition hover:bg-[#3d2a1b] active:scale-95"
+          >
+            ⏭ Skip
+          </button>
         </div>
         {/* ------------------------- Suspects (top left) ------------------------- */}
         <section aria-label="Suspects" className={`absolute left-[2.64%] top-[4%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-2 pt-[2%] ${DARK_PANEL}`}>

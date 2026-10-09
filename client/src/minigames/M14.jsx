@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import backgroundImage from "../assets/M14/backgroundNew.png";
 import amethystFlaskImg from "../assets/M14/Amethyst_Flask.png";
@@ -219,7 +219,12 @@ export default function M14({ onComplete }) {
   const revealTimerRef = useRef(null);
   const strikeTimerRef = useRef(null);
 
-  useMinigameOutcome(matchWon, onComplete);
+  const outcome = useMemo(() => {
+    if (matchWon == null) return null;
+    return { won: matchWon, retries: rivalScore };
+  }, [matchWon, rivalScore]);
+
+  useMinigameOutcome(outcome, onComplete);
 
   const startMatch = useCallback(() => {
     window.clearTimeout(strikeTimerRef.current);

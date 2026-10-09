@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -682,10 +682,29 @@ export default function M7({ onComplete }) {
     setMoves,
   ] = useState(0);
 
+  const [resets, setResets] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(300);
+  const [timeUp, setTimeUp] = useState(false);
+
   const [
     message,
     setMessage,
   ] = useState("");
+
+  useEffect(() => {
+    if (complete || timeUp) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [complete, timeUp]);
 
   const rays = useMemo(
     () =>
@@ -715,8 +734,12 @@ export default function M7({ onComplete }) {
     connectedChannels.length ===
     COLORS.length;
 
-  // No fail state: the apparatus stays playable until every ray connects.
-  useMinigameOutcome(complete ? true : null, onComplete);
+  const outcome = complete
+    ? { won: true, retries: resets }
+    : timeUp
+    ? { won: false, retries: resets }
+    : null;
+  useMinigameOutcome(outcome, onComplete);
 
   const progress = Math.round(
     (connectedChannels.length /
@@ -725,7 +748,7 @@ export default function M7({ onComplete }) {
   );
 
   function rotateMirror(id) {
-    if (complete) return;
+    if (complete || timeUp) return;
 
     const currentState =
       mirrorState[id] ?? 0;
@@ -759,6 +782,8 @@ export default function M7({ onComplete }) {
   }
 
   function reset() {
+    if (timeUp) return;
+    setResets((r) => r + 1);
     setMirrorState(
       makeInitialMirrorState()
     );
@@ -772,7 +797,7 @@ export default function M7({ onComplete }) {
   }
 
   function useHint() {
-    if (complete) {
+    if (complete || timeUp) {
       setMessage(
         "ALL CHANNELS ARE ALIGNED"
       );
@@ -1637,21 +1662,31 @@ export default function M7({ onComplete }) {
             </div>
           </div>
 
-          {/* ADJUSTMENTS ONLY — MATRIX REMOVED */}
+          {/* TIME & ADJUSTMENTS */}
 
-          <div className="rounded-2xl border border-[#d6bc7a]/15 bg-[#120e08]/55 p-4">
+          <div className="flex items-center justify-between rounded-2xl border border-[#d6bc7a]/15 bg-[#120e08]/55 p-4">
 
-            <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
-              ADJUSTMENTS
+            <div>
+              <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
+                TIME REMAINING
+              </div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
+                {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+              </div>
             </div>
 
-            <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
-              {String(
-                moves
-              ).padStart(
-                3,
-                "0"
-              )}
+            <div className="text-right">
+              <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
+                ADJUSTMENTS
+              </div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
+                {String(
+                  moves
+                ).padStart(
+                  3,
+                  "0"
+                )}
+              </div>
             </div>
 
           </div>

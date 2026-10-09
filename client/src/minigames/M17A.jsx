@@ -15,8 +15,9 @@
  *
  * This file exports only the component (keeps Vite Fast Refresh happy).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useMinigameOutcome } from "../useMinigameOutcome";
 
 import bgImg from "../assets/M17A/background.png";
 import instructionsImg from "../assets/M17A/instructions.png";
@@ -268,14 +269,31 @@ function InstructionsModal({ open, onClose }) {
 
 /* ----------------------------- Main component ----------------------------- */
 
-export default function TileMatchGame({ duration = 600, onWin, onLose, className = "" }) {
+export default function TileMatchGame({ duration = 300, onWin, onLose, onComplete, className = "" }) {
   const [slots, setSlots] = useState(freshSlots);
   const [status, setStatus] = useState("idle"); // idle | running | won | lost
   const [showHelp, setShowHelp] = useState(true); // instructions pop up on load
+  const [resets, setResets] = useState(0);
+  const [skipped, setSkipped] = useState(false);
 
   const running = status === "running";
   // Timer depends only on game status: opening Instructions never pauses it.
   const [timeLeft] = useCountdown(duration, running);
+
+  const outcome = useMemo(() => {
+    if (skipped) {
+      return { won: false, skipped: true, retries: resets, timeTakenSeconds: duration - timeLeft };
+    }
+    if (status === "won") {
+      return { won: true, retries: resets, timeTakenSeconds: duration - timeLeft };
+    }
+    if (status === "lost") {
+      return { won: false, retries: resets, timeTakenSeconds: duration };
+    }
+    return null;
+  }, [status, skipped, resets, duration, timeLeft]);
+
+  useMinigameOutcome(outcome, onComplete);
 
   const cb = useRef({ onWin, onLose });
   cb.current = { onWin, onLose };
@@ -314,6 +332,7 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
   // Reset only reshuffles the tiles; the timer keeps running (or stays stopped if the game ended).
   const reset = () => {
     if (status !== "running") return;
+    setResets((r) => r + 1);
     setSlots(freshSlots());
   };
 
@@ -345,6 +364,7 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, className
             </span>
           </div>
           <div className="flex gap-2">
+            <Btn onClick={() => setSkipped(true)}>Skip</Btn>
             <Btn onClick={() => setShowHelp(true)}>Instructions</Btn>
             <Btn onClick={reset}>Reset</Btn>
           </div>

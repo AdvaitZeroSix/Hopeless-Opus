@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import {
   ArrowDown,
   ArrowLeft,
@@ -27,7 +28,7 @@ const {
 
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7
-const GAME_DURATION_SECONDS = 35
+const GAME_DURATION_SECONDS = 30
 const MAX_LIVES = 3
 
 const START_POSITION = { x: 0, y: 0 }
@@ -234,6 +235,13 @@ export default function M9b({ onComplete }) {
   const [continueMessage, setContinueMessage] = useState('')
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const instructionsDialogRef = useRef(null)
+
+  const outcome = status === 'won'
+    ? { won: true, retries: MAX_LIVES - livesRemaining }
+    : status === 'lost'
+    ? { won: false, retries: MAX_LIVES - livesRemaining }
+    : null
+  useMinigameOutcome(outcome, onComplete)
 
   const collectedSet = useMemo(() => new Set(collectedIds), [collectedIds])
 

@@ -630,7 +630,16 @@ const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
 
 function App({ onComplete }) {
   const [screen, setScreen] = useState(CALIBRATE ? "game" : "landing");
-  useMinigameOutcome(screen === "win" ? true : null, onComplete);
+  const [resets, setResets] = useState(0);
+  const [seconds, setSeconds] = useState(240);
+  const [timeUp, setTimeUp] = useState(false);
+
+  const outcome = screen === "win"
+    ? { won: true, retries: resets, timeTakenSeconds: 240 - seconds }
+    : timeUp
+    ? { won: false, retries: resets, timeTakenSeconds: 240 }
+    : null;
+  useMinigameOutcome(outcome, onComplete);
 
   const handleContinue = () => {
     if (onComplete) {
@@ -643,7 +652,6 @@ function App({ onComplete }) {
   const [placed, setPlaced] = useState([]);
   const [dragging, setDragging] = useState(null);
   const [moves, setMoves] = useState(0);
-  const [seconds, setSeconds] = useState(0);
   const [complete, setComplete] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -886,7 +894,16 @@ function App({ onComplete }) {
 
   useEffect(() => {
     if (screen !== "game" || complete || CALIBRATE) return;
-    const timer = setInterval(() => setSeconds((p) => p + 1), 1000);
+    const timer = setInterval(() => {
+      setSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
     return () => clearInterval(timer);
   }, [screen, complete]);
 
@@ -911,23 +928,31 @@ function App({ onComplete }) {
     setPlaced([]);
     setDragging(null);
     setMoves(0);
-    setSeconds(0);
     setComplete(false);
     setMessage("");
   };
 
   const startGame = () => {
     resetGame();
+    setSeconds(240);
+    setTimeUp(false);
+    setResets(0);
     setScreen("game");
   };
 
   const playAgain = () => {
     resetGame();
+    setSeconds(240);
+    setTimeUp(false);
+    setResets(0);
     setScreen("game");
   };
 
   const backToLanding = () => {
     resetGame();
+    setSeconds(240);
+    setTimeUp(false);
+    setResets(0);
     setScreen("landing");
   };
 
@@ -937,7 +962,7 @@ function App({ onComplete }) {
   };
 
   const tryPlace = (id, point) => {
-    if (!id || placed.includes(id) || !point) return;
+    if (timeUp || !id || placed.includes(id) || !point) return;
     const pl = place(id);
     if (!pl) return;
 
@@ -1571,7 +1596,10 @@ function App({ onComplete }) {
 
             <button
               type="button"
-              onClick={resetGame}
+              onClick={() => {
+                setResets((r) => r + 1);
+                resetGame();
+              }}
               className="mt-3 flex items-center gap-3 text-[9px] uppercase tracking-[3px] text-[#c4a66f] transition-colors hover:text-[#f4ead8]"
             >
               <span className="text-lg">↻</span>

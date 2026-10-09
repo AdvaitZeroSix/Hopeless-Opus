@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import useMinigameOutcome from '../useMinigameOutcome.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMinigameOutcome } from '../useMinigameOutcome.js'
 
 import { M19_ASSETS } from './minigameAssets.js'
 
@@ -14,7 +14,7 @@ const {
   symbols: SYMBOL_IMAGES,
 } = M19_ASSETS
 
-const GAME_SECONDS = 10 * 60
+const GAME_SECONDS = 5 * 60
 
 // The clock face replaces 1-12 with these symbols, in clock-position order.
 // Frequency 7139 (from the radio) picks out positions 7, 1, 3, 9 -- the
@@ -273,7 +273,17 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
   const timeUp = hasStarted && secondsRemaining === 0 && !won
   const locked = !hasStarted || won || timeUp
 
-  useMinigameOutcome(won ? true : timeUp ? false : null, onComplete)
+  const outcome = useMemo(() => {
+    if (won) {
+      return { won: true, timeTakenSeconds: GAME_SECONDS - secondsRemaining }
+    }
+    if (timeUp) {
+      return { won: false, timeTakenSeconds: GAME_SECONDS }
+    }
+    return null
+  }, [won, timeUp, secondsRemaining])
+
+  useMinigameOutcome(outcome, onComplete)
 
   useEffect(() => {
     if (!hasStarted || secondsRemaining === 0 || won) {

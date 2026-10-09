@@ -253,8 +253,9 @@ function M4c({
     useState(false)
   const [hasStarted, setHasStarted] = useState(false)
   const [secondsRemaining, setSecondsRemaining] =
-    useState(15 * 60)
+    useState(4 * 60)
   const [complete, setComplete] = useState(false)
+  const [skipped, setSkipped] = useState(false)
   const [message, setMessage] = useState('')
   const [hallwayMode, setHallwayMode] = useState('none')
   const [pathRevealed, setPathRevealed] =
@@ -276,7 +277,17 @@ function M4c({
 
   const gameLost = lives === 0 || timeUp
 
-  useMinigameOutcome(complete ? true : gameLost ? false : null, onComplete)
+  const hintsUsed = 2 - hints
+  const retries = 3 - lives
+  const outcome = skipped
+    ? { won: false, skipped: true, hintsUsed, retries }
+    : complete
+    ? { won: true, hintsUsed, retries }
+    : gameLost
+    ? { won: false, hintsUsed, retries }
+    : null
+
+  useMinigameOutcome(outcome, onComplete)
 
   useEffect(() => {
     if (!showPath) {
@@ -639,6 +650,15 @@ function M4c({
           >
             Instructions
           </button>
+
+          <button
+            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            type="button"
+            onClick={() => setSkipped(true)}
+            disabled={locked}
+          >
+            Skip
+          </button>
         </div>
 
         <div className="flex items-center justify-center">
@@ -865,7 +885,7 @@ function M4c({
               <strong>2</strong>
 
               <span>Time</span>
-              <strong>15:00</strong>
+              <strong>4:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />

@@ -47,7 +47,7 @@ const TOTAL_T = 3;
 const CAP = 2;
 const SAIL_MS = 700;
 const MAX_LIVES = 3;
-const GAME_DURATION_SECONDS = 600;
+const GAME_DURATION_SECONDS = 300;
 
 // ---- Visual tuning values (positions/sizes only, no logic) ----
 // The scene lives in a fixed-aspect "stage" that is letterboxed inside the
@@ -423,8 +423,9 @@ export default function M9D({ onComplete }) {
   const [crossingTo, setCrossingTo] = useState(null);
   const [trips, setTrips] = useState(0);
   const [message, setMessage] = useState(START_MESSAGE);
-  // Lives + 10 min clock. The clock only starts after the intro popup.
+  // Lives + 5 min clock. The clock only starts after the intro popup.
   const [lives, setLives] = useState(MAX_LIVES);
+  const [resets, setResets] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS);
   const [started, setStarted] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
@@ -478,9 +479,14 @@ export default function M9D({ onComplete }) {
   const live = phase === "docked" && !blocked && !lost;
   const boardable = live && seats < CAP;
 
-  // Win reports true, losing (lives or time) reports false. Standalone
-  // /m9d (no onComplete) just stays put and shows Play Again.
-  useMinigameOutcome(won ? true : lost ? false : null, onComplete);
+  useMinigameOutcome(
+    won
+      ? { won: true, retries: resets + (MAX_LIVES - lives) }
+      : lost
+      ? { won: false, retries: resets + (MAX_LIVES - lives) }
+      : null,
+    onComplete
+  );
 
   // The countdown. Only runs after the intro popup, and stops once the game
   // is over. Depends on `over` (not phase) so sailing doesn't restart it.
@@ -496,6 +502,7 @@ export default function M9D({ onComplete }) {
   // Board reset only. Lives and the clock are NOT touched, otherwise
   // pressing reset would be a free way around losing lives.
   function reset() {
+    setResets((r) => r + 1);
     setLeft(START_LEFT);
     setBoat(START_BOAT);
     setBoatSide("right");

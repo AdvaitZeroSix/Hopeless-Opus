@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { Heart, Info, Waves } from 'lucide-react'
 import { M4B_ASSETS } from './minigameAssets.js'
@@ -601,7 +601,23 @@ function TransitionLayer({ type }) {
 
 function M4B({ onComplete }) {
   const [screen, setScreen] = useState('instructions')
-  useMinigameOutcome(screen === 'win' ? true : screen === 'gameover' ? false : null, onComplete)
+  const [transition, setTransition] = useState(null)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
+  const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
+  const [lives, setLives] = useState(3)
+
+  const outcome = useMemo(() => {
+    if (screen === 'win') {
+      return { won: true, retries: 3 - lives, timeTakenSeconds: Math.round(GAME_SECONDS - globalSeconds) }
+    }
+    if (screen === 'gameover') {
+      return { won: false, retries: 3 - lives, timeTakenSeconds: Math.round(GAME_SECONDS - globalSeconds) }
+    }
+    return null
+  }, [screen, lives, globalSeconds])
+
+  useMinigameOutcome(outcome, onComplete)
 
   const handleContinue = (didWin) => {
     if (onComplete) {
@@ -610,12 +626,6 @@ function M4B({ onComplete }) {
       window.location.href = '/m4c'
     }
   }
-
-  const [transition, setTransition] = useState(null)
-  const [infoOpen, setInfoOpen] = useState(false)
-  const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
-  const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
-  const [lives, setLives] = useState(3)
   const gameOverReason = lives <= 0 ? 'lives' : 'time'
   const [scrambleKey, setScrambleKey] = useState(0)
   const globalDeadline = useRef(null)

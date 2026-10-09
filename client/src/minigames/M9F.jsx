@@ -78,7 +78,8 @@ const POT_IMAGE = {
   pink: [redPot1Img, redPot2Img, redPot3Img],
 };
 
-const TIMER_SECONDS = 10 * 60;
+const TIMER_SECONDS = 5 * 60;
+const MAX_HINTS = 3;
 
 // ---------- Pure game-state helpers (shared by the game and the solver) ----------
 
@@ -219,7 +220,7 @@ function InstructionsModal({ onClose, buttonLabel }) {
           <li>You can only pick up the top pot of a tower, and only place a pot on an empty tower or a larger pot.</li>
           <li>Each pot has two painted sides. Same-colored pots repel — you can't stack them together. Rotate the pot in your hand to flip its color.</li>
           <li>
-            You have <b>10 minutes</b> to solve it — the timer starts as soon as you close this.
+            You have <b>5 minutes</b> to solve it — the timer starts as soon as you close this.
           </li>
         </ul>
         <button
@@ -254,10 +255,22 @@ export default function TowerOfHanoi({ onComplete }) {
   const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
   const [timeUp, setTimeUp] = useState(false);
 
-  const won = isGoal(towerOf, color);
-  const gameOver = won || timeUp;
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [resets, setResets] = useState(0);
+  const [skipped, setSkipped] = useState(false);
 
-  useMinigameOutcome(won ? true : null, onComplete);
+  const won = isGoal(towerOf, color);
+  const gameOver = won || timeUp || skipped;
+
+  const outcome = skipped
+    ? { skipped: true, hintsUsed, retries: resets }
+    : won
+    ? { won: true, hintsUsed, retries: resets }
+    : timeUp
+    ? { won: false, hintsUsed, retries: resets }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
 
   // countdown
   useEffect(() => {
@@ -361,7 +374,8 @@ export default function TowerOfHanoi({ onComplete }) {
 
   function handleReset() {
     // Resets the board only — the countdown keeps running from wherever
-    // it currently is (doesn't restart it back to 10:00).
+    // it currently is (doesn't restart it back to 5:00).
+    setResets((r) => r + 1);
     setTowerOf(INITIAL_TOWER_OF.slice());
     setColor(INITIAL_COLOR.slice());
     setHeldDisk(null);
@@ -378,11 +392,17 @@ export default function TowerOfHanoi({ onComplete }) {
       return;
     }
 
+    if (hintsUsed >= MAX_HINTS) {
+      showToast(`No hints remaining (${MAX_HINTS}/${MAX_HINTS} used).`, "error");
+      return;
+    }
+
     const action = findNextHintAction(towerOf, color);
     if (!action) {
       setHintPopup("No hint available.");
       return;
     }
+    setHintsUsed((h) => h + 1);
     if (action.type === "rotate") {
       setHintTower(action.tower);
       setHintPopup(`Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.tower + 1}, then rotate it.`);
@@ -415,8 +435,8 @@ export default function TowerOfHanoi({ onComplete }) {
       {/* ---- Top-left: Hint + Instructions ---- */}
       <div className="absolute left-[3%] top-[4%] flex items-center gap-3 z-20">
         <div className="relative">
-          <ClayButton onClick={handleHint} disabled={gameOver} className="text-sm md:text-base">
-            Hints
+          <ClayButton onClick={handleHint} disabled={gameOver || hintsUsed >= MAX_HINTS} className="text-sm md:text-base">
+            Hints ({MAX_HINTS - hintsUsed})
           </ClayButton>
 
           {hintPopup && (
@@ -429,7 +449,7 @@ export default function TowerOfHanoi({ onComplete }) {
         <InfoButton onClick={() => setShowInstructions(true)} className="w-9 h-9 md:w-10 md:h-10 text-base" />
       </div>
 
-      {/* ---- Top-right: Timer + Reset ---- */}
+      {/* ---- Top-right: Timer + Reset + Skip ---- */}
       <div className="absolute right-[3%] top-[4%] flex flex-col items-end gap-2 z-20">
         <div
           className={`px-5 py-2 rounded-xl font-extrabold text-base md:text-lg shadow-md border-2 tabular-nums ${
@@ -440,9 +460,14 @@ export default function TowerOfHanoi({ onComplete }) {
         >
           {formatTime(secondsLeft)}
         </div>
-        <ClayButton onClick={handleReset} className="text-sm md:text-base">
-          Reset
-        </ClayButton>
+        <div className="flex items-center gap-2">
+          <ClayButton onClick={handleReset} className="text-sm md:text-base">
+            Reset
+          </ClayButton>
+          <ClayButton onClick={() => setSkipped(true)} disabled={gameOver} className="text-sm md:text-base">
+            Skip
+          </ClayButton>
+        </div>
       </div>
 
       {/* ---- Moves counter — top center ---- */}

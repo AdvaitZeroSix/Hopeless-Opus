@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
+import useMinigameOutcome from '../useMinigameOutcome.js'
 import { M11_ASSETS } from './minigameAssets.js'
 import lightImg from '../assets/M11/MG_11_light.png'
 import energyImg from '../assets/M11/MG_11_energy.png'
@@ -18,6 +19,13 @@ const {
 } = M11_ASSETS
 
 const MAX_LIVES = 3
+const TIMER_SECONDS = 600
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${m}:${s < 10 ? '0' : ''}${s}`
+}
 
 const STARTERS = ['stone', 'light', 'energy', 'star']
 
@@ -302,6 +310,7 @@ function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart,
 export default function M11({ onComplete }) {
   const [status, setStatus] = useState('ready')
   const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS)
   const [discovered, setDiscovered] = useState(STARTERS)
   const [slots, setSlots] = useState([null, null])
   const [message, setMessage] = useState('Press Start Alchemy when you are ready.')
@@ -344,12 +353,30 @@ export default function M11({ onComplete }) {
     setDiscovered(STARTERS)
     setSlots([null, null])
     setLivesRemaining(MAX_LIVES)
+    setSecondsLeft(TIMER_SECONDS)
     setAttempts(0)
     setContinueMessage('')
     setPopup(null)
     setMessage('Combine two elements on the workbench. Follow the whisper below.')
     setStatus('playing')
   }, [])
+
+  /* Countdown timer while playing */
+  useEffect(() => {
+    if (status !== 'playing') return undefined
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer)
+          setStatus('lost')
+          setMessage('Time has run out! The crucible cools.')
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [status])
 
   /* Cinematic discovery overlay auto-vanishes after a short time. */
   useEffect(() => {
@@ -640,9 +667,21 @@ export default function M11({ onComplete }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [combine, clearSlots, status, popup, instructionsOpen])
 
+  const lost = status === 'lost'
+  const finished = won || lost
+
+  const retries = MAX_LIVES - livesRemaining
+  const outcome = useMemo(() => {
+    if (status === 'won') return { won: true, retries }
+    if (status === 'lost') return { won: false, retries }
+    return null
+  }, [status, retries])
+
+  useMinigameOutcome(outcome, onComplete)
+
   const continueGame = () => {
-    if (onComplete) {
-      onComplete(status === 'won')
+    if (onComplete && outcome) {
+      onComplete(outcome)
       return
     }
     setContinueMessage(
@@ -651,9 +690,6 @@ export default function M11({ onComplete }) {
         : 'Failure callback ready. The alternate story scene will connect here.',
     )
   }
-
-  const lost = status === 'lost'
-  const finished = won || lost
 
   return (
     <main ref={rootRef} className="relative flex h-svh w-full flex-col overflow-hidden bg-[#160d05] p-4 text-amber-50 sm:p-6">
@@ -804,8 +840,10 @@ export default function M11({ onComplete }) {
               />
             ))}
           </div>
-          <span className="relative justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
-            {discovered.length}/{DISCOVERY_ORDER.length} elements found
+          <span className="relative flex items-center gap-3 justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
+            <span>{formatTime(secondsLeft)}</span>
+            <span>•</span>
+            <span>{discovered.length}/{DISCOVERY_ORDER.length} elements found</span>
           </span>
         </div>
 

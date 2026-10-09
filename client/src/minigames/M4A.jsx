@@ -75,7 +75,18 @@ export default function M4A({ onComplete }) {
   const [started, setStarted] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [loseShown, setLoseShown] = useState(false)
-  useMinigameOutcome(result ? result === 'success' : null, onComplete)
+
+  const outcome = useMemo(() => {
+    if (result === 'success') {
+      return { won: true, timeTakenSeconds: TIME_LIMIT - timeLeft }
+    }
+    if (result === 'timeout') {
+      return { won: false, timeTakenSeconds: TIME_LIMIT }
+    }
+    return null
+  }, [result, timeLeft])
+
+  useMinigameOutcome(outcome, onComplete)
 
   // 2-minute countdown: runs only after Start, time out ends the game.
   // Opening the instructions never pauses it.

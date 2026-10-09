@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMinigameOutcome } from "../useMinigameOutcome";
 
 import backgroundImage from "../assets/M17B/M17B_background.png";
 import boardImage from "../assets/M17B/M17B_board.png";
@@ -6,6 +7,7 @@ import lotusImage from "../assets/M17B/M17B_lotus.png";
 import swordsImage from "../assets/M17B/M17B_swords.png";
 
 const SIZE = 7;
+const TIMER_SECONDS = 5 * 60;
 
 const board = [
   ["P", "P", "P", "O", "O", "O", "O"],
@@ -69,7 +71,7 @@ function getCellBorders(row, col) {
   return borders;
 }
 
-export default function M17B() {
+export default function M17B({ onComplete }) {
   /*
     0 = Empty
     1 = Swords
@@ -81,9 +83,27 @@ export default function M17B() {
   );
 
   const [gameStarted, setGameStarted] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS);
   const [gameComplete, setGameComplete] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retries, setRetries] = useState(0);
+  const [skipped, setSkipped] = useState(false);
   const [showInvalidPopup, setShowInvalidPopup] = useState(false);
+
+  const outcome = useMemo(() => {
+    if (skipped) {
+      return { won: false, skipped: true, retries, timeTakenSeconds: TIMER_SECONDS - timeLeft };
+    }
+    if (gameComplete) {
+      return { won: true, retries, timeTakenSeconds: TIMER_SECONDS - timeLeft };
+    }
+    if (failed) {
+      return { won: false, retries, timeTakenSeconds: TIMER_SECONDS };
+    }
+    return null;
+  }, [skipped, gameComplete, failed, retries, timeLeft]);
+
+  useMinigameOutcome(outcome, onComplete);
 
   const popupTimerRef = useRef(null);
 
@@ -112,14 +132,21 @@ export default function M17B() {
      ========================================================= */
 
   useEffect(() => {
-    if (!gameStarted || gameComplete) return;
+    if (!gameStarted || gameComplete || failed || skipped) return;
 
     const timer = setInterval(() => {
-      setElapsedTime((previous) => previous + 1);
+      setTimeLeft((previous) => {
+        if (previous <= 1) {
+          clearInterval(timer);
+          setFailed(true);
+          return 0;
+        }
+        return previous - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameStarted, gameComplete]);
+  }, [gameStarted, gameComplete, failed, skipped]);
 
   /* =========================================================
      CLEANUP
@@ -373,9 +400,8 @@ export default function M17B() {
       )
     );
 
-    setElapsedTime(0);
+    setRetries((r) => r + 1);
     setGameComplete(false);
-    setGameStarted(false);
     setShowInvalidPopup(false);
 
     if (popupTimerRef.current) {
@@ -834,42 +860,67 @@ export default function M17B() {
             </span>
 
             <span
-              className="
+              className={`
                 text-[16px]
                 sm:text-[18px]
                 font-serif
                 font-bold
                 tracking-wider
-                text-[#E3C88F]
-              "
+                ${timeLeft <= 30 ? "text-red-500 animate-pulse" : "text-[#E3C88F]"}
+              `}
             >
-              {formatTime(elapsedTime)}
+              {formatTime(timeLeft)}
             </span>
           </div>
 
-          <button
-            onClick={resetGame}
-            type="button"
-            className="
-              border
-              border-[#A67A3F]
-              rounded-[4px]
-              px-4
-              py-1
-              bg-[#704D28]
-              text-[#EBD4A4]
-              text-[12px]
-              sm:text-[13px]
-              font-serif
-              font-semibold
-              tracking-wide
-              hover:bg-[#866036]
-              active:scale-95
-              transition
-            "
-          >
-            Reset
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setSkipped(true)}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-3
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Skip
+            </button>
+            <button
+              onClick={resetGame}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-4
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         {/* =====================================================

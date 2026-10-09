@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useMinigameOutcome } from "../useMinigameOutcome";
 
 import tile1 from "../assets/M15/1.png";
 import tile2 from "../assets/M15/2.png";
@@ -93,7 +94,7 @@ function formatTime(seconds) {
    MAIN COMPONENT
 ========================================================= */
 
-export default function M15() {
+export default function M15({ onComplete }) {
   const [scene, setScene] = useState("intro");
   const [showParchment, setShowParchment] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -102,6 +103,18 @@ export default function M15() {
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+
+  const outcome = useMemo(() => {
+    if (completed) {
+      return { won: true, timeTakenSeconds: FIVE_MINUTES - timeLeft };
+    }
+    if (gameOver) {
+      return { won: false, timeTakenSeconds: FIVE_MINUTES };
+    }
+    return null;
+  }, [completed, gameOver, timeLeft]);
+
+  useMinigameOutcome(outcome, onComplete);
 
   /*
    * =======================================================

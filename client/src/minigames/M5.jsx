@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import { M5_ASSETS } from "./minigameAssets.js";
 
@@ -404,10 +405,33 @@ function TelescopeScene({ onComplete }) {
   const [morseReset, setMorseReset] =
     useState(0);
 
+  const [timeLeft, setTimeLeft] = useState(180);
+  const [resets, setResets] = useState(0);
+  const [outcome, setOutcome] = useState(null);
+
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
 
   const clear = blur === 0;
+
+  useMinigameOutcome(outcome, onComplete);
+
+  useEffect(() => {
+    if (outcome !== null || timeLeft <= 0) return undefined;
+
+    const timer = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          setOutcome({ won: false, retries: resets });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [outcome, timeLeft, resets]);
 
   const adjust = (amount) => (direction) =>
     setBlur(
@@ -418,6 +442,7 @@ function TelescopeScene({ onComplete }) {
   const resetLens = () => {
     setBlur(INITIAL_BLUR);
     setKnobReset((key) => key + 1);
+    setResets((r) => r + 1);
   };
 
   const blurRadiusPx = Math.min(
@@ -444,6 +469,10 @@ function TelescopeScene({ onComplete }) {
 
         <p className="mt-1 text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
           Set the lens to zero.
+        </p>
+
+        <p className="mt-1 font-mono text-[0.85rem] text-[#f4e5ba]">
+          Time: {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
         </p>
       </header>
 
@@ -532,12 +561,13 @@ function TelescopeScene({ onComplete }) {
         {clear && (
           <div className="mt-5 w-full">
             <MorseInputForm
-              onReset={() =>
-                setMorseReset(
-                  (key) => key + 1,
-                )
+              onReset={() => {
+                setMorseReset((key) => key + 1);
+                setResets((r) => r + 1);
+              }}
+              onComplete={(success) =>
+                setOutcome({ won: success, retries: resets })
               }
-              onComplete={onComplete}
             />
           </div>
         )}

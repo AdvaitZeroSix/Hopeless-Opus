@@ -11,7 +11,7 @@ const {
   loseVideo: LOSE_VIDEO,
 } = M16_ASSETS
 
-const MAX_RETRIES = 2
+const TIMER_SECONDS = 5 * 60
 
 // Grid geometry: every wall is a unit-length segment anchored at an integer
 // grid point, described as {o: 'H' | 'V', x, y}. A horizontal wall at (x, y)
@@ -179,7 +179,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [introPhase, setIntroPhase] = useState('instructions')
   const [hasStarted, setHasStarted] = useState(false)
-  const [secondsRemaining, setSecondsRemaining] = useState(2 * 60)
+  const [secondsRemaining, setSecondsRemaining] = useState(TIMER_SECONDS)
   const [levelSolved, setLevelSolved] = useState(false)
   const [complete, setComplete] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -190,17 +190,23 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   const movesLeft = Math.max(0, level.movesAllowed - movesUsed)
 
   const timeUp = hasStarted && secondsRemaining === 0
-  const gameLost = failed || timeUp
-  const canRetry = gameLost && !complete && retriesUsed < MAX_RETRIES
-  const finalGameOver = gameLost && !complete && !canRetry
+  const canRetry = failed && !complete && !timeUp
+  const finalGameOver = timeUp && !complete
 
   const locked =
     !hasStarted || complete || failed || timeUp || levelSolved
 
-  useMinigameOutcome(
-    complete ? true : finalGameOver ? false : null,
-    onComplete,
-  )
+  const outcome = useMemo(() => {
+    if (complete) {
+      return { won: true, retries: retriesUsed, timeTakenSeconds: TIMER_SECONDS - secondsRemaining }
+    }
+    if (finalGameOver) {
+      return { won: false, retries: retriesUsed, timeTakenSeconds: TIMER_SECONDS }
+    }
+    return null
+  }, [complete, finalGameOver, retriesUsed, secondsRemaining])
+
+  useMinigameOutcome(outcome, onComplete)
 
   useEffect(() => {
     if (!hasStarted || secondsRemaining === 0) {
@@ -294,12 +300,9 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   }
 
   const handlePlayAgain = () => {
-    if (!canRetry) return
-
     setRetriesUsed((current) => current + 1)
-    setSecondsRemaining(2 * 60)
     setFailed(false)
-    loadLevel(0)
+    loadLevel(levelIndex)
   }
 
   const selectWall = (id) => {
@@ -365,14 +368,27 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
             Time: {formatTime(secondsRemaining)}
           </span>
 
-          <button
-            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-            type="button"
-            onClick={() => setInstructionsOpen(true)}
-            aria-expanded={instructionsOpen}
-          >
-            Instructions
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setRetriesUsed((r) => r + 1)
+                loadLevel(levelIndex)
+              }}
+              disabled={locked && !failed}
+            >
+              Reset
+            </button>
+            <button
+              className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => setInstructionsOpen(true)}
+              aria-expanded={instructionsOpen}
+            >
+              Instructions
+            </button>
+          </div>
         </div>
 
         <h2 className="mb-4 text-center text-lg font-bold uppercase tracking-[0.14em] text-[#f0dba8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
@@ -611,7 +627,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
 
             <div className="my-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left text-sm font-bold text-[#4a2e17]">
               <span>Time</span>
-              <strong>02:00</strong>
+              <strong>05:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -713,11 +729,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
             </h2>
 
             <p className="mx-auto mb-5 max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
-              {timeUp
-                ? 'Time ran out before the walls aligned.'
-                : 'You ran out of moves before the walls aligned.'}{' '}
-              {MAX_RETRIES - retriesUsed} chance
-              {MAX_RETRIES - retriesUsed === 1 ? '' : 's'} remain.
+              You ran out of moves before the walls aligned.
             </p>
 
             <button
@@ -725,7 +737,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
               type="button"
               onClick={handlePlayAgain}
             >
-              Play Again
+              Try Again
             </button>
           </section>
         </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { Check, Heart, Info, RotateCcw, Sparkles, X } from "lucide-react";
 import { M9A_ASSETS } from "./minigameAssets.js";
@@ -219,7 +219,33 @@ function EndScreen({ result, onRestart, onContinue }) {
 
 function M9a({ onComplete }) {
   const [screen, setScreen] = useState("instructions");
-  useMinigameOutcome(screen === "solved" ? true : screen === "gameover" ? false : null, onComplete);
+  const [lives, setLives] = useState(MAX_LIVES);
+  const [secondsLeft, setSecondsLeft] = useState(300);
+  const [timeUp, setTimeUp] = useState(false);
+
+  useEffect(() => {
+    if (screen !== "game" || timeUp) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          setScreen("gameover");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [screen, timeUp]);
+
+  const outcome = screen === "solved"
+    ? { won: true, retries: MAX_LIVES - lives }
+    : screen === "gameover" || timeUp
+    ? { won: false, retries: MAX_LIVES - lives }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
 
   const handleContinue = (didWin) => {
     if (onComplete) {
@@ -228,7 +254,6 @@ function M9a({ onComplete }) {
       window.location.href = "/m9b";
     }
   };
-  const [lives, setLives] = useState(MAX_LIVES);
   const [selected, setSelected] = useState([]);
   const [flipped, setFlipped] = useState(() => new Set());
   const [feedback, setFeedback] = useState("");
@@ -255,6 +280,8 @@ function M9a({ onComplete }) {
 
   const startGame = () => {
     setLives(MAX_LIVES);
+    setSecondsLeft(300);
+    setTimeUp(false);
     resetRound();
     setShowInstructions(false);
     setScreen("game");
@@ -262,6 +289,8 @@ function M9a({ onComplete }) {
 
   const restartFromInstructions = () => {
     setLives(MAX_LIVES);
+    setSecondsLeft(300);
+    setTimeUp(false);
     resetRound();
     setShowInstructions(false);
     setScreen("instructions");
@@ -363,15 +392,20 @@ function M9a({ onComplete }) {
     <main className={`${PAGE_CLASS} flex h-svh flex-col overflow-hidden px-[clamp(0.45rem,2vw,1.5rem)] py-2`} style={WOOD_BACKGROUND_STYLE}>
       <SceneDecor />
       <header className="relative mx-auto min-h-10 w-full max-w-[74rem] shrink-0">
-        <div className="absolute left-0 top-0 flex min-h-10 items-center gap-1.5 border border-[#d7b9688c] bg-[#090704e8] px-2.5 py-1.5 shadow-[0_0.5rem_1.5rem_#0008]" aria-label={`${lives} of ${MAX_LIVES} lives remaining`}>
-          {Array.from({ length: MAX_LIVES }, (_, index) => (
-            <Heart
-              key={index}
-              className={`size-5 transition-[color,transform,opacity] duration-200 ${index < lives ? "text-[#cf5360] drop-shadow-[0_0_0.45rem_#cf536077]" : "scale-[0.88] text-[#4b3940] opacity-60"}`}
-              fill="currentColor"
-              aria-hidden="true"
-            />
-          ))}
+        <div className="absolute left-0 top-0 flex min-h-10 items-center gap-3">
+          <div className="flex min-h-10 items-center gap-1.5 border border-[#d7b9688c] bg-[#090704e8] px-2.5 py-1.5 shadow-[0_0.5rem_1.5rem_#0008]" aria-label={`${lives} of ${MAX_LIVES} lives remaining`}>
+            {Array.from({ length: MAX_LIVES }, (_, index) => (
+              <Heart
+                key={index}
+                className={`size-5 transition-[color,transform,opacity] duration-200 ${index < lives ? "text-[#cf5360] drop-shadow-[0_0_0.45rem_#cf536077]" : "scale-[0.88] text-[#4b3940] opacity-60"}`}
+                fill="currentColor"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+          <div className="flex min-h-10 items-center border border-[#d7b9688c] bg-[#090704e8] px-3 py-1.5 font-mono text-sm font-bold text-[#f1cf8c] shadow-[0_0.5rem_1.5rem_#0008]">
+            {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+          </div>
         </div>
         <button
           className="absolute right-0 top-0 grid size-10 cursor-pointer place-items-center border border-[#d7b9688c] bg-[#090704e8] text-[#f1cf8c] shadow-[0_0.5rem_1.5rem_#0008] transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-125"

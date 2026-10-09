@@ -5,7 +5,7 @@ import { M1B_ASSETS } from './minigameAssets.js'
 
 const { MG1B1, MG1B2, MG1B3, Creepy1, Creepy2 } = M1B_ASSETS
 
-const GAME_SECONDS = 15 * 60
+const GAME_SECONDS = 5 * 60
 
 const formatTime = (seconds) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(
@@ -104,7 +104,7 @@ function Briefing({ onStart }) {
           <dd className="text-right">3</dd>
 
           <dt>Time</dt>
-          <dd className="text-right">15:00</dd>
+          <dd className="text-right">5:00</dd>
         </dl>
 
         <div className="my-4 h-px bg-[#66665c]" />

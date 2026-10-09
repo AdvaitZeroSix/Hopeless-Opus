@@ -772,7 +772,16 @@ function M2({ onComplete }) {
   const [infoOpen, setInfoOpen] = useState(false)
   const skipRequested = useRef(false)
 
-  useMinigameOutcome(session.screen === 'complete' ? true : session.screen === 'gameover' ? false : null, onComplete)
+  useMinigameOutcome(
+    session.screen === 'complete'
+      ? true
+      : session.screen === 'gameover'
+      ? false
+      : session.screen === 'skipped'
+      ? { won: false, skipped: true }
+      : null,
+    onComplete,
+  )
 
   useEffect(() => {
     if (!ACTIVE_SCREENS.has(session.screen) || !session.deadline) return undefined
@@ -816,7 +825,6 @@ function M2({ onComplete }) {
     skipRequested.current = true
     setInfoOpen(false)
     setSession((currentSession) => ({ ...currentSession, screen: 'skipped', deadline: null }))
-    onComplete(false)
   }
 
   let activeScreen

@@ -64,12 +64,19 @@ export default function KnightPuzzleGame({ onComplete }) {
   // so the player can hit Reset and try again; it does NOT end the minigame.
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
+  const [skipped, setSkipped] = useState(false);
   // timeUp is derived from the timer (no extra state/effect needed). It is the ONLY
   // failure that ends the minigame.
   const timeUp = timeLeft <= 0;
   const [isKnightSelected, setIsKnightSelected] = useState(false);
-  // Outcome is reported only on a win (true) or when time runs out (false).
-  useMinigameOutcome(gameWon ? true : timeUp ? false : null, onComplete);
+  const outcome = skipped
+    ? { won: false, skipped: true }
+    : gameWon
+    ? { won: true, retries: Math.max(0, attempts - 1) }
+    : timeUp
+    ? { won: false, retries: Math.max(0, attempts - 1) }
+    : null;
+  useMinigameOutcome(outcome, onComplete);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
 
@@ -627,8 +634,8 @@ export default function KnightPuzzleGame({ onComplete }) {
           <button
             type="button"
             className="w-full bg-[#3e2723] hover:bg-[#52332c] text-[#E6C280] hover:text-[#fff2d6] py-[0.75cqw] px-[1cqw] text-[1.05cqw] font-bold rounded-sm cursor-pointer shadow-[inset_0_0_5px_#000,0.25cqw_0.25cqw_0_rgba(0,0,0,0.5)] uppercase tracking-[1px] border-[0.15cqw] border-[#5d4037] hover:border-[#b88646] transition-all duration-100 hover:scale-[0.98] text-center disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={() => onComplete?.(false)}
-            disabled={gameWon || isAnimating}
+            onClick={() => setSkipped(true)}
+            disabled={gameWon || isAnimating || skipped}
             title="Skip challenge (records as defeat)"
           >
             Skip Game
