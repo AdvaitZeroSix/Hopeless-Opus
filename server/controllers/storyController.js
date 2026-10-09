@@ -138,7 +138,13 @@ export const getCurrentStory = async (req, res) => {
     }
 
     const currentStoryId = user.currentStoryId || "01a";
-    const story = await findStoryNode(currentStoryId);
+    let story = await findStoryNode(currentStoryId);
+    if (!story) {
+      console.warn(`Story node '${currentStoryId}' not found for user ${user._id}, falling back to 01a`);
+      story = await findStoryNode("01a");
+      user.currentStoryId = "01a";
+      await user.save().catch(() => {});
+    }
     if (!story) {
       return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
     }
@@ -200,29 +206,6 @@ export const makeChoice = async (req, res) => {
     // Initialize global timer if first interaction
     if (!user.globalStartTime) {
       user.globalStartTime = Date.now();
-    }
-
-    // Auto-initialize minigame session if entering a minigame node
-    if (isMinigameId(targetStoryId)) {
-      const normId = normalizeMinigameId(targetStoryId);
-      const rules = MINIGAME_RULES[normId] || { timerSeconds: 300, maxLives: 3, baseScore: 100 };
-
-      let gameSession = user.minigames.find((g) => g.minigameId === normId);
-      if (!gameSession) {
-        user.minigames.push({
-          minigameId: normId,
-          startedAt: new Date(),
-          timerSeconds: rules.timerSeconds,
-          livesLeft: rules.maxLives ?? 3,
-          hintsUsed: 0,
-          retries: 0,
-          completed: false,
-          skipped: false,
-          won: false,
-          score: 0,
-        });
-        user.markModified("minigames");
-      }
     }
 
     await user.save();

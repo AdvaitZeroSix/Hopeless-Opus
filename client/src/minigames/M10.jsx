@@ -279,7 +279,7 @@ export default function BeamBalanceGame({ onComplete }) {
   // Reports a win, or failure when attempts run out.
   const outcome = hasWon
     ? { won: true, retries: 3 - attemptsLeft }
-    : attemptsLeft <= 0
+    : lossReported
     ? { won: false, retries: 3 - attemptsLeft }
     : null;
   useMinigameOutcome(outcome, onComplete);

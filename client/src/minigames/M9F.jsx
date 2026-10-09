@@ -78,8 +78,8 @@ const POT_IMAGE = {
   pink: [redPot1Img, redPot2Img, redPot3Img],
 };
 
-const TIMER_SECONDS = 5 * 60;
-const MAX_HINTS = 3;
+const TIMER_SECONDS = 10 * 60;
+const MAX_HINTS = 5;
 
 // ---------- Pure game-state helpers (shared by the game and the solver) ----------
 
@@ -250,6 +250,7 @@ export default function TowerOfHanoi({ onComplete }) {
   const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
   const [timeUp, setTimeUp] = useState(false);
 
+  const [hintsRemaining, setHintsRemaining] = useState(MAX_HINTS);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [resets, setResets] = useState(0);
   const [skipped, setSkipped] = useState(false);
@@ -382,15 +383,6 @@ export default function TowerOfHanoi({ onComplete }) {
   function handleHint() {
     if (gameOver || showInstructions) return;
 
-    if (hintPopup !== null) {
-      clearHint();
-      return;
-    }
-
-    if (hintsUsed >= MAX_HINTS) {
-      showToast(`No hints remaining (${MAX_HINTS}/${MAX_HINTS} used).`, "error");
-      return;
-    }
 
     const action = findNextHintAction(towerOf, color);
     if (!action) {
@@ -398,6 +390,7 @@ export default function TowerOfHanoi({ onComplete }) {
       return;
     }
 
+    setHintsRemaining((remaining) => Math.max(0, remaining - 1));
     setHintsUsed((h) => h + 1);
     setHintTower(action.from);
     setHintPopup(
@@ -430,8 +423,8 @@ export default function TowerOfHanoi({ onComplete }) {
       {/* ---- Top-left: Hint + Instructions ---- */}
       <div className="absolute left-[3%] top-[4%] flex items-center gap-3 z-20">
         <div className="relative">
-          <ClayButton onClick={handleHint} disabled={gameOver || hintsUsed >= MAX_HINTS} className="text-sm md:text-base">
-            Hints ({MAX_HINTS - hintsUsed})
+          <ClayButton onClick={handleHint} disabled={gameOver || hintsRemaining === 0} className="text-sm md:text-base">
+            Hints ({hintsRemaining})
           </ClayButton>
 
           {hintPopup && (

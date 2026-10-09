@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import gsap from 'gsap'
+import { useEffect, useMemo, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import hintImage from '../assets/M8/parchment-hint.png'
 
@@ -901,16 +900,14 @@ export default function M8({ onComplete }) {
   const allSolved =
     solvedCount === WORDS.length
 
-
   const lost =
-    !allSolved &&
-    (lives <= 0 || timeLeft <= 0)
+    !allSolved && (lives <= 0 || timeLeft <= 0)
 
 
   const outcome = allSolved
-    ? { won: true, retries: MAX_LIVES - lives, timeTakenSeconds: Math.max(1, TIME_LIMIT - timeLeft) }
+    ? { won: true, retries: MAX_LIVES - lives, timeTakenSeconds: TIME_LIMIT - timeLeft }
     : lost
-    ? { won: false, retries: MAX_LIVES - lives, timeTakenSeconds: Math.max(1, TIME_LIMIT - timeLeft) }
+    ? { won: false, retries: MAX_LIVES - lives, timeTakenSeconds: TIME_LIMIT - timeLeft }
     : null
 
   useMinigameOutcome(

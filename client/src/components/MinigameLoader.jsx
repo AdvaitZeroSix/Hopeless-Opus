@@ -1,11 +1,56 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
 import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
+import { api } from '../lib/api.js'
 
+const sessionStartRequests = new Map()
+
+function getSessionCacheKey(minigameId) {
+  if (minigameId !== 'MG1A') return null
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const identity = user._id || user.id || user.teamId || 'current-user'
+    return `minigame-session:${identity}:${minigameId}`
+  } catch {
+    return `minigame-session:current-user:${minigameId}`
+  }
+}
+
+function readCachedSession(minigameId) {
+  const cacheKey = getSessionCacheKey(minigameId)
+  if (!cacheKey) return null
+  try {
+    const session = JSON.parse(localStorage.getItem(cacheKey) || 'null')
+    return session?.minigameId === minigameId && session?.startedAt ? session : null
+  } catch {
+    return null
+  }
+}
+
+function writeCachedSession(minigameId, session) {
+  const cacheKey = getSessionCacheKey(minigameId)
+  if (cacheKey && session) localStorage.setItem(cacheKey, JSON.stringify(session))
+}
+
+function clearCachedSession(minigameId) {
+  const cacheKey = getSessionCacheKey(minigameId)
+  if (cacheKey) localStorage.removeItem(cacheKey)
+}
+
+function startMinigameSession(minigameId) {
+  let request = sessionStartRequests.get(minigameId)
+  if (!request) {
+    request = api.post('/minigames/start', { minigameId }).finally(() => {
+      sessionStartRequests.delete(minigameId)
+    })
+    sessionStartRequests.set(minigameId, request)
+  }
+  return request
+}
 
 const TITLE_MAP = {
   MG1A: "The Locked Volume",
@@ -30,7 +75,14 @@ const TITLE_MAP = {
   MG10: "The Celestial Scale",
   MG11: "The Celestial Compass",
   MG12: "The Stepwell Maze",
+  MG13: "The Bridge of Knots",
+  MG14: "The Alchemist's Duel",
+  MG15: "Sacred Box Restoration",
   MG16: "The Wall Shifter",
+  MG17A: "The Lotus Trial",
+  MG17B: "Sacred Tile Match",
+  MG18: "The Summation Wheel",
+  MG19: "The Clock & Radio Vault",
 }
 
 const DESCRIPTIONS = {
@@ -56,7 +108,14 @@ const DESCRIPTIONS = {
   MG10: 'Balance the weights upon the celestial scales.',
   MG11: 'Align the stars and chart your celestial navigation.',
   MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
+  MG13: 'Untangle and cross the sacred bridges of knots.',
+  MG14: 'Outsmart the rival alchemist and claim the true apparatus.',
+  MG15: 'Slide the sacred symbols into their rightful places before time runs out.',
   MG16: 'Shift the walls to complete every square before your moves run out.',
+  MG17A: 'Conquer the sacred lotus trial and prove your mastery.',
+  MG17B: 'Match the ancient sacred tiles to awaken the sanctuary.',
+  MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
+  MG19: 'Tune the frequencies and deduce the dial symbols to unlock the vault.',
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
@@ -177,13 +236,73 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  */
 export default function MinigameLoader({ id, onComplete }) {
   const rawKey = (id || '').toUpperCase()
-  const key = rawKey.replace(/^2_/, '')
+  const key = rawKey.replace(/^[23]_/, '')
   const game = minigameFor(key)
   const Component = game?.Component
   const puzzleTitle = TITLE_MAP[key] || key
 
   const [assetsLoaded, setAssetsLoaded] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [session, setSession] = useState(null)
+  const [sessionError, setSessionError] = useState('')
+  const completionReported = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    setSession(null)
+    setSessionError('')
+    completionReported.current = false
+    const cachedSession = readCachedSession(key)
+    if (cachedSession) {
+      setSession(cachedSession)
+      return () => { cancelled = true }
+    }
+    startMinigameSession(key)
+      .then(({ data }) => {
+        if (!cancelled) {
+          setSession(data.game)
+          writeCachedSession(key, data.game)
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setSessionError(error.response?.data?.message || 'Could not start this minigame session.')
+      })
+    return () => { cancelled = true }
+  }, [key])
+
+  const updateSession = useCallback((updates) => {
+    setSession((current) => {
+      if (!current) return current
+      const updated = { ...current, ...updates }
+      if (typeof updates.retries === 'number') {
+        updated.retries = Math.max(current.retries || 0, updates.retries)
+      }
+      if (typeof updates.hintsUsed === 'number') {
+        updated.hintsUsed = Math.max(current.hintsUsed || 0, updates.hintsUsed)
+      }
+      if (typeof updates.livesLeft === 'number') {
+        updated.livesLeft = Math.min(current.livesLeft ?? updates.livesLeft, updates.livesLeft)
+      }
+      writeCachedSession(key, updated)
+      return updated
+    })
+  }, [key])
+
+  const reportComplete = useCallback((outcome) => {
+    if (!onComplete || completionReported.current) return
+    completionReported.current = true
+    clearCachedSession(key)
+    const payload = typeof outcome === 'object' && outcome !== null
+      ? { ...outcome }
+      : { success: Boolean(outcome) }
+    const elapsed = session?.startedAt
+      ? Math.max(1, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+      : undefined
+    if (elapsed !== undefined) payload.timeTakenSeconds = elapsed
+    payload.retries ??= session?.retries ?? 0
+    payload.hintsUsed ??= session?.hintsUsed ?? 0
+    onComplete(payload)
+  }, [key, onComplete, session])
 
   useEffect(() => {
     let isCancelled = false
@@ -240,9 +359,13 @@ export default function MinigameLoader({ id, onComplete }) {
     )
   }
 
+  if (sessionError) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#06090e] p-6 text-center text-red-200">{sessionError}</div>
+  }
+
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center">
-      {!assetsLoaded ? (
+      {!assetsLoaded || !session ? (
         <LoadingScreen
           puzzleTitle={puzzleTitle}
           keyId={key}
@@ -260,7 +383,12 @@ export default function MinigameLoader({ id, onComplete }) {
         >
           <div className="w-full h-full animate-fade-in">
             {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
-            <Component key={key} onComplete={onComplete} />
+          <Component
+            key={key}
+            onComplete={reportComplete}
+            session={session}
+            onSessionUpdate={updateSession}
+          />
           </div>
         </Suspense>
       )}
