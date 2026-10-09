@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import hintImage from '../assets/M8/parchment-hint.png'
 
 const CODES = [
   '01', '10', '11', '00', '101', '110', '011', '001', '111', '100', '010',
-  '000', '1010', '1101', '0111', '0011', '1001', '1110', '0101', '1100',
+  '000', '1010', '1101', '0111', '0011', '1110', '1001', '0101', '1100',
   '0010', '1011', '0110', '1000', '1111', '0100',
 ]
 
+// One glyph per letter A-Z. U and O are the pictograms shown on the parchment.
 const SYMBOLS = [
-  '⌁', '⌇', '⋔', '⊥', '⌞', '⌟', '⌜', '⌝', '≋', '⋮', '⋰', '⋱',
-  '†', '‡', '※', '⁕', '⁑', '⌘', '⌗', '⋏', '⋎', '⌖', '⌑', '⟟', '⟡', '≠',
+  '☉', '☾', '✦', '✧', '✶', '✷', '❖', '◈', '⊕', '⊗', '⌖', '⍟', '⎔',
+  '⏣', '◦\n⟋⟍', '⌬', '⊹', '⋇', '※', '⁂', '⌜⌝', '⌘', '⊛', '⟁', '⧖', '⋔',
 ]
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
@@ -23,33 +25,17 @@ const WORDS = [
     id: 'surya',
     label: 'Inscription I',
     answer: 'SURYA',
-    codes: ['0101', '0010', '1110', '1111', '01'],
-    anchor: 'S',
+    codes: ['0101', '0010', '1001', '1111', '01'],
+    key: { code: '101', letter: 'U' },
     hint: 'The name of the sun.',
   },
   {
     id: 'vara',
     label: 'Inscription II',
     answer: 'VARA',
-    codes: ['1011', '01', '1110', '01'],
-    anchor: 'V',
+    codes: ['1011', '01', '1001', '01'],
+    key: { code: '10', letter: 'O' },
     hint: 'A word associated with a boon or blessing.',
-  },
-  {
-    id: 'step',
-    label: 'Inscription III',
-    answer: 'STEP',
-    codes: ['0101', '1100', '101', '0011'],
-    anchor: 'S',
-    hint: 'One level in a staircase.',
-  },
-  {
-    id: 'well',
-    label: 'Inscription IV',
-    answer: 'WELL',
-    codes: ['0110', '101', '000', '000'],
-    anchor: 'W',
-    hint: 'A water source, often reached by steps.',
   },
 ]
 
@@ -68,9 +54,9 @@ const modulo = (value, divisor) =>
    read as timber joints. Grain comes from the m8-wood filter.
    ================================================================ */
 
-function WoodFrame({ children }) {
+function WoodFrame({ children, className = '' }) {
   return (
-    <div className="relative min-h-0 bg-[#3a2412] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.6),inset_0_0_18px_rgba(0,0,0,0.55)] sm:p-2.5">
+    <div className={`relative min-h-0 bg-[#3a2412] p-2 ${className} shadow-[0_8px_24px_rgba(0,0,0,0.6),inset_0_0_18px_rgba(0,0,0,0.55)] sm:p-2.5`}>
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
         aria-hidden="true"
@@ -87,433 +73,356 @@ function WoodFrame({ children }) {
 
 
 /* ================================================================
-   INTERACTIVE RING
+   WHEEL GEOMETRY  (all values are % of the wheel's width)
    ================================================================ */
 
-function Ring({ values, radius, rotation, tone, kind }) {
+const RING_GEOMETRY = {
+  binary: { outer: 44.9, inner: 33, text: 39 },
+  letter: { outer: 33, inner: 21, text: 27 },
+  symbol: { outer: 21, inner: 10, text: 15.5 },
+}
+
+const RING_VALUES = {
+  binary: CODES,
+  letter: LETTERS,
+  symbol: SYMBOLS,
+}
+
+const RING_LOOK = {
+  binary: {
+    background:
+      'radial-gradient(circle at 46% 42%, #fbf6dc 0%, #efe7c2 55%, #dcd2a2 100%)',
+    ink: '#2a1a0a',
+    inkShadow: '0 .08cqw 0 rgba(255,250,225,.75), 0 -.05cqw 0 rgba(60,40,10,.25)',
+    size: '2.55cqw',
+    spacing: '.04em',
+    shadow: 'inset 0 0 2.4cqw rgba(110,80,30,.28)',
+  },
+  letter: {
+    background:
+      'radial-gradient(circle at 40% 35%, #e9dcab 0%, #d8c88c 60%, #c3b077 100%)',
+    ink: '#34220c',
+    inkShadow: '0 .08cqw 0 rgba(255,246,215,.6), 0 -.05cqw 0 rgba(60,40,10,.3)',
+    size: '3.7cqw',
+    spacing: '0',
+    shadow:
+      '0 0 1.6cqw rgba(40,25,5,.55), inset 0 0 2cqw rgba(110,80,30,.3)',
+  },
+  symbol: {
+    background:
+      'radial-gradient(circle at 38% 32%, #d3a54b 0%, #b07c27 55%, #8a5a15 100%)',
+    ink: '#2a1604',
+    inkShadow: '0 .08cqw 0 rgba(255,225,160,.4), 0 -.05cqw 0 rgba(30,15,0,.4)',
+    size: '3.5cqw',
+    spacing: '0',
+    shadow:
+      '0 0 1.6cqw rgba(30,15,0,.6), inset 0 0 1.6cqw rgba(60,35,5,.4)',
+  },
+}
+
+const ringAtRadius = (radius) => {
+  if (radius > 49) return null
+  if (radius > RING_GEOMETRY.binary.inner) return 'binary'
+  if (radius > RING_GEOMETRY.letter.inner) return 'letter'
+  if (radius > RING_GEOMETRY.symbol.inner) return 'symbol'
+  return null
+}
+
+const ringIndex = (ring, angle) => {
+  const length = RING_LENGTHS[ring]
+  return modulo(Math.round(-angle / (360 / length)), length)
+}
+
+
+/* ================================================================
+   ONE ROTATING DISC — carries its own band, ticks and engraved text
+   ================================================================ */
+
+function RingDisc({ kind, angle, spinning }) {
+  const values = RING_VALUES[kind]
   const step = 360 / values.length
+  const { outer, text } = RING_GEOMETRY[kind]
+  const look = RING_LOOK[kind]
 
   return (
     <div
-      className="absolute inset-0 rounded-full transition-transform duration-200"
+      className="absolute rounded-full border-[0.2cqw] border-[#5b4116]/70"
       style={{
-        transform: `rotate(${rotation * step}deg)`,
+        inset: `${50 - outer}%`,
+        background: look.background,
+        boxShadow: look.shadow,
+        transform: `rotate(${angle}deg)`,
+        transition: spinning ? 'none' : 'transform 170ms ease-out',
       }}
     >
-      {values.map((value, index) => {
-        const angle = index * step
+      {/* engraved dividers between entries */}
 
-        return (
-          <div
-            key={`${kind}-${value}-${index}`}
-            className="
-              absolute
-              left-1/2
-              top-1/2
-              z-20
-              flex
-              -translate-x-1/2
-              -translate-y-1/2
-              items-center
-              justify-center
-              font-bold
-              leading-none
-            "
+      <div
+        className="absolute inset-0 rounded-full"
+        style={{
+          background: `repeating-conic-gradient(from ${-step / 2 - 0.12}deg, rgba(70,48,16,.4) 0deg, rgba(70,48,16,.4) .24deg, transparent .24deg, transparent ${step}deg)`,
+        }}
+      />
+
+      {values.map((value, index) => (
+        <div
+          key={`${kind}-${index}`}
+          className="absolute left-1/2 top-1/2 h-0 w-0"
+          style={{
+            transform: `rotate(${index * step}deg) translateY(-${text}cqw)`,
+          }}
+        >
+          <span
+            className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-serif font-bold"
             style={{
-              transform: `
-                rotate(${angle}deg)
-                translateY(-${radius}cqw)
-                rotate(${-angle - rotation * step}deg)
-              `,
+              color: look.ink,
+              fontSize: look.size,
+              letterSpacing: look.spacing,
+              textShadow: look.inkShadow,
+              whiteSpace: 'pre',
+              textAlign: 'center',
+              lineHeight: 0.95,
+              opacity: 0.92,
             }}
           >
-            <span
-              className={
-                kind === 'binary'
-                  ? `
-                    min-w-[7cqw]
-                    rounded-none
-                    border
-                    border-[#76552a]
-                    bg-[#f7df9d]
-                    px-[.45cqw]
-                    py-[.38cqw]
-                    text-center
-                    font-mono
-                    text-[3.15cqw]
-                    tracking-[-.04em]
-                    text-[#281707]
-                    shadow-[0_1px_2px_#0008]
-                  `
-                  : `
-                    min-w-[3.7cqw]
-                    rounded-none
-                    border
-                    border-current
-                    bg-[#171411e8]
-                    px-[.42cqw]
-                    py-[.24cqw]
-                    text-center
-                    text-[2.8cqw]
-                    shadow-[0_1px_1px_#000]
-                  `
-              }
-              style={{ color: tone }}
-            >
-              {value}
-            </span>
-          </div>
-        )
-      })}
+            {value}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }
 
 
 /* ================================================================
-   WHEEL BASE
+   STATIC PARTS — rim underneath, hub and reading window on top
    ================================================================ */
 
-function WheelBase() {
+function WheelRim() {
   return (
     <div className="pointer-events-none absolute inset-0">
-
-      {/* OUTER RIM */}
-
       <div
-        className="
-          absolute
-          inset-[1.2%]
-          rounded-full
-          border-[0.55cqw]
-          border-[#8b5e18]
-          shadow-[0_8px_18px_rgba(0,0,0,.45)]
-        "
+        className="absolute inset-[1.2%] rounded-full border-[0.55cqw] border-[#8b5e18] shadow-[0_8px_18px_rgba(0,0,0,.55)]"
         style={{
-          background: `
-            linear-gradient(
-              135deg,
-              #d8aa45 0%,
-              #9b681c 18%,
-              #d6a73d 35%,
-              #8a5815 55%,
-              #d2a23a 75%,
-              #835316 100%
-            )
-          `,
+          background:
+            'linear-gradient(135deg, #d8aa45 0%, #9b681c 18%, #d6a73d 35%, #8a5815 55%, #d2a23a 75%, #835316 100%)',
         }}
       />
-
-      {/* INNER GOLD RIM */}
-
-      <div
-        className="
-          absolute
-          inset-[2.6%]
-          rounded-full
-          border-[0.3cqw]
-          border-[#f0ca70]
-        "
-      />
-
-      <div
-        className="
-          absolute
-          inset-[3.6%]
-          rounded-full
-          border-[0.22cqw]
-          border-[#9a681d]
-        "
-      />
-
-      {/* IVORY FACE */}
-
-      <div
-        className="
-          absolute
-          inset-[5.1%]
-          overflow-hidden
-          rounded-full
-          border-[0.16cqw]
-          border-[#847b59]
-        "
-        style={{
-          background: `
-            radial-gradient(
-              circle at 46% 42%,
-              #fffef0 0%,
-              #f4f0cf 42%,
-              #e7e2b8 70%,
-              #d0ca99 100%
-            )
-          `,
-        }}
-      >
-
-        {/* RADIAL LINES */}
-
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: `
-              repeating-conic-gradient(
-                from -90deg,
-                rgba(105,105,89,.38) 0deg,
-                rgba(105,105,89,.38) .11deg,
-                transparent .11deg,
-                transparent ${360 / 26 - 0.11}deg,
-                rgba(105,105,89,.38) ${360 / 26 - 0.11}deg,
-                rgba(105,105,89,.38) ${360 / 26}deg
-              )
-            `,
-          }}
-        />
-
-        {/* OUTER GUIDE */}
-
-        <div
-          className="
-            absolute
-            inset-[7%]
-            rounded-full
-            border-[0.14cqw]
-            border-[#85816b]/70
-          "
-        />
-
-        {/* MIDDLE GUIDE */}
-
-        <div
-          className="
-            absolute
-            inset-[22%]
-            rounded-full
-            border-[0.14cqw]
-            border-[#85816b]/70
-          "
-        />
-
-        {/* INNER GUIDE */}
-
-        <div
-          className="
-            absolute
-            inset-[36%]
-            rounded-full
-            border-[0.14cqw]
-            border-[#85816b]/70
-          "
-        />
-
-        {/* SUBTLE HIGHLIGHT */}
-
-        <div
-          className="
-            absolute
-            inset-0
-            rounded-full
-            opacity-30
-          "
-          style={{
-            background: `
-              radial-gradient(
-                circle at 35% 28%,
-                rgba(255,255,255,.55),
-                transparent 40%
-              )
-            `,
-          }}
-        />
-
-        {/* CENTRAL GOLD DISC */}
-
-        <div
-          className="
-            absolute
-            left-1/2
-            top-1/2
-            aspect-square
-            w-[35.5%]
-            -translate-x-1/2
-            -translate-y-1/2
-            rounded-full
-            border-[0.22cqw]
-            border-[#8b5a13]
-            shadow-[inset_0_0_20px_rgba(82,48,7,.22)]
-          "
-          style={{
-            background: `
-              radial-gradient(
-                circle at 36% 30%,
-                #dcb45c 0%,
-                #c58f2b 38%,
-                #aa721d 72%,
-                #8e5d16 100%
-              )
-            `,
-          }}
-        />
-
-        {/* INNER GOLD CENTER */}
-
-        <div
-          className="
-            absolute
-            left-1/2
-            top-1/2
-            aspect-square
-            w-[18%]
-            -translate-x-1/2
-            -translate-y-1/2
-            rounded-full
-            border-[0.18cqw]
-            border-[#754b0e]
-          "
-          style={{
-            background: `
-              radial-gradient(
-                circle at 40% 35%,
-                #d4a33b,
-                #9b6719
-              )
-            `,
-          }}
-        />
-
-      </div>
-
+      <div className="absolute inset-[3%] rounded-full border-[0.3cqw] border-[#f0ca70]/80" />
+      <div className="absolute inset-[4.2%] rounded-full border-[0.2cqw] border-[#6e4a14]" />
     </div>
   )
 }
 
+function WheelHub() {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-30">
+      <div
+        className="absolute inset-[40%] rounded-full border-[0.3cqw] border-[#6e4710] shadow-[0_0_2cqw_rgba(0,0,0,.55),inset_0_0_1.6cqw_rgba(60,35,5,.5)]"
+        style={{
+          background:
+            'radial-gradient(circle at 38% 32%, #e2bb64 0%, #c58f2b 45%, #8e5d16 100%)',
+        }}
+      />
+      <div
+        className="absolute inset-[45%] rounded-full border-[0.2cqw] border-[#5e3c0a]"
+        style={{
+          background:
+            'radial-gradient(circle at 40% 35%, #d4a33b, #8a5a14)',
+        }}
+      />
+    </div>
+  )
+}
 
-/* ================================================================
-   TOP POINTER
-   ================================================================ */
+function ReadingWindow() {
+  return (
+    <div
+      className="pointer-events-none absolute left-1/2 z-20 w-[8%] -translate-x-1/2 border-x border-[#6e4a14]/50"
+      style={{
+        top: '5%',
+        height: '35%',
+        background:
+          'linear-gradient(90deg, rgba(255,236,170,.0), rgba(255,236,170,.2), rgba(255,236,170,.0))',
+      }}
+      aria-hidden="true"
+    />
+  )
+}
 
 function PointerMarker() {
   return (
     <div
-      className="
-        pointer-events-none
-        absolute
-        inset-0
-        z-50
-      "
+      className="pointer-events-none absolute inset-0 z-40"
       aria-hidden="true"
     >
+      <div className="absolute left-1/2 top-[0.4%] h-[1.6%] w-[5.4%] -translate-x-1/2 rounded-[0.35cqw] bg-[#754a10] shadow-[0_2px_3px_rgba(0,0,0,.4)]" />
 
-      {/* TOP CAP */}
-
-      <div
-        className="
-          absolute
-          left-1/2
-          top-[0.4%]
-          h-[1.6%]
-          w-[5.4%]
-          -translate-x-1/2
-          rounded-[0.35cqw]
-          bg-[#754a10]
-          shadow-[0_2px_3px_rgba(0,0,0,.4)]
-        "
-      />
-
-      {/* POINTER */}
-
-      <div
-        className="
-          absolute
-          left-1/2
-          top-[1.25%]
-          -translate-x-1/2
-        "
-      >
-
-        <div
-          className="
-            h-0
-            w-0
-            border-l-[2.45cqw]
-            border-r-[2.45cqw]
-            border-t-[3.8cqw]
-            border-l-transparent
-            border-r-transparent
-            border-t-[#70480e]
-            drop-shadow-[0_2px_2px_rgba(0,0,0,.45)]
-          "
-        />
-
-        <div
-          className="
-            absolute
-            left-1/2
-            top-[0.25cqw]
-            h-0
-            w-0
-            -translate-x-1/2
-            border-l-[1.65cqw]
-            border-r-[1.65cqw]
-            border-t-[2.55cqw]
-            border-l-transparent
-            border-r-transparent
-            border-t-[#d3a23d]
-          "
-        />
-
+      <div className="absolute left-1/2 top-[1.25%] -translate-x-1/2">
+        <div className="h-0 w-0 border-l-[2.45cqw] border-r-[2.45cqw] border-t-[3.8cqw] border-l-transparent border-r-transparent border-t-[#70480e] drop-shadow-[0_2px_2px_rgba(0,0,0,.45)]" />
+        <div className="absolute left-1/2 top-[0.25cqw] h-0 w-0 -translate-x-1/2 border-l-[1.65cqw] border-r-[1.65cqw] border-t-[2.55cqw] border-l-transparent border-r-transparent border-t-[#d3a23d]" />
       </div>
-
     </div>
   )
 }
 
 
 /* ================================================================
-   CIPHER WHEEL
+   CIPHER WHEEL — press a ring and drag around the centre to spin it
    ================================================================ */
 
-function CipherWheel({ rotations }) {
+const GRAB_FRICTION = 0.9
+const MIN_FLING = 0.03
+
+function CipherWheel({ angles, setAngles, canSpin, onBlocked }) {
+  const wheelRef = useRef(null)
+  const drag = useRef(null)
+  const frame = useRef(0)
+  const [moving, setMoving] = useState(null)
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  const locate = (event) => {
+    const rect = wheelRef.current.getBoundingClientRect()
+    const dx = event.clientX - (rect.left + rect.width / 2)
+    const dy = event.clientY - (rect.top + rect.height / 2)
+
+    return {
+      radius: (Math.hypot(dx, dy) / (rect.width / 2)) * 50,
+      angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+    }
+  }
+
+  const spin = (ring, delta) =>
+    setAngles((current) => ({ ...current, [ring]: current[ring] + delta }))
+
+  const snap = (ring) => {
+    const step = 360 / RING_LENGTHS[ring]
+
+    setAngles((current) => ({
+      ...current,
+      [ring]: Math.round(current[ring] / step) * step,
+    }))
+    setMoving(null)
+  }
+
+  const coast = (ring, startVelocity) => {
+    let velocity = startVelocity
+    let last = performance.now()
+
+    const tick = (now) => {
+      const dt = Math.min(now - last, 32)
+      last = now
+      velocity *= Math.pow(GRAB_FRICTION, dt / 16)
+
+      if (Math.abs(velocity) < MIN_FLING) {
+        snap(ring)
+        return
+      }
+
+      spin(ring, velocity * dt)
+      frame.current = requestAnimationFrame(tick)
+    }
+
+    frame.current = requestAnimationFrame(tick)
+  }
+
+  const handleDown = (event) => {
+    const { radius, angle } = locate(event)
+    const ring = ringAtRadius(radius)
+
+    if (!ring) return
+
+    if (!canSpin(ring)) {
+      onBlocked(ring)
+      return
+    }
+
+    cancelAnimationFrame(frame.current)
+    event.currentTarget.setPointerCapture(event.pointerId)
+
+    drag.current = {
+      ring,
+      id: event.pointerId,
+      last: angle,
+      time: performance.now(),
+      velocity: 0,
+    }
+
+    setMoving(ring)
+  }
+
+  const handleMove = (event) => {
+    const grip = drag.current
+
+    if (!grip || grip.id !== event.pointerId) return
+
+    const { angle } = locate(event)
+    let delta = angle - grip.last
+
+    if (delta > 180) delta -= 360
+    if (delta < -180) delta += 360
+
+    const now = performance.now()
+    const dt = Math.max(now - grip.time, 1)
+
+    grip.velocity = grip.velocity * 0.6 + (delta / dt) * 0.4
+    grip.last = angle
+    grip.time = now
+
+    spin(grip.ring, delta)
+  }
+
+  const handleUp = (event) => {
+    const grip = drag.current
+
+    if (!grip || grip.id !== event.pointerId) return
+
+    drag.current = null
+
+    const idle = performance.now() - grip.time > 90
+
+    if (idle || Math.abs(grip.velocity) < MIN_FLING) {
+      snap(grip.ring)
+    } else {
+      coast(grip.ring, grip.velocity)
+    }
+  }
+
   return (
     <div
-      className="
+      ref={wheelRef}
+      onPointerDown={handleDown}
+      onPointerMove={handleMove}
+      onPointerUp={handleUp}
+      onPointerCancel={handleUp}
+      className={`
         relative
+        mx-auto
         aspect-square
-        h-full
-        max-h-full
-        w-auto
-        max-w-full
+        w-[min(100%,calc(100svh-11rem))]
+        touch-none
+        select-none
         [container-type:inline-size]
-      "
+        ${moving ? 'cursor-grabbing' : 'cursor-grab'}
+      `}
+      role="group"
+      aria-label="Cipher wheel. Press a ring and drag around the centre to spin it."
     >
+      <WheelRim />
 
-      <WheelBase />
+      {['binary', 'letter', 'symbol'].map((ring) => (
+        <RingDisc
+          key={ring}
+          kind={ring}
+          angle={angles[ring]}
+          spinning={moving === ring}
+        />
+      ))}
 
-      <Ring
-        values={CODES}
-        radius={42}
-        rotation={rotations.binary}
-        tone="#35210d"
-        kind="binary"
-      />
-
-      <Ring
-        values={LETTERS}
-        radius={29}
-        rotation={rotations.letter}
-        tone="#f3dfb1"
-        kind="letter"
-      />
-
-      <Ring
-        values={SYMBOLS}
-        radius={17}
-        rotation={rotations.symbol}
-        tone="#f3dfb1"
-        kind="symbol"
-      />
-
+      <ReadingWindow />
+      <WheelHub />
       <PointerMarker />
-
     </div>
   )
 }
@@ -529,25 +438,25 @@ function InstructionsContent() {
       number: '01',
       title: 'Choose an inscription',
       description:
-        'Select one of the four inscriptions on the recovered parchment.',
+        'Read the two inscriptions on the recovered parchment and choose one to begin.',
     },
     {
       number: '02',
       title: 'Calibrate the three rings',
       description:
-        'Use the + and − buttons to rotate the binary, letter, and symbol rings. Match all three to the calibration clue shown on the parchment.',
+        'Press a ring and drag around the centre to spin it. Set the binary, letter and symbol rings to the calibration clue on the parchment, then press Lock Calibration.',
     },
     {
       number: '03',
       title: 'Lock and reveal',
       description:
-        'When all three rings are aligned correctly, press Lock & Reveal to uncover the first letter.',
+        'Once calibrated, the letter and symbol rings lock in place. Only the outer binary ring still turns.',
     },
     {
       number: '04',
       title: 'Decode the remaining letters',
       description:
-        'After calibration, the letter and symbol rings lock. Rotate only the outer binary ring to reveal the remaining letters.',
+        'Spin the outer binary ring until each code on the parchment reaches the pointer, then press Lock & Reveal to uncover its letter.',
     },
     {
       number: '05',
@@ -557,9 +466,9 @@ function InstructionsContent() {
     },
     {
       number: '06',
-      title: 'Recover all four words',
+      title: 'Recover both words',
       description:
-        'Use hints when needed. Decode all four inscriptions to complete the challenge.',
+        'Decode both inscriptions to complete the challenge.',
     },
   ]
 
@@ -581,11 +490,11 @@ function InstructionsContent() {
         </p>
 
         <p className="mt-2 font-serif text-xl leading-relaxed text-amber-50">
-          Three rings. Four inscriptions. One ancient mystery.
+          Three rings. Two inscriptions. One ancient mystery.
         </p>
 
         <p className="mt-2 text-sm leading-relaxed text-stone-300">
-          An ancient cipher stands between you and four hidden words.
+          An ancient cipher stands between you and two hidden words.
           Align the rings, reveal the letters, and recover every inscription.
         </p>
 
@@ -668,7 +577,7 @@ function InstructionsContent() {
 
 export default function M8({ onComplete }) {
 
-  const [rotations, setRotations] = useState({
+  const [angles, setAngles] = useState({
     binary: 0,
     letter: 0,
     symbol: 0,
@@ -678,16 +587,14 @@ export default function M8({ onComplete }) {
 
   const [decoded, setDecoded] = useState({})
 
+  const [calibratedWords, setCalibratedWords] = useState({})
+
   const [answers, setAnswers] = useState([
-    '',
-    '',
     '',
     '',
   ])
 
   const [checked, setChecked] = useState({})
-
-  const [hintVisible, setHintVisible] = useState(false)
 
   const [message, setMessage] = useState('')
 
@@ -698,22 +605,11 @@ export default function M8({ onComplete }) {
 
   const indices = useMemo(
     () => ({
-      binary: modulo(
-        -rotations.binary,
-        CODES.length
-      ),
-
-      letter: modulo(
-        -rotations.letter,
-        LETTERS.length
-      ),
-
-      symbol: modulo(
-        -rotations.symbol,
-        SYMBOLS.length
-      ),
+      binary: ringIndex('binary', angles.binary),
+      letter: ringIndex('letter', angles.letter),
+      symbol: ringIndex('symbol', angles.symbol),
     }),
-    [rotations]
+    [angles]
   )
 
 
@@ -723,7 +619,7 @@ export default function M8({ onComplete }) {
 
   const position = revealed.length
 
-  const calibrated = position > 0
+  const calibrated = Boolean(calibratedWords[word.id])
 
   const targetCode = word.codes[position]
 
@@ -733,16 +629,18 @@ export default function M8({ onComplete }) {
       : null
 
 
+  const keyLetterIndex = LETTERS.indexOf(word.key.letter)
+
+  const keyAligned =
+    indices.binary === CODE_INDEX[word.key.code] &&
+    indices.letter === keyLetterIndex &&
+    indices.symbol === keyLetterIndex
+
+
   const aligned =
+    calibrated &&
     targetIndex !== null &&
-    indices.binary === targetIndex &&
-    (
-      calibrated ||
-      (
-        indices.letter === targetIndex &&
-        indices.symbol === targetIndex
-      )
-    )
+    indices.binary === targetIndex
 
 
   const solvedCount =
@@ -769,7 +667,7 @@ export default function M8({ onComplete }) {
   const resetWheel =
     (nextWord = word) => {
 
-      setRotations({
+      setAngles({
         binary: 0,
         letter: 0,
         symbol: 0,
@@ -782,46 +680,37 @@ export default function M8({ onComplete }) {
 
 
   /* ================================================================
-     ROTATE
-     ================================================================ */
-
-  const rotate =
-    (ring, direction) => {
-
-      if (
-        calibrated &&
-        ring !== 'binary'
-      ) {
-        return
-      }
-
-      setRotations(
-        (current) => ({
-          ...current,
-
-          [ring]:
-            modulo(
-              current[ring] +
-              direction,
-              RING_LENGTHS[ring]
-            ),
-        })
-      )
-
-      setMessage(
-        calibrated
-          ? `Turn the outer binary ring until ${targetCode} reaches the pointer.`
-          : ''
-      )
-    }
-
-
-  /* ================================================================
      LOCK
      ================================================================ */
 
   const lockWheel =
     () => {
+
+      if (!calibrated) {
+
+        if (!keyAligned) {
+
+          setMessage(
+            'Not quite — set the binary, letter and symbol rings to the calibration clue.'
+          )
+
+          return
+        }
+
+        setCalibratedWords(
+          (current) => ({
+            ...current,
+            [word.id]: true,
+          })
+        )
+
+        setMessage(
+          `Calibrated. Turn the outer binary ring until ${word.codes[0]} reaches the pointer.`
+        )
+
+        return
+      }
+
 
       if (!targetCode) {
 
@@ -836,9 +725,7 @@ export default function M8({ onComplete }) {
       if (!aligned) {
 
         setMessage(
-          calibrated
-            ? `Not quite — place ${targetCode} on the outer binary ring.`
-            : 'Not quite — all three rings must match the calibration clue first.'
+          `Not quite — place ${targetCode} on the outer binary ring.`
         )
 
         return
@@ -894,8 +781,6 @@ export default function M8({ onComplete }) {
         WORDS[index]
 
       setActiveWord(index)
-
-      setHintVisible(false)
 
       resetWheel(nextWord)
     }
@@ -1166,10 +1051,10 @@ export default function M8({ onComplete }) {
           relative
           z-10
           grid
-          gap-3
+          gap-4
           lg:h-full
           lg:min-h-0
-          lg:grid-cols-[minmax(0,1.12fr)_minmax(400px,.88fr)]
+          lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,1fr)]
           ${
             gameStarted
               ? ''
@@ -1180,292 +1065,225 @@ export default function M8({ onComplete }) {
       >
 
         {/* ========================================================
-            LEFT PANEL
+            WHEEL
+            ======================================================== */}
+
+        <section
+          className="
+            relative
+            flex
+            min-h-0
+            flex-col
+            items-center
+            justify-center
+            gap-3
+          "
+        >
+
+          <header className="shrink-0 text-center">
+
+            <p className="text-[9px] tracking-[.34em] text-amber-200/60">
+              ◆ CIPHER ARCHIVE ◆
+            </p>
+
+            <h1 className="font-serif text-2xl tracking-[.08em] text-[#ead7ac] sm:text-3xl">
+              The Ancient Cipher
+            </h1>
+
+            <div className="mx-auto mt-1 flex items-center justify-center gap-2 text-amber-200/40">
+              <span className="h-px w-16 bg-gradient-to-r from-transparent to-amber-200/40" />
+              <span className="text-[10px]">✦</span>
+              <span className="h-px w-16 bg-gradient-to-l from-transparent to-amber-200/40" />
+            </div>
+
+          </header>
+
+          <span
+            className="
+              shrink-0
+              border
+              border-amber-200/20
+              bg-amber-200/10
+              px-4
+              py-1.5
+              text-[10px]
+              tracking-[.2em]
+              text-amber-200
+              sm:text-xs
+            "
+          >
+            {
+              !calibrated
+                ? 'CALIBRATE'
+                : targetCode
+                  ? `FIND ${targetCode}`
+                  : 'COMPLETE'
+            }
+          </span>
+
+          <CipherWheel
+            angles={angles}
+            setAngles={setAngles}
+            canSpin={(ring) => !(calibrated && ring !== 'binary')}
+            onBlocked={() =>
+              setMessage(
+                'The letter and symbol rings are locked. Spin the outer binary ring.'
+              )
+            }
+          />
+
+          <div className="flex shrink-0 items-stretch gap-2">
+
+            <button
+              type="button"
+              onClick={lockWheel}
+              disabled={calibrated && !targetCode}
+              className="
+                border
+                border-[#d2ae69]/25
+                bg-[#b58d4c]
+                px-6
+                py-3
+                text-xs
+                font-bold
+                text-[#21180d]
+                shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
+                transition
+                hover:bg-[#c6a360]
+                disabled:opacity-40
+              "
+            >
+              {calibrated ? 'Lock & Reveal' : 'Lock Calibration'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+
+                setDecoded(
+                  (current) => ({
+                    ...current,
+                    [word.id]: [],
+                  })
+                )
+
+                setCalibratedWords(
+                  (current) => ({
+                    ...current,
+                    [word.id]: false,
+                  })
+                )
+
+                setChecked(
+                  (current) => {
+
+                    const updated = {
+                      ...current,
+                    }
+
+                    delete updated[word.id]
+
+                    return updated
+                  }
+                )
+
+                resetWheel()
+
+              }}
+              className="
+                border
+                border-[#8b6938]/35
+                bg-[#17110c]
+                px-5
+                py-3
+                text-xs
+                text-stone-300
+                shadow-[inset_0_0_10px_rgba(0,0,0,.28)]
+                transition
+                hover:bg-[#221911]
+              "
+            >
+              Reset
+            </button>
+
+          </div>
+
+          <p
+            className="min-h-[2.5em] max-w-md shrink-0 text-center text-xs leading-relaxed text-stone-400"
+            aria-live="polite"
+          >
+            {message || 'Hold a ring and drag to spin it.'}
+          </p>
+
+        </section>
+
+
+        {/* ========================================================
+            PARCHMENT + ANSWER
             ======================================================== */}
 
         <WoodFrame>
           <section
             className="
               relative
+              isolate
               flex
               h-full
               min-h-0
               flex-col
+              items-center
+              gap-3
+              overflow-y-auto
               border-2
               border-[#120903]
-              bg-[#43301e]
+              bg-[#1b140d]
               p-3
-              shadow-[inset_0_0_30px_rgba(0,0,0,0.5)]
+              shadow-[inset_0_0_30px_rgba(0,0,0,0.6)]
               sm:p-4
-              lg:overflow-hidden
             "
           >
+
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full opacity-60"
               aria-hidden="true"
               preserveAspectRatio="none"
             >
-              <rect width="100%" height="100%" fill="#43301e" filter="url(#m8-wood)" />
+              <rect width="100%" height="100%" fill="#1b140d" filter="url(#m8-wood)" />
             </svg>
 
-          <div
-            className="
-              flex
-              shrink-0
-              items-center
-              justify-end
-              gap-3
-              pb-2
-            "
-          >
+            <p className="relative z-10 shrink-0 text-[9px] tracking-[.28em] text-amber-200/60">
+              RECOVERED PARCHMENT
+            </p>
 
-            <span
-              className="
-                shrink-0
-                bg-amber-200/10
-                px-3
-                py-2
-                text-[10px]
-                tracking-[.12em]
-                text-amber-200
-                sm:text-xs
-              "
-            >
-              {
-                targetCode
-                  ? `TARGET ${targetCode}`
-                  : 'COMPLETE'
-              }
-            </span>
+            {/* the parchment itself — the inactive inscription is dimmed */}
 
-          </div>
+            <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
 
+              <div className="relative inline-block max-h-full max-w-full">
 
-          <div
-            className="
-              grid
-              min-h-[320px]
-              flex-1
-              place-items-center
-              overflow-hidden
-              lg:min-h-0
-            "
-          >
+                <img
+                  src={hintImage}
+                  alt="A parchment showing two inscriptions, each with a calibration clue and a row of binary codes"
+                  className="block max-h-[52svh] w-auto max-w-full drop-shadow-[0_14px_26px_rgba(0,0,0,.75)]"
+                  draggable="false"
+                />
 
-            <CipherWheel
-              rotations={rotations}
-            />
+                <div
+                  className={`pointer-events-none absolute inset-x-[2%] h-[48%] bg-[#1a1006]/55 transition-opacity duration-300 ${
+                    activeWord === 0
+                      ? 'bottom-[3%] opacity-100'
+                      : 'top-[3%] opacity-100'
+                  }`}
+                  aria-hidden="true"
+                />
 
-          </div>
-
-
-        </section>
-        </WoodFrame>
-
-
-        {/* ========================================================
-            RIGHT SIDE
-            ======================================================== */}
-
-        <div
-          className="
-            grid
-            min-h-0
-            gap-3
-            lg:grid-rows-[minmax(0,1.15fr)_minmax(0,.85fr)]
-          "
-        >
-
-          {/* ======================================================
-              AGED PARCHMENT
-              ====================================================== */}
-
-          <WoodFrame>
-            <section
-              className="
-                relative
-                isolate
-                flex
-                h-full
-                min-h-0
-                flex-col
-                gap-2
-                overflow-hidden
-                border-2
-                border-[#120903]
-                p-3
-                text-[#30271b]
-                shadow-[inset_0_0_0_1px_rgba(76,52,24,.12),inset_0_0_32px_rgba(92,61,24,.13)]
-                sm:p-4
-              "
-              style={{
-                backgroundColor: '#d6b983',
-                backgroundImage: 'none',
-              }}
-            >
-
-            {/* aged paper grain + burnt-edge vignette */}
-
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              aria-hidden="true"
-              preserveAspectRatio="none"
-            >
-              <rect width="100%" height="100%" fill="#d6b983" filter="url(#m8-paper)" />
-            </svg>
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                inset-0
-                shadow-[inset_0_0_55px_rgba(80,40,10,0.6)]
-              "
-              aria-hidden="true"
-            />
-
-            {/* crumple folds: dark crease + paper highlight pairs */}
-
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
-              aria-hidden="true"
-              viewBox="0 0 400 300"
-              preserveAspectRatio="none"
-            >
-              <path d="M-10,64 L170,168 L410,128" fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.28" vectorEffect="non-scaling-stroke" />
-              <path d="M-10,68 L170,172 L410,132" fill="none" stroke="#f7ead0" strokeWidth="1.2" opacity="0.3" vectorEffect="non-scaling-stroke" />
-              <path d="M310,-10 L246,150 L268,310" fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.22" vectorEffect="non-scaling-stroke" />
-              <path d="M314,-10 L250,150 L272,310" fill="none" stroke="#f7ead0" strokeWidth="1.2" opacity="0.26" vectorEffect="non-scaling-stroke" />
-              <path d="M-10,250 L150,220 L410,262" fill="none" stroke="#4a2c12" strokeWidth="1.6" opacity="0.18" vectorEffect="non-scaling-stroke" />
-            </svg>
-
-            {/* old ink / stain marks */}
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                -right-12
-                top-16
-                h-24
-                w-32
-                -z-10
-                rotate-[-12deg]
-                rounded-full
-                bg-[#765125]/[.06]
-                blur-xl
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                -left-10
-                bottom-8
-                h-20
-                w-28
-                -z-10
-                rotate-[8deg]
-                rounded-full
-                bg-[#775226]/[.06]
-                blur-xl
-              "
-            />
-
-            {/* top edge detail */}
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                left-4
-                right-4
-                top-0
-                h-px
-                bg-[#6b4c25]/20
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                bottom-0
-                left-5
-                right-5
-                h-px
-                bg-[#6b4c25]/15
-              "
-            />
-
-            <div
-              className="
-                relative
-                z-10
-                shrink-0
-                border-b
-                border-[#6c5634]/25
-                pb-2
-              "
-            >
-
-              <p
-                className="
-                  text-[9px]
-                  tracking-[.19em]
-                  text-[#79613b]
-                "
-              >
-                RECOVERED PARCHMENT
-              </p>
-
-              <h2 className="font-serif text-xl">
-                The four inscriptions
-              </h2>
+              </div>
 
             </div>
 
+            {/* inscription tabs */}
 
-            <div
-              className="
-                relative
-                z-10
-                flex
-                shrink-0
-                justify-end
-              "
-            >
-
-              <span
-                className="
-                  rounded-none
-                  border
-                  border-[#826842]/40
-                  bg-[#f4e7c980]
-                  px-3
-                  py-1.5
-                  text-[9px]
-                  tracking-[.1em]
-                  text-[#826842]
-                "
-              >
-                {solvedCount}/4 SOLVED
-              </span>
-
-            </div>
-
-
-            <div
-              className="
-                relative
-                z-10
-                grid
-                shrink-0
-                grid-cols-4
-                gap-1.5
-              "
-            >
+            <div className="relative z-10 grid w-full shrink-0 grid-cols-2 gap-2">
 
               {WORDS.map(
                 (item, index) => (
@@ -1477,29 +1295,30 @@ export default function M8({ onComplete }) {
                       chooseWord(index)
                     }
                     className={`
-                      rounded-none
                       border
-                      px-1
+                      px-2
                       py-2
+                      font-serif
                       text-xs
-                      font-bold
-                      shadow-[0_1px_1px_rgba(72,48,19,.08)]
+                      tracking-[.12em]
                       transition
                       ${
                         activeWord === index
-                          ? 'border-[#5a4222] bg-[#5a4222] text-[#f5e8c9]'
-                          : 'border-[#9b805566] bg-[#f4e7c980] text-[#5c482d]'
+                          ? 'border-[#d2ae69]/60 bg-[#b58d4c] text-[#21180d]'
+                          : 'border-[#80653b]/40 bg-[#110e0b]/70 text-[#d7b979] hover:bg-[#241a10]'
                       }
                     `}
                   >
 
-                    {index + 1}.{' '}
+                    {item.label.toUpperCase()}
+
+                    {' '}
 
                     {
                       checked[item.id] ===
                       'correct'
                         ? '✓'
-                        : '•••'
+                        : ''
                     }
 
                   </button>
@@ -1509,185 +1328,15 @@ export default function M8({ onComplete }) {
 
             </div>
 
+            {/* decoded line */}
 
-            {/* CURRENT INSCRIPTION */}
+            <div className="relative z-10 w-full shrink-0">
 
-            <div
-              className="
-                relative
-                z-10
-                shrink-0
-                overflow-hidden
-                rounded-none
-                border
-                border-[#8c7044]/35
-                bg-[#f3e3bb]/[.78]
-                p-3
-                shadow-[inset_0_0_18px_rgba(108,75,30,.08)]
-              "
-              style={{
-                backgroundImage: 'none',
-              }}
-            >
-
-              <div
-                className="
-                  flex
-                  items-center
-                  justify-between
-                  gap-2
-                "
-              >
-
-                <p
-                  className="
-                    text-[9px]
-                    tracking-[.19em]
-                    text-[#806741]
-                  "
-                >
-                  {word.label.toUpperCase()}
-                </p>
-
-                <p
-                  className="
-                    text-[10px]
-                    text-[#806741]
-                  "
-                >
-                  {word.codes.length} letters
-                </p>
-
-              </div>
-
-
-              <p
-                className="
-                  mt-1
-                  font-serif
-                  text-base
-                  sm:text-lg
-                "
-              >
-                Lock each binary mark to reveal one letter.
-              </p>
-
-
-              <div
-                className="
-                  mt-3
-                  flex
-                  flex-wrap
-                  gap-1.5
-                "
-              >
-
-                {word.codes.map(
-                  (code, index) => (
-
-                    <span
-                      key={`${word.id}-${index}`}
-                      className={`
-                        rounded-none
-                        border
-                        px-2
-                        py-1
-                        font-mono
-                        text-sm
-                        font-bold
-                        ${
-                          index === position
-                            ? 'border-[#46321b] bg-[#46321b] text-[#fef3c7]'
-                            : 'border-[#8b714866] bg-[#fff7e3b3]'
-                        }
-                        ${
-                          index < position
-                            ? 'opacity-50 line-through'
-                            : ''
-                        }
-                      `}
-                    >
-                      {code}
-                    </span>
-
-                  )
-                )}
-
-              </div>
-
-
-              <p
-                className="
-                  mt-3
-                  break-words
-                  text-xs
-                  text-[#806741]
-                "
-              >
-
-                CALIBRATION:{' '}
-
-                <strong className="font-mono">
-                  {
-                    CODES[
-                      LETTERS.indexOf(
-                        word.anchor
-                      )
-                    ]
-                  }
-                </strong>
-
-                {' · '}
-
-                <strong>
-                  {word.anchor}
-                </strong>
-
-                {' · '}
-
-                <strong className="text-base">
-                  {
-                    SYMBOLS[
-                      LETTERS.indexOf(
-                        word.anchor
-                      )
-                    ]
-                  }
-                </strong>
-
-              </p>
-
-            </div>
-
-
-            {/* DECODED */}
-
-            <div
-              className="
-                relative
-                z-10
-                shrink-0
-              "
-            >
-
-              <p
-                className="
-                  text-[9px]
-                  tracking-[.19em]
-                  text-[#806741]
-                "
-              >
+              <p className="text-[9px] tracking-[.19em] text-amber-200/60">
                 YOUR DECODED LINE
               </p>
 
-
-              <div
-                className="
-                  mt-1
-                  flex
-                  gap-1.5
-                "
-              >
+              <div className="mt-1 flex gap-1.5">
 
                 {word.codes.map(
                   (code, index) => (
@@ -1696,17 +1345,16 @@ export default function M8({ onComplete }) {
                       key={`${word.id}-${index}`}
                       className="
                         grid
-                        h-9
+                        h-10
                         min-w-0
                         flex-1
                         place-items-center
                         border-b-2
-                        border-[#9c8153]
+                        border-[#9c8153]/70
                         font-serif
-                        text-xl
+                        text-2xl
                         font-bold
-                        sm:h-10
-                        sm:text-2xl
+                        text-[#f3dfb1]
                       "
                     >
                       {
@@ -1722,32 +1370,19 @@ export default function M8({ onComplete }) {
 
             </div>
 
-
-            {/* ANSWER */}
+            {/* answer */}
 
             <form
               onSubmit={submitAnswer}
-              className="
-                relative
-                z-10
-                shrink-0
-              "
+              className="relative z-10 w-full shrink-0"
             >
 
               <label
-                className="
-                  mb-1
-                  block
-                  text-[9px]
-                  font-bold
-                  tracking-[.19em]
-                  text-[#705832]
-                "
+                className="mb-1 block text-[9px] font-bold tracking-[.19em] text-amber-200/60"
                 htmlFor="cipher-answer"
               >
                 ENTER THE WORD
               </label>
-
 
               <div className="flex gap-2">
 
@@ -1788,25 +1423,26 @@ export default function M8({ onComplete }) {
                   className={`
                     min-w-0
                     flex-1
-                    rounded-none
                     border
-                    bg-[#fff7e6]/75
+                    bg-[#0e0b08]/75
                     px-3
                     py-2
                     font-mono
                     uppercase
                     tracking-[.12em]
+                    text-amber-100
                     outline-none
                     placeholder:normal-case
                     placeholder:tracking-normal
+                    placeholder:text-stone-500
                     ${
                       checked[word.id] ===
                       'wrong'
-                        ? 'border-rose-600'
+                        ? 'border-rose-500'
                         : checked[word.id] ===
                           'correct'
-                          ? 'border-emerald-700'
-                          : 'border-[#9b8055]/50'
+                          ? 'border-emerald-500'
+                          : 'border-[#80653b]/50'
                     }
                   `}
                 />
@@ -1815,15 +1451,14 @@ export default function M8({ onComplete }) {
                   type="submit"
                   className="
                     shrink-0
-                    rounded-none
-                    bg-[#342719]
+                    bg-[#b58d4c]
                     px-4
                     py-2
                     text-xs
                     font-bold
-                    text-[#f8e9c5]
+                    text-[#21180d]
                     transition
-                    hover:bg-[#4a3824]
+                    hover:bg-[#c6a360]
                   "
                 >
                   Check
@@ -1831,48 +1466,29 @@ export default function M8({ onComplete }) {
 
               </div>
 
-
               {checked[word.id] === 'wrong' && (
                 <p
                   role="alert"
-                  className="
-                    mt-1.5
-                    text-[11px]
-                    font-medium
-                    text-rose-700
-                  "
+                  className="mt-1.5 text-[11px] font-medium text-rose-400"
                 >
                   ✕ Incorrect word. Check the revealed letters and try again.
                 </p>
               )}
 
-
               {checked[word.id] === 'correct' && (
                 <p
                   role="status"
-                  className="
-                    mt-1.5
-                    text-[11px]
-                    font-medium
-                    text-emerald-800
-                  "
+                  className="mt-1.5 text-[11px] font-medium text-emerald-400"
                 >
                   ✓ Correct! Inscription decoded.
                 </p>
               )}
 
-
               {revealed.length !==
                 word.codes.length &&
                 !checked[word.id] && (
 
-                  <p
-                    className="
-                      mt-1.5
-                      text-[10px]
-                      text-[#806741]
-                    "
-                  >
+                  <p className="mt-1.5 text-[10px] text-stone-500">
                     Reveal all letters before checking your answer.
                   </p>
 
@@ -1880,563 +1496,8 @@ export default function M8({ onComplete }) {
 
             </form>
 
-
-            <div
-              className="
-                relative
-                z-10
-                flex
-                shrink-0
-                items-center
-                justify-between
-                gap-2
-                border-t
-                border-[#6c5634]/25
-                pt-2
-              "
-            >
-
-              <button
-                type="button"
-                onClick={() =>
-                  setHintVisible(
-                    (visible) =>
-                      !visible
-                  )
-                }
-                className="
-                  text-xs
-                  font-bold
-                  text-[#705832]
-                  underline
-                  decoration-dotted
-                  underline-offset-4
-                "
-              >
-                {
-                  hintVisible
-                    ? 'Hide hint'
-                    : 'Reveal hint'
-                }
-              </button>
-
-
-              <button
-                type="button"
-                onClick={() =>
-                  chooseWord(
-                    (activeWord + 1) %
-                    WORDS.length
-                  )
-                }
-                className="
-                  rounded-none
-                  border
-                  border-[#806741]/40
-                  px-3
-                  py-2
-                  text-xs
-                  font-bold
-                  text-[#5d482a]
-                  transition
-                  hover:bg-white/40
-                "
-              >
-                Next inscription →
-              </button>
-
-            </div>
-
-
-            {hintVisible && (
-
-              <p
-                className="
-                  relative
-                  z-10
-                  shrink-0
-                  rounded-none
-                  bg-[#d6c092]/55
-                  p-2
-                  text-xs
-                  italic
-                  text-[#574329]
-                "
-              >
-                {word.hint}
-              </p>
-
-            )}
-
           </section>
-          </WoodFrame>
-
-
-          {/* ======================================================
-              DARK STONE / WOOD CALIBRATION PANEL
-              ====================================================== */}
-
-          <WoodFrame>
-            <section
-              className="
-                relative
-                isolate
-                flex
-                h-full
-                min-h-0
-                flex-col
-                gap-3
-                overflow-hidden
-                border-2
-                border-[#120903]
-                p-3
-                shadow-[inset_0_0_0_1px_rgba(215,171,95,.045),inset_0_0_35px_rgba(0,0,0,.32)]
-                sm:p-4
-              "
-            style={{
-              backgroundColor: '#17120d',
-              backgroundImage: 'none',
-            }}
-          >
-
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
-              aria-hidden="true"
-              preserveAspectRatio="none"
-            >
-              <rect width="100%" height="100%" fill="#17120d" filter="url(#m8-grain)" />
-            </svg>
-
-            {/* engraved corner marks */}
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                left-3
-                top-3
-                h-4
-                w-4
-                border-l
-                border-t
-                border-[#ba8d4d]/20
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                right-3
-                top-3
-                h-4
-                w-4
-                border-r
-                border-t
-                border-[#ba8d4d]/20
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                bottom-3
-                left-3
-                h-4
-                w-4
-                border-b
-                border-l
-                border-[#ba8d4d]/12
-              "
-            />
-
-            <div
-              className="
-                pointer-events-none
-                absolute
-                bottom-3
-                right-3
-                h-4
-                w-4
-                border-b
-                border-r
-                border-[#ba8d4d]/12
-              "
-            />
-
-
-            {/* panel header */}
-
-            <div
-              className="
-                relative
-                z-10
-                flex
-                shrink-0
-                items-center
-                justify-between
-                gap-2
-                border-b
-                border-[#80653b]/20
-                pb-2
-              "
-            >
-
-              <div>
-
-                <p
-                  className="
-                    text-[9px]
-                    tracking-[.19em]
-                    text-amber-200/70
-                  "
-                >
-                  CIPHER CALIBRATION
-                </p>
-
-                <h2
-                  className="
-                    font-serif
-                    text-xl
-                    text-[#ead7ac]
-                  "
-                >
-                  Align the rings
-                </h2>
-
-              </div>
-
-            </div>
-
-
-            {/* CURRENT VALUES */}
-
-            <div
-              className="
-                relative
-                z-10
-                grid
-                shrink-0
-                grid-cols-3
-                gap-2
-                text-center
-              "
-            >
-
-              {[
-                [
-                  'BINARY',
-                  CODES[indices.binary],
-                ],
-                [
-                  'LETTER',
-                  LETTERS[indices.letter],
-                ],
-                [
-                  'SYMBOL',
-                  SYMBOLS[indices.symbol],
-                ],
-              ].map(
-                ([label, value]) => (
-
-                  <div
-                    key={label}
-                    className="
-                      min-w-0
-                      rounded-none
-                      border
-                      border-[#80653b]/30
-                      bg-[#0e0b08]/65
-                      p-2
-                      shadow-[inset_0_0_12px_rgba(0,0,0,.28),0_1px_1px_rgba(0,0,0,.25)]
-                    "
-                  >
-
-                    <p
-                      className="
-                        text-[9px]
-                        tracking-[.13em]
-                        text-stone-500
-                      "
-                    >
-                      {label}
-                    </p>
-
-                    <p
-                      className="
-                        mt-1
-                        truncate
-                        font-mono
-                        text-xl
-                        font-bold
-                        text-amber-100
-                      "
-                    >
-                      {value}
-                    </p>
-
-                  </div>
-
-                )
-              )}
-
-            </div>
-
-
-            {/* ROTATION CONTROLS */}
-
-            <div
-              className="
-                relative
-                z-10
-                grid
-                grid-cols-1
-                gap-2
-                sm:grid-cols-3
-              "
-            >
-
-              {[
-                ['binary', 'OUTER · BINARY'],
-                ['letter', 'MIDDLE · ABC'],
-                ['symbol', 'INNER · SYMBOL'],
-              ].map(
-                ([ring, label]) => {
-
-                  const locked =
-                    calibrated &&
-                    ring !== 'binary'
-
-                  return (
-
-                    <div
-                      key={ring}
-                      className={`
-                        min-w-0
-                        rounded-none
-                        border
-                        border-[#80653b]/25
-                        bg-[#110e0b]/60
-                        p-2
-                        shadow-[inset_0_0_10px_rgba(0,0,0,.18)]
-                        ${
-                          locked
-                            ? 'opacity-45'
-                            : ''
-                        }
-                      `}
-                    >
-
-                      <div
-                        className="
-                          flex
-                          items-center
-                          justify-end
-                          gap-2
-                        "
-                      >
-
-                        {locked && (
-
-                          <span
-                            className="
-                              shrink-0
-                              text-[8px]
-                              text-stone-500
-                            "
-                          >
-                            LOCKED
-                          </span>
-
-                        )}
-
-                      </div>
-
-
-                      <div
-                        className="
-                          mt-2
-                          flex
-                          gap-2
-                        "
-                      >
-
-                        <button
-                          type="button"
-                          disabled={locked}
-                          onClick={() =>
-                            rotate(
-                              ring,
-                              -1
-                            )
-                          }
-                          aria-label={`Rotate ${label} backward`}
-                          className="
-                            flex-1
-                            rounded-none
-                            border
-                            border-[#8d6936]/30
-                            bg-[#20170f]
-                            py-2
-                            text-lg
-                            text-[#d7b979]
-                            shadow-[inset_0_0_8px_rgba(0,0,0,.35)]
-                            transition
-                            hover:bg-[#2a1e14]
-                            hover:text-[#f0d495]
-                            disabled:cursor-not-allowed
-                          "
-                        >
-                          −
-                        </button>
-
-
-                        <button
-                          type="button"
-                          disabled={locked}
-                          onClick={() =>
-                            rotate(
-                              ring,
-                              1
-                            )
-                          }
-                          aria-label={`Rotate ${label} forward`}
-                          className="
-                            flex-1
-                            rounded-none
-                            border
-                            border-[#8d6936]/30
-                            bg-[#20170f]
-                            py-2
-                            text-lg
-                            text-[#d7b979]
-                            shadow-[inset_0_0_8px_rgba(0,0,0,.35)]
-                            transition
-                            hover:bg-[#2a1e14]
-                            hover:text-[#f0d495]
-                            disabled:cursor-not-allowed
-                          "
-                        >
-                          +
-                        </button>
-
-                      </div>
-
-                    </div>
-
-                  )
-                }
-              )}
-
-            </div>
-
-
-            {/* ACTIONS */}
-
-            <div
-              className="
-                relative
-                z-10
-                grid
-                shrink-0
-                grid-cols-2
-                gap-2
-              "
-            >
-
-              <button
-                type="button"
-                onClick={lockWheel}
-                disabled={!targetCode}
-                className="
-                  rounded-none
-                  border
-                  border-[#d2ae69]/25
-                  bg-[#b58d4c]
-                  px-3
-                  py-3
-                  text-xs
-                  font-bold
-                  text-[#21180d]
-                  shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
-                  transition
-                  hover:bg-[#c6a360]
-                  disabled:opacity-40
-                "
-              >
-                Lock & Reveal
-              </button>
-
-
-              <button
-                type="button"
-                onClick={() => {
-
-                  setDecoded(
-                    (current) => ({
-                      ...current,
-                      [word.id]: [],
-                    })
-                  )
-
-                  setChecked(
-                    (current) => {
-
-                      const updated = {
-                        ...current,
-                      }
-
-                      delete updated[word.id]
-
-                      return updated
-                    }
-                  )
-
-                  resetWheel()
-
-                }}
-                className="
-                  rounded-none
-                  border
-                  border-[#8b6938]/35
-                  bg-[#17110c]
-                  px-3
-                  py-3
-                  text-xs
-                  text-stone-300
-                  shadow-[inset_0_0_10px_rgba(0,0,0,.28)]
-                  transition
-                  hover:bg-[#221911]
-                "
-              >
-                Reset
-              </button>
-
-            </div>
-
-
-            <p
-              className="
-                relative
-                z-10
-                shrink-0
-                border-l
-                border-[#aa7e3e]/25
-                pl-3
-                text-xs
-                leading-relaxed
-                text-stone-400
-              "
-              aria-live="polite"
-            >
-              {message}
-            </p>
-
-          </section>
-          </WoodFrame>
-
-        </div>
+        </WoodFrame>
 
       </div>
 
@@ -2523,7 +1584,7 @@ export default function M8({ onComplete }) {
                   text-stone-400
                 "
               >
-                Recover the lost words hidden within the three rings.
+                Recover the two lost words hidden within the three rings.
               </p>
 
             </div>
@@ -2569,7 +1630,7 @@ export default function M8({ onComplete }) {
               >
                 {
                   gameStarted
-                    ? `${solvedCount} of 4 inscriptions decoded`
+                    ? `${solvedCount} of ${WORDS.length} inscriptions decoded`
                     : 'Your adventure is ready to begin.'
                 }
               </p>
