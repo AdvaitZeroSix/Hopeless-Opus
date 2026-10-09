@@ -19,10 +19,16 @@ const revision = z.number().int().min(0);
 const confirmation = z.string().min(1).max(100);
 
 router.get("/analytics", asyncHandler(admin.analytics));
+router.get("/phases", asyncHandler(admin.phases));
+router.post("/phases/shift", validate(z.object({ transition: z.enum(["1_to_2", "2_to_3"]), revision, reason }).strict()), asyncHandler(admin.shiftPhase));
+router.get("/phases/teams", validate(z.object({ ...pagination, phase: z.coerce.number().int().min(2).max(3), search: z.string().trim().max(100).default(""), filter: z.enum(["all", "ready", "selected"]).default("all") }).strict(), "query"), asyncHandler(admin.phaseTeams));
+router.patch("/phases", validate(z.object({ phase: z.number().int().min(1).max(3), open: z.boolean(), revision, reason }).strict()), asyncHandler(admin.releasePhase));
+router.patch("/teams/:id/phase", validate(id, "params"), validate(z.object({ phase: z.number().int().min(2).max(3), selected: z.boolean(), revision, confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.selectPhase));
 router.get("/teams", validate(teamQuery, "query"), asyncHandler(admin.listTeams));
 router.get("/teams/export", validate(teamQuery, "query"), asyncHandler(admin.exportTeams));
 router.get("/teams/:id", validate(id, "params"), asyncHandler(admin.teamDetail));
 router.post("/teams/:id/password", validate(id, "params"), validate(z.object({ confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.resetPassword));
+router.patch("/teams/:id/password", validate(id, "params"), validate(z.object({ confirmedTeamId: confirmation, reason, currentPassword: z.string().min(8).max(72), newPassword: z.string().min(8, "Use at least 8 characters").refine((value) => Buffer.byteLength(value, "utf8") <= 72, "Use at most 72 UTF-8 bytes") }).strict()), asyncHandler(admin.setPassword));
 router.delete("/teams/:id", validate(id, "params"), validate(z.object({ confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.deleteTeam));
 router.patch("/teams/:id/story", validate(id, "params"), validate(z.object({ storyId: z.string().min(1).max(50), expectedStoryId: z.string().min(1).max(50), confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.changeStory));
 router.post("/teams/:id/flags", validate(id, "params"), validate(z.object({ target, reason }).strict()), asyncHandler(admin.addFlag));

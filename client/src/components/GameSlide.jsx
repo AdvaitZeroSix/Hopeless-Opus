@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { runtimeStatus } from "../features/admin/api.js";
 
 import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess } from "../story.js";
 
 /**
  * The /play visual novel.
@@ -36,8 +36,17 @@ export default function GameSlide() {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
+  const teamAccess = useQuery({ queryKey: ["team-phase-access"], queryFn: loadPhaseAccess, refetchInterval: 5000 });
+  const refreshPhaseAccess = teamAccess.refetch;
+  const phaseAvailable = teamAccess.data?.allowed;
+  const phaseLocked = phaseAvailable === false;
+  const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
 
   const audioRef = useRef(null);
+  const loadedNodeRef = useRef(null);
+  const loadedRevisionRef = useRef(-1);
+  const loadedAllowedRef = useRef(undefined);
+  const savedStoryId = teamAccess.data?.currentStoryId;
 
   // Show a node the server returned. An MG* node is a hand-off: mount its game
   // instead. One with no game built yet (MG7) is walked straight through.
@@ -45,6 +54,7 @@ export default function GameSlide() {
     let current = next;
     while (current && isMinigame(current.storyID)) {
       if (minigameFor(current.storyID)?.Component) {
+        loadedNodeRef.current = current.storyID;
         setActiveMinigame(current.storyID);
         return;
       }
@@ -52,6 +62,7 @@ export default function GameSlide() {
       current = result.minigameId ? { storyID: result.minigameId } : result.story;
     }
 
+    loadedNodeRef.current = current?.storyID || null;
     setActiveMinigame(null);
     setStory(current || null);
     setCurrentLineIndex(0);
@@ -65,29 +76,35 @@ export default function GameSlide() {
 
   // Resume where the team left off.
   useEffect(() => {
+    if (phaseAvailable === undefined && !teamAccess.isError) return;
+    if (phaseAvailable && savedStoryId === loadedNodeRef.current && revision === loadedRevisionRef.current && phaseAvailable === loadedAllowedRef.current) return;
+    loadedRevisionRef.current = revision;
+    loadedAllowedRef.current = phaseAvailable;
     loadCurrentStory()
       .then((next) => { setError(""); return show(next); })
       .catch((err) => setError(err.response?.data?.message || err.message))
       .finally(() => setBusy(false));
-  }, [show, revision]);
+  }, [show, revision, phaseAvailable, teamAccess.isError, savedStoryId]);
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
   // minigame node. The server decides where that leads.
   const advance = useCallback(
     async (fromId, options) => {
-      if (busy || paused) return;
+      if (busy || paused || phaseLocked) return;
       setBusy(true);
       setError("");
       try {
         const result = await advanceStory(fromId, options);
         await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        void refreshPhaseAccess();
       } catch (err) {
         setError(err.response?.data?.message || err.message);
+        void refreshPhaseAccess();
       } finally {
         setBusy(false);
       }
     },
-    [busy, show, paused]
+    [busy, show, paused, phaseLocked, refreshPhaseAccess]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
@@ -174,7 +191,7 @@ export default function GameSlide() {
 
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame || paused) return;
+    if (!story || !story.text || activeMinigame || paused || phaseGate) return;
 
     // 1. If typewriter is still typing, finish line instantly
     if (!isLineComplete) {
@@ -195,7 +212,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -246,6 +263,15 @@ export default function GameSlide() {
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
       {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
+      {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
+        <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
+        <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">{teamAccess.data.atBoundary ? `Phase ${teamAccess.data.currentPhase} complete` : `Phase ${teamAccess.data.phase} is locked`}</h2>
+        <p role="status" className="text-sm leading-6 text-amber-100/80">{teamAccess.data.message}</p>
+        <p className="mt-4 text-xs leading-5 text-amber-100/60">Your team's checkpoint is saved. This page checks for admin access changes automatically.</p>
+        {teamAccess.data.allowed && <button type="button" className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50" disabled={busy || !story} onClick={() => advance(teamAccess.data.currentStoryId, { choiceIndex: 0 })}>Continue to Phase {teamAccess.data.phase}</button>}
+        {error && teamAccess.data.allowed && <p role="alert" className="mt-4 text-sm text-rose-200">{error}</p>}
+        <a className="mt-6 block text-sm text-amber-200 underline" href="/">Back to home</a>
+      </section></div>}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video

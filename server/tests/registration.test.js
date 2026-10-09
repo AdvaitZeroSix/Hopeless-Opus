@@ -8,6 +8,7 @@ process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.NODE_ENV = 'test';
 const { default: app } = await import('../app.js');
 const { default: User } = await import('../models/user.js');
+const { default: GameControl } = await import('../models/gameControl.js');
 const { hashPassword, comparePassword } = await import('../utils/password.js');
 
 test('game registrations appear in the shared admin directory and counts', { timeout: 90000 }, async (t) => {
@@ -54,4 +55,30 @@ test('game registrations appear in the shared admin directory and counts', { tim
     assert.equal(login.status, 200);
     assert.equal(login.data.user._id, registered._id);
   }
+  const player = await request('/users/login', { method: 'POST', body: { email: payload.teamLeader.email, password: payload.password } });
+  const playerToken = player.data.accessToken;
+  const catalog = await adminRequest('/nodes');
+  assert.ok(catalog.data.nodes.some((node) => node.storyId === '2_MG8'));
+  assert.ok((await adminRequest('/analytics')).data.games.some((game) => game.id === '2_MG8'));
+  await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_MG8' } });
+  assert.equal((await request('/story/current/me', { token: playerToken })).status, 423);
+  // Phase 2 regression fixtures represent a qualified team in an opened phase.
+  await User.updateOne({ _id: saved._id }, { $set: { 'phaseAccess.2': true, 'phaseCompletion.1': new Date() } });
+  await GameControl.create({ _id: 'global', phases: { 1: { open: true }, 2: { open: true }, 3: { open: false } } });
+  const levelEnd = await request('/story/level-end', { method: 'POST', token: playerToken, body: { storyId: '2_MG8', success: true } });
+  assert.equal(levelEnd.status, 200);
+  assert.equal(levelEnd.data.nextStory.storyID, '2_1002a');
+  await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_3G', inventory: { clue: true, pillars: { materials: true, knowledge: true, power: false } } } });
+  const current = await request('/story/current/me', { token: playerToken });
+  assert.deepEqual(current.data.story.nextID, ['2_4a']);
+  const next = await request('/story/current/choice', { method: 'POST', token: playerToken, body: { storyId: '2_3G', choiceIndex: 0 } });
+  assert.equal(next.status, 200);
+  assert.equal(next.data.nextStory.storyID, '2_4a');
+  assert.equal(next.data.userState.inventory.clue, true);
+  await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_4L' } });
+  const ending = await request('/story/level-end', { method: 'POST', token: playerToken, body: { storyId: '2_4L' } });
+  assert.equal(ending.status, 200);
+  assert.equal(ending.data.nextStory.storyID, '2_4m');
+  assert.equal(ending.data.userState.inventory.pillars.power, true);
+  assert.deepEqual(ending.data.nextStory.nextID, ['2_4n']);
 });

@@ -93,6 +93,13 @@ const UserSchema = new Schema({
     default: "01a",
   },
 
+  phaseAccess: {
+    2: { type: Boolean, default: false },
+    3: { type: Boolean, default: false },
+  },
+  phaseAccessRevision: { type: Number, default: 0, min: 0 },
+  phaseCompletion: { 1: Date, 2: Date },
+
   points: {
     type: Number,
     default: 0,

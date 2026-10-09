@@ -27,15 +27,10 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const originalPassword = crypto.randomBytes(16).toString("hex");
   let temporaryPassword;
-  const mail = [];
-  let mailMode = 'accepted';
+  let emailCalls = 0;
+  const generatedPasswords = [];
   const provider = Object.getPrototypeOf(new Resend(process.env.RESEND_API_KEY).emails);
-  t.mock.method(provider, 'send', async (message) => {
-    mail.push(message);
-    if (mailMode === 'failed' || (mailMode === 'partial' && message.to[0] === 'second@example.test')) throw new Error('Test email provider unavailable');
-    return { data: { id: crypto.randomUUID() }, error: null };
-  });
-  const emailedPassword = (message) => message.text.match(/Temporary password: (\S+)/)[1];
+  t.mock.method(provider, 'send', async () => { emailCalls++; throw new Error('Admin reset must not send email'); });
   const finalPassword = crypto.randomBytes(16).toString("hex");
   const member = (name, suffix) => ({ name, delegateId: `D-${suffix}`, email: `${suffix}@example.test`, phone: "9999999999", registrationNumber: `R-${suffix}`, institute: "Test Institute" });
   const admin = await User.create({ teamId: "OPERATIONS", role: "admin", teamLeader: member("Event Admin", "admin"), password: await hashPassword(originalPassword) });
@@ -46,7 +41,7 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
   async function request(path, { method = "GET", token, body, cookie } = {}) {
     const response = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}), ...(cookie ? { Cookie: cookie } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
     const text = await response.text();
-    return { status: response.status, data: response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text, cookie: response.headers.get("set-cookie")?.split(";")[0] };
+    return { status: response.status, data: response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text, cookie: response.headers.get("set-cookie")?.split(";")[0], cacheControl: response.headers.get("cache-control") };
   }
   async function login(email, password = originalPassword) { return request("/users/login", { method: "POST", body: { email, password } }); }
   const adminLogin = await login(admin.teamLeader.email);
@@ -132,35 +127,30 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
     playerToken = (await login(team.teamLeader.email)).data.accessToken;
   });
 
-  await t.test("missing email configuration leaves the password unchanged", async () => {
-    const saved = await User.findById(team._id);
-    const sender = process.env.EMAIL_FROM;
-    delete process.env.EMAIL_FROM;
-    const reset = await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { confirmedTeamId: team.teamId, reason: "Verified recovery request" } });
-    process.env.EMAIL_FROM = sender;
-    assert.equal(reset.status, 503);
-    assert.equal(reset.data.code, "EMAIL_NOT_CONFIGURED");
-    assert.equal((await User.findById(team._id)).password, saved.password);
-    assert.equal(mail.length, 0);
-  });
-
-  await t.test("generates, hashes and emails the same password to both members", async () => {
+  await t.test("returns a one-time shared password, stores only its hash and sends no email", async () => {
     const body = { confirmedTeamId: team.teamId, reason: "Verified recovery request" };
     assert.equal((await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { ...body, newPassword: "not-accepted-from-client" } })).status, 400);
     assert.equal((await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { ...body, confirmedTeamId: "wrong" } })).status, 400);
+    delete process.env.RESEND_API_KEY;
+    delete process.env.EMAIL_FROM;
+    const oldHash = (await User.findById(team._id)).password;
     const reset = await adminRequest(`/teams/${team._id}/password`, { method: "POST", body });
     assert.equal(reset.status, 200);
-    assert.equal(reset.data.warning, false);
-    assert.equal(mail.length, 2);
-    assert.deepEqual(mail.map((m) => m.to[0]).sort(), [team.teamLeader.email, team.player2.email].sort());
-    assert.ok(mail.every((m) => m.from === process.env.EMAIL_FROM && m.text.includes(team.teamId)));
-    temporaryPassword = emailedPassword(mail[0]);
-    assert.equal(emailedPassword(mail[1]), temporaryPassword);
-    assert.ok(temporaryPassword.length >= 20);
+    assert.equal(reset.cacheControl, "no-store");
+    assert.equal(reset.data.passwordChanged, true);
+    assert.equal(reset.data.delivery, undefined);
+    assert.equal(emailCalls, 0);
+    temporaryPassword = reset.data.temporaryPassword;
+    generatedPasswords.push(temporaryPassword);
+    assert.match(temporaryPassword, /^[A-Za-z0-9_-]{24}$/);
     const stored = await User.findById(team._id);
     assert.notEqual(stored.password, temporaryPassword);
     assert.equal(await comparePassword(temporaryPassword, stored.password), true);
-    assert.ok(!JSON.stringify(reset.data).includes(temporaryPassword));
+    assert.notEqual(stored.password, oldHash);
+    assert.equal(reset.data.password, undefined);
+    assert.equal(reset.data.hash, undefined);
+    assert.ok(!JSON.stringify((await adminRequest(`/teams/${team._id}`)).data).includes(temporaryPassword));
+    assert.ok(!JSON.stringify((await adminRequest('/teams')).data).includes(temporaryPassword));
     assert.equal((await request("/story/current/me", { token: playerToken })).status, 401);
     assert.equal((await login(team.teamLeader.email)).status, 400);
     assert.equal((await login(team.player2.email, temporaryPassword)).status, 200);
@@ -184,26 +174,22 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
     assert.ok(!serialized.includes(stored.password));
   });
 
-  await t.test("reports partial and failed email sends without claiming delivery", async () => {
-    const failedTeam = await User.create({ teamId: "MAIL-FAILURE", teamLeader: member("Mail Test", "mail-lead"), player2: member("Other Test", "mail-second"), password: await hashPassword(originalPassword) });
-    mailMode = 'failed';
-    const allFailed = await adminRequest(`/teams/${failedTeam._id}/password`, { method: "POST", body: { confirmedTeamId: failedTeam.teamId, reason: "Mail failure test" } });
-    assert.equal(allFailed.data.passwordChanged, true);
-    assert.equal(allFailed.data.warning, true);
-    assert.ok(allFailed.data.delivery.every((entry) => entry.status === 'failed'));
-    mailMode = 'partial';
-    const partial = await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { confirmedTeamId: team.teamId, reason: "Partial mail failure test" } });
-    assert.equal(partial.data.warning, true);
-    assert.deepEqual(partial.data.delivery.map((entry) => entry.status), ['accepted', 'failed']);
-    assert.ok(partial.data.message.includes(team.player2.email));
-    assert.equal((await Audit.findOne({ action: 'password.reset', reason: 'Partial mail failure test' })).status, 'failed');
-    mailMode = 'accepted';
-    await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { confirmedTeamId: team.teamId, reason: "Recover after mail test" } });
-    const recoveryPassword = emailedPassword(mail.at(-1));
-    const signedIn = await login(team.teamLeader.email, recoveryPassword);
-    await request('/users/change-password', { method: 'POST', token: signedIn.data.accessToken, body: { currentPassword: recoveryPassword, newPassword: finalPassword } });
+  await t.test("each confirmed reset rotates the password and never persists plaintext", async () => {
+    const reset = await adminRequest(`/teams/${team._id}/password`, { method: "POST", body: { confirmedTeamId: team.teamId, reason: "Test manual handoff rotation" } });
+    assert.equal(reset.status, 200);
+    const nextPassword = reset.data.temporaryPassword;
+    generatedPasswords.push(nextPassword);
+    assert.notEqual(nextPassword, temporaryPassword);
+    const stored = await User.findById(team._id);
+    assert.equal(await comparePassword(nextPassword, stored.password), true);
+    assert.equal(await comparePassword(temporaryPassword, stored.password), false);
+    const serializedTeam = JSON.stringify(stored.toObject());
+    const history = JSON.stringify(await Audit.find().lean());
+    assert.ok(generatedPasswords.every((password) => !serializedTeam.includes(password) && !history.includes(password)));
+    assert.equal(emailCalls, 0);
+    const signedIn = await login(team.teamLeader.email, nextPassword);
+    await request('/users/change-password', { method: 'POST', token: signedIn.data.accessToken, body: { currentPassword: nextPassword, newPassword: finalPassword } });
     playerToken = (await login(team.teamLeader.email, finalPassword)).data.accessToken;
-    await adminRequest(`/teams/${failedTeam._id}`, { method: "DELETE", body: { confirmedTeamId: failedTeam.teamId, reason: "Remove isolated mail test fixture" } });
   });
 
   await t.test("moves only the selected team to a valid node with stale-write protection", async () => {
@@ -273,10 +259,13 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
     assert.equal(result.status, 200);
     assert.ok(result.data.entries.some((entry) => entry.action === "password.reset" && entry.status === "completed"));
     assert.ok(result.data.entries.some((entry) => entry.action === "story.move"));
-    assert.ok(result.data.entries.every((entry) => entry.reason && entry.actorName));
+    assert.ok(result.data.entries.every((entry) => entry.reason && entry.actorName && entry.actorEmail === admin.teamLeader.email));
     const history = JSON.stringify(await Audit.find().lean());
-    assert.ok(mail.every((message) => !history.includes(emailedPassword(message))));
+    assert.ok(generatedPasswords.every((password) => !history.includes(password)));
+    assert.equal(emailCalls, 0);
     assert.equal(await User.countDocuments({ role: "user" }), 1);
   });
+
+
 
 });

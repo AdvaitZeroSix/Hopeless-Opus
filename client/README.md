@@ -17,4 +17,4 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Admin dashboard
 
-See [docs/admin.md](docs/admin.md) and [server provisioning](../server/docs/admin.md). Copy .env.example for a separate API origin. VITE_API_URL defaults to same-origin /api; VITE_ADMIN_PREVIEW defaults false and only labels synthetic sample data. TanStack Query implements cached/cancellable reads through the shared axios instance.
+See [docs/admin.md](docs/admin.md) and [server provisioning](../server/docs/admin.md). Copy .env.example for a separate API origin. VITE_API_URL defaults to same-origin /api. For UI testing, set VITE_ADMIN_PREVIEW=true and run the Vite development server on localhost: /admin opens without sign-in using browser-only sample data. Preview actions reset on page reload and never call the admin backend. Production builds always use the protected admin route. TanStack Query implements cached/cancellable reads through the shared axios instance outside the testing preview.

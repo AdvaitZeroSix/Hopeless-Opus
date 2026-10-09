@@ -1,7 +1,7 @@
 # Play Page — Visual Novel & Minigame Hand-off
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-07
+> **Date modified**: 2026-10-08
 > **Status**: Implemented
 > **Classification**: client page reference
 > **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
@@ -19,6 +19,8 @@
 > - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
 >
 > **Change log:**
+> - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
+> - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
 > - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
 > - 2026-10-06 sashamakam — protected route, pause/revision polling and no public fallback.
 > - 2026-09-17 sparrow7559 — created the story page, the navbar Play button, and the `MG*` minigame hand-off.
@@ -151,3 +153,9 @@ fires with a payload on a solve; those were renamed `onSolved` so
 every node is reachable from `01a`, that each `MG*` node is in the client registry and
 at most a win/lose pair, and that a node leading into a minigame points at
 exactly one. Run it after editing `storyreal.json` or the registry.
+
+## Phase-ending waiting screen
+
+The authenticated phase-access query polls every five seconds. At node 55 or 2_4n, a waiting screen preserves the team's checkpoint and explains whether it is waiting for selection, opening or missing content. Once selected and opened, Continue to Phase 2 uses the normal server-authoritative story advance. A phase that is closed while a team is already inside also blocks reading/advancing it. A minigame's local timer is not paused by this gate; an in-progress completion may need a retry or reload after access is restored. The server returns PHASE_LOCKED (423) for disallowed reads or advances; gameplay never falls back to the public preview endpoints. Phase 3 remains unavailable until its content is installed.
+
+Admin group Change phase can move qualified teams directly from the ending to the next start. The phase-access response's currentStoryId triggers a reload only when the server checkpoint differs from the locally loaded section, or gate/revision changes require it. Normal story advances do not restart a scene on each poll. An immediate phase move updates a waiting page within the polling interval and persists across reloads.

@@ -1,6 +1,7 @@
 import Story from "../models/storySchema.js";
 import User from "../models/user.js";
-import { STORY, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
+import { STORY, STORY_PHASE, PHASES, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
+import { assertPhaseAccess, phaseStatus, phaseRevisionFilter } from "../services/phaseAccess.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
@@ -27,25 +28,43 @@ export const getRuntimeStatus = asyncHandler(async (_req, res) => {
 });
 
 export const getCurrentStory = asyncHandler(async (req, res) => {
-  await runningControl();
+  const control = await runningControl();
   const user = await User.findById(req.user._id);
   if (!user) throw new AppError(404, "User not found");
+  assertPhaseAccess(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
   const story = getDynamicStoryNode(getStory(user.currentStoryId || STORY[0].storyID), user);
   res.json({ story, userState: state(user) });
 });
 
+export const getTeamPhaseAccess = asyncHandler(async (req, res) => {
+  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  if (!user) throw new AppError(404, "User not found");
+  const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
+  const status = current.allowed ? phaseStatus(user, control) : current;
+  res.set("Cache-Control", "no-store").json({ ...status, revision: control.revision, paused: control.paused });
+});
+
 async function advanceTeam(req, res, levelEnd = false) {
-  await runningControl();
+  const control = await runningControl();
   const user = await User.findById(req.user._id);
   if (!user) throw new AppError(404, "User not found");
   const { storyId, success, choiceIndex } = req.body || {};
   if (storyId !== user.currentStoryId) throw new AppError(409, "This is not the team's current section. Reload to continue.");
+  const currentPhase = STORY_PHASE.get(storyId) || 1;
+  assertPhaseAccess(user, control, currentPhase);
   const node = getDynamicStoryNode(getStory(storyId), user);
+  if (storyId === PHASES[currentPhase - 1].endNode && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
+  if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
   const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success });
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
   updatePillarProgress(user, destination);
   const nextStory = getDynamicStoryNode(getStory(destination), user);
-  const updated = await User.updateOne({ _id: user._id, currentStoryId: storyId, sessionId: req.user.sessionId }, { $set: { currentStoryId: nextStory.storyID, inventory: user.inventory } });
+  const nextPhase = STORY_PHASE.get(destination);
+  if (nextPhase !== currentPhase) assertPhaseAccess(user, control, nextPhase);
+  const fields = { currentStoryId: nextStory.storyID, inventory: user.inventory };
+  if (storyId === PHASES[currentPhase - 1].endNode && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
+  if (destination === PHASES[nextPhase - 1].endNode && !user.phaseCompletion?.[nextPhase]) fields[`phaseCompletion.${nextPhase}`] = new Date();
+  const updated = await User.updateOne({ _id: user._id, currentStoryId: storyId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: fields });
   if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
   res.json({ nextStory: isMinigame(nextStory.storyID) ? null : nextStory, minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null, userState: state(user) });
 }

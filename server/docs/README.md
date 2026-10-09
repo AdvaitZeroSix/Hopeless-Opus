@@ -17,6 +17,7 @@ top-level [`../../docs/`](../../docs/) planning folder, not here).
 
 | Folder | Contents |
 |---|---|
+| [`phase-access.md`](./phase-access.md) | Team qualification, manual phase release and game boundaries |
 | [`admin.md`](./admin.md) | Admin operations, provisioning and tests |
 | [`models/`](./models/) | One doc per Mongoose model — fields, types, defaults, constraints, indexes, and how each ties into the anti-cheat rules |
 

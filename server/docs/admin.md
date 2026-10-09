@@ -1,7 +1,7 @@
 # Admin Operations
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-07
+> **Date modified**: 2026-10-08
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Protected admin services, recovery, moderation and runtime story controls.
@@ -10,10 +10,16 @@
 > - App/routes: `server/app.js`, `server/routes/adminRoutes.js`
 > - Controller/service: `server/controllers/adminController.js`, `server/services/adminService.js`
 > - Runtime/access: `server/services/{storyContent,accountAccess}.js`
-> - Tests: `server/tests/admin.test.js`
+> - Tests: `server/tests/{admin,registration}.test.js`
 > - [API](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
+> - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
+> - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
+> - 2026-10-07 sashamakam — support editing reset passwords with stale-write protection and snapshot the acting admin email.
+> - 2026-10-07 sashamakam — replace email delivery with one-time plaintext response for manual handoff.
+> - 2026-10-07 sashamakam — preserve Phase 2 pillars and minigame branches when sharing the game backend.
 > - 2026-10-07 sashamakam — verify registration visibility and document live deployment settings.
 > - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
 > - 2026-10-06 sashamakam — first admin dashboard and protected operational controls.
@@ -28,7 +34,9 @@ Fixed blacklist state is embedded in User. Unbounded flag/audit history is refer
 
 ## 2. Team recovery, deletion and checkpoints
 
-POST /teams/:id/password generates a 24-character random shared password on the server after exact Team ID confirmation. Store only its bcrypt hash; revoke sessions/recovery tokens and require a change. Resend sends the same temporary password in separate plain-text emails to both registered addresses. Set RESEND_API_KEY and EMAIL_FROM to a verified sender. No configured provider/sender means 503 before the update; no fake-success or console-password fallback. A provider failure after mutation returns passwordChanged=true, warning=true and per-recipient accepted/failed status. Keep the new hash and report the partial effect; never roll back a password already sent to a member. Audit that attempt as failed. Retry creates a new password. No password/hash appears in API responses or audit; no transport error body is logged.
+POST /teams/:id/password generates a 24-character random shared password on the server after exact Team ID confirmation. Store only its bcrypt hash; revoke sessions/recovery tokens and require a change. The authenticated admin response returns `{message,passwordChanged:true,temporaryPassword}` once with `Cache-Control: no-store`. The client displays the value with Copy password for manual handoff to both members, then discards it when the dialog closes. There is no email send or email-configuration prerequisite for admin resets. No password/hash is stored in audits or exposed by later read endpoints. Resetting again produces a different password.
+
+PATCH /teams/:id/password lets the admin edit the password in the active reset dialog. Require confirmedTeamId, reason, currentPassword and newPassword. New passwords must have at least 8 characters and at most 72 UTF-8 bytes. Check mustChangePassword and compare the currently displayed password against the stored hash, then conditionally replace that hash to reject concurrent resets/edits. Revoke sessions and recovery tokens, retain mustChangePassword and return only message/passwordChanged with no-store. Audit password.set with redacted state. No secrets or hashes are recorded.
 
 DELETE /teams/:id confirms the exact Team ID and only targets role=user. Delete the account immediately, then related ModerationFlag and MinigameSession records. Both emails lose access; progress is part of the deleted account. Audit history is retained. Cleanup uses separate operations, not a transaction: a failure leaves the account deleted and reports incomplete cleanup for an operator to review using the audited userId.
 
@@ -36,14 +44,15 @@ PATCH /teams/:id/story validates a bundled storyId, expectedStoryId and exact Te
 
 GameControl holds only pause, notice and revision. Availability writes compare/increment revision; stale writes return 409. Pause returns 423 from private/public story reads/advances; status stays readable. Story reads/sync use bundled content without overrides. Prior preview GameControl.overrides data is obsolete and may be unset manually; no content-edit/restore API remains.
 
+The catalog includes both storyreal.json and storyphase2.json. Phase 2 `2_MG*` nodes retain success/failure branches. Pillar milestone inventory and dynamic choices preserve the staging game behavior; authenticated advancement writes the checkpoint and inventory together under the same checkpoint/session condition. Admin checkpoint moves preserve inventory rather than simulating completion of skipped milestones. Analytics includes Phase 2 minigame rows but does not infer phase completion from a current node.
+
 ## 3. Audit semantics
 
-Create a pending intent before each dashboard mutation. Record completed with safe after-state on success, failed for mutation errors. Process interruption may leave a pending entry for an action that already applied: investigate before retrying. This is not a distributed transaction. Never record passwords, hashes or tokens. Actor name reflects the signed-in member where available; Team ID login uses the leader name. Records are retained without TTL.
+Create a pending intent before each dashboard mutation. Record completed with safe after-state on success, failed for mutation errors. Process interruption may leave a pending entry for an action that already applied: investigate before retrying. This is not a distributed transaction. Never record passwords, hashes or tokens. Actor name and actorEmail snapshot the signed-in member; Team ID login uses the leader name/email. Changing an admin profile later does not rewrite historical attribution. Older entries without an email show Not recorded. Records are retained without TTL.
 
-## 4. Email setup and administrator provisioning
+## 4. Administrator provisioning
 
-Configure server/.env with RESEND_API_KEY and EMAIL_FROM (for example, Hopeless Opus <support@your-verified-domain>). The frontend sign-in link uses the first CORS_ORIGINS entry. Resend acceptance is reported accurately; inbox delivery requires provider delivery monitoring. Local tests mock the Resend send boundary and capture messages only in test memory; they never send real emails.
-
+Admin resets do not need Resend settings. The existing player forgot-password email flow still uses RESEND_API_KEY separately.
 
 Use a dedicated registered staff team account. Registration cannot grant roles. From server/ with the intended environment configured:
 
@@ -63,8 +72,12 @@ No score/hint/active-time/attempt/phase events are invented. The current minigam
 
 Deploy this server version to the existing game's backend. Registration and admin import the same User model and share the process's Mongoose connection. Keep the live `MONGO_URI`, including its database name, and `JWT_SECRET` in the hosting provider's secret settings. Do not substitute the local preview URI or run sample-data scripts against the live database. Existing team records require no copying or reseeding.
 
-Install from `server/` with `npm ci --omit=dev`, then use `npm start` with `NODE_ENV=production` and the provider's `PORT`. Set `CORS_ORIGINS` to the actual frontend origin, plus any other approved game origin. Put the game origin first because password emails use it for the login link. Add the verified `RESEND_API_KEY` and `EMAIL_FROM` for resets. Store secrets only on the server. The operator provisioning command in section 4 must run against this same configured backend environment using a dedicated staff Team ID.
+Install from `server/` with `npm ci --omit=dev`, then use `npm start` with `NODE_ENV=production` and the provider's `PORT`. Set `CORS_ORIGINS` to the actual frontend origin, plus any other approved game origin. Put the game origin first because player recovery emails use it for the login link. Admin resets require no email provider; copy the generated password and share it manually. Store secrets only on the server. The operator provisioning command in section 4 must run against this same configured backend environment using a dedicated staff Team ID.
 
 Deploy the client with `VITE_ADMIN_PREVIEW=false` and the same backend origin used by the game. For same-origin hosting, leave `VITE_API_URL` empty and proxy `/api` to Express; configure the static host to serve `index.html` for `/admin`, `/login`, `/register`, `/play` and `/change-password`. Keep frontend and API under the same site (for example, the game domain and its `api` subdomain): refresh cookies currently use `SameSite=Strict`, so unrelated hosting domains would require an auth-cookie design change beyond setting CORS.
 
 Verify `/api/health`, sign in as the dedicated staff account, and check the existing live team records. Exercise registration on staging first: submit the game registration form with two distinct member emails, then confirm both appear in the admin directory and the player/team counts increase. `npm test` covers this exact registration-to-admin HTTP flow in an isolated temporary MongoDB database; it never connects to the live URI or sends actual emails. No live deployment is implied by a successful local test.
+
+## Phase admission controls
+
+See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 is a top-30 leaderboard placeholder and rejects writes while the real leaderboard and Phase 3 graph are absent. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.

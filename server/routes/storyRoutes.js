@@ -9,6 +9,7 @@ import {
   advanceStoryNoAuth,
   syncStoriesDirect,
   getRuntimeStatus,
+  getTeamPhaseAccess,
 } from "../controllers/storyController.js";
 import { protect, restrictTo } from "../middlewares/protect.js";
 
@@ -24,6 +25,7 @@ router.post("/sync", protect, restrictTo("admin"), syncStoriesDirect);
 
 // Authenticated team story routes
 router.get("/current/me", protect, getCurrentStory);
+router.get("/phase-access", protect, getTeamPhaseAccess);
 router.post("/current/choice", protect, makeChoice);
 router.post("/level-end", protect, updateUserStoryOnLevelEnd);
 

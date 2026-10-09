@@ -1,5 +1,4 @@
 import { Resend } from "resend";
-import AppError from "./AppError.js";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CORS_ORIGINS = process.env.CORS_ORIGINS || "http://localhost:5173";
@@ -77,26 +76,4 @@ export async function sendPasswordResetEmail(email, resetToken) {
     console.error("Email sending failed:", error);
     return { success: false, error: error.message };
   }
-}
-
-
-// Admin resets require a real provider and a verified sender. Never log credentials.
-export function assertTeamEmailConfigured() {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
-    throw new AppError(503, "Password reset email is not configured. Set RESEND_API_KEY and EMAIL_FROM before resetting a team password.", "EMAIL_NOT_CONFIGURED");
-  }
-}
-
-export async function sendTeamPasswordEmail(email, teamId, password) {
-  assertTeamEmailConfigured();
-  const client = new Resend(process.env.RESEND_API_KEY);
-  const frontend = (process.env.CORS_ORIGINS || "http://localhost:5173").split(",")[0].trim();
-  const { data, error } = await client.emails.send({
-    from: process.env.EMAIL_FROM,
-    to: [email],
-    subject: "Hopeless Opus: your new shared team password",
-    text: `An administrator reset the shared password for team ${teamId}.\n\nTemporary password: ${password}\n\nBoth team members use this same password with their own email address. Existing sessions have ended. Sign in at ${frontend}/login and choose a new shared password when prompted. Tell your teammate when you change it.\n\nHopeless Opus Team`,
-  });
-  if (error || !data?.id) throw new AppError(502, "The email provider did not accept the password email", "EMAIL_SEND_FAILED");
-  return { email, status: "accepted" };
 }

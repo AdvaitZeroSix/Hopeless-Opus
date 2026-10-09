@@ -4,12 +4,12 @@ import Flag from "../models/moderationFlag.js";
 import Audit from "../models/adminAudit.js";
 import GameControl from "../models/gameControl.js";
 import MinigameSession from "../models/minigameSession.js";
-import { hashPassword } from "../utils/password.js";
+import { hashPassword, comparePassword } from "../utils/password.js";
 import AppError from "../utils/AppError.js";
-import { STORY, STORY_BY_ID, loadControl, isMinigame } from "./storyContent.js";
-import { assertTeamEmailConfigured, sendTeamPasswordEmail } from "../utils/email.js";
+import { STORY, STORY_BY_ID, STORY_PHASE, PHASES, loadControl, isMinigame } from "./storyContent.js";
+import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "./phaseAccess.js";
 
-export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword";
+export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
 const targets = ["team", "teamLeader", "player2"];
 
 async function teamById(id) {
@@ -29,7 +29,7 @@ function assertTeamConfirmation(team, confirmation) {
 // Record intent before a mutation. A process interruption leaves a visible
 // pending entry rather than an unlogged change. Never store passwords/tokens.
 async function audited(actor, action, target, reason, before, mutate) {
-  const log = await Audit.create({ actor: actor._id, actorName: actor.name, action, target, reason, before });
+  const log = await Audit.create({ actor: actor._id, actorName: actor.name, actorEmail: actor.email, action, target, reason, before });
   let result;
   try {
     result = await mutate();
@@ -68,19 +68,25 @@ export async function teamDetail(id) {
 export async function resetTeamPassword(actor, id, body) {
   const team = await teamById(id);
   assertTeamConfirmation(team, body.confirmedTeamId);
-  assertTeamEmailConfigured();
-  const emails = [...new Set([team.teamLeader?.email, team.player2?.email].filter(Boolean))];
   return audited(actor, "password.reset", team.teamId, body.reason, { password: "redacted" }, async () => {
     const password = crypto.randomBytes(18).toString("base64url");
     const updated = await User.updateOne({ _id: team._id, role: "user", password: team.password }, { $set: { password: await hashPassword(password), sessionId: "", resetPasswordToken: null, resetPasswordExpires: null, mustChangePassword: true } });
     if (!updated.matchedCount) throw new AppError(409, "The team or password changed. Refresh before trying again.");
-    const sent = await Promise.allSettled(emails.map((email) => sendTeamPasswordEmail(email, team.teamId, password)));
-    const delivery = sent.map((result, i) => ({ email: emails[i], status: result.status === "fulfilled" ? "accepted" : "failed" }));
-    const failed = delivery.filter((entry) => entry.status === "failed");
-    const message = failed.length
-      ? `The shared password was changed, but email failed for ${failed.map((entry) => entry.email).join(", ")}. Retry the reset to generate and send a new password to both members.`
-      : "Shared password reset. The email provider accepted the new password email for both registered members; existing sessions have ended.";
-    return { status: failed.length ? "failed" : "completed", value: { message, passwordChanged: true, delivery, warning: Boolean(failed.length) }, audit: { password: "redacted", sessionsRevoked: true, mustChangePassword: true, delivery } };
+    return {
+      value: { message: "Shared password reset. Copy the new password and send it to both team members; existing sessions have ended.", passwordChanged: true, temporaryPassword: password },
+      audit: { password: "redacted", sessionsRevoked: true, mustChangePassword: true },
+    };
+  });
+}
+
+export async function setTeamPassword(actor, id, body) {
+  const team = await teamById(id);
+  assertTeamConfirmation(team, body.confirmedTeamId);
+  if (!team.mustChangePassword || !await comparePassword(body.currentPassword, team.password)) throw new AppError(409, "This reset password has changed. Close this dialog and confirm a new reset before editing.");
+  return audited(actor, "password.set", team.teamId, body.reason, { password: "redacted" }, async () => {
+    const updated = await User.updateOne({ _id: id, role: "user", password: team.password, mustChangePassword: true }, { $set: { password: await hashPassword(body.newPassword), sessionId: "", resetPasswordToken: null, resetPasswordExpires: null, mustChangePassword: true } });
+    if (!updated.matchedCount) throw new AppError(409, "The team or password changed. Confirm a new reset before editing.");
+    return { value: { message: "Edited shared password saved. Copy it and send it to both members; existing sessions have ended.", passwordChanged: true }, audit: { password: "redacted", sessionsRevoked: true, mustChangePassword: true } };
   });
 }
 
@@ -112,6 +118,104 @@ export async function changeTeamStory(actor, id, body) {
 
 export async function nodeCatalog() {
   return { nodes: STORY.map((node) => ({ storyId: node.storyID, label: node.text?.[0] || node.storyID })), control: await loadControl() };
+}
+
+const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: PHASES[phase - 2].endNode }] });
+
+export async function phaseOverview() {
+  const [control, teams] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  return { revision: control.revision, paused: control.paused, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => team.currentStoryId === PHASES[phase.phase - 2].endNode).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+}
+
+export async function phaseTeams({ phase, search, filter, page, limit }) {
+  const query = { role: "user" };
+  if (search) {
+    const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    query.$or = ["teamId", "teamLeader.name", "player2.name", "teamLeader.delegateId", "player2.delegateId"].map((key) => ({ [key]: pattern }));
+  }
+  if (filter === "selected") query[`phaseAccess.${phase}`] = true;
+  if (filter === "ready") query.$and = [completedPhaseFilter(phase)];
+  const [teams, total, control] = await Promise.all([User.find(query).select(TEAM_FIELDS).sort({ teamId: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(), User.countDocuments(query), loadControl()]);
+  return { teams: teams.map((team) => ({ ...team, phaseAccessRevision: team.phaseAccessRevision || 0, access: phaseStatus(team, control, phase) })), total, page, limit };
+}
+
+// The cohort is computed on the server; clients cannot supply team IDs or nodes.
+export async function shiftPhase(actor, body) {
+  const control = await loadControl();
+  if (body.revision !== control.revision) throw new AppError(409, "Phase availability changed. Refresh and review it.");
+  if (body.transition === "2_to_3") throw new AppError(400, "Phase 3 story content and a real leaderboard are not available yet.");
+  if (control.paused) throw new AppError(423, "Resume the event before shifting teams.");
+  const source = PHASES[0], destination = PHASES[1];
+  const startedAt = new Date();
+  const lastTeam = await User.findOne({ role: "user" }).select("_id").sort({ _id: -1 }).lean();
+  const cohort = { role: "user", currentStoryId: source.endNode, _id: { $lte: lastTeam?._id || null } };
+  const total = await User.countDocuments(cohort);
+  if (!total) throw new AppError(400, "No teams are at the final node of Phase 1.");
+  return audited(actor, "phase.shift", "phase-1-to-2", body.reason,
+    { from: 1, to: 2, ending: source.endNode, qualifyingTeams: total, open: phaseSettings(control)[1].open }, async () => {
+      if (!await GameControl.exists({ _id: "global" })) {
+        try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
+      }
+      // Opening and claiming this shift use the same revision as event controls.
+      const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false },
+        { $set: { "phases.2.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+      if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
+      let cursor, changed = 0, skipped = 0, interrupted = false, batch = 0;
+      // Bounded batches avoid a team-count cap and oversized audit documents.
+      while (true) {
+        const current = await loadControl();
+        if (current.revision !== opened.revision || current.paused) { interrupted = true; break; }
+        const teams = await User.find({ ...cohort, ...(cursor ? { _id: { $gt: cursor, $lte: lastTeam._id } } : {}) })
+          .select("teamId currentStoryId phaseAccessRevision phaseCompletion").sort({ _id: 1 }).limit(200).lean();
+        if (!teams.length) break;
+        cursor = teams.at(-1)._id;
+        await audited(actor, "phase.shift-batch", `phase-1-to-2/batch-${++batch}`, body.reason,
+          { teams: teams.map((team) => ({ id: String(team._id), teamId: team.teamId, currentStoryId: team.currentStoryId })) }, async () => {
+            const moved = [], unchanged = [];
+            for (const team of teams) {
+              const fields = { "phaseAccess.2": true, currentStoryId: destination.startNode };
+              if (!team.phaseCompletion?.[1]) fields["phaseCompletion.1"] = startedAt;
+              const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: source.endNode, ...phaseRevisionFilter(team) },
+                { $set: fields, $inc: { phaseAccessRevision: 1 } });
+              const entry = { id: String(team._id), teamId: team.teamId };
+              if (updated.matchedCount) moved.push(entry);
+              else unchanged.push({ ...entry, reason: "Team progress or selection changed" });
+            }
+            changed += moved.length; skipped += unchanged.length;
+            return { value: null, audit: { changed: moved, skipped: unchanged, destination: destination.startNode } };
+          });
+      }
+      const message = `${changed} team${changed === 1 ? "" : "s"} moved to Phase 2.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
+        audit: { from: 1, to: 2, destination: destination.startNode, changed, skipped, interrupted, batches: batch, revision: opened.revision } };
+    });
+}
+
+export async function selectTeamPhase(actor, id, body) {
+  const team = await teamById(id);
+  assertTeamConfirmation(team, body.confirmedTeamId);
+  if (body.revision !== (team.phaseAccessRevision || 0)) throw new AppError(409, "Another admin changed this team's phase selection. Refresh and review it.");
+  if (body.selected && !PHASES[body.phase - 1].contentAvailable) throw new AppError(400, "This phase has no story content yet.");
+  if (body.selected && !phaseFinished(team, body.phase - 1)) throw new AppError(400, "This team must finish the preceding phase before it can be selected.");
+  return audited(actor, "phase.team-selection", `${team.teamId}/phase-${body.phase}`, body.reason, { selected: Boolean(team.phaseAccess?.[body.phase]) }, async () => {
+    const updated = await User.updateOne({ _id: id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) }, { $set: { [`phaseAccess.${body.phase}`]: body.selected }, $inc: { phaseAccessRevision: 1 } });
+    if (!updated.matchedCount) throw new AppError(409, "Team progress or selection changed. Refresh and review it.");
+    return { value: { message: `Phase ${body.phase} ${body.selected ? "selection saved" : "access withheld"} for ${team.teamId}.` }, audit: { phase: body.phase, selected: body.selected } };
+  });
+}
+
+export async function releasePhase(actor, body) {
+  const current = await loadControl();
+  if (body.revision !== current.revision) throw new AppError(409, "Another admin changed phase availability. Refresh and review it.");
+  if (body.open && !PHASES[body.phase - 1].contentAvailable) throw new AppError(400, "This phase has no story content yet.");
+  return audited(actor, "phase.release", `global/phase-${body.phase}`, body.reason, { open: phaseSettings(current)[body.phase - 1].open }, async () => {
+    if (!await GameControl.exists({ _id: "global" })) {
+      try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
+    }
+    const updated = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: { [`phases.${body.phase}.open`]: body.open }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+    if (!updated) throw new AppError(409, "Another admin changed phase availability. Refresh and review it.");
+    return { value: { message: `Phase ${body.phase} ${body.open ? "opened for selected teams" : "closed"}.` }, audit: { phase: body.phase, open: body.open, revision: updated.revision } };
+  });
 }
 
 export async function addFlag(actor, id, body) {
@@ -152,7 +256,7 @@ export async function listFlags({ page, limit, status }) {
 }
 
 export async function listAudit({ page, limit }) {
-  const [entries, total] = await Promise.all([Audit.find().select("actorName action target reason status createdAt").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(), Audit.countDocuments()]);
+  const [entries, total] = await Promise.all([Audit.find().select("actorName actorEmail action target reason status createdAt").sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(), Audit.countDocuments()]);
   return { entries, total, page, limit };
 }
 
