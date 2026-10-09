@@ -17,7 +17,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useMinigameOutcome } from "../useMinigameOutcome";
+import useMinigameOutcome from "../useMinigameOutcome.js";
 
 import bgImg from "../assets/M17A/background.png";
 import instructionsImg from "../assets/M17A/instructions.png";
