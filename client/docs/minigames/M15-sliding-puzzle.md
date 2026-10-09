@@ -156,6 +156,35 @@ Possible future additions include:
 * Add sound effects.
 * Add additional puzzle sizes.
 
+## Ending — The Old Woman's Letter
+
+Both end states (puzzle solved and timer expired) offer a **READ THE LETTER**
+button next to the replay button. It opens a two-page flipbook over the whole
+screen showing the 18 pages in `src/assets/Old Woman Letter/` (`1.png`–`18.png`,
+loaded with `import.meta.glob` and sorted numerically).
+
+* The book fills the whole viewport; the two facing pages are anchored to the
+  centre so their inner edges meet at the binding.
+* A coptic long-stitch binding sits in the gutter: eleven twisted cord wraps
+  over a spine cord, drawn in CSS gradients (`Binding`).
+* Two facing pages are visible at a time.
+* `←` / `→` or the on-screen **PREVIOUS** / **NEXT** buttons turn the pages,
+  with a 1100 ms CSS `rotateY` page-flip around the spine (`FLIP_MS` is the one
+  knob for its duration), plus `m15-page-sway`, which lifts, bends and settles
+  the sheet, and `m15-page-shade`, a shadow raking across it mid-turn.
+* The control bar uses the game's Cinzel face and gold-on-brown palette.
+* `Escape` or **CLOSE** dismisses the book; the end modal stays behind it.
+* The puzzle's own arrow-key handler is inert once the game has ended, so there
+  is no key conflict.
+
+Implemented by the `LetterBook` component in
+[`src/minigames/M15.jsx`](../../src/minigames/M15.jsx).
+
+## Change Log
+
+* **sparrow7559** — added the Old Woman's Letter flipbook to both the win and
+  lose endings; full-screen book with a swaying page turn.
+
 ## License
 
 This project is for educational and development purposes.
