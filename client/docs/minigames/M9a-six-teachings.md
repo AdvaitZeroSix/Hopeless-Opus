@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-11
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-11 Sasha Makam (`sashamakam`) — removed the visible minigame label and game title from the opening instructions panel, retaining a screen-reader heading.
 > - 2026-10-08 sparrow7559 — enlarged the gameplay prompt, cards, answer frame, status text, and controls; narrow screens now use a three-by-two source-card grid so the artwork stays readable while the full game remains within one viewport.
 > - 2026-10-08 sparrow7559 — rebuilt the gameplay screen as three balanced sections, separated the corner HUD controls from the puzzle content, removed the redundant gameplay title, and resized revealed-card names and teachings to remain inside every card.
 > - 2026-10-07 sparrow7559 — stopped rendering teaching text behind source cards so hovering cannot expose mirrored text.
@@ -27,6 +28,8 @@
 ---
 
 ## 1. Overview
+
+The opening instructions panel omits the visible minigame label and title; it retains an accessible Instructions heading.
 
 M9a begins with a dedicated instructions panel and then opens a card-based logic
 trial. Six cards represent Knowledge, Time, Destiny, Power, Material, and Chaos.

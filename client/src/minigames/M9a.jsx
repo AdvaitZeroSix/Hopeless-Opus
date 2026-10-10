@@ -187,9 +187,8 @@ function InstructionsScreen({ onStart }) {
     <main className={`${PAGE_CLASS} grid place-items-center p-[clamp(1rem,4vw,3rem)]`} style={WOOD_BACKGROUND_STYLE}>
       <SceneDecor />
       <section className={PANEL_CLASS} style={PANEL_BACKGROUND_STYLE} aria-labelledby="m9a-title">
-        <p className="m-0 text-[0.72rem] font-bold uppercase tracking-[0.24em] text-[#d7b968]">Minigame M9a</p>
         <div className="mx-auto my-4 grid size-[4.4rem] place-items-center rounded-full border border-[#d7b968] bg-[radial-gradient(circle,#6c552c99,#151520_68%)] text-xl font-bold text-[#f0d68d] shadow-[0_0_0_0.3rem_#d7b96812,0_0_2.5rem_#d7b96826]" aria-hidden="true">VI</div>
-        <h1 id="m9a-title" className="my-3 text-[clamp(1.8rem,6vw,3.1rem)] font-normal tracking-[0.04em] text-[#fff6df]">The Six Teachings</h1>
+        <h1 id="m9a-title" className="sr-only">Instructions</h1>
         <p className="mx-auto max-w-lg font-serif leading-7 text-[#b9ab8c]">
           Six principles guard the way. Their teachings reveal which of them can be trusted.
         </p>
