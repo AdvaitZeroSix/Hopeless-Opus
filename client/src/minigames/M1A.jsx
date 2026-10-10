@@ -58,6 +58,17 @@ const initialSlots = ["", "", ""];
 const GAME_DURATION_SECONDS = 600;
 const MAX_LIVES = 3;
 
+const HINT_STORAGE_KEY = "m1a-hints-unlocked";
+
+function readUnlockedHints() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HINT_STORAGE_KEY) || "null");
+    return Object.fromEntries(riddles.map(({ id }) => [id, raw?.[id] === true]));
+  } catch {
+    return Object.fromEntries(riddles.map(({ id }) => [id, false]));
+  }
+}
+
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -315,9 +326,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
   const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
-  const [hintsUnlocked, setHintsUnlocked] = useState(() =>
-    Object.fromEntries(riddles.map(({ id }) => [id, false])),
-  );
+  const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
 
   const outcome =
     gameStatus === "playing"
@@ -387,12 +396,28 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
       window.removeEventListener("keydown", handleKeyDown);
   }, [flipOrientation, gameStatus]);
 
+  useEffect(() => {
+    if (gameStatus !== "playing") {
+      try {
+        localStorage.removeItem(HINT_STORAGE_KEY);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+  }, [gameStatus]);
+
   const unlockHint = (riddleId) => {
     if (
       hintsUnlocked[riddleId] ||
       hintsUsedCount >= 3
     ) return;
-    setHintsUnlocked((current) => ({ ...current, [riddleId]: true }));
+    const nextUnlocked = { ...hintsUnlocked, [riddleId]: true };
+    setHintsUnlocked(nextUnlocked);
+    try {
+      localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(nextUnlocked));
+    } catch {
+      /* ignore storage errors */
+    }
     const nextHintsUsed = hintsUsedCount + 1;
     setHintsUsedCount(nextHintsUsed);
     onSessionUpdate?.({ hintsUsed: nextHintsUsed });
