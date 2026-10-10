@@ -101,7 +101,7 @@ export default function M18({ onComplete }) {
   // Frontend 5-minute timer persisted to localStorage
   const [timeLeft, setTimeLeft] = useState(() => {
     const savedTime = localStorage.getItem("m18_timer");
-    return savedTime !== null ? parseInt(savedTime, 10) : 10;
+    return savedTime !== null ? parseInt(savedTime, 10) : 5*60;
   });
 
   const timeUp = timeLeft <= 0;
