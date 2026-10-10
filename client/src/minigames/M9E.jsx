@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
 import somaImg from "../assets/M9E/MG_9f_soma.png";
 import vardaImg from "../assets/M9E/MG_9f_varda.png";
@@ -118,6 +119,37 @@ const emptyPlacements = () => ({
   method: [null, null],
 });
 
+// MG9E rules: timerSeconds 0 (no limit), maxLives null, maxHints 0,
+// allowSkip true, trackResets true — retries sync via /retry-reset,
+// elapsed time derives from backend startedAt so reloads stay consistent.
+const STORAGE_KEY = "m9e_relic_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 function placedIdSet(placements) {
   const ids = new Set();
   placements.timeline.forEach((id) => id && ids.add(id));
@@ -154,31 +186,96 @@ function isCorrectPlacement(cardId, section, slot) {
   return false;
 }
 
-export default function M9E({ onComplete }) {
-  const [placements, setPlacements] = useState(emptyPlacements);
+export default function M9E({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9E";
+  const [placements, setPlacements] = useState(() => loadLocalSession()?.placements || emptyPlacements());
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
-  // Fixed for the session; trayByCat filters out placed cards.
-  const [trayOrder] = useState(() => shuffleIds(TRAY_IDS));
+  // Fixed for the session; trayByCat filters out placed cards. Persisted so a
+  // reload keeps the same tray order.
+  const [trayOrder] = useState(() => loadLocalSession()?.trayOrder || shuffleIds(TRAY_IDS));
   const [selectedId, setSelectedId] = useState(null);
   const [suspectIdx, setSuspectIdx] = useState(0);
   const [activeCat, setActiveCat] = useState(0);
   const [guard, setGuard] = useState(
     "Start with the timeline. Drag each card onto its slot, or tap a card then tap a slot.",
   );
-  const [culprit, setCulprit] = useState(null);
-  const [culpritLocked, setCulpritLocked] = useState(false);
+  const [culprit, setCulprit] = useState(() => loadLocalSession()?.culprit ?? null);
+  const [culpritLocked, setCulpritLocked] = useState(() => loadLocalSession()?.culpritLocked ?? false);
   const [entryMethod, setEntryMethod] = useState(null);
   const [solved, setSolved] = useState(false);
   const [skipped, setSkipped] = useState(false);
-  const [wrongAttempts, setWrongAttempts] = useState(0);
-  const [showIntro, setShowIntro] = useState(true);
+  const [wrongAttempts, setWrongAttempts] = useState(
+    () => session?.retries ?? loadLocalSession()?.wrongAttempts ?? 0,
+  );
+  // Intro shows only on first visit: backend session (startedAt) or a saved
+  // local board means the player already began — skip the briefing on reload.
+  const [showIntro, setShowIntro] = useState(() => !loadLocalSession());
+  // Elapsed count-up (no countdown: MG9E timerSeconds is 0). Anchored to the
+  // backend startedAt so reloads resume the same value with zero extra hits.
+  const [elapsed, setElapsed] = useState(0);
+  const sessionInitRef = useRef(false);
+  const completeSentRef = useRef(false);
+
+  // One-time sync from the backend session owned by MinigameLoader (it already
+  // POSTed /start on mount, so no extra status/start call here).
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+    if (session?.retries !== undefined) {
+      setWrongAttempts((prev) => Math.max(prev, session.retries));
+    }
+    if (session?.completed) {
+      clearLocalSession();
+      if (session.won) setSolved(true);
+      else if (session.skipped) setSkipped(true);
+    }
+    if (session?.startedAt) {
+      setElapsed(
+        Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)),
+      );
+    }
+    const saved = loadLocalSession();
+    if (saved && session?.startedAt) setShowIntro(false);
+  }, [session]);
+
+  // Local count-up timer; resumes from startedAt after reload.
+  useEffect(() => {
+    if (solved || skipped) return undefined;
+    const interval = window.setInterval(() => setElapsed((n) => n + 1), 1000);
+    return () => window.clearInterval(interval);
+  }, [solved, skipped]);
+
+  // Persist frontend board state so reloads restore placements/retries.
+  useEffect(() => {
+    if (solved || skipped) return;
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked });
+  }, [placements, trayOrder, wrongAttempts, culprit, culpritLocked, solved, skipped]);
+
+  const recordRetry = async (nextRetries) => {
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setWrongAttempts(Math.max(nextRetries, data.retries));
+        onSessionUpdate?.({ retries: Math.max(nextRetries, data.retries) });
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    onSessionUpdate?.({ retries: nextRetries });
+  };
 
   const outcome = skipped
-    ? { skipped: true, retries: wrongAttempts }
+    ? { skipped: true, retries: wrongAttempts, hintsUsed: 0, timeTakenSeconds: elapsed }
     : solved
     ? {
         won: true,
         retries: wrongAttempts,
+        hintsUsed: 0,
+        timeTakenSeconds: elapsed,
         culprit,
         entryMethod,
         placements: {
@@ -237,7 +334,9 @@ export default function M9E({ onComplete }) {
       return;
     }
     if (!isCorrectPlacement(cardId, section, slot)) {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
     }
     setPlacements((prev) => {
       const cleared = removeFromSlots(prev, cardId);
@@ -300,21 +399,53 @@ export default function M9E({ onComplete }) {
       setCulpritLocked(true);
       setGuard("Varda. The Guard nods grimly. Now, how did he enter?");
     } else {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
       setGuard(`${name}? The evidence refuses to fit. Reconsider: whose alibi broke?`);
     }
   };
 
-  const handleMethod = (id) => {
+  const handleMethod = async (id) => {
     if (solved || !culpritLocked) return;
     if (id === "HIDDEN_PASSAGE") {
       setEntryMethod(id);
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", {
+          minigameId,
+          won: true,
+          retries: wrongAttempts,
+          hintsUsed: 0,
+          timeTakenSeconds: elapsed,
+        });
+      } catch {
+        // Ignore storage errors
+      }
       setSolved(true);
       setGuard("Case solved. The Guard clasps your shoulder. The Acharya lead is revealed.");
     } else {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
       setGuard("No. The sanctum was sealed and unforced. Think: what path needs no key?");
     }
+  };
+
+  const handleSkip = async () => {
+    if (solved || skipped) return;
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch {
+      // Ignore storage errors
+    }
+    setSkipped(true);
+  };
+
+  const dismissIntro = () => {
+    setShowIntro(false);
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked });
   };
 
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
@@ -353,6 +484,14 @@ export default function M9E({ onComplete }) {
         <div className="absolute right-[0.5%] top-[4%] z-20 flex flex-col items-end gap-1.5">
           <div
             aria-live="polite"
+            aria-label={`Elapsed time: ${elapsed} seconds`}
+            className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Time</span>
+            <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`}</span>
+          </div>
+          <div
+            aria-live="polite"
             aria-label={`Wrong attempts: ${wrongAttempts}`}
             className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
           >
@@ -360,7 +499,7 @@ export default function M9E({ onComplete }) {
             <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
           </div>
           <button
-            onClick={() => setSkipped(true)}
+            onClick={handleSkip}
             className="border-2 border-[#8a6a3d] bg-[#2a1c12] px-3 py-1 font-serif text-xs font-bold uppercase tracking-wider text-[#e3c684] shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition hover:bg-[#3d2a1b] active:scale-95"
           >
             ⏭ Skip
@@ -579,7 +718,7 @@ export default function M9E({ onComplete }) {
             </ul>
             <button
               type="button"
-              onClick={() => setShowIntro(false)}
+              onClick={dismissIntro}
               className="mt-5 w-full cursor-pointer border-2 border-[#8a6a3d] bg-[#33220f] px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition hover:brightness-125"
             >
               Start investigating
