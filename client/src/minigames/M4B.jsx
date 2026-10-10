@@ -1,12 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import { Heart, Info, Waves } from 'lucide-react'
 import { M4B_ASSETS } from './minigameAssets.js'
 
 const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
 
+const MINIGAME_ID = 'MG4B'
 const GAME_SECONDS = 15 * 60
 const ROUND_SECONDS = 15
+const STORAGE_KEY = 'm4b_session'
+
+// ── sessionStorage helpers ────────────────────────────────────────────────
+function saveLocalSession(data) {
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data)) } catch { /* ignore */ }
+}
+function clearLocalSession() {
+  try { sessionStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+}
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch { /* ignore */ }
+  return null
+}
 const RING_BOUNDS = [180, 135, 90, 45, 0]
 const ARTWORK_PERIOD = 360
 
@@ -599,39 +617,97 @@ function TransitionLayer({ type }) {
   )
 }
 
-function M4B({ onComplete }) {
+function M4B({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || MINIGAME_ID
   const [screen, setScreen] = useState('instructions')
   const [transition, setTransition] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const [globalSeconds, setGlobalSeconds] = useState(GAME_SECONDS)
+  const [timerDuration, setTimerDuration] = useState(GAME_SECONDS)
   const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
   const [lives, setLives] = useState(3)
+  const [retries, setRetries] = useState(0)
 
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
   const outcome = useMemo(() => {
-    if (screen === 'win') {
-      return { won: true, retries: 3 - lives, timeTakenSeconds: Math.round(GAME_SECONDS - globalSeconds) }
-    }
-    if (screen === 'gameover') {
-      return { won: false, retries: 3 - lives, timeTakenSeconds: Math.round(GAME_SECONDS - globalSeconds) }
-    }
+    if (screen === 'win') return { won: true }
+    if (screen === 'gameover') return { won: false }
     return null
-  }, [screen, lives, globalSeconds])
+  }, [screen])
 
   useMinigameOutcome(outcome, onComplete)
 
   const handleContinue = (didWin) => {
-    if (onComplete) {
-      onComplete(didWin)
-    } else {
-      window.location.href = '/m4c'
-    }
+    if (onComplete) onComplete(didWin)
+    else window.location.href = '/m4c'
   }
-  const gameOverReason = lives <= 0 ? 'lives' : 'time'
+
   const [scrambleKey, setScrambleKey] = useState(0)
   const globalDeadline = useRef(null)
   const localDeadline = useRef(null)
   const transitionTimer = useRef(null)
   const localExpired = useRef(false)
+
+  // ── Mount: sync server session (StrictMode-safe) ──────────────────────
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        if (!data?.game) return
+        const game = data.game
+        const rules = data.rules
+        const duration = game.timerSeconds || rules?.timerSeconds || GAME_SECONDS
+        setTimerDuration(duration)
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+
+        if (game.completed) {
+          clearLocalSession()
+          handleLoseRef.current = !game.won
+          if (game.won) setScreen('win')
+          else setScreen('gameover')
+          return
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+          const remaining = Math.max(0, duration - elapsed)
+          if (remaining <= 0) {
+            clearLocalSession()
+            handleLoseRef.current = true
+            setScreen('gameover')
+            return
+          }
+          // Restore in-progress game
+          const saved = loadLocalSession()
+          globalDeadline.current = Date.now() + remaining * 1000
+          setGlobalSeconds(remaining)
+          setLives(game.livesLeft ?? 3)
+          if (saved?.screen === 'ocean' || saved?.screen === 'game') {
+            setScreen('ocean')
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync M4B session:', err)
+      }
+    }
+
+    syncSession()
+  }, [minigameId])
+
+  // ── Loss handler (global: fire once) ──────────────────────────────────
+  useEffect(() => {
+    if (screen !== 'gameover' || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', { minigameId, won: false }).catch((err) =>
+      console.warn('Loss record failed:', err),
+    )
+  }, [screen, minigameId])
 
   const clearTransitionTimer = useCallback(() => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current)
@@ -651,16 +727,33 @@ function M4B({ onComplete }) {
     }, 500)
   }, [clearTransitionTimer])
 
-  const startGame = () => {
+  // ── Start game ────────────────────────────────────────────────────────
+  const startGame = async () => {
     clearTransitionTimer()
-    globalDeadline.current = Date.now() + GAME_SECONDS * 1000
+    handleLoseRef.current = false
+    let duration = timerDuration
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.timerSeconds) duration = data.game.timerSeconds
+        if (data.game.retries !== undefined) setRetries(data.game.retries)
+        if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start M4B on server:', err)
+    }
+    setTimerDuration(duration)
+    globalDeadline.current = Date.now() + duration * 1000
     localDeadline.current = null
     localExpired.current = false
-    setGlobalSeconds(GAME_SECONDS)
+    setGlobalSeconds(duration)
     setLocalSeconds(ROUND_SECONDS)
     setLives(3)
+    setRetries(0)
     setInfoOpen(false)
     setTransition(null)
+    saveLocalSession({ screen: 'ocean' })
     setScreen('ocean')
   }
 
@@ -672,6 +765,7 @@ function M4B({ onComplete }) {
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
       setScrambleKey((key) => key + 1)
+      saveLocalSession({ screen: 'game' })
       setScreen('game')
     })
   }
@@ -683,19 +777,27 @@ function M4B({ onComplete }) {
     runTransition('surface', () => {
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
+      saveLocalSession({ screen: 'ocean' })
       setScreen('ocean')
     })
   }
 
-  const solveGame = useCallback(() => {
+  const solveGame = useCallback(async () => {
     clearTransitionTimer()
     globalDeadline.current = null
     localDeadline.current = null
     setInfoOpen(false)
     setTransition(null)
+    clearLocalSession()
+    try {
+      await api.post('/minigames/complete', { minigameId, won: true })
+    } catch (err) {
+      console.warn('Win record failed:', err)
+    }
     setScreen('win')
-  }, [clearTransitionTimer])
+  }, [clearTransitionTimer, minigameId])
 
+  // ── Global countdown ──────────────────────────────────────────────────
   useEffect(() => {
     if (screen !== 'ocean' && screen !== 'game') return undefined
 
@@ -717,17 +819,31 @@ function M4B({ onComplete }) {
     return () => window.clearInterval(timer)
   }, [screen, clearTransitionTimer])
 
+  // ── Local (round) countdown ───────────────────────────────────────────
   useEffect(() => {
     if (screen !== 'game' || transition || !localDeadline.current) return undefined
 
-    const tick = () => {
+    const tick = async () => {
       const remaining = Math.max(0, (localDeadline.current - Date.now()) / 1000)
       setLocalSeconds(remaining)
       if (remaining <= 0 && !localExpired.current) {
         localExpired.current = true
         localDeadline.current = null
         const nextLives = lives - 1
+        const nextRetries = retries + 1
         setLives(nextLives)
+        setRetries(nextRetries)
+
+        // Record life loss server-side
+        try {
+          const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+          if (data?.retries !== undefined) setRetries(data.retries)
+          onSessionUpdate?.({ livesLeft: data?.livesLeft ?? nextLives, retries: data?.retries ?? nextRetries })
+        } catch (err) {
+          console.warn('Retry record failed:', err)
+        }
+
         if (nextLives <= 0) {
           clearTransitionTimer()
           globalDeadline.current = null
@@ -739,6 +855,7 @@ function M4B({ onComplete }) {
         setInfoOpen(false)
         runTransition('surface', () => {
           setLocalSeconds(ROUND_SECONDS)
+          saveLocalSession({ screen: 'ocean' })
           setScreen('ocean')
           localExpired.current = false
         })
@@ -748,7 +865,7 @@ function M4B({ onComplete }) {
     tick()
     const timer = window.setInterval(tick, 100)
     return () => window.clearInterval(timer)
-  }, [lives, screen, transition, clearTransitionTimer, runTransition])
+  }, [lives, retries, screen, transition, minigameId, clearTransitionTimer, runTransition, onSessionUpdate])
 
   useEffect(() => () => clearTransitionTimer(), [clearTransitionTimer])
 
