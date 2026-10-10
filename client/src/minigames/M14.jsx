@@ -358,6 +358,10 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
   }, [elapsedSeconds, minigameId, onSessionUpdate]);
 
   const startMatch = useCallback(async () => {
+    // Frontend-only lock: a won match must never restart in story flow
+    // (replay would cancel the pending onComplete story advance). Standalone
+    // practice (!onComplete) may still replay.
+    if (matchWon && onComplete) return;
     window.clearTimeout(strikeTimerRef.current);
     setStrike(null);
     setTap(null);
@@ -383,7 +387,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     saveLocalSession({ round: 1, playerScore: 0, rivalScore: 0, puzzle: null });
     setStage("dealing");
     window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
-  }, [minigameId, onSessionUpdate]);
+  }, [minigameId, onSessionUpdate, matchWon, onComplete]);
 
   const resolveRound = useCallback(
     (result, picked) => {
@@ -500,7 +504,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setInstructionsOpen((o) => (stage === "briefing" ? o : !o));
-      } else if (e.key === "Enter" && (stage === "briefing" || stage === "won" || stage === "lost")) {
+      } else if (e.key === "Enter" && (stage === "briefing" || stage === "lost" || (stage === "won" && !onComplete))) {
         startMatch();
       } else if (stage === "answering" && ["1", "2", "3", "4", "5"].includes(e.key)) {
         pick(Number(e.key) - 1);
@@ -508,7 +512,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stage, pick, startMatch]);
+  }, [stage, pick, startMatch, onComplete]);
 
   useEffect(
     () => () => {
@@ -755,13 +759,19 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
                   Standalone practice table — the story will call this duel MG14.
                 </p>
               )}
-              <button
-                type="button"
-                onClick={startMatch}
-                className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
-              >
-                Duel again (Enter)
-              </button>
+              {stage === "lost" || !onComplete ? (
+                <button
+                  type="button"
+                  onClick={startMatch}
+                  className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
+                >
+                  Duel again (Enter)
+                </button>
+              ) : (
+                <p className="mt-4 text-xs italic text-[#5a3d22]">
+                  Continuing your story…
+                </p>
+              )}
             </section>
           </div>
         )}

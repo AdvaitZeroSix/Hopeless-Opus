@@ -26,6 +26,7 @@
 > - Related docs: [Minigames index](./README.md)
 >
 > **Change log:**
+> - 2026-10-10 — win locks replay in story flow: end overlay shows Duel Again on loss only (standalone practice still replays); Enter key and `startMatch` guard match.
 > - 2026-10-09 AdvaitZeroSix — added `Amethyst_Crucible`, `Cinnabar_Flask`, `Verdigris_Alembic` to the centre art: 8 valid puzzles
 >   (answers: Alembic, Mortar, Retort, Crucible — never the Flask).
 > - 2026-10-09 AdvaitZeroSix — shelves fan along the table rim; workbench vessels are now painted PNGs. The generator
@@ -169,7 +170,7 @@ Round sequence:
      (`alchemisthand.png`, sleeved arm with brass cuff) drops from the top of the screen onto
      the answer on the rival shelf (measured from the card's live position, accelerating descent, gold press-flash), then the round concedes as `rival-first` / `timeout`.
 4. `reveal` pause, then next round deals fresh (new permutation + new solution). Scores persist across rounds.
-5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Play Again.
+5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Duel Again on loss only. On win in story flow (`onComplete` present) no replay is offered — the overlay shows "Continuing your story…" while `useMinigameOutcome` advances the story. Standalone practice (`!onComplete`) still offers Duel Again after a win.
 
 Difficulty knob (optional, post-prototype): shrink computer delay range as rounds progress (e.g. rounds 4–5 use
 3.0–5.0 s). Not in the first build.
