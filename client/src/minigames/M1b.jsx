@@ -1,68 +1,96 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
-
+import { api } from '../lib/api.js'
 import { M1B_ASSETS } from './minigameAssets.js'
 
 const { MG1B1, MG1B2, MG1B3, Creepy1, Creepy2 } = M1B_ASSETS
 
-const GAME_SECONDS = 15 * 60
+const STAGE_IMAGES = [MG1B1, MG1B2, MG1B3]
+const GAME_SECONDS = 300 // 5 minutes matching minigameRules.js MG1B
+const MAX_LIVES = 3
 
-const formatTime = (seconds) =>
-  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(
-    seconds % 60
-  ).padStart(2, '0')}`
+const formatTime = (totalSeconds) => {
+  const mins = Math.floor(Math.max(0, totalSeconds) / 60)
+  const secs = Math.max(0, totalSeconds) % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+}
 
+/**
+ * Chamber configurations:
+ * Chamber 1: Plaque displays 5, 7, 6, 8, 7 -> ? (Answer is 9)
+ *   - Door 0 (Left): 10
+ *   - Door 1 (Middle): 9 (CORRECT)
+ *   - Door 2 (Right): 8
+ *
+ * Chamber 2: Plaque displays 1, 1, 2, 3, 5 -> ? (Answer is 8)
+ *   - Door 0 (Left): 7
+ *   - Door 1 (Middle): 8 (CORRECT)
+ *   - Door 2 (Right): 9
+ *
+ * Chamber 3: Plaque displays I, IV, IX, XVI, XXV -> ? (Answer is 36 / XXXVI)
+ *   - Door 0 (Left): 32 (XXXII)
+ *   - Door 1 (Middle): 40 (XL)
+ *   - Door 2 (Right): 36 (XXXVI - CORRECT)
+ */
 const STAGES = [
   {
-    kind: 'flowers',
+    kind: 'chamber1',
     answer: 9,
-    choices: [8, 9, 10],
+    doors: [
+      { index: 0, value: 10, label: 'Door 1' },
+      { index: 1, value: 9, label: 'Door 2' },
+      { index: 2, value: 8, label: 'Door 3' },
+    ],
   },
   {
-    kind: 'fibonacci',
+    kind: 'chamber2',
     answer: 8,
-    choices: [7, 8, 9],
+    doors: [
+      { index: 0, value: 7, label: 'Door 1' },
+      { index: 1, value: 8, label: 'Door 2' },
+      { index: 2, value: 9, label: 'Door 3' },
+    ],
   },
   {
-    kind: 'squares',
+    kind: 'chamber3',
     answer: 36,
-    choices: [32, 40, 36],
+    doors: [
+      { index: 0, value: 32, label: 'Door 1' },
+      { index: 1, value: 40, label: 'Door 2' },
+      { index: 2, value: 36, label: 'Door 3' },
+    ],
   },
 ]
 
-const STAGE_IMAGES = [
-  MG1B1,
-  MG1B2,
-  MG1B3,
+/**
+ * Exact hitboxes matching the physical arched doors on the 1670x941 background artwork:
+ * Top 0-22% is upper wall + pattern sequence plaque.
+ * Bottom 94-100% is wooden floor.
+ * Columns between doors are solid library wall frames.
+ */
+const DOOR_LAYOUTS = [
+  {
+    left: '4.5%',
+    width: '25.5%',
+    top: '22%',
+    height: '72%',
+    rounded: 'rounded-t-[42%]',
+  },
+  {
+    left: '38.5%',
+    width: '23%',
+    top: '22%',
+    height: '72%',
+    rounded: 'rounded-t-[42%]',
+  },
+  {
+    left: '70%',
+    width: '25.5%',
+    top: '22%',
+    height: '72%',
+    rounded: 'rounded-t-[42%]',
+  },
 ]
-
-function LibraryDoor({
-  value,
-  disabled,
-  onChoose,
-  doorIndex,
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => onChoose(value, doorIndex)}
-      aria-label={`Choose ${value}`}
-      onMouseDown={(event) => event.preventDefault()}
-      className={`absolute top-0 h-full w-[29%] select-none appearance-none border-0 bg-transparent outline-none ring-0 transition-all duration-200 focus:outline-none focus:ring-0 focus-visible:outline-none active:bg-transparent ${
-        doorIndex === 0
-          ? 'left-[4%]'
-          : doorIndex === 1
-            ? 'left-[35.5%]'
-            : 'right-[4%]'
-      } ${
-        disabled
-          ? 'cursor-not-allowed'
-          : 'cursor-pointer'
-      }`}
-    />
-  )
-}
 
 function Briefing({ onStart }) {
   return (
@@ -93,9 +121,17 @@ function Briefing({ onStart }) {
 
         <div className="my-4 h-px bg-[#66665c]" />
 
-        <p className="font-bold">
-          Instructions to be added
-        </p>
+        <div className="space-y-2 text-left text-xs sm:text-sm font-semibold leading-relaxed text-[#2f312c]">
+          <p>
+            • Inspect the sequence engraved on the archway plaque above the doors.
+          </p>
+          <p>
+            • Deduce the missing term and click the door displaying the completing value.
+          </p>
+          <p>
+            • Wrong doors plunge into darkness and consume 1 life.
+          </p>
+        </div>
 
         <div className="my-4 h-px bg-[#66665c]" />
 
@@ -104,13 +140,13 @@ function Briefing({ onStart }) {
           <dd className="text-right">3</dd>
 
           <dt>Time</dt>
-          <dd className="text-right">15:00</dd>
+          <dd className="text-right">5:00</dd>
         </dl>
 
         <div className="my-4 h-px bg-[#66665c]" />
 
         <button
-          className="border border-[#565b52] bg-[#30352f] px-6 py-3 font-bold text-[#e1ded0] shadow-[inset_0_1px_#85877c33,0_2px_#000] transition hover:bg-[#3b403a]"
+          className="border border-[#565b52] bg-[#30352f] px-6 py-3 font-bold text-[#e1ded0] shadow-[inset_0_1px_#85877c33,0_2px_#000] transition hover:bg-[#3b403a] cursor-pointer"
           type="button"
           onClick={onStart}
         >
@@ -136,7 +172,7 @@ function Instructions({ onClose }) {
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button
-          className="absolute right-2.5 top-2.5 h-7 w-7 border border-[#4d514b] bg-[#30342f] text-xl font-bold leading-none text-[#dbd9ca]"
+          className="absolute right-2.5 top-2.5 h-7 w-7 border border-[#4d514b] bg-[#30342f] text-xl font-bold leading-none text-[#dbd9ca] hover:bg-[#40453f] transition cursor-pointer"
           type="button"
           aria-label="Close instructions"
           onClick={onClose}
@@ -151,117 +187,295 @@ function Instructions({ onClose }) {
           Library Notice
         </h2>
 
-        <p className="font-bold">
-          Instructions to be added
-        </p>
+        <div className="space-y-2 text-left text-xs sm:text-sm font-semibold leading-relaxed text-[#2f312c]">
+          <p>
+            • Inspect the sequence engraved on the archway plaque above the doors.
+          </p>
+          <p>
+            • Deduce the missing term and click the door displaying the completing value.
+          </p>
+          <p>
+            • Beware: Opening a wrong door plunges you into darkness and consumes 1 life.
+          </p>
+          <p className="border-t border-[#66665c] pt-2">
+            • Clear all 3 chambers before your lives or time expire to unseal the archives.
+          </p>
+        </div>
       </section>
     </div>
   )
 }
 
-function OneB({ globalTimer = null, onSolved, onComplete }) {
+export default function OneB({
+  session,
+  onSessionUpdate,
+  globalTimer = null,
+  onSolved,
+  onComplete,
+}) {
+  const minigameId = session?.minigameId || 'MG1B'
+  const timerDurationSeconds = session?.timerSeconds || GAME_SECONDS
+
   const [started, setStarted] = useState(false)
-  const [seconds, setSeconds] = useState(GAME_SECONDS)
-  const [lives, setLives] = useState(3)
+  const [seconds, setSeconds] = useState(() => {
+    if (session?.startedAt) {
+      const elapsed = Math.floor(
+        (Date.now() - new Date(session.startedAt).getTime()) / 1000
+      )
+      return Math.max(0, timerDurationSeconds - elapsed)
+    }
+    return timerDurationSeconds
+  })
+  const [lives, setLives] = useState(session?.livesLeft ?? MAX_LIVES)
+  const [retryCount, setRetryCount] = useState(session?.retries ?? 0)
   const [stage, setStage] = useState(0)
   const [feedback, setFeedback] = useState(null)
   const [instructionsOpen, setInstructionsOpen] = useState(false)
-  const [complete, setComplete] = useState(false)
-  useMinigameOutcome(complete ? true : lives === 0 || seconds === 0 ? false : null, onComplete)
+  const [gameStatus, setGameStatus] = useState('playing') // 'playing' | 'won' | 'lost' | 'timed-out'
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const completeHandledRef = useRef(false)
+  const secondsRef = useRef(seconds)
+  const retryCountRef = useRef(retryCount)
+  const onSolvedRef = useRef(onSolved)
+
+  useEffect(() => {
+    secondsRef.current = seconds
+    retryCountRef.current = retryCount
+    onSolvedRef.current = onSolved
+  })
+
+  // Sync session state from server if not mounted via loader
+  useEffect(() => {
+    let cancelled = false
+    api
+      .get(`/minigames/status/${minigameId}`)
+      .then(({ data }) => {
+        if (cancelled || !data?.game) return
+        const game = data.game
+        if (game.completed) {
+          setGameStatus(game.won ? 'won' : 'lost')
+          setStarted(true)
+          return
+        }
+        if (game.startedAt) {
+          const duration = game.timerSeconds || timerDurationSeconds
+          const elapsed = Math.floor(
+            (Date.now() - new Date(game.startedAt).getTime()) / 1000
+          )
+          setSeconds(Math.max(0, duration - elapsed))
+        }
+        if (typeof game.livesLeft === 'number') {
+          setLives(game.livesLeft)
+        }
+        if (typeof game.retries === 'number') {
+          setRetryCount(game.retries)
+        }
+      })
+      .catch(() => {
+        // Fallback to initial props
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [minigameId, timerDurationSeconds])
 
   const timeUp = started && seconds === 0
+  const complete = gameStatus === 'won'
+  const isGameOver =
+    gameStatus === 'won' ||
+    gameStatus === 'lost' ||
+    gameStatus === 'timed-out' ||
+    complete ||
+    lives === 0 ||
+    timeUp
 
   const locked =
     !started ||
-    lives === 0 ||
-    timeUp ||
-    complete ||
+    isGameOver ||
+    gameStatus !== 'playing' ||
     feedback !== null
 
   const current = STAGES[stage]
 
+  // Countdown timer effect
   useEffect(() => {
-    if (
-      !started ||
-      seconds === 0 ||
-      complete ||
-      lives === 0
-    ) {
+    if (!started || seconds === 0 || gameStatus !== 'playing') {
       return undefined
     }
 
-    const timer = window.setInterval(
-      () =>
-        setSeconds((remaining) =>
-          Math.max(0, remaining - 1)
-        ),
-      1000
-    )
+    const timer = window.setInterval(() => {
+      setSeconds((remaining) => {
+        if (remaining <= 1) {
+          window.clearInterval(timer)
+          setGameStatus('timed-out')
+          if (!completeHandledRef.current) {
+            completeHandledRef.current = true
+            api
+              .post('/minigames/complete', {
+                minigameId,
+                won: false,
+                retries: retryCountRef.current,
+                hintsUsed: 0,
+                timeTakenSeconds: timerDurationSeconds,
+              })
+              .catch(() => {})
+          }
+          return 0
+        }
+        return remaining - 1
+      })
+    }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [started, seconds, complete, lives])
+  }, [started, seconds, gameStatus, minigameId, timerDurationSeconds])
 
+  // Handle feedback timeouts (stage progression or wrong door return)
+  // CRITICAL: Must depend ONLY on feedback to avoid seconds interval resetting the timer!
   useEffect(() => {
     if (!feedback) return undefined
 
+    const isWrong = feedback.type === 'wrong'
+    const duration = isWrong ? 1200 : 800
+
     const timeout = window.setTimeout(() => {
-      if (feedback.type === 'wrong') {
+      if (isWrong) {
         setFeedback(null)
-      } else if (stage === STAGES.length - 1) {
-        setComplete(true)
-        onSolved?.({ stages: 3 })
+        if (feedback.isTerminal) {
+          setGameStatus('lost')
+          if (!completeHandledRef.current) {
+            completeHandledRef.current = true
+            const elapsed = Math.max(1, timerDurationSeconds - secondsRef.current)
+            api
+              .post('/minigames/complete', {
+                minigameId,
+                won: false,
+                retries: retryCountRef.current,
+                hintsUsed: 0,
+                timeTakenSeconds: elapsed,
+              })
+              .catch(() => {})
+          }
+        }
       } else {
-        const nextStage = stage + 1
-        setStage(nextStage)
         setFeedback(null)
+        setStage((prev) => {
+          if (prev >= STAGES.length - 1) {
+            setGameStatus('won')
+            onSolvedRef.current?.({ stages: 3 })
+            if (!completeHandledRef.current) {
+              completeHandledRef.current = true
+              const elapsed = Math.max(1, timerDurationSeconds - secondsRef.current)
+              api
+                .post('/minigames/complete', {
+                  minigameId,
+                  won: true,
+                  retries: retryCountRef.current,
+                  hintsUsed: 0,
+                  timeTakenSeconds: elapsed,
+                })
+                .catch(() => {})
+            }
+            return prev
+          }
+          return prev + 1
+        })
       }
-    }, feedback.type === 'wrong' ? 1150 : 750)
+    }, duration)
 
     return () => window.clearTimeout(timeout)
-  }, [feedback, stage, onSolved])
+  }, [feedback, minigameId, timerDurationSeconds])
 
+  // Instructions modal ESC listener
   useEffect(() => {
     if (!instructionsOpen) return undefined
-
     const onKey = (event) => {
-      if (event.key === 'Escape') {
-        setInstructionsOpen(false)
-      }
+      if (event.key === 'Escape') setInstructionsOpen(false)
     }
-
     window.addEventListener('keydown', onKey)
-
-    return () =>
-      window.removeEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [instructionsOpen])
 
-  const chooseDoor = (value, doorIndex) => {
-    if (locked) return
+  // Start game handler
+  const handleStartGame = () => {
+    setStarted(true)
+    api.post('/minigames/start', { minigameId }).catch(() => {})
+  }
+
+  // Door click handler: verifies chosen door value against current stage answer
+  const chooseDoor = async (value, doorIndex) => {
+    if (locked || isSubmitting) return
 
     if (value === current.answer) {
       setFeedback({
         type: 'correct',
         value,
+        doorIndex,
       })
       return
     }
 
-    setLives((currentLives) =>
-      Math.max(0, currentLives - 1)
-    )
+    // Wrong door picked: triggers fullscreen static darkness image & deducts life
+    const nextLives = Math.max(0, lives - 1)
+    const nextRetries = retryCount + 1
+    setLives(nextLives)
+    setRetryCount(nextRetries)
+    onSessionUpdate?.({ retries: nextRetries, livesLeft: nextLives })
 
     setFeedback({
       type: 'wrong',
       value,
-      scare:
-        doorIndex === 0
-          ? 'creepy1'
-          : 'creepy2',
+      doorIndex,
+      scare: doorIndex === 0 ? 'creepy1' : 'creepy2',
+      isTerminal: nextLives === 0,
     })
+
+    setIsSubmitting(true)
+    try {
+      const { data } = await api.post('/minigames/retry-reset', {
+        minigameId,
+        deductLife: true,
+      })
+      if (typeof data?.livesLeft === 'number') {
+        setLives(data.livesLeft)
+      }
+      if (typeof data?.retries === 'number') {
+        setRetryCount(data.retries)
+      }
+      onSessionUpdate?.({
+        retries: data?.retries ?? nextRetries,
+        livesLeft: data?.livesLeft ?? nextLives,
+      })
+    } catch {
+      // Retain optimistic decrements
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const currentImage = STAGE_IMAGES[stage]
+  // Story outcome handoff with 3.5s review delay
+  const outcome =
+    gameStatus === 'won'
+      ? {
+          won: true,
+          success: true,
+          retries: retryCount,
+          hintsUsed: 0,
+          timeTakenSeconds: Math.max(1, timerDurationSeconds - seconds),
+        }
+      : gameStatus === 'lost' || gameStatus === 'timed-out'
+        ? {
+            won: false,
+            success: false,
+            retries: retryCount,
+            hintsUsed: 0,
+            timeTakenSeconds: Math.max(1, timerDurationSeconds - seconds),
+          }
+        : null
 
+  useMinigameOutcome(outcome, onComplete)
+
+  const currentImage = STAGE_IMAGES[stage]
   const creepyImage =
     feedback?.type === 'wrong'
       ? feedback.scare === 'creepy1'
@@ -271,140 +485,138 @@ function OneB({ globalTimer = null, onSolved, onComplete }) {
 
   return (
     <main
-      className="relative min-h-screen w-full overflow-hidden bg-black font-sans"
+      className="relative min-h-screen w-full overflow-hidden bg-black font-sans flex items-center justify-center select-none"
       aria-label="Ancient library door puzzle"
     >
-      {!started ? (
-        <Briefing
-          onStart={() => setStarted(true)}
-        />
-      ) : (
-        <div className="relative min-h-screen w-full">
-
+      {/* STATIC FULLSCREEN DARKNESS IMAGE ON WRONG SELECTION (NO ANIMATIONS) */}
+      {feedback?.type === 'wrong' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black pointer-events-auto"
+          role="alert"
+          aria-live="assertive"
+        >
           <img
-            src={creepyImage || currentImage}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            src={creepyImage}
+            alt="The door leads into darkness"
+            className="h-full w-full object-cover object-center select-none pointer-events-none"
+            draggable={false}
           />
+        </div>
+      )}
 
-          <div className="pointer-events-none absolute inset-0 bg-black/10" />
-
-          <div className="absolute left-0 right-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent px-4 pb-12 pt-4 sm:px-6">
-
-            <div className="flex flex-wrap gap-2">
-
-              <span className="rounded border border-[#c8a96b]/60 bg-black/50 px-3 py-2 text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
+      {!started ? (
+        <Briefing onStart={handleStartGame} />
+      ) : (
+        <div className="relative w-full h-full min-h-screen flex items-center justify-center">
+          {/* Top HUD Control Bar */}
+          <div className="absolute left-0 right-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-4 pb-10 pt-3 sm:px-6 pointer-events-auto">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
                 Lives: {lives}
               </span>
 
               {globalTimer && (
-                <span className="rounded border border-[#c8a96b]/60 bg-black/50 px-3 py-2 text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
+                <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
                   {globalTimer}
                 </span>
               )}
 
-              <span className="rounded border border-[#c8a96b]/60 bg-black/50 px-3 py-2 text-sm font-bold tabular-nums text-[#ead9a7] shadow-lg backdrop-blur-sm">
+              <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold tabular-nums text-[#ead9a7] shadow-lg backdrop-blur-sm">
                 Time: {formatTime(seconds)}
               </span>
-
             </div>
 
-            <button
-              className="rounded border border-[#c8a96b]/60 bg-black/50 px-3 py-2 text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm transition hover:bg-black/70"
-              type="button"
-              onClick={() =>
-                setInstructionsOpen(true)
-              }
-            >
-              Instructions
-            </button>
+            <div className="rounded border border-[#c8a96b]/50 bg-black/50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ead9a7] shadow-lg backdrop-blur-sm">
+              Chamber {stage + 1} of 3
+            </div>
 
+            {!isGameOver && (
+              <button
+                className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm transition hover:bg-black/80 cursor-pointer"
+                type="button"
+                onClick={() => setInstructionsOpen(true)}
+              >
+                Instructions
+              </button>
+            )}
           </div>
 
-<div className="absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded border border-[#c8a96b]/50 bg-black/40 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.15em] text-[#ead9a7] shadow-lg backdrop-blur-sm">
-  Stage {stage + 1} of 3
-</div>
+          {/* Responsive aspect container matching 1670x941 background illustrations */}
+          <div className="relative w-full max-h-screen aspect-[1670/941] max-w-[calc(100vh*(1670/941))] overflow-hidden shadow-2xl flex items-center justify-center">
+            {/* Base chamber artwork remains visible */}
+            <img
+              src={currentImage}
+              alt="Library chamber doors"
+              className="w-full h-full object-fill pointer-events-none select-none"
+              draggable={false}
+            />
 
-          {!feedback &&
-            !complete &&
-            !timeUp &&
-            lives > 0 && (
-              <div className="absolute inset-0 z-20">
+            {/* Impassable background overlay - clicking anywhere outside doors does nothing */}
+            <div className="pointer-events-none absolute inset-0 bg-black/10" />
 
-                <LibraryDoor
-                  value={current.choices[0]}
-                  disabled={locked}
-                  onChoose={chooseDoor}
-                  doorIndex={0}
-                />
-
-                <LibraryDoor
-                  value={current.choices[1]}
-                  disabled={locked}
-                  onChoose={chooseDoor}
-                  doorIndex={1}
-                />
-
-                <LibraryDoor
-                  value={current.choices[2]}
-                  disabled={locked}
-                  onChoose={chooseDoor}
-                  doorIndex={2}
-                />
-
+            {/* Interactive Door Hitboxes: strictly aligned to the arched door frames */}
+            {!feedback && !isGameOver && (
+              <div className="absolute inset-0 z-20 pointer-events-auto">
+                {current.doors.map((door) => {
+                  const layout = DOOR_LAYOUTS[door.index]
+                  return (
+                    <button
+                      key={door.index}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => chooseDoor(door.value, door.index)}
+                      aria-label={`Door ${door.index + 1}`}
+                      title={`Door ${door.index + 1}`}
+                      onMouseDown={(event) => event.preventDefault()}
+                      className={`absolute select-none outline-none appearance-none border-0 bg-transparent ${
+                        locked ? 'cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                      style={{
+                        left: layout.left,
+                        width: layout.width,
+                        top: layout.top,
+                        height: layout.height,
+                      }}
+                    />
+                  )
+                })}
               </div>
             )}
 
-          {feedback?.type === 'correct' && (
-            <div className="pointer-events-none absolute inset-0 z-30 bg-white/10" />
-          )}
-
-          {complete ? (
-            <p className="absolute bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-[#c8a96b] bg-black/75 px-6 py-3 text-center font-bold text-[#ead9a7] shadow-2xl backdrop-blur-sm">
-              The restricted library passage has opened.
-            </p>
-          ) : timeUp ? (
-            <p
-              className="absolute bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-red-900/70 bg-black/80 px-6 py-3 text-center font-bold text-red-200 shadow-2xl backdrop-blur-sm"
-              role="alert"
-            >
-              Time&apos;s Up
-            </p>
-          ) : lives === 0 ? (
-            <p
-              className="absolute bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-red-900/70 bg-black/80 px-6 py-3 text-center font-bold text-red-200 shadow-2xl backdrop-blur-sm"
-              role="alert"
-            >
-              Out of Lives
-            </p>
-          ) : feedback?.type === 'wrong' ? (
-            <p
-              className="absolute bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-red-900/60 bg-black/70 px-6 py-3 text-center font-bold text-[#e0c8b8] shadow-2xl backdrop-blur-sm"
-              aria-live="polite"
-            >
-              The door leads into darkness.
-            </p>
-          ) : feedback?.type === 'correct' ? (
-            <p
-              className="absolute bottom-8 left-1/2 z-40 -translate-x-1/2 rounded border border-[#c8a96b]/70 bg-black/70 px-6 py-3 text-center font-bold text-[#ead9a7] shadow-2xl backdrop-blur-sm"
-              aria-live="polite"
-            >
-              The door opens into weak light.
-            </p>
-          ) : null}
-
+            {/* Status Feedback Messages */}
+            {gameStatus === 'won' ? (
+              <p className="absolute bottom-6 left-1/2 z-40 -translate-x-1/2 rounded border border-[#c8a96b] bg-black/85 px-6 py-2.5 text-center font-bold text-[#ead9a7] shadow-2xl backdrop-blur-sm text-sm sm:text-base">
+                The restricted library passage has opened.
+              </p>
+            ) : gameStatus === 'timed-out' ? (
+              <p
+                className="absolute bottom-6 left-1/2 z-40 -translate-x-1/2 rounded border border-red-900/80 bg-black/90 px-6 py-2.5 text-center font-bold text-red-200 shadow-2xl backdrop-blur-sm text-sm sm:text-base"
+                role="alert"
+              >
+                Time&apos;s Up
+              </p>
+            ) : lives === 0 ? (
+              <p
+                className="absolute bottom-6 left-1/2 z-40 -translate-x-1/2 rounded border border-red-900/80 bg-black/90 px-6 py-2.5 text-center font-bold text-red-200 shadow-2xl backdrop-blur-sm text-sm sm:text-base"
+                role="alert"
+              >
+                Out of Lives
+              </p>
+            ) : feedback?.type === 'correct' ? (
+              <p
+                className="absolute bottom-6 left-1/2 z-40 -translate-x-1/2 rounded border border-[#c8a96b]/80 bg-black/85 px-6 py-2.5 text-center font-bold text-[#ead9a7] shadow-2xl backdrop-blur-sm text-sm sm:text-base"
+                aria-live="polite"
+              >
+                The door opens into weak light.
+              </p>
+            ) : null}
+          </div>
         </div>
       )}
 
-      {instructionsOpen && (
-        <Instructions
-          onClose={() =>
-            setInstructionsOpen(false)
-          }
-        />
+      {instructionsOpen && !isGameOver && (
+        <Instructions onClose={() => setInstructionsOpen(false)} />
       )}
     </main>
   )
 }
-
-export default OneB

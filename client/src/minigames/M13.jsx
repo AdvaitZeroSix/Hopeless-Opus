@@ -1,21 +1,59 @@
 import {
+  useMemo,
   useRef,
   useState,
   useEffect,
-  useLayoutEffect,
 } from "react";
-import gsap from "gsap";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M13_ASSETS } from "./minigameAssets.js";
 
-/*
- * gear7 stays local: this branch flips it (orange half on top) and the copy
- * on Cloudinary is still the original orientation. Re-upload it, then switch
- * this back to M13_ASSETS.gearImage7.
- */
-import gearImage7 from "../assets/M13/assets/gear7.png";
-import transitionVideo from "../assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4";
-import finalVideo from "../assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4";
+const DEFAULT_DURATION = 15 * 60;
+const STORAGE_KEY = "m13_astral_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+// Server-authoritative remaining time: reloads derive it from startedAt,
+// never from persisted local state, so the clock can't be reset.
+function remainingFrom(startedAt, duration) {
+  if (!startedAt) return duration;
+  const elapsed = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000),
+  );
+  return Math.max(0, duration - elapsed);
+}
 
 const {
   stage1Background,
@@ -29,6 +67,7 @@ const {
   gearImage4,
   gearImage5,
   gearImage6,
+  gearImage7,
   gearImage8,
   gearImage9,
   gearImage10,
@@ -46,6 +85,9 @@ const blueprintImage =
       import: "default",
     })
   )[0] ?? stage1Revealed;
+import transitionVideo from "../assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4";
+import finalVideo from "../assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4";
+
 
 
 const MAGNETS = [
@@ -231,38 +273,208 @@ const GEAR_NODES = [
 ];
 
 
-const isMagnetSolution = (configuration) =>
-  Object.keys(configuration).length === 5 &&
-  Object.entries(PETAL_SOLUTION).every(
-    ([petal, intensity]) =>
-      configuration[petal]?.intensity === intensity
-  );
-
-
-const isWinningGearArrangement = (configuration) =>
-  Object.keys(configuration).length === GEAR_NODES.length &&
-  Object.entries(GEAR_NODE_SOLUTION).every(
-    ([nodeId, accepted]) =>
-      accepted.includes(configuration[nodeId])
-  );
-
-
-export default function M13({ onComplete }) {
+export default function M13({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG13";
   const [stage, setStage] = useState(1);
 
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || DEFAULT_DURATION
+  );
+  // Lazy init from the loader session: correct remaining time on first paint,
+  // no full-timer flash before the mount sync resolves.
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    remainingFrom(session?.startedAt, session?.timerSeconds || DEFAULT_DURATION),
+  );
+  const [lost, setLost] = useState(false);
+  const [won, setWon] = useState(false);
+
+  // First-visit help: open only when neither the backend session (loader
+  // session counts — it already POSTed /start) nor a local snapshot exists.
+  // Any reload carries startedAt, so the popup stays closed.
+  const [autoHelp, setAutoHelp] = useState(
+    () => !session?.startedAt && !loadLocalSession(),
+  );
+
   const [blueLightOn, setBlueLightOn] = useState(false);
-  const [stage1ReadyToContinue, setStage1ReadyToContinue] =
-    useState(false);
+  const [stage1ReadyToContinue, setStage1ReadyToContinue] = useState(false);
 
   const [selectedMagnet, setSelectedMagnet] = useState(null);
   const [placedMagnets, setPlacedMagnets] = useState({});
+  const [magnetComplete, setMagnetComplete] = useState(false);
 
   const [selectedGear, setSelectedGear] = useState(null);
   const [placedGears, setPlacedGears] = useState({});
+  const [gearComplete, setGearComplete] = useState(false);
   const [finalVideoPlayed, setFinalVideoPlayed] = useState(false);
 
-  const magnetComplete = isMagnetSolution(placedMagnets);
-  const gearComplete = isWinningGearArrangement(placedGears);
+  const sessionInitRef = useRef(false);
+  const handleEndRef = useRef(false);
+  const startedAtRef = useRef(session?.startedAt || null);
+
+  // --- Server sync: prefer loader session (zero hits); 1 GET only when
+  // standalone without one; 1 POST start only when no backend session yet.
+  // MG13 rules: 900s timer, no lives, no hints, no skip, no resets.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        // Loader already POSTed /start and hands us startedAt — skip the GET.
+        const preloaded = session?.startedAt ? session : null;
+        const { data } = preloaded
+          ? { data: { game: preloaded, rules: null } }
+          : await api.get(`/minigames/status/${minigameId}`);
+        const game = data?.game;
+        const rules = data?.rules;
+        const duration =
+          game?.timerSeconds || rules?.timerSeconds || DEFAULT_DURATION;
+        setTimerDurationSeconds(duration);
+        startedAtRef.current = game?.startedAt || null;
+        setSecondsLeft(remainingFrom(game?.startedAt, duration));
+
+        if (game?.completed) {
+          clearLocalSession();
+          setAutoHelp(false);
+          handleEndRef.current = true;
+          if (game.won) setWon(true);
+          else setLost(true);
+          return;
+        }
+
+        if (game?.startedAt) {
+          const remaining = remainingFrom(game.startedAt, duration);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setAutoHelp(false);
+            setLost(true);
+          } else {
+            const saved = loadLocalSession();
+            if (saved) {
+              // Returning player — never auto-open help again.
+              setAutoHelp(false);
+              if (saved.stage !== undefined) setStage(saved.stage);
+              if (typeof saved.blueLightOn === "boolean")
+                setBlueLightOn(saved.blueLightOn);
+              if (saved.placedMagnets) setPlacedMagnets(saved.placedMagnets);
+              if (saved.placedGears) setPlacedGears(saved.placedGears);
+              if (typeof saved.stage1ReadyToContinue === "boolean")
+                setStage1ReadyToContinue(saved.stage1ReadyToContinue);
+            } else {
+              // Backend session exists but no local snapshot (e.g. fresh
+              // login on another device) — not first visit.
+              setAutoHelp(false);
+            }
+          }
+          return;
+        }
+
+        // No backend session yet = true first visit. Loader will POST /start.
+        // Nothing to do here — the MinigameLoader already started it.
+      } catch {
+        // Ignore storage errors — offline/test play continues locally
+      }
+    }
+
+    syncSession();
+  }, [minigameId, onSessionUpdate, session]);
+
+  useEffect(() => {
+    if (won || lost) return undefined;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setLost(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [won, lost]);
+
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!startedAtRef.current) return;
+    const tick = window.setInterval(() => {
+      setElapsedSeconds((Date.now() - new Date(startedAtRef.current).getTime()) / 1000);
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, []);
+
+  const outcome = useMemo(() => {
+    if (won)
+      return { won: true, retries: 0, hintsUsed: 0, timeTakenSeconds: Math.round(elapsedSeconds) };
+    if (lost)
+      return { won: false, retries: 0, hintsUsed: 0, timeTakenSeconds: Math.round(elapsedSeconds) };
+    return null;
+  }, [won, lost, elapsedSeconds]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  // Record loss once (timer expiry). Minimal: single POST /complete.
+  useEffect(() => {
+    if (!lost || won || handleEndRef.current) return;
+    handleEndRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: Math.round(elapsedSeconds),
+      })
+      .catch(() => {
+        // Ignore storage errors
+      });
+  }, [lost, won, minigameId, elapsedSeconds]);
+
+  // Record win once, before the story advances (avoids 403 race).
+  useEffect(() => {
+    if (!won || handleEndRef.current) return;
+    handleEndRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: true,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: Math.round(elapsedSeconds),
+      })
+      .catch(() => {
+        // Ignore storage errors
+      });
+  }, [won, minigameId, elapsedSeconds]);
+
+
+  /* =======================================================
+     STAGE 1 — BLUE LIGHT VISUAL
+  ======================================================= */
+
+  // Persist frontend progress (stage + placements). Timer stays
+  // server-authoritative via startedAt, so reloads can't reset it.
+  useEffect(() => {
+    if (won || lost) return;
+    saveLocalSession({
+      stage,
+      blueLightOn,
+      stage1ReadyToContinue,
+      placedMagnets,
+      placedGears,
+    });
+  }, [
+    stage,
+    blueLightOn,
+    stage1ReadyToContinue,
+    placedMagnets,
+    placedGears,
+    won,
+    lost,
+  ]);
 
 
   const activateBlueLight = () => {
@@ -301,6 +513,23 @@ export default function M13({ onComplete }) {
 
     setSelectedMagnet(null);
   };
+
+
+  useEffect(() => {
+    const count = Object.keys(placedMagnets).length;
+
+    if (count !== 5) {
+      setMagnetComplete(false);
+      return;
+    }
+
+    const correct = Object.entries(PETAL_SOLUTION).every(
+      ([petal, intensity]) =>
+        placedMagnets[petal]?.intensity === intensity
+    );
+
+    setMagnetComplete(correct);
+  }, [placedMagnets]);
 
 
   /*
@@ -413,6 +642,26 @@ export default function M13({ onComplete }) {
   };
 
 
+  /* =======================================================
+     ROBUST GEAR WIN CHECK
+  ======================================================= */
+
+  const isWinningGearArrangement = (configuration) => {
+    const nodeIds = Object.keys(GEAR_NODE_SOLUTION);
+
+    if (Object.keys(configuration).length !== 11) {
+      return false;
+    }
+
+    return nodeIds.every(
+      (nodeId) =>
+        GEAR_NODE_SOLUTION[nodeId].includes(
+          configuration[nodeId]
+        )
+    );
+  };
+
+
   const selectGear = (gearId) => {
     if (gearComplete) return;
 
@@ -445,6 +694,7 @@ export default function M13({ onComplete }) {
       );
 
       if (String(sourceNode) === String(nodeId)) {
+        setSelectedGear(null);
         return previous;
       }
 
@@ -465,10 +715,22 @@ export default function M13({ onComplete }) {
         next[sourceNode] = displacedGear;
       }
 
+      /*
+       * IMPORTANT:
+       * Check the completed arrangement immediately.
+       * This means the win screen does not have to wait
+       * for another click or another render.
+       */
+      if (isWinningGearArrangement(next)) {
+        setGearComplete(true);
+        setSelectedGear(null);
+      } else {
+        setGearComplete(false);
+        setSelectedGear(null);
+      }
+
       return next;
     });
-
-    setSelectedGear(null);
   };
 
 
@@ -523,6 +785,21 @@ export default function M13({ onComplete }) {
     event.dataTransfer.dropEffect =
       "move";
   };
+
+
+  /*
+   * Secondary safety check.
+   */
+  useEffect(() => {
+    if (
+      isWinningGearArrangement(
+        placedGears
+      )
+    ) {
+      setGearComplete(true);
+      setSelectedGear(null);
+    }
+  }, [placedGears]);
 
 
   const handleNodeClick = (
@@ -595,20 +872,28 @@ export default function M13({ onComplete }) {
   const resetGearGame = () => {
     setSelectedGear(null);
     setPlacedGears({});
+    setGearComplete(false);
   };
 
 
   const resetGame = () => {
+    clearLocalSession();
     setStage(1);
+    setSecondsLeft(timerDurationSeconds);
+    setLost(false);
+    setWon(false);
+    handleEndRef.current = false;
 
     setBlueLightOn(false);
     setStage1ReadyToContinue(false);
 
     setSelectedMagnet(null);
     setPlacedMagnets({});
+    setMagnetComplete(false);
 
     setSelectedGear(null);
     setPlacedGears({});
+    setGearComplete(false);
     setFinalVideoPlayed(false);
   };
 
@@ -621,7 +906,7 @@ export default function M13({ onComplete }) {
     return (
       <div className="relative min-h-screen overflow-hidden bg-black text-[#f3e4bf]">
 
-        <InfoButton stage={1} />
+        <InfoButton key={`help-1-${autoHelp}`} stage={1} defaultOpen={autoHelp} />
 
         <div
           className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[950ms] ease-in-out ${
@@ -672,6 +957,12 @@ export default function M13({ onComplete }) {
           <p className="font-mono text-[10px] uppercase tracking-[0.5em] text-[#d0b789]/75">
             Restoration Chamber
           </p>
+
+          <div className="mt-1 flex items-center justify-center gap-2">
+            <span className="rounded border border-[#c0a365]/60 bg-[#101522]/80 px-3 py-1 font-mono text-xs font-bold text-[#f4e6c4]">
+              Time: {formatTime(secondsLeft)}
+            </span>
+          </div>
 
           <h1 className="mt-2 font-serif text-3xl font-semibold tracking-[0.12em] text-[#f4e6c4] drop-shadow-[0_3px_10px_rgba(0,0,0,0.8)] md:text-4xl">
             The Astral Mechanism
@@ -776,6 +1067,22 @@ export default function M13({ onComplete }) {
 
         </div>
 
+        {lost && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+              <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+              <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+              <button
+                type="button"
+                onClick={resetGame}
+                className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
+              >
+                Try Again
+              </button>
+            </div>
+          </div>
+        )}
+
       </div>
     );
   }
@@ -804,7 +1111,7 @@ export default function M13({ onComplete }) {
         }}
       >
 
-        <InfoButton stage={2} />
+        <InfoButton key={`help-2-${autoHelp}`} stage={2} defaultOpen={autoHelp} />
 
         <BlueprintViewer />
 
@@ -873,7 +1180,13 @@ export default function M13({ onComplete }) {
                 Magnetic Testing Chamber
               </div>
 
-              <h2 className="mt-1 font-serif text-[26px] text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
+              <div className="mt-1 flex items-center justify-center gap-2">
+                <span className="rounded border border-[#c0a365]/60 bg-[#17120e]/80 px-3 py-1 font-mono text-xs font-bold text-[#f0e2c8]">
+                  Time: {formatTime(secondsLeft)}
+                </span>
+              </div>
+
+              <h2 className="mt-1 font-serif text-3xl text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
                 The Five-Point Lotus
               </h2>
 
@@ -1059,6 +1372,22 @@ export default function M13({ onComplete }) {
               </button>
             )}
 
+            {lost && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+                <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+                  <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+                  <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+                  <button
+                    type="button"
+                    onClick={resetGame}
+                    className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              </div>
+            )}
+
           </div>
 
         </main>
@@ -1134,21 +1463,6 @@ export default function M13({ onComplete }) {
      STAGE 3
   ======================================================= */
 
-  const trayPositions = [
-    [23.5, 74.0],
-    [34.22, 74.0],
-    [45.0, 74.0],
-    [55.72, 74.0],
-    [66.0, 74.0],
-    [76.5, 74.0],
-    [28.44, 85.5],
-    [39.5, 85.5],
-    [50.5, 85.5],
-    [61.0, 85.5],
-    [71.5, 85.5],
-  ];
-
-
   return (
     <div
       className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#120b08] text-[#f1dfb7]"
@@ -1167,19 +1481,21 @@ export default function M13({ onComplete }) {
         onDrop={handleBoardDrop}
       >
 
-        {!gearComplete && <InfoButton stage={3} />}
+        {!gearComplete && <InfoButton key={`help-3-${autoHelp}`} stage={3} defaultOpen={autoHelp} />}
 
 
-        {!gearComplete && (
-          <button
-            type="button"
-            onClick={resetGearGame}
-            className="absolute right-[calc(2.5%+52px)] top-[3%] z-[100] rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40 hover:shadow-[0_0_30px_rgba(185,138,60,0.32)] active:scale-95"
-            aria-label="Reset gear game"
-          >
-            ↻ Reset Gears
-          </button>
-        )}
+          <div className="flex items-center gap-3">
+            <span className="rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
+              Time: {formatTime(secondsLeft)}
+            </span>
+            <button
+              type="button"
+              onClick={resetGame}
+              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
+            >
+              Reset game
+            </button>
+          </div>
 
 
         {GEAR_NODES.map((node) => {
@@ -1264,6 +1580,7 @@ export default function M13({ onComplete }) {
                       placedGear.size *
                         1.9
                     )}
+                    placed
                   />
                 </div>
               )}
@@ -1287,509 +1604,106 @@ export default function M13({ onComplete }) {
               selectedGear ===
               gear.id;
 
-            const [left, top] =
-              trayPositions[index];
+          /*
+           * The supplied background has 10 printed tray panels (5 × 2),
+           * while the supplied asset set contains 11 gears.
+           * The first ten gears occupy the ten printed panels exactly.
+           * Gear 11 is rendered in a small spare slot centered in the gap
+           * between the two printed rows so none of the artwork is hidden.
+           */
+          const trayPositions = [
+            [18.44, 70.30],
+            [34.22, 70.30],
+            [50.07, 70.30],
+            [66.02, 70.30],
+            [81.84, 70.30],
+            [18.44, 82.35],
+            [34.22, 82.35],
+            [50.07, 82.35],
+            [66.02, 82.35],
+            [81.84, 82.35],
+            [50.07, 76.32],
+          ];
 
-            return (
-              <button
-                key={gear.id}
-                type="button"
-                draggable={
-                  !isPlaced &&
-                  !gearComplete
-                }
-                onDragStart={(event) =>
-                  handleGearDragStart(
-                    event,
-                    gear.id
-                  )
-                }
-                onClick={() =>
-                  !isPlaced &&
-                  !gearComplete &&
-                  selectGear(
-                    gear.id
-                  )
-                }
-                disabled={
-                  isPlaced ||
-                  gearComplete
-                }
-                className={`absolute z-20 h-[9.6%] w-[13.2%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
-                  isPlaced
-                    ? "cursor-default opacity-20"
-                    : isSelected
-                    ? "bg-[#5b2d0e]/40 shadow-[0_0_25px_rgba(235,164,57,0.35)]"
-                    : "hover:bg-[#51250e]/20"
-                }`}
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                }}
-                aria-label={`Gear ${
-                  index + 1
-                }`}
-              >
+          const [left, top] =
+            trayPositions[index];
 
-                <GearVisual
-                  image={gear.image}
-                  size={54}
-                />
+          return (
 
-              </button>
-            );
-          }
-        )}
-
-
-        {/* =================================================
-            FINAL WIN SCREEN
-        ================================================= */}
-
-        {gearComplete && finalVideoPlayed && (
-          <M13Victory
-            onComplete={onComplete}
-            onReplay={resetGame}
-          />
-        )}
-
-      </div>
-
-    </div>
-  );
-}
-
-
-/* =========================================================
-   VICTORY SCREEN
-   ---------------------------------------------------------
-   The eleven gears fly in and lock into a ring around an
-   astrolabe dial, light bursts from the centre, then the
-   title is struck letter by letter. Everything keeps
-   turning gently afterwards.
-========================================================= */
-
-const VICTORY_TITLE = "Restored";
-const VICTORY_LINE = "Eleven wheels turn as one, and the heavens keep time once more.";
-const VICTORY_RING_RADIUS = 122;
-const VICTORY_SPARKS = 28;
-const VICTORY_MOTES = 16;
-const CINZEL = { fontFamily: "'Cinzel', serif" };
-
-function M13Victory({ onComplete, onReplay }) {
-  const rootRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const gears = gsap.utils.toArray(".v-gear");
-      const ringX = (i) =>
-        Math.cos((i / gears.length) * Math.PI * 2 - Math.PI / 2) *
-        VICTORY_RING_RADIUS;
-      const ringY = (i) =>
-        Math.sin((i / gears.length) * Math.PI * 2 - Math.PI / 2) *
-        VICTORY_RING_RADIUS;
-
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set(gears, { x: ringX, y: ringY });
-        gsap.set(".v-spark, .v-flash, .v-mote", { autoAlpha: 0 });
-        gsap.set(".v-dial-line", { strokeDashoffset: 0 });
-        gsap.from(".v-reveal", { autoAlpha: 0, duration: 0.6 });
-      });
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        tl.from(".v-veil", { autoAlpha: 0, duration: 0.7 })
-          .from(".v-frame", { autoAlpha: 0, scale: 0.9, duration: 0.9 }, 0.15)
-          .from(".v-corner", {
-            autoAlpha: 0,
-            scale: 0,
-            rotation: -90,
-            duration: 0.6,
-            stagger: 0.08,
-            ease: "back.out(2.2)",
-          }, 0.45)
-
-          // Astrolabe dial draws itself in
-          .to(".v-dial-line", {
-            strokeDashoffset: 0,
-            duration: 1.1,
-            stagger: 0.12,
-            ease: "power2.inOut",
-          }, 0.5)
-          .from(".v-tick", {
-            autoAlpha: 0,
-            scale: 0,
-            transformOrigin: "50% 50%",
-            duration: 0.3,
-            stagger: { each: 0.025, from: "random" },
-          }, 0.9)
-
-          // Gears fly in from all sides and lock into the ring
-          .fromTo(gears, {
-            x: (i) => ringX(i) * 4.5 + gsap.utils.random(-120, 120),
-            y: (i) => ringY(i) * 4.5 + gsap.utils.random(-120, 120),
-            rotation: () => gsap.utils.random(-540, 540),
-            scale: 0.3,
-            autoAlpha: 0,
-          }, {
-            x: ringX,
-            y: ringY,
-            rotation: 0,
-            scale: 1,
-            autoAlpha: 1,
-            duration: 0.9,
-            stagger: 0.07,
-            ease: "back.out(1.3)",
-          }, 1.0)
-          .to(gears, {
-            scale: 1.18,
-            duration: 0.14,
-            yoyo: true,
-            repeat: 1,
-            stagger: 0.03,
-            ease: "power1.inOut",
-          }, 2.55)
-
-          // Light bursts from the centre as the last gear locks
-          .fromTo(".v-flash",
-            { autoAlpha: 0, scale: 0.2 },
-            { autoAlpha: 1, scale: 2.4, duration: 0.35, ease: "power2.out" },
-            2.6)
-          .to(".v-flash", { autoAlpha: 0, duration: 0.9 }, 2.95)
-          .fromTo(".v-spark",
-            { x: 0, y: 0, scale: 1, autoAlpha: 1 },
-            {
-              x: () => gsap.utils.random(-260, 260),
-              y: () => gsap.utils.random(-260, 260),
-              scale: 0,
-              autoAlpha: 0,
-              duration: () => gsap.utils.random(0.9, 1.6),
-              ease: "expo.out",
-            },
-            2.62)
-          .from(".v-emblem", {
-            scale: 0,
-            rotation: -180,
-            autoAlpha: 0,
-            duration: 0.8,
-            ease: "back.out(2)",
-          }, 2.65)
-
-          // Text
-          .from(".v-label-char", {
-            autoAlpha: 0,
-            y: 10,
-            duration: 0.4,
-            stagger: 0.03,
-          }, 2.9)
-          .from(".v-title-char", {
-            yPercent: 110,
-            rotationX: -95,
-            autoAlpha: 0,
-            transformOrigin: "50% 100%",
-            duration: 0.8,
-            stagger: 0.07,
-            ease: "back.out(1.6)",
-          }, 3.15)
-          .from(".v-divider", { scaleX: 0, duration: 0.8, ease: "power2.inOut" }, 3.7)
-          .from(".v-line-word", {
-            autoAlpha: 0,
-            y: 8,
-            filter: "blur(6px)",
-            duration: 0.5,
-            stagger: 0.05,
-          }, 3.9)
-          .from(".v-action", { autoAlpha: 0, y: 18, duration: 0.6 }, 4.5);
-
-        // Idle loops once everything has settled
-        tl.add(() => {
-          gsap.to(".v-orbit", {
-            rotation: 360,
-            duration: 90,
-            repeat: -1,
-            ease: "none",
-          });
-          gsap.to(".v-gear-img", {
-            rotation: (i) => (i % 2 ? -360 : 360),
-            duration: 14,
-            repeat: -1,
-            ease: "none",
-          });
-          gsap.to(".v-dial", {
-            rotation: -360,
-            duration: 120,
-            repeat: -1,
-            ease: "none",
-          });
-          gsap.to(".v-emblem", {
-            scale: 1.08,
-            duration: 2.2,
-            yoyo: true,
-            repeat: -1,
-            ease: "sine.inOut",
-          });
-          gsap.to(".v-glow", {
-            autoAlpha: 0.55,
-            scale: 1.12,
-            duration: 3,
-            yoyo: true,
-            repeat: -1,
-            ease: "sine.inOut",
-          });
-          gsap.to(".v-title", {
-            textShadow:
-              "0 0 26px rgba(240,200,110,0.55), 0 4px 18px rgba(0,0,0,0.9)",
-            duration: 2.4,
-            yoyo: true,
-            repeat: -1,
-            ease: "sine.inOut",
-          });
-        }, 5.1);
-
-        gsap.utils.toArray(".v-mote").forEach((mote) => {
-          const rise = gsap.utils.random(7, 12);
-          const startX = gsap.utils.random(-300, 300);
-
-          gsap.timeline({
-            repeat: -1,
-            delay: gsap.utils.random(2.6, 7),
-          })
-            .fromTo(mote,
-              { x: startX, y: gsap.utils.random(120, 320) },
-              {
-                x: startX + gsap.utils.random(-60, 60),
-                y: "-=420",
-                duration: rise,
-                ease: "none",
-              })
-            .fromTo(mote,
-              { autoAlpha: 0 },
-              { autoAlpha: gsap.utils.random(0.4, 0.8), duration: rise * 0.25 },
-              0)
-            .to(mote, { autoAlpha: 0, duration: rise * 0.3 }, rise * 0.7);
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <div
-      ref={rootRef}
-      className="absolute inset-0 z-[200] flex items-center justify-center overflow-hidden"
-    >
-
-      {/* Veil over the gear board */}
-      <div className="v-veil absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(40,24,10,0.82),rgba(0,0,0,0.94)_70%)] backdrop-blur-[5px]" />
-
-      {/* Rising gold dust */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2">
-        {Array.from({ length: VICTORY_MOTES }, (_, i) => (
-          <span
-            key={i}
-            className="v-mote absolute h-1 w-1 rounded-full bg-[#f2d38a] opacity-0 shadow-[0_0_8px_rgba(242,211,138,0.9)]"
-          />
-        ))}
-      </div>
-
-      <div
-        className="v-frame v-reveal relative flex w-[min(600px,92vw)] flex-col items-center px-6 pb-10 pt-8 text-center"
-        role="dialog"
-        aria-label="The Astral Mechanism is restored"
-      >
-
-        {/* Ornate double border */}
-        <div className="pointer-events-none absolute inset-0 rounded-sm border border-[#b9904a]/70 bg-[linear-gradient(180deg,rgba(33,21,10,0.96),rgba(17,10,5,0.97))] shadow-[0_0_90px_rgba(214,173,89,0.28),inset_0_0_60px_rgba(0,0,0,0.75)]" />
-        <div className="pointer-events-none absolute inset-[7px] rounded-sm border border-[#b9904a]/30" />
-
-        {[
-          "left-0 top-0",
-          "right-0 top-0 rotate-90",
-          "bottom-0 right-0 rotate-180",
-          "bottom-0 left-0 -rotate-90",
-        ].map((position) => (
-          <div
-            key={position}
-            className={`absolute ${position} h-12 w-12`}
-          >
-            <svg
-              viewBox="0 0 48 48"
-              className="v-corner h-full w-full text-[#d6ad59]"
-              aria-hidden="true"
+            <button
+              key={gear.id}
+              type="button"
+              draggable={!isPlaced}
+              onDragStart={(event) =>
+                handleGearDragStart(event, gear.id)
+              }
+              onClick={() =>
+                !isPlaced &&
+                selectGear(gear.id)
+              }
+              disabled={isPlaced}
+              className={`absolute ${index === 10 ? "z-25 h-[7.5%] w-[10%]" : "z-20 h-[9.6%] w-[13.2%]"} -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
+                isPlaced
+                  ? "cursor-default opacity-20"
+                  : isSelected
+                  ? "bg-[#5b2d0e]/40 shadow-[0_0_25px_rgba(235,164,57,0.35)]"
+                  : "hover:bg-[#51250e]/20"
+              }`}
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+              }}
+              aria-label={`Gear ${index + 1}`}
             >
-              <path
-                d="M3 30 V3 H30 M9 22 V9 H22"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
+
+              <GearVisual
+                image={gear.image}
+                size={54}
               />
-              <path
-                d="M3 3 L13 13"
-                stroke="currentColor"
-                strokeWidth="1"
-              />
-              <circle cx="15" cy="15" r="2.5" fill="currentColor" />
-            </svg>
+
+            </button>
+          );
+        })}
+
+
+        {/* ===================================================
+            COMPLETION MESSAGE
+        =================================================== */}
+
+        {gearComplete && (
+          <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setWon(true)}
+              className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+            >
+              Continue →
+            </button>
+            <button
+              type="button"
+              onClick={resetGame}
+              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-8 py-3 text-[9px] uppercase tracking-[0.3em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] backdrop-blur-sm transition hover:bg-[#8d5e20]/40"
+            >
+              Restart M-13
+            </button>
           </div>
-        ))}
+        )}
 
-
-        {/* Gear ring around the astrolabe */}
-        <div className="relative h-[300px] w-[300px] max-[420px]:scale-[0.82]">
-
-          <div className="v-glow absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d99a3a]/25 opacity-30 blur-3xl" />
-
-          <svg
-            viewBox="-100 -100 200 200"
-            className="v-dial absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 text-[#d6ad59]"
-            aria-hidden="true"
-          >
-            {[92, 74, 46].map((r) => (
-              <circle
-                key={r}
-                className="v-dial-line"
-                r={r}
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity={r === 74 ? 0.45 : 0.8}
-                strokeWidth={r === 92 ? 1.4 : 0.8}
-                pathLength="1"
-                strokeDasharray="1"
-                strokeDashoffset="1"
-              />
-            ))}
-            {[0, 45, 90, 135].map((angle) => (
-              <line
-                key={angle}
-                className="v-dial-line"
-                x1="-92"
-                y1="0"
-                x2="92"
-                y2="0"
-                transform={`rotate(${angle})`}
-                stroke="currentColor"
-                strokeOpacity="0.3"
-                strokeWidth="0.6"
-                pathLength="1"
-                strokeDasharray="1"
-                strokeDashoffset="1"
-              />
-            ))}
-            {Array.from({ length: 24 }, (_, i) => (
-              <line
-                key={i}
-                className="v-tick"
-                x1="0"
-                y1="-92"
-                x2="0"
-                y2={i % 2 ? -86 : -80}
-                transform={`rotate(${i * 15})`}
-                stroke="currentColor"
-                strokeWidth={i % 2 ? 0.8 : 1.4}
-              />
-            ))}
-          </svg>
-
-          {/* Central sun emblem */}
-          <div className="v-emblem absolute left-1/2 top-1/2 -ml-8 -mt-8 flex h-16 w-16 items-center justify-center rounded-full border border-[#e6c27a] bg-[radial-gradient(circle,#5a3a14,#24160a)] shadow-[0_0_40px_rgba(230,180,90,0.6)]">
-            <svg viewBox="-20 -20 40 40" className="h-9 w-9 text-[#f4d58d]" aria-hidden="true">
-              <path
-                d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z"
-                fill="currentColor"
-              />
-              <circle r="3.5" fill="#24160a" />
-            </svg>
-          </div>
-
-          {/* Flash and sparks */}
-          <div className="pointer-events-none absolute left-1/2 top-1/2">
-            <div className="v-flash absolute -ml-20 -mt-20 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(255,240,200,0.95),rgba(240,190,90,0.45)_40%,transparent_70%)] opacity-0" />
-            {Array.from({ length: VICTORY_SPARKS }, (_, i) => (
-              <span
-                key={i}
-                className="v-spark absolute -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-[#ffe3a3] opacity-0 shadow-[0_0_10px_rgba(255,214,130,1)]"
-              />
-            ))}
-          </div>
-
-          {/* The eleven restored gears */}
-          <div className="v-orbit absolute left-1/2 top-1/2 h-0 w-0">
-            {GEAR_PIECES.map((gear) => (
-              <div
-                key={gear.id}
-                className="v-gear absolute -ml-6 -mt-6 h-12 w-12 drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)]"
+        {lost && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div className="rounded-xl border border-red-500/50 bg-[#17100b] p-6 text-center shadow-2xl">
+              <h3 className="font-serif text-2xl text-red-300">Time Expired</h3>
+              <p className="mt-2 text-sm text-[#e0d6c5]">The astral mechanism went dark.</p>
+              <button
+                type="button"
+                onClick={resetGame}
+                className="mt-4 rounded-md border border-[#b98a3c] bg-[#17100b] px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e2c27e] hover:bg-[#8d5e20]/40"
               >
-                <img
-                  src={gear.image}
-                  alt=""
-                  draggable={false}
-                  className="v-gear-img h-full w-full select-none object-contain"
-                />
-              </div>
-            ))}
+                Try Again
+              </button>
+            </div>
           </div>
-
-        </div>
-
-
-        {/* Text */}
-        <div className="relative mt-2">
-
-          <p
-            className="text-[11px] uppercase tracking-[0.45em] text-[#c9a560]"
-            aria-label="The Astral Mechanism"
-            style={CINZEL}
-          >
-            {"The Astral Mechanism".split("").map((ch, i) => (
-              <span key={i} aria-hidden="true" className="v-label-char inline-block">
-                {ch === " " ? " " : ch}
-              </span>
-            ))}
-          </p>
-
-          <h1
-            className="v-title mt-3 text-4xl font-bold uppercase tracking-[0.16em] text-[#f6e2ae] [perspective:800px] [text-shadow:0_4px_18px_rgba(0,0,0,0.9)] sm:text-6xl"
-            aria-label={VICTORY_TITLE}
-            style={CINZEL}
-          >
-            {VICTORY_TITLE.split("").map((ch, i) => (
-              <span key={i} aria-hidden="true" className="v-title-char inline-block">
-                {ch}
-              </span>
-            ))}
-          </h1>
-
-          <div className="v-divider mx-auto my-5 flex w-56 items-center gap-3">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d6ad59]" />
-            <div className="h-1.5 w-1.5 rotate-45 bg-[#d6ad59]" />
-            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d6ad59]" />
-          </div>
-
-          <p
-            className="mx-auto max-w-sm font-serif text-base italic leading-relaxed text-[#d8c393]"
-            aria-label={VICTORY_LINE}
-          >
-            {VICTORY_LINE.split(" ").map((word, i) => (
-              <span key={i} aria-hidden="true" className="v-line-word inline-block">
-                {word}&nbsp;
-              </span>
-            ))}
-          </p>
-
-          <button
-            type="button"
-            onClick={onComplete ? () => onComplete(true) : onReplay}
-            className="v-action mt-8 border border-[#c9a560] bg-[#1a1008]/90 px-9 py-3 text-xs uppercase tracking-[0.3em] text-[#ecd08f] shadow-[0_0_28px_rgba(201,165,96,0.25)] transition-all duration-200 hover:bg-[#c9a560]/20 hover:shadow-[0_0_40px_rgba(201,165,96,0.45)]"
-            style={CINZEL}
-          >
-            {onComplete ? "Continue →" : "↻ Turn the Wheels Again"}
-          </button>
-
-        </div>
+        )}
 
       </div>
 
@@ -1830,8 +1744,9 @@ const STAGE_INSTRUCTIONS = {
 };
 
 
-function InfoButton({ stage }) {
-  const [open, setOpen] = useState(false);
+function InfoButton({ stage, defaultOpen = false }) {
+  // Remounted via key when defaultOpen flips, so lazy init is enough.
+  const [open, setOpen] = useState(defaultOpen);
 
   const info = STAGE_INSTRUCTIONS[stage];
 
@@ -1966,6 +1881,7 @@ function GearVisual({
   image,
   size = 56,
   fixed = false,
+  placed = false,
 }) {
   return (
     <div

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMinigameOutcome } from "../useMinigameOutcome";
+import { api } from "../lib/api.js";
 
 import backgroundImage from "../assets/M17B/M17B_background.png";
 import boardImage from "../assets/M17B/M17B_board.png";
@@ -6,86 +8,55 @@ import lotusImage from "../assets/M17B/M17B_lotus.png";
 import swordsImage from "../assets/M17B/M17B_swords.png";
 
 const SIZE = 7;
+const TIMER_SECONDS = 5 * 60;
 
-/*
-  Region of every cell, matching M17B_board.png:
-  P purple moon, O tan sun, B blue wave, G green tree,
-  W fleur-de-lis tile, R red peacock, Y pink border.
-*/
+const STORAGE_KEY = "m17b_lotus_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 const board = [
   ["P", "P", "P", "O", "O", "O", "O"],
   ["P", "P", "P", "P", "B", "B", "O"],
   ["P", "P", "P", "B", "B", "B", "O"],
   ["P", "P", "G", "W", "B", "R", "O"],
   ["P", "G", "G", "G", "R", "R", "O"],
-  ["P", "G", "G", "R", "R", "R", "O"],
+  ["P", "G", "G", "R", "R", "O", "O"],
   ["P", "Y", "Y", "Y", "Y", "Y", "Y"],
 ];
 
-/*
-  Cell states, as in LinkedIn Queens:
-  EMPTY → SWORDS (the player's "X" note) → LOTUS (the queen) → EMPTY
-*/
-const EMPTY = 0;
-const SWORDS = 1;
-const LOTUS = 2;
-
-const emptyCells = () =>
-  Array.from({ length: SIZE }, () => Array(SIZE).fill(EMPTY));
-
-const nextState = (state) => (state + 1) % 3;
-
-/*
-  Any move is allowed; clashes are shown instead of blocked.
-  Returns the lotuses that break a rule, and the row, column
-  or realm cells to stripe red because they hold two lotuses.
-*/
-function findConflicts(cells) {
-  const lotuses = [];
-
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      if (cells[r][c] === LOTUS) lotuses.push([r, c]);
-    }
-  }
-
-  const clashing = new Set();
-  const striped = new Set();
-
-  const stripe = (test) => {
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        if (test(r, c)) striped.add(`${r}-${c}`);
-      }
-    }
-  };
-
-  for (let i = 0; i < lotuses.length; i++) {
-    for (let j = i + 1; j < lotuses.length; j++) {
-      const [r1, c1] = lotuses[i];
-      const [r2, c2] = lotuses[j];
-      const sameRow = r1 === r2;
-      const sameCol = c1 === c2;
-      const sameRealm = board[r1][c1] === board[r2][c2];
-      const touching =
-        Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1;
-
-      if (!sameRow && !sameCol && !sameRealm && !touching) continue;
-
-      clashing.add(`${r1}-${c1}`);
-      clashing.add(`${r2}-${c2}`);
-
-      if (sameRow) stripe((r) => r === r1);
-      if (sameCol) stripe((_, c) => c === c1);
-      if (sameRealm) stripe((r, c) => board[r][c] === board[r1][c1]);
-    }
-  }
-
-  return { lotusCount: lotuses.length, clashing, striped };
-}
-
-const CLASH_STRIPES =
-  "repeating-linear-gradient(45deg, rgba(190,40,30,0.38) 0 5px, transparent 5px 11px)";
+const solution = new Set([
+  "0-6",
+  "1-0",
+  "2-5",
+  "3-3",
+  "4-1",
+  "5-4",
+  "6-2",
+]);
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -129,22 +100,121 @@ function getCellBorders(row, col) {
   return borders;
 }
 
-export default function M17B({ onComplete }) {
-  const [cells, setCells] = useState(emptyCells);
-  const [history, setHistory] = useState([]);
+export default function M17B({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG17B";
+  /*
+    0 = Empty
+    1 = Swords
+    2 = Lotus
+  */
+
+  const [cells, setCells] = useState(() =>
+    Array.from({ length: SIZE }, () => Array(SIZE).fill(0))
+  );
 
   const [gameStarted, setGameStarted] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || TIMER_SECONDS
+  );
+  const [timeLeft, setTimeLeft] = useState(
+    session?.timerSeconds || TIMER_SECONDS
+  );
+  const [gameComplete, setGameComplete] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retries, setRetries] = useState(session?.retries ?? 0);
+  const [skipped, setSkipped] = useState(false);
+  const [showInvalidPopup, setShowInvalidPopup] = useState(false);
 
-  /*
-    Active drag: { start, mode, before, moved }.
-    mode "mark" lays swords on empty cells, "erase" lifts them.
-  */
-  const dragRef = useRef(null);
+  const outcome = useMemo(() => {
+    if (skipped) {
+      return { won: false, skipped: true, retries, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (gameComplete) {
+      return { won: true, retries, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (failed) {
+      return { won: false, retries, timeTakenSeconds: timerDurationSeconds };
+    }
+    return null;
+  }, [skipped, gameComplete, failed, retries, timeLeft, timerDurationSeconds]);
 
-  const conflicts = findConflicts(cells);
-  const gameComplete =
-    conflicts.lotusCount === SIZE && conflicts.clashing.size === 0;
+  useMinigameOutcome(outcome, onComplete);
+
+  const popupTimerRef = useRef(null);
+  const sessionInitRef = useRef(false);
+  const endPostedRef = useRef(false);
+
+  /* Authoritative sync once (StrictMode-safe): server timer via startedAt,
+     retries from server, board from sessionStorage. Skips instructions on reload. */
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (!data?.game) return;
+        const game = data.game;
+        const total = game.timerSeconds || data.rules?.timerSeconds || TIMER_SECONDS;
+        setTimerDurationSeconds(total);
+        if (game.retries !== undefined) setRetries(game.retries);
+
+        if (game.completed) {
+          clearLocalSession();
+          setGameStarted(true);
+          endPostedRef.current = true;
+          if (game.won) setGameComplete(true);
+          else if (game.skipped) setSkipped(true);
+          else setFailed(true);
+          return;
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, total - elapsed);
+          setTimeLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setGameStarted(true);
+            setFailed(true);
+          } else {
+            const saved = loadLocalSession();
+            if (saved && Array.isArray(saved.cells) && saved.cells.length === SIZE) {
+              setCells(saved.cells);
+            }
+            if (typeof saved?.retries === "number") setRetries(game.retries ?? saved.retries);
+            // Backend says started -> skip instructions, resume timer
+            setGameStarted(true);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId]);
+
+  /* Persist board locally (timer stays server-authoritative via startedAt) */
+  useEffect(() => {
+    if (!gameStarted || gameComplete || failed || skipped) return;
+    saveLocalSession({ cells, retries });
+  }, [gameStarted, gameComplete, failed, skipped, cells, retries]);
+
+  /* Loss: timer expiry posts once */
+  useEffect(() => {
+    if (!failed || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", { minigameId, won: false, retries })
+      .catch((err) => {
+        console.warn("Could not record loss on server:", err);
+      });
+  }, [failed, minigameId, retries]);
 
   useEffect(() => {
     if (gameComplete && onComplete) {
@@ -180,142 +250,333 @@ export default function M17B({ onComplete }) {
      ========================================================= */
 
   useEffect(() => {
-    if (!gameStarted || gameComplete) return;
+    if (!gameStarted || gameComplete || failed || skipped) return;
 
     const timer = setInterval(() => {
-      setElapsedTime((previous) => previous + 1);
+      setTimeLeft((previous) => {
+        if (previous <= 1) {
+          clearInterval(timer);
+          setFailed(true);
+          return 0;
+        }
+        return previous - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameStarted, gameComplete]);
+  }, [gameStarted, gameComplete, failed, skipped]);
 
-  const startGame = () => {
+  /* =========================================================
+     CLEANUP
+     ========================================================= */
+
+  useEffect(() => {
+    return () => {
+      if (popupTimerRef.current) {
+        clearTimeout(popupTimerRef.current);
+      }
+    };
+  }, []);
+
+  const startGame = async () => {
     setGameStarted(true);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        const total = data.game.timerSeconds || timerDurationSeconds;
+        setTimerDurationSeconds(total);
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
+          );
+          setTimeLeft(Math.max(0, total - elapsed));
+        } else {
+          setTimeLeft(total);
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+    saveLocalSession({ cells, retries });
+  };
+
+  const handleSkip = async () => {
+    if (gameComplete || failed || skipped) return;
+    setSkipped(true);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
   };
 
   /* =========================================================
-     MOVES (LinkedIn Queens style)
-     ---------------------------------------------------------
-     Tap:  empty → swords → lotus → empty. Nothing is blocked;
-           clashing lotuses are shown in red instead.
-     Drag: starting on an empty cell lays swords on every empty
-           cell crossed; starting on swords lifts them.
+     LOTUS VALIDATION
      ========================================================= */
 
-  const commit = (next, before = cells) => {
-    setHistory((previous) => [...previous, before]);
-    setCells(next);
+  const canPlaceLotus = (row, col) => {
+    // Same row
+    for (let c = 0; c < SIZE; c++) {
+      if (c !== col && cells[row][c] === 2) {
+        return false;
+      }
+    }
+
+    // Same column
+    for (let r = 0; r < SIZE; r++) {
+      if (r !== row && cells[r][col] === 2) {
+        return false;
+      }
+    }
+
+    // Same region
+    const region = board[row][col];
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (
+          !(r === row && c === col) &&
+          board[r][c] === region &&
+          cells[r][c] === 2
+        ) {
+          return false;
+        }
+      }
+    }
+
+    // Adjacent / diagonal
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+
+        const newRow = row + dr;
+        const newCol = col + dc;
+
+        if (
+          newRow >= 0 &&
+          newRow < SIZE &&
+          newCol >= 0 &&
+          newCol < SIZE &&
+          cells[newRow][newCol] === 2
+        ) {
+          return false;
+        }
+      }
+    }
+
+    return true;
   };
 
-  const cycleCell = (row, col) => {
+  /* =========================================================
+     CHECK COMPLETION
+     ========================================================= */
+
+  const checkComplete = (updatedCells) => {
+    let lotusCount = 0;
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (updatedCells[r][c] === 2) {
+          lotusCount++;
+        }
+      }
+    }
+
+    if (lotusCount !== SIZE) {
+      return false;
+    }
+
+    // One lotus per row
+    for (let r = 0; r < SIZE; r++) {
+      let count = 0;
+
+      for (let c = 0; c < SIZE; c++) {
+        if (updatedCells[r][c] === 2) {
+          count++;
+        }
+      }
+
+      if (count !== 1) {
+        return false;
+      }
+    }
+
+    // One lotus per column
+    for (let c = 0; c < SIZE; c++) {
+      let count = 0;
+
+      for (let r = 0; r < SIZE; r++) {
+        if (updatedCells[r][c] === 2) {
+          count++;
+        }
+      }
+
+      if (count !== 1) {
+        return false;
+      }
+    }
+
+    // One lotus per region
+    const regions = ["P", "O", "B", "G", "R", "Y", "W"];
+
+    for (const region of regions) {
+      let count = 0;
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (
+            board[r][c] === region &&
+            updatedCells[r][c] === 2
+          ) {
+            count++;
+          }
+        }
+      }
+
+      if (count !== 1) {
+        return false;
+      }
+    }
+
+    // No lotuses touching
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (updatedCells[r][c] !== 2) continue;
+
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+
+            const nr = r + dr;
+            const nc = c + dc;
+
+            if (
+              nr >= 0 &&
+              nr < SIZE &&
+              nc >= 0 &&
+              nc < SIZE &&
+              updatedCells[nr][nc] === 2
+            ) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+
+    return true;
+  };
+
+  /* =========================================================
+     INVALID POPUP
+     ========================================================= */
+
+  const triggerInvalidPopup = () => {
+    if (popupTimerRef.current) {
+      clearTimeout(popupTimerRef.current);
+    }
+
+    setShowInvalidPopup(true);
+
+    popupTimerRef.current = setTimeout(() => {
+      setShowInvalidPopup(false);
+    }, 700);
+  };
+
+  /* =========================================================
+     CELL CLICK
+     ========================================================= */
+
+  const handleCellClick = (row, col) => {
     if (!gameStarted || gameComplete) return;
 
-    const next = cells.map((r) => [...r]);
-    next[row][col] = nextState(next[row][col]);
-    commit(next);
-  };
+    const current = cells[row][col];
 
-  const dragOver = (row, col) => {
-    const drag = dragRef.current;
-    if (!drag?.mode) return;
+    // Empty → Swords
+    if (current === 0) {
+      const updated = cells.map((r) => [...r]);
 
-    const from = drag.mode === "mark" ? EMPTY : SWORDS;
-    const to = drag.mode === "mark" ? SWORDS : EMPTY;
+      updated[row][col] = 1;
 
-    // The first move also applies to the cell the drag began on.
-    const targets = drag.moved
-      ? [[row, col]]
-      : [drag.start, [row, col]];
+      setCells(updated);
 
-    setCells((previous) => {
-      let next = previous;
-
-      targets.forEach(([r, c]) => {
-        if (next[r][c] !== from) return;
-        if (next === previous) next = previous.map((line) => [...line]);
-        next[r][c] = to;
-      });
-
-      return next;
-    });
-
-    if (!drag.moved) {
-      drag.moved = true;
-      setHistory((previous) => [...previous, drag.before]);
+      return;
     }
-  };
 
-  const cellFromPoint = (x, y) => {
-    const element = document
-      .elementFromPoint(x, y)
-      ?.closest("[data-cell]");
+    // Swords → Lotus
+    if (current === 1) {
+      if (!canPlaceLotus(row, col)) {
+        triggerInvalidPopup();
+        return;
+      }
 
-    if (!element) return null;
+      const updated = cells.map((r) => [...r]);
 
-    return element.dataset.cell.split("-").map(Number);
-  };
+      updated[row][col] = 2;
 
-  const handlePointerDown = (event, row, col) => {
-    if (!gameStarted || gameComplete) return;
-    if (event.button !== undefined && event.button !== 0) return;
+      setCells(updated);
 
-    const state = cells[row][col];
+      if (checkComplete(updated)) {
+        clearLocalSession();
+        const timeTaken = timerDurationSeconds - timeLeft;
+        api
+          .post("/minigames/complete", { minigameId, won: true, retries, timeTakenSeconds: timeTaken })
+          .catch((err) => {
+            console.warn("Could not record win on server:", err);
+          });
+        endPostedRef.current = true;
+        setGameComplete(true);
+      }
 
-    dragRef.current = {
-      start: [row, col],
-      mode:
-        state === EMPTY ? "mark" : state === SWORDS ? "erase" : null,
-      before: cells,
-      moved: false,
-    };
-  };
-
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-
-    const cell = cellFromPoint(event.clientX, event.clientY);
-    if (!cell) return;
-
-    const [row, col] = cell;
-    const [startRow, startCol] = drag.start;
-
-    if (!drag.moved && row === startRow && col === startCol) return;
-
-    dragOver(row, col);
-  };
-
-  const handlePointerUp = () => {
-    const drag = dragRef.current;
-    dragRef.current = null;
-
-    if (drag && !drag.moved) {
-      cycleCell(...drag.start);
+      return;
     }
-  };
 
-  // Enter / Space on a focused cell (click events with no pointer)
-  const handleKeyboardClick = (event, row, col) => {
-    if (event.detail === 0) cycleCell(row, col);
-  };
+    // Lotus → Empty
+    if (current === 2) {
+      const updated = cells.map((r) => [...r]);
 
-  const undo = () => {
-    if (!history.length || gameComplete) return;
+      updated[row][col] = 0;
 
-    setCells(history[history.length - 1]);
-    setHistory((previous) => previous.slice(0, -1));
+      setCells(updated);
+      setGameComplete(false);
+    }
   };
 
   /* =========================================================
      RESET
      ========================================================= */
 
-  const resetGame = () => {
-    dragRef.current = null;
-    setCells(emptyCells());
-    setHistory([]);
-    setElapsedTime(0);
-    setGameStarted(false);
+  const resetGame = async () => {
+    if (!gameStarted || gameComplete || failed || skipped) return;
+    const empty = Array.from(
+      { length: SIZE },
+      () => Array(SIZE).fill(0)
+    );
+    setCells(empty);
+
+    const next = retries + 1;
+    setRetries(next);
+    setGameComplete(false);
+    setShowInvalidPopup(false);
+
+    if (popupTimerRef.current) {
+      clearTimeout(popupTimerRef.current);
+    }
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setRetries(data.retries);
+      onSessionUpdate?.({ retries: data?.retries ?? next });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
   };
 
   /* =========================================================
@@ -506,24 +767,15 @@ export default function M17B({ onComplete }) {
                 <b className="text-[#E8C887]">
                   ✦
                 </b>{" "}
-                Tap once for{" "}
+                Click once for the{" "}
                 <b className="text-[#E8C887]">
                   crossed swords
-                </b>{" "}
-                (a tile you have ruled out), twice for a{" "}
+                </b>
+                , again to place the{" "}
                 <b className="text-[#E8C887]">
                   lotus
                 </b>
-                , and again to clear it.
-              </p>
-
-              <p className="mt-2">
-                <b className="text-[#E8C887]">
-                  ✦
-                </b>{" "}
-                Drag across tiles to lay swords on many at
-                once. Lotuses that break a rule glow{" "}
-                <b className="text-[#E07A62]">red</b>.
+                , and once more to clear it.
               </p>
             </div>
           </div>
@@ -614,6 +866,62 @@ export default function M17B({ onComplete }) {
         "
       />
 
+      {/* INVALID MOVE POPUP */}
+
+      {showInvalidPopup && (
+        <div
+          className="
+            fixed
+            inset-0
+            z-[999]
+            flex
+            items-center
+            justify-center
+            pointer-events-none
+          "
+        >
+          <div
+            className="
+              absolute
+              inset-0
+              bg-black/40
+              backdrop-blur-[2px]
+            "
+          />
+
+          <div
+            className="
+              relative
+              z-10
+              flex
+              items-center
+              justify-center
+              w-[105px]
+              h-[105px]
+              sm:w-[125px]
+              sm:h-[125px]
+              rounded-full
+              bg-[#7B1E18]
+              border-[6px]
+              border-[#D9B16A]
+              shadow-[0_10px_40px_rgba(0,0,0,0.7)]
+              animate-bounce
+            "
+          >
+            <span
+              className="
+                text-[#F7E6BE]
+                text-[72px]
+                sm:text-[88px]
+                font-black
+                leading-none
+              "
+            >
+              !
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* MAIN GAME PANEL */}
 
@@ -722,70 +1030,66 @@ export default function M17B({ onComplete }) {
             </span>
 
             <span
-              className="
+              className={`
                 text-[16px]
                 sm:text-[18px]
                 font-serif
                 font-bold
                 tracking-wider
-                text-[#E3C88F]
-              "
+                ${timeLeft <= 30 ? "text-red-500 animate-pulse" : "text-[#E3C88F]"}
+              `}
             >
-              {formatTime(elapsedTime)}
+              {formatTime(timeLeft)}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-          <button
-            onClick={undo}
-            type="button"
-            disabled={!history.length || gameComplete}
-            className="
-              border
-              border-[#A67A3F]
-              rounded-[4px]
-              px-4
-              py-1
-              bg-[#3E2814]
-              text-[#EBD4A4]
-              text-[12px]
-              sm:text-[13px]
-              font-serif
-              font-semibold
-              tracking-wide
-              hover:bg-[#5A3B1E]
-              active:scale-95
-              transition
-              disabled:opacity-40
-              disabled:pointer-events-none
-            "
-          >
-            ↶ Undo
-          </button>
-
-          <button
-            onClick={resetGame}
-            type="button"
-            className="
-              border
-              border-[#A67A3F]
-              rounded-[4px]
-              px-4
-              py-1
-              bg-[#704D28]
-              text-[#EBD4A4]
-              text-[12px]
-              sm:text-[13px]
-              font-serif
-              font-semibold
-              tracking-wide
-              hover:bg-[#866036]
-              active:scale-95
-              transition
-            "
-          >
-            Reset
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={handleSkip}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-3
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Skip
+            </button>
+            <button
+              onClick={resetGame}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-4
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Reset
+            </button>
           </div>
         </div>
 
@@ -840,55 +1144,27 @@ export default function M17B({ onComplete }) {
                 grid
                 grid-cols-7
                 grid-rows-7
-                touch-none
               "
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={() => {
-                dragRef.current = null;
-              }}
-              onPointerLeave={() => {
-                dragRef.current = null;
-              }}
             >
               {board.map((row, rowIndex) =>
                 row.map((region, colIndex) => {
                   const key = `${rowIndex}-${colIndex}`;
                   const state = cells[rowIndex][colIndex];
-                  const isClashing =
-                    state === LOTUS && conflicts.clashing.has(key);
-                  const isStriped = conflicts.striped.has(key);
+                  const isSolutionCell = solution.has(key);
 
                   return (
                     <button
                       key={key}
                       type="button"
-                      data-cell={key}
-                      onPointerDown={(event) =>
-                        handlePointerDown(
-                          event,
-                          rowIndex,
-                          colIndex
-                        )
-                      }
-                      onClick={(event) =>
-                        handleKeyboardClick(
-                          event,
+                      onClick={() =>
+                        handleCellClick(
                           rowIndex,
                           colIndex
                         )
                       }
                       aria-label={`Row ${
                         rowIndex + 1
-                      }, Column ${colIndex + 1}${
-                        state === LOTUS
-                          ? isClashing
-                            ? ", lotus, clashing"
-                            : ", lotus"
-                          : state === SWORDS
-                            ? ", swords"
-                            : ""
-                      }`}
+                      }, Column ${colIndex + 1}`}
                       className="
                         relative
                         flex
@@ -913,17 +1189,10 @@ export default function M17B({ onComplete }) {
                           colIndex
                         ),
 
-                        backgroundColor: isClashing
-                          ? "rgba(170,30,20,0.55)"
-                          : undefined,
-                        backgroundImage:
-                          isStriped && !isClashing
-                            ? CLASH_STRIPES
-                            : undefined,
-                        boxShadow: isClashing
-                          ? "inset 0 0 0 2px rgba(255,90,70,0.85)"
-                          : gameComplete && state === LOTUS
-                            ? "inset 0 0 0 2px rgba(244,196,91,0.7)"
+                        boxShadow:
+                          isSolutionCell &&
+                          state === 2
+                            ? "inset 0 0 0 2px rgba(244,196,91,0.45)"
                             : "none",
                       }}
                     >

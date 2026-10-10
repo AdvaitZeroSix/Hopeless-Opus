@@ -30,6 +30,7 @@ export const MINIGAMES = {
   MG9F: { route: '/m9f', Component: lazy(() => import('./M9F.jsx')) },
   MG10: { route: '/m10', Component: lazy(() => import('./M10.jsx')) },
   MG9C: { route: '/m9c', Component: lazy(() => import('./M9C.jsx')) },
+  M15: { route: '/m15', Component: lazy(() => import('./M15.jsx')) },
   MG13: { route: '/m13', Component: lazy(() => import('./M13.jsx')) },
   MG14: { route: '/m14', Component: lazy(() => import('./M14.jsx')) },
   MG15: { route: '/m15', Component: lazy(() => import('./M15.jsx')) },
@@ -74,40 +75,40 @@ export const NEXT_MINIGAME_ROUTES = {
 };
 
 export const minigameFor = (storyId) => {
-  const clean = (storyId || "").toUpperCase().replace(/^[23]_/, "");
+  const clean = (storyId || "").toUpperCase().replace(/^(?:[123]_)+/, "");
   return MINIGAMES[clean] || (clean === "MG9A" ? MINIGAMES.M9A : null);
 };
 
 /** Direct-play key lookup: "/m1a" -> "MG1A" */
 export const keyForRoute = (path) => {
-  const raw = (path || '').toLowerCase().trim()
-  if (!raw) return null
-  if (raw === '/whirlpool' || raw === '/m4b') return 'MG4B'
-  if (raw === '/poem') return 'MG2'
-  if (raw === '/m1bd') return 'MG1BD'
-  if (raw === '/mg13' || raw === '/m13') return 'MG13'
+  const raw = (path || "").toLowerCase().trim();
+  if (!raw) return null;
+  if (raw === "/whirlpool" || raw === "/m4b") return "MG4B";
+  if (raw === "/poem") return "MG2";
+  if (raw === "/m1bd") return "MG1BD";
+  if (raw === "/mg13" || raw === "/m13") return "MG13";
 
   // Strip leading /minigames/ or /minigame/ if present (e.g. /minigame/m1a -> /m1a)
-  const norm = raw.replace(/^\/minigames?\//, '/')
+  const norm = raw.replace(/^\/minigames?\//, "/");
 
   const entry = Object.entries(MINIGAMES).find(([key, game]) => {
-    const keyPath = '/' + key.toLowerCase()
-    const altRoute = game.route ? game.route.replace(/^\/m(\d)/, '/mg$1') : ''
-    return game.route === norm || keyPath === norm || altRoute === norm
-  })
-  if (entry) return entry[0]
+    const keyPath = "/" + key.toLowerCase();
+    const altRoute = game.route ? game.route.replace(/^\/m(\d)/, "/mg$1") : "";
+    return game.route === norm || keyPath === norm || altRoute === norm;
+  });
+  if (entry) return entry[0];
 
-  const slug = norm.replace(/^\//, '')
-  const upper = slug.toUpperCase()
-  const candidate = upper.startsWith('MG')
+  const slug = norm.replace(/^\//, "");
+  const upper = slug.toUpperCase();
+  const candidate = upper.startsWith("MG")
     ? upper
-    : upper.startsWith('M')
-    ? `MG${upper.slice(1)}`
-    : `MG${upper}`
-  if (MINIGAMES[candidate]) return candidate
+    : upper.startsWith("M")
+      ? `MG${upper.slice(1)}`
+      : `MG${upper}`;
+  if (MINIGAMES[candidate]) return candidate;
 
-  return null
-}
+  return null;
+};
 
 /** Direct-play lookup: "/m1a" -> the component, for App.jsx's path switch. */
 export const componentForRoute = (path) => {

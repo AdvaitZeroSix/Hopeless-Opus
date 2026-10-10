@@ -1,7 +1,7 @@
 # M2 — Poem Encryption Game
 
 > **Author**: Sasha Makam (`sashamakam`)
-> **Date modified**: 2026-10-09
+> **Date modified**: 2026-10-11
 > **Status**: Implemented
 > **Classification**: client minigame reference
 > **Summary**: Describes the two-stage poem decryption and reordering game used for minigame M2.
@@ -13,6 +13,7 @@
 > - Route integration: [`client/src/App.jsx`](../../src/App.jsx)
 >
 > **Change log:**
+> - 2026-10-11 Sasha Makam — restored the reference deciphering layout on the scoring branch: torn parchment for the cipher and large translation dashes directly on the scene, without a visible answer box; retained server timer, session persistence, retries, and outcome reporting.
 > - 2026-10-09 Sasha Makam — renamed the standalone return control to Skip game, keeping its existing story-mode destination.
 > - 2026-10-09 Sasha Makam — matched the supplied line artwork with a foreground torn-parchment cipher strip and large cream answer dashes directly on the scene.
 > - 2026-10-09 Sasha Makam — added Skip game in story mode and Back to story in the standalone preview, with updated instructions.

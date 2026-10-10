@@ -26,6 +26,8 @@
 > - Related docs: [Minigames index](./README.md)
 >
 > **Change log:**
+> - 2026-10-10 — win locks replay everywhere: end overlay shows Duel Again on loss only (no rematch after a win, story or standalone); Enter key, `startMatch` guard, and briefing Start all match.
+> - 2026-10-10 — win locks replay in story flow: end overlay shows Duel Again on loss only (standalone practice still replays); Enter key and `startMatch` guard match.
 > - 2026-10-09 AdvaitZeroSix — added `Amethyst_Crucible`, `Cinnabar_Flask`, `Verdigris_Alembic` to the centre art: 8 valid puzzles
 >   (answers: Alembic, Mortar, Retort, Crucible — never the Flask).
 > - 2026-10-09 AdvaitZeroSix — shelves fan along the table rim; workbench vessels are now painted PNGs. The generator
@@ -80,7 +82,7 @@ own generated puzzle and hidden countdown.
 - **Keyboard:** `1`–`5` selects the corresponding vessel on your shelf (left to right); `Enter` starts the match from
   the briefing overlay; `Esc` opens / closes the instructions overlay.
 - **Overlays:** briefing (Start Duel), instructions (? button, `Esc` to close), round banner (correct / wrong /
-  rival-first reveal), and end overlay (victory / defeat + Play Again). All buttons are focusable and operable by
+  rival-first reveal), and end overlay (victory / defeat + Play Again on loss only, never after a win). All buttons are focusable and operable by
   keyboard.
 
 No drag, no text input, no mid-round restart. Input locks the moment an answer is submitted or the round resolves.
@@ -169,7 +171,7 @@ Round sequence:
      (`alchemisthand.png`, sleeved arm with brass cuff) drops from the top of the screen onto
      the answer on the rival shelf (measured from the card's live position, accelerating descent, gold press-flash), then the round concedes as `rival-first` / `timeout`.
 4. `reveal` pause, then next round deals fresh (new permutation + new solution). Scores persist across rounds.
-5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Play Again.
+5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Duel Again on loss only. On win no replay is offered anywhere — the overlay shows "Continuing your story…" in story flow (`onComplete` present) and "Victory is final — no rematch." in standalone practice (`!onComplete`) while `useMinigameOutcome` advances the story. `startMatch` also guards on `matchWon` and the loader session (`session.completed && session.won`), and the briefing Start button disables while that lock holds, closing the mount-sync race.
 
 Difficulty knob (optional, post-prototype): shrink computer delay range as rounds progress (e.g. rounds 4–5 use
 3.0–5.0 s). Not in the first build.
@@ -200,7 +202,7 @@ pattern as other minigames. Server remains authoritative for any persistent scor
 - **Round loss:** wrong selection, rival beats the player to it, or timeout.
 - **Match win:** first to 5 round wins (max 9 rounds) → `onComplete(true)`. Otherwise `onComplete(false)`.
 - Standalone `/m14` route (no `onComplete`): end overlay shows the result plus a placeholder integration note; Play
-  Again resets scores and deals round 1.
+  Again resets scores and deals round 1 on loss only — a won match never offers a rematch.
 
 ## 4. Notes / gotchas
 

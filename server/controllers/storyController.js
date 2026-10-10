@@ -2,10 +2,12 @@ import Story from "../models/storySchema.js";
 import User from "../models/user.js";
 import { STORY, STORY_BY_ID, STORY_PHASE, isPhaseEnding, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
 import { assertPhaseAccess, phaseStatus, phaseRevisionFilter } from "../services/phaseAccess.js";
+import { normalizeMinigameId } from "../config/minigameRules.js";
+import { scoreMinigameCompletion } from "../services/minigameScoring.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-const state = (user) => ({ points: user.points ?? 0, inventory: user.inventory ?? {} });
+const state = (user) => ({ points: user.points ?? 0, inventory: user.inventory ?? {}, globalStartTime: user.globalStartTime ?? null });
 
 async function runningControl() {
   const control = await loadControl();
@@ -13,10 +15,18 @@ async function runningControl() {
   return control;
 }
 
-function nextId(node, { choiceIndex = 0, success } = {}) {
+// MG1BD is an alternate-branch alias of MG1B (same puzzle, see minigameRules.js);
+// treat the two as the same node when checking "is the team still here".
+function sameStoryNode(a, b) {
+  if (!a || !b) return false;
+  if (a.toUpperCase() === b.toUpperCase()) return true;
+  return isMinigame(a) && isMinigame(b) && normalizeMinigameId(a) === normalizeMinigameId(b);
+}
+
+function nextId(node, { choiceIndex = 0, success, skipped = false } = {}) {
   if (isMinigame(node.storyID)) {
     if (typeof success !== "boolean") throw new AppError(400, "A minigame outcome is required");
-    return success ? node.nextID[0] : node.nextID[1] || node.nextID[0];
+    return success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
   }
   if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) throw new AppError(400, "Invalid choiceIndex");
   return node.nextID[choiceIndex];
@@ -32,6 +42,12 @@ export const getCurrentStory = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
   if (!user) throw new AppError(404, "User not found");
   assertPhaseAccess(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
+
+  if (!user.globalStartTime) {
+    user.globalStartTime = Date.now();
+    await user.save();
+  }
+
   let currentStoryId = user.currentStoryId || STORY[0].storyID;
   if (!STORY_BY_ID.has(currentStoryId)) {
     // Retain staging's missing-checkpoint recovery without overwriting an admin move.
@@ -57,25 +73,52 @@ async function advanceTeam(req, res, levelEnd = false) {
   const control = await runningControl();
   const user = await User.findById(req.user._id);
   if (!user) throw new AppError(404, "User not found");
-  const { storyId, success, choiceIndex } = req.body || {};
-  if (storyId !== user.currentStoryId) throw new AppError(409, "This is not the team's current section. Reload to continue.");
-  const currentPhase = STORY_PHASE.get(storyId) || 1;
+  const { storyId, success, skipped = false, choiceIndex } = req.body || {};
+  if (!storyId) throw new AppError(400, "storyId is required");
+  if (!sameStoryNode(storyId, user.currentStoryId)) throw new AppError(409, "This is not the team's current section. Reload to continue.");
+
+  const originalStoryId = user.currentStoryId;
+  const currentPhase = STORY_PHASE.get(originalStoryId) || 1;
   assertPhaseAccess(user, control, currentPhase);
-  const node = getDynamicStoryNode(getStory(storyId), user);
-  if (isPhaseEnding(storyId, currentPhase) && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
+  const node = getDynamicStoryNode(getStory(originalStoryId), user);
+  if (isPhaseEnding(originalStoryId, currentPhase) && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
+
+  // Score the minigame being left exactly once, from server-tracked session
+  // state only (never from client-supplied hints/retries/time).
+  const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
+
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
-  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success });
+  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success, skipped });
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
+
   updatePillarProgress(user, destination);
   const nextStory = getDynamicStoryNode(getStory(destination), user);
   const nextPhase = STORY_PHASE.get(destination);
   if (nextPhase !== currentPhase) assertPhaseAccess(user, control, nextPhase);
+
   const fields = { currentStoryId: nextStory.storyID, inventory: user.inventory };
-  if (isPhaseEnding(storyId, currentPhase) && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
+  if (scoring) {
+    fields.points = user.points;
+    fields.minigames = user.minigames;
+  }
+  if (!user.globalStartTime) {
+    user.globalStartTime = Date.now();
+    fields.globalStartTime = user.globalStartTime;
+  }
+  if (isPhaseEnding(originalStoryId, currentPhase) && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
   if (isPhaseEnding(destination, nextPhase) && !user.phaseCompletion?.[nextPhase]) fields[`phaseCompletion.${nextPhase}`] = new Date();
-  const updated = await User.updateOne({ _id: user._id, currentStoryId: storyId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: fields });
+
+  // Conditional on the node we read from: a concurrent request that already
+  // moved the team is rejected here instead of silently double-advancing/scoring.
+  const updated = await User.updateOne({ _id: user._id, currentStoryId: originalStoryId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: fields });
   if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
-  res.json({ nextStory: isMinigame(nextStory.storyID) ? null : nextStory, minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null, userState: state(user) });
+
+  res.json({
+    nextStory: isMinigame(nextStory.storyID) ? null : nextStory,
+    minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null,
+    userState: state(user),
+    score: scoring?.score,
+  });
 }
 
 export const makeChoice = asyncHandler((req, res) => advanceTeam(req, res));
@@ -83,8 +126,7 @@ export const updateUserStoryOnLevelEnd = asyncHandler((req, res) => advanceTeam(
 
 export const getAllStories = asyncHandler(async (_req, res) => {
   await runningControl();
-  const stories = STORY;
-  res.json({ count: stories.length, stories });
+  res.json({ count: STORY.length, stories: STORY });
 });
 export const getStartingStory = asyncHandler(async (_req, res) => { await runningControl(); res.json({ story: STORY[0] }); });
 export const getStoryNode = asyncHandler(async (req, res) => { await runningControl(); res.json({ story: getStory(req.params.storyID) }); });
@@ -93,6 +135,7 @@ export const getStoryNode = asyncHandler(async (req, res) => { await runningCont
 export const advanceStoryNoAuth = asyncHandler(async (req, res) => {
   await runningControl();
   const { currentStoryId, choiceIndex, success } = req.body || {};
+  if (!currentStoryId) throw new AppError(400, "currentStoryId is required");
   const node = getStory(currentStoryId);
   const destination = node.nextID.length ? nextId(node, { choiceIndex, success }) : null;
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true });
@@ -101,7 +144,6 @@ export const advanceStoryNoAuth = asyncHandler(async (req, res) => {
 });
 
 export const syncStoriesDirect = asyncHandler(async (_req, res) => {
-  const stories = STORY;
-  await Story.bulkWrite(stories.map((node) => ({ replaceOne: { filter: { storyID: node.storyID }, replacement: node, upsert: true } })));
-  res.json({ message: `Synchronized ${stories.length} story sections`, count: stories.length });
+  await Story.bulkWrite(STORY.map((node) => ({ replaceOne: { filter: { storyID: node.storyID }, replacement: node, upsert: true } })));
+  res.json({ message: `Synchronized ${STORY.length} story sections`, count: STORY.length });
 });

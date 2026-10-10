@@ -1,6 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
+import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import hintImage from '../assets/M8/parchment-hint.png'
+
+const FALLBACK_MINIGAME_ID = 'MG8'
+const STORAGE_KEY = 'm8_cipher_session'
+const DEFAULT_DURATION = 180
+const FALLBACK_LIVES = 3
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
 
 const CODES = [
   '01', '10', '11', '00', '101', '110', '011', '001', '111', '100', '010',
@@ -78,8 +111,8 @@ function SymbolGlyph({ value }) {
   )
 }
 
-const MAX_LIVES = 3
-const TIME_LIMIT = 5 * 60
+const MAX_LIVES = FALLBACK_LIVES
+const TIME_LIMIT = DEFAULT_DURATION
 
 const RING_LENGTHS = {
   binary: CODES.length,
@@ -293,9 +326,7 @@ function PadlockIcon({ closed }) {
   )
 }
 
-// The centre hub locks the calibration; once calibrated it becomes the
-// Reveal button.
-function WheelHub({ locked, disabled, onLock, onReveal }) {
+function WheelHub({ locked, disabled, onLock }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-30">
       <div
@@ -307,10 +338,10 @@ function WheelHub({ locked, disabled, onLock, onReveal }) {
       />
       <button
         type="button"
-        onClick={locked ? onReveal : onLock}
+        onClick={onLock}
         disabled={disabled}
-        aria-label={locked ? 'Reveal the letter at the pointer' : 'Lock calibration'}
-        title={locked ? 'Reveal' : 'Lock calibration'}
+        aria-label={locked ? 'Lock and reveal the letter' : 'Lock calibration'}
+        title={locked ? 'Lock & reveal' : 'Lock calibration'}
         className="
           pointer-events-auto
           absolute
@@ -334,13 +365,7 @@ function WheelHub({ locked, disabled, onLock, onReveal }) {
             'radial-gradient(circle at 40% 32%, #f0cc78, #b98228 60%, #8a5a14)',
         }}
       >
-        {locked ? (
-          <span className="font-serif text-[2cqw] font-bold tracking-[.08em]">
-            REVEAL
-          </span>
-        ) : (
-          <PadlockIcon closed={false} />
-        )}
+        <PadlockIcon closed={locked} />
       </button>
     </div>
   )
@@ -395,7 +420,7 @@ const GRAB_FRICTION = 0.9
 const MIN_FLING = 0.03
 const ALL_RINGS = ['binary', 'letter', 'symbol']
 
-function CipherWheel({ angles, setAngles, locked, canLock, onLock, canReveal, onReveal, letterShift }) {
+function CipherWheel({ angles, setAngles, locked, canLock, onLock, letterShift }) {
   const wheelRef = useRef(null)
   const drag = useRef(null)
   const frame = useRef(0)
@@ -532,7 +557,7 @@ function CipherWheel({ angles, setAngles, locked, canLock, onLock, canReveal, on
         relative
         mx-auto
         aspect-square
-        w-[min(100%,calc(100svh-10.5rem))]
+        w-[min(100%,calc(100svh-13rem))]
         touch-none
         select-none
         [container-type:inline-size]
@@ -554,12 +579,7 @@ function CipherWheel({ angles, setAngles, locked, canLock, onLock, canReveal, on
       ))}
 
       <ReadingWindow />
-      <WheelHub
-        locked={locked}
-        disabled={locked ? !canReveal : !canLock}
-        onLock={onLock}
-        onReveal={onReveal}
-      />
+      <WheelHub locked={locked} disabled={!canLock} onLock={onLock} />
       <PointerMarker />
     </div>
   )
@@ -570,8 +590,8 @@ function CipherWheel({ angles, setAngles, locked, canLock, onLock, canReveal, on
    SAND TIMER — bronze plaque with an hourglass that drains
    ================================================================ */
 
-function SandTimer({ timeLeft }) {
-  const share = timeLeft / TIME_LIMIT
+function SandTimer({ timeLeft, duration = TIME_LIMIT }) {
+  const share = duration > 0 ? timeLeft / duration : 0
   const urgent = timeLeft <= 60
   const ink = urgent ? '#e7a08a' : '#f0d9a4'
   const minutes = Math.floor(timeLeft / 60)
@@ -698,7 +718,7 @@ function Hearts({ lives }) {
   return (
     <div
       ref={scope}
-      className="flex items-center gap-3 px-4 pb-1.5 pt-3"
+      className="flex items-center gap-3 border border-amber-200/20 bg-amber-200/10 px-4 pb-1.5 pt-3"
       aria-label={`${lives} lives left`}
       role="img"
     >
@@ -733,7 +753,7 @@ function InstructionsContent() {
       number: '02',
       title: 'Reveal the letters',
       description:
-        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press the Reveal button at the centre.',
+        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
     },
     {
       number: '03',
@@ -825,7 +845,8 @@ function InstructionsContent() {
    MAIN GAME
    ================================================================ */
 
-export default function M8({ onComplete }) {
+export default function M8({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || FALLBACK_MINIGAME_ID
 
   const [angles, setAngles] = useState({
     binary: 0,
@@ -845,6 +866,10 @@ export default function M8({ onComplete }) {
 
   const [lives, setLives] = useState(MAX_LIVES)
 
+  const [retries, setRetries] = useState(0)
+
+  const [timerSeconds, setTimerSeconds] = useState(TIME_LIMIT)
+
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT)
 
   const [finishedWord, setFinishedWord] = useState(null)
@@ -852,6 +877,14 @@ export default function M8({ onComplete }) {
   const [gameStarted, setGameStarted] = useState(false)
 
   const [instructionsOpen, setInstructionsOpen] = useState(true)
+
+  const [complete, setComplete] = useState(false)
+
+  const [gameOver, setGameOver] = useState(false)
+
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
+  const handleWinRef = useRef(false)
 
 
   const indices = useMemo(
@@ -913,35 +946,102 @@ export default function M8({ onComplete }) {
   const allSolved =
     solvedCount === WORDS.length
 
+  const timeUp = gameStarted && timeLeft <= 0
 
   const lost =
-    !allSolved &&
-    (lives <= 0 || timeLeft <= 0)
+    gameStarted && !complete && !allSolved && (lives <= 0 || timeUp || gameOver)
 
 
-  const gameOver =
-    allSolved || lost
+  const outcome = complete || allSolved
+    ? { won: true, retries, hintsUsed: 0, timeTakenSeconds: timerSeconds - timeLeft }
+    : lost
+    ? { won: false, retries, hintsUsed: 0, timeTakenSeconds: timerSeconds - timeLeft }
+    : null
+
+  useMinigameOutcome(
+    outcome,
+    onComplete
+  )
 
 
-  // The result is reported only when the player presses Continue on the
-  // end window, so the outcome is always seen before the story moves on.
-  const reported = useRef(false)
+  // StrictMode-safe: one status sync per mount, server timer is authoritative.
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
 
-  const finishGame =
-    () => {
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        if (data?.game) {
+          const game = data.game
+          const duration = game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION
+          setTimerSeconds(duration)
+          if (game.retries !== undefined) setRetries(game.retries)
+          if (game.livesLeft !== undefined) setLives(game.livesLeft)
 
-      if (reported.current || !onComplete) return
+          if (game.completed) {
+            clearLocalSession()
+            setGameStarted(true)
+            setInstructionsOpen(true)
+            if (game.won) {
+              setComplete(true)
+            } else {
+              handleLoseRef.current = true
+              setGameOver(true)
+            }
+            return
+          }
 
-      reported.current = true
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+            )
+            const remaining = Math.max(0, duration - elapsed)
+            setTimeLeft(remaining)
 
-      onComplete(allSolved)
+            if (remaining <= 0) {
+              clearLocalSession()
+              setGameStarted(true)
+              setInstructionsOpen(false)
+              setGameOver(true)
+            } else {
+              // Returning player: skip the instructions popup, restore puzzle.
+              const saved = loadLocalSession()
+              if (saved) {
+                if (saved.angles) setAngles(saved.angles)
+                if (typeof saved.activeWord === 'number') setActiveWord(saved.activeWord)
+                if (saved.decoded) setDecoded(saved.decoded)
+                if (saved.calibratedWords) setCalibratedWords(saved.calibratedWords)
+                if (saved.checked) setChecked(saved.checked)
+                if (typeof saved.lives === 'number') setLives(saved.lives)
+                if (typeof saved.retries === 'number') setRetries(saved.retries)
+                setGameStarted(true)
+                setInstructionsOpen(false)
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
     }
+
+    syncSession()
+  }, [minigameId])
+
+  // Persist lightweight puzzle state locally; timer/lives/retries stay server-synced.
+  useEffect(() => {
+    if (!gameStarted || complete || gameOver) return
+    saveLocalSession({ angles, activeWord, decoded, calibratedWords, checked, lives, retries })
+  }, [angles, activeWord, decoded, calibratedWords, checked, lives, retries, gameStarted, complete, gameOver])
 
 
   const clockRunning =
     gameStarted &&
     !instructionsOpen &&
     !finishedWord &&
+    !complete &&
     !allSolved &&
     !lost
 
@@ -960,6 +1060,32 @@ export default function M8({ onComplete }) {
   }, [clockRunning])
 
 
+  // Loss is recorded once so a reload/timeout can never wipe it.
+  useEffect(() => {
+    if (!lost || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', { minigameId, won: false })
+      .catch((err) => {
+        console.warn('Could not record loss on server:', err)
+      })
+  }, [lost, minigameId])
+
+  // Win is recorded once, awaited before the story advances (see revealLetter).
+  useEffect(() => {
+    if (!allSolved || complete || handleWinRef.current) return
+    handleWinRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', { minigameId, won: true })
+      .catch((err) => {
+        console.warn('Could not record win on server:', err)
+      })
+    setComplete(true)
+  }, [allSolved, complete, minigameId])
+
+
   const resetWheel =
     () => {
 
@@ -976,12 +1102,28 @@ export default function M8({ onComplete }) {
 
       setShaking(true)
 
-      setLives((current) => Math.max(0, current - 1))
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+
+      setLives(nextLives)
+      setRetries(nextRetries)
 
       setTimeout(
         () => setShaking(false),
         450
       )
+
+      // Minimal backend hit: one call per mistake, keeps score honest across reloads.
+      api
+        .post('/minigames/retry-reset', { minigameId, deductLife: true })
+        .then(({ data }) => {
+          if (data?.retries !== undefined) setRetries(data.retries)
+          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
+        })
+        .catch((err) => {
+          console.warn('Could not record retry on server:', err)
+        })
     }
 
 
@@ -1100,7 +1242,41 @@ export default function M8({ onComplete }) {
      ================================================================ */
 
   const startGame =
-    () => {
+    async () => {
+
+      // Resume path: session already active, no extra backend hit.
+      if (gameStarted) {
+        setInstructionsOpen(false)
+        return
+      }
+
+      let duration = timerSeconds
+
+      try {
+        const { data } = await api.post('/minigames/start', { minigameId })
+        if (data?.game) {
+          if (data.game.timerSeconds) {
+            duration = data.game.timerSeconds
+            setTimerSeconds(duration)
+          }
+          if (data.game.retries !== undefined) setRetries(data.game.retries)
+          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
+          // Returning player keeps remaining time instead of a fresh clock.
+          if (data.game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+            )
+            setTimeLeft(Math.max(0, duration - elapsed))
+          } else {
+            setTimeLeft(duration)
+          }
+          onSessionUpdate?.(data.game)
+        }
+      } catch (err) {
+        console.warn('Could not start minigame on server:', err)
+        setTimeLeft(duration)
+      }
 
       setGameStarted(true)
 
@@ -1326,9 +1502,9 @@ export default function M8({ onComplete }) {
           "
         >
 
-          <SandTimer timeLeft={timeLeft} />
+          <SandTimer timeLeft={timeLeft} duration={timerSeconds} />
 
-          <header className="relative -top-3 shrink-0 text-center">
+          <header className="shrink-0 text-center">
 
             <p className="text-[9px] tracking-[.34em] text-amber-200/60">
               ◆ CIPHER ARCHIVE ◆
@@ -1357,11 +1533,34 @@ export default function M8({ onComplete }) {
             letterShift={letterShift}
             canLock={!calibrated && !lost}
             onLock={lockWheel}
-            canReveal={calibrated && Boolean(targetCode) && !lost}
-            onReveal={revealLetter}
           />
 
           </div>
+
+          <button
+            type="button"
+            onClick={revealLetter}
+            disabled={!calibrated || !targetCode || lost}
+            className="
+              absolute
+              bottom-12
+              right-3
+              border
+              border-[#d2ae69]/25
+              bg-[#b58d4c]
+              px-10
+              py-4
+              text-sm
+              font-bold
+              text-[#21180d]
+              shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
+              transition
+              hover:bg-[#c6a360]
+              disabled:opacity-40
+            "
+          >
+            Reveal
+          </button>
 
         </section>
 
@@ -1530,89 +1729,33 @@ export default function M8({ onComplete }) {
       </div>
 
 
-      {/* ==========================================================
-          END WINDOW — YOU WIN / YOU LOSE. Only Continue, no retry.
-          ========================================================== */}
-
-      {gameOver && (
+      {lost && (
 
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           role="alertdialog"
           aria-modal="true"
-          aria-labelledby="m8-end-title"
+          aria-labelledby="sealed-title"
         >
 
-          <div
-            className={`w-full max-w-md border bg-[#191612] text-center shadow-[0_25px_100px_#000c] ${
-              allSolved ? 'border-amber-200/30' : 'border-rose-300/25'
-            }`}
-          >
+          <div className="w-full max-w-md border border-rose-300/25 bg-[#191612] px-6 py-8 text-center shadow-[0_25px_100px_#000c]">
 
-            <div className="border-b border-white/10 bg-[#241a10] px-6 py-6">
+            <p className="text-[9px] tracking-[.3em] text-rose-300/70">
+              ◆ THE CIPHER IS SEALED ◆
+            </p>
 
-              <p
-                className={`text-[9px] tracking-[.3em] ${
-                  allSolved ? 'text-amber-200/70' : 'text-rose-300/70'
-                }`}
-              >
-                {allSolved ? '◆ THE CIPHER YIELDS ◆' : '◆ THE CIPHER IS SEALED ◆'}
-              </p>
+            <h2
+              id="sealed-title"
+              className="mt-2 font-serif text-3xl text-amber-50"
+            >
+              {timeLeft <= 0 ? 'The sands have run out' : 'The wheel has turned against you'}
+            </h2>
 
-              <h2
-                id="m8-end-title"
-                className={`mt-2 font-serif text-5xl tracking-[.14em] ${
-                  allSolved ? 'text-amber-50' : 'text-rose-100'
-                }`}
-              >
-                {allSolved ? 'YOU WIN' : 'YOU LOSE'}
-              </h2>
-
-            </div>
-
-            <div className="px-6 py-6">
-
-              {allSolved ? (
-
-                <>
-                  <p className="text-sm leading-relaxed text-stone-300">
-                    Both inscriptions are recovered.
-                  </p>
-
-                  <p className="mt-3 font-serif text-2xl tracking-[.2em] text-amber-100">
-                    {WORDS.map((item) => item.answer).join(' · ')}
-                  </p>
-                </>
-
-              ) : (
-
-                <>
-                  <p className="font-serif text-xl text-amber-50">
-                    {timeLeft <= 0 ? 'The sands have run out' : 'The wheel has turned against you'}
-                  </p>
-
-                  <p className="mt-2 text-sm leading-relaxed text-stone-400">
-                    {timeLeft <= 0
-                      ? 'Time is up — the inscriptions remain unread.'
-                      : 'Every life is spent — the inscriptions remain unread.'}
-                  </p>
-                </>
-
-              )}
-
-              {onComplete && (
-
-                <button
-                  type="button"
-                  onClick={finishGame}
-                  className="mt-6 bg-[#b58d4c] px-10 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
-                >
-                  Continue →
-                </button>
-
-              )}
-
-            </div>
+            <p className="mt-3 text-sm leading-relaxed text-stone-400">
+              {timeLeft <= 0
+                ? 'Time is up — the inscriptions remain unread.'
+                : 'Every life is spent — the inscriptions remain unread.'}
+            </p>
 
           </div>
 
@@ -1642,7 +1785,7 @@ export default function M8({ onComplete }) {
           INSCRIPTION DECODED
           ========================================================== */}
 
-      {finishedWord && !gameOver && (
+      {finishedWord && (
 
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -1671,7 +1814,9 @@ export default function M8({ onComplete }) {
             <div className="px-6 py-5">
 
               <p className="text-sm leading-relaxed text-stone-300">
-                The first inscription is decoded. You may move on to the next one.
+                {allSolved
+                  ? 'Both inscriptions are recovered. The ancient cipher yields to you.'
+                  : 'The first inscription is decoded. You may move on to the next one.'}
               </p>
 
               <button
@@ -1679,7 +1824,7 @@ export default function M8({ onComplete }) {
                 onClick={continueAfterWord}
                 className="mt-5 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
               >
-                Next inscription →
+                {allSolved ? 'Close' : 'Next inscription →'}
               </button>
 
             </div>

@@ -455,9 +455,20 @@ export default function GameSlide() {
 
   // Minigame finished: the server picks the win or lose branch of the MG* node
   const handleMinigameComplete = useCallback(
-    (success) => {
-      const isWin = typeof success === "boolean" ? success : Boolean(success?.solved ?? success?.success ?? success);
-      advance(activeMinigame, { success: isWin });
+    (outcome) => {
+      if (typeof outcome === "object" && outcome !== null) {
+        const isWin = Boolean(outcome.solved ?? outcome.success ?? outcome.won);
+        advance(activeMinigame, {
+          success: isWin,
+          skipped: Boolean(outcome.skipped),
+          hintsUsed: outcome.hintsUsed ?? outcome.hints ?? 0,
+          retries: outcome.retries ?? 0,
+          timeTakenSeconds: outcome.timeTakenSeconds ?? outcome.timeTaken,
+        });
+      } else {
+        const isWin = typeof outcome === "boolean" ? outcome : Boolean(outcome);
+        advance(activeMinigame, { success: isWin });
+      }
     },
     [advance, activeMinigame]
   );

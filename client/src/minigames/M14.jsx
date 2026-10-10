@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M14_ASSETS } from "./minigameAssets.js";
 // backgroundNew.png and the rest below aren't in cloudinaryAssetMap.json yet,
 // so they stay as local imports until a follow-up upload migrates them too.
@@ -49,6 +50,38 @@ const COLOURS = [
 const ROUNDS_PER_MATCH = 9;
 const WINS_NEEDED = 5;
 const ROUND_SECONDS = 8;
+// MG14 rules: timerSeconds 0 (no global clock), maxLives 5, maxHints 0.
+// Match progress (round/scores) lives in sessionStorage; elapsed time derives
+// from backend startedAt so reloads stay consistent with minimal hits:
+// 1 GET status on mount, 1 POST start, POST retry-reset only on lost rounds,
+// 1 POST complete at match end.
+const STORAGE_KEY = "m14_duel_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 const RIVAL_MIN_DELAY = 3.5;
 const RIVAL_MAX_DELAY = 6.5;
 const REVEAL_MS = 1600;
@@ -201,7 +234,8 @@ function VesselCard({ vessel, onPick, disabled, state, index, mini }) {
   );
 }
 
-export default function M14({ onComplete }) {
+export default function M14({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG14";
   const [stage, setStage] = useState("briefing");
   const [round, setRound] = useState(1);
   const [playerScore, setPlayerScore] = useState(0);
@@ -214,6 +248,7 @@ export default function M14({ onComplete }) {
   const [lastResult, setLastResult] = useState(null);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [matchWon, setMatchWon] = useState(null);
+  const [timeTakenSeconds, setTimeTakenSeconds] = useState(0);
 
   const [tap, setTap] = useState(null);
 
@@ -222,10 +257,113 @@ export default function M14({ onComplete }) {
   const rivalAtRef = useRef(null);
   const revealTimerRef = useRef(null);
   const strikeTimerRef = useRef(null);
+  const sessionInitRef = useRef(false);
+  const startedAtRef = useRef(null);
+  const completeRef = useRef(false);
 
-  useMinigameOutcome(matchWon, onComplete);
+  const elapsedSeconds = useCallback(() => {
+    if (!startedAtRef.current) return 0;
+    return Math.max(0, Math.round((Date.now() - new Date(startedAtRef.current).getTime()) / 1000));
+  }, []);
 
-  const startMatch = useCallback(() => {
+  const outcome = useMemo(() => {
+    if (matchWon == null) return null;
+    // retries = rounds lost (rivalScore); MG14 has maxHints 0.
+    return { won: matchWon, retries: rivalScore, hintsUsed: 0, timeTakenSeconds };
+  }, [matchWon, rivalScore, timeTakenSeconds]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  // Mount sync (1 GET): skip briefing when backend session exists, restore
+  // match progress from sessionStorage, resume global elapsed from startedAt.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+    async function syncSession() {
+      // Prefer loader-provided session (zero extra hits) when available.
+      const preloaded = session?.startedAt ? session : null;
+      const game = preloaded || (await api.get(`/minigames/status/${minigameId}`).then(({ data }) => data?.game).catch((err) => {
+        console.warn("Could not sync minigame status from server:", err);
+        return null;
+      }));
+      if (!game?.startedAt) return;
+      startedAtRef.current = game.startedAt;
+      onSessionUpdate?.(game);
+      if (game.completed) {
+        clearLocalSession();
+        completeRef.current = true;
+        setTimeTakenSeconds(game.timeTakenSeconds ?? elapsedSeconds());
+        setPlayerScore(game.won ? WINS_NEEDED : 0);
+        setRivalScore(game.retries ?? 0);
+        setMatchWon(Boolean(game.won));
+        setStage(game.won ? "won" : "lost");
+        setRound(ROUNDS_PER_MATCH);
+        return;
+      }
+      const saved = loadLocalSession();
+      if (saved) {
+        // Briefing already seen (backend startedAt exists) — resume directly.
+        if (typeof saved.round === "number") setRound(saved.round);
+        if (typeof saved.playerScore === "number") setPlayerScore(saved.playerScore);
+        if (typeof saved.rivalScore === "number") setRivalScore(saved.rivalScore);
+        if (saved.puzzle?.solutionIndex !== undefined && Array.isArray(saved.puzzle?.centre)) {
+          setPuzzle(saved.puzzle);
+        } else {
+          setPuzzle(dealRound());
+        }
+        setSecondsLeft(ROUND_SECONDS);
+        setStage("dealing");
+        window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
+      } else if (game.retries > 0 || game.hintsUsed > 0) {
+        // Backend session exists but no local snapshot (e.g. other device):
+        // skip briefing, resume scores from server, deal fresh round.
+        setRivalScore(game.retries ?? 0);
+        setPuzzle(dealRound());
+        setSecondsLeft(ROUND_SECONDS);
+        setStage("dealing");
+        window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
+      }
+      // Else: fresh backend row but Start never pressed locally — keep briefing.
+    }
+    syncSession();
+  }, [minigameId, session, elapsedSeconds, onSessionUpdate]);
+
+  // Persist frontend match state every change (no backend hits while playing).
+  useEffect(() => {
+    if (stage === "briefing" || stage === "won" || stage === "lost") return;
+    saveLocalSession({ round, playerScore, rivalScore, puzzle });
+  }, [stage, round, playerScore, rivalScore, puzzle]);
+
+  const finishMatch = useCallback(async (pScore, rScore) => {
+    if (completeRef.current) return;
+    completeRef.current = true;
+    const won = pScore > rScore;
+    const taken = elapsedSeconds();
+    setTimeTakenSeconds(taken);
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/complete", {
+        minigameId,
+        won,
+        retries: rScore,
+        hintsUsed: 0,
+        timeTakenSeconds: taken,
+      });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not record match result on server:", err);
+    }
+    setMatchWon(won);
+    setStage(won ? "won" : "lost");
+  }, [elapsedSeconds, minigameId, onSessionUpdate]);
+
+  const startMatch = useCallback(async () => {
+    // Win lock: a won match must never restart (story or standalone).
+    // Replay after a win would cancel the pending onComplete story advance
+    // and allow farming a completed backend row. Loss may still retry.
+    // The session check covers the mount race before async sync resolves.
+    if (matchWon) return;
+    if (session?.completed && session?.won) return;
     window.clearTimeout(strikeTimerRef.current);
     setStrike(null);
     setTap(null);
@@ -233,14 +371,25 @@ export default function M14({ onComplete }) {
     setPlayerScore(0);
     setRivalScore(0);
     setMatchWon(null);
+    completeRef.current = false;
     setLastResult(null);
     setSelection(null);
     setRivalStruck(false);
     setPuzzle(dealRound());
     setSecondsLeft(ROUND_SECONDS);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game?.startedAt) startedAtRef.current = data.game.startedAt;
+      else if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
+      if (data?.game) onSessionUpdate?.(data.game);
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+      if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
+    }
+    saveLocalSession({ round: 1, playerScore: 0, rivalScore: 0, puzzle: null });
     setStage("dealing");
     window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
-  }, []);
+  }, [minigameId, onSessionUpdate, matchWon, session]);
 
   const resolveRound = useCallback(
     (result, picked) => {
@@ -248,6 +397,12 @@ export default function M14({ onComplete }) {
         setPlayerScore((v) => v + 1);
       } else {
         setRivalScore((v) => v + 1);
+        // Lost round = 1 retry + 1 life (fire-and-forget, minimal hits).
+        api.post("/minigames/retry-reset", { minigameId, deductLife: true }).then(({ data }) => {
+          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+        }).catch((err) => {
+          console.warn("Could not record retry on server:", err);
+        });
       }
       setLastResult(result);
       if (picked != null) setSelection(picked);
@@ -259,8 +414,7 @@ export default function M14({ onComplete }) {
           const pScore = result === "player-correct" ? playerScore + 1 : playerScore;
           const rScore = result === "player-correct" ? rivalScore : rivalScore + 1;
           if (pScore >= WINS_NEEDED || rScore >= WINS_NEEDED || r >= ROUNDS_PER_MATCH) {
-            setMatchWon(pScore > rScore);
-            setStage(pScore > rScore ? "won" : "lost");
+            finishMatch(pScore, rScore);
             return r;
           }
           setPuzzle(dealRound(puzzle?.key));
@@ -275,7 +429,7 @@ export default function M14({ onComplete }) {
         });
       }, REVEAL_MS);
     },
-    [playerScore, rivalScore, puzzle],
+    [playerScore, rivalScore, puzzle, finishMatch, minigameId, onSessionUpdate],
   );
 
   // Rival strike: lock input, drop the rival hand from the top of the screen
@@ -352,7 +506,7 @@ export default function M14({ onComplete }) {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setInstructionsOpen((o) => (stage === "briefing" ? o : !o));
-      } else if (e.key === "Enter" && (stage === "briefing" || stage === "won" || stage === "lost")) {
+      } else if (e.key === "Enter" && (stage === "briefing" || stage === "lost")) {
         startMatch();
       } else if (stage === "answering" && ["1", "2", "3", "4", "5"].includes(e.key)) {
         pick(Number(e.key) - 1);
@@ -376,6 +530,10 @@ export default function M14({ onComplete }) {
     if (i === selection) return "wrong";
     return "dim";
   };
+
+  // Synchronous win lock for the briefing screen: covers the async mount-sync
+  // window where matchWon is still null but the loader session already won.
+  const wonLocked = matchWon || (session?.completed && session?.won);
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#241407] font-serif text-[#2a1c10]">
@@ -548,7 +706,8 @@ export default function M14({ onComplete }) {
               type="button"
               onClick={startMatch}
               autoFocus
-              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px"
+              disabled={Boolean(wonLocked)}
+              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
             >
               Start Duel
             </button>
@@ -607,13 +766,23 @@ export default function M14({ onComplete }) {
                   Standalone practice table — the story will call this duel MG14.
                 </p>
               )}
-              <button
-                type="button"
-                onClick={startMatch}
-                className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
-              >
-                Duel again (Enter)
-              </button>
+              {stage === "lost" ? (
+                <button
+                  type="button"
+                  onClick={startMatch}
+                  className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
+                >
+                  Duel again (Enter)
+                </button>
+              ) : onComplete ? (
+                <p className="mt-4 text-xs italic text-[#5a3d22]">
+                  Continuing your story…
+                </p>
+              ) : (
+                <p className="mt-4 text-xs italic text-[#5a3d22]">
+                  Victory is final — no rematch.
+                </p>
+              )}
             </section>
           </div>
         )}

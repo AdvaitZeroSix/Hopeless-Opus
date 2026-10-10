@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M6_ASSETS } from "./minigameAssets.js";
 
 const backgroundImage = M6_ASSETS.backgroundImage;
@@ -623,6 +624,34 @@ const SNAP_TOLERANCE = 0.32;
 
 const SEAM_DILATE_RADIUS = 1.5;
 
+const STORAGE_KEY = "m6_lotus_session";
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 const loadLotusPos = () => {
   try {
     const s = JSON.parse(localStorage.getItem(LOTUS_KEY));
@@ -659,9 +688,89 @@ const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
 };
 
 
-function App({ onComplete }) {
+function App({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG6";
   const [screen, setScreen] = useState(CALIBRATE ? "game" : "landing");
-  useMinigameOutcome(screen === "win" ? true : null, onComplete);
+  const [timerSeconds, setTimerSeconds] = useState(240);
+  const [seconds, setSeconds] = useState(240);
+  const [retries, setRetries] = useState(0);
+  const [timeUp, setTimeUp] = useState(false);
+
+  const [placed, setPlaced] = useState([]);
+  const [dragging, setDragging] = useState(null);
+  const [moves, setMoves] = useState(0);
+  const [complete, setComplete] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+
+  const isLoss = screen === "game" && !complete && timeUp;
+
+  useMinigameOutcome(complete ? true : isLoss ? false : null, onComplete);
+
+  useEffect(() => {
+    if (CALIBRATE || sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function sync() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds || data.rules?.timerSeconds || 240;
+          setTimerSeconds(duration);
+          if (game.retries !== undefined) setRetries(game.retries);
+
+          if (game.completed) {
+            clearLocalSession();
+            setScreen(game.won ? "win" : "game");
+            if (game.won) {
+              setComplete(true);
+            } else {
+              handleLoseRef.current = true;
+              setTimeUp(true);
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+            );
+            const rem = Math.max(0, duration - elapsed);
+            setSeconds(rem);
+
+            if (rem <= 0) {
+              clearLocalSession();
+              setScreen("game");
+              setTimeUp(true);
+            } else {
+              const saved = loadLocalSession();
+              if (saved) {
+                if (saved.placed) setPlaced(saved.placed);
+                if (saved.moves) setMoves(saved.moves);
+              }
+              setScreen("game");
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Status sync failed:", err);
+      }
+    }
+    sync();
+  }, [minigameId]);
+
+  useEffect(() => {
+    if (!isLoss || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    api.post("/minigames/complete", { minigameId, won: false, retries, timeTakenSeconds: timerSeconds }).catch((err) => {
+      console.warn("Loss record failed:", err);
+    });
+  }, [isLoss, minigameId, retries, timerSeconds]);
 
   const handleContinue = () => {
     if (onComplete) {
@@ -670,13 +779,6 @@ function App({ onComplete }) {
       window.location.href = "/m7";
     }
   };
-
-  const [placed, setPlaced] = useState([]);
-  const [dragging, setDragging] = useState(null);
-  const [moves, setMoves] = useState(0);
-  const [seconds, setSeconds] = useState(0);
-  const [complete, setComplete] = useState(false);
-  const [message, setMessage] = useState("");
 
   const [pieces, setPieces] = useState({}); /* ref, 1..5 */
   const [solved, setSolved] = useState(null);
@@ -916,10 +1018,19 @@ function App({ onComplete }) {
 
 
   useEffect(() => {
-    if (screen !== "game" || complete || CALIBRATE) return;
-    const timer = setInterval(() => setSeconds((p) => p + 1), 1000);
-    return () => clearInterval(timer);
-  }, [screen, complete]);
+    if (screen !== "game" || complete || CALIBRATE || timeUp) return;
+    const interval = window.setInterval(() => {
+      setSeconds((rem) => {
+        if (rem <= 1) {
+          window.clearInterval(interval);
+          setTimeUp(true);
+          return 0;
+        }
+        return rem - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [screen, complete, timeUp]);
 
   const formatTime = (value = seconds) => {
     const minutes = Math.floor(value / 60);
@@ -942,23 +1053,41 @@ function App({ onComplete }) {
     setPlaced([]);
     setDragging(null);
     setMoves(0);
-    setSeconds(0);
     setComplete(false);
     setMessage("");
+    saveLocalSession({ placed: [], moves: 0 });
   };
 
-  const startGame = () => {
+  const startGame = async () => {
     resetGame();
+    let duration = timerSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.timerSeconds) duration = data.game.timerSeconds;
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Start failed:", err);
+    }
+    setTimerSeconds(duration);
+    setSeconds(duration);
+    setTimeUp(false);
     setScreen("game");
   };
 
-  const playAgain = () => {
+  const playAgain = async () => {
     resetGame();
+    setSeconds(timerSeconds);
+    setTimeUp(false);
     setScreen("game");
   };
 
   const backToLanding = () => {
     resetGame();
+    setSeconds(timerSeconds);
+    setTimeUp(false);
     setScreen("landing");
   };
 
@@ -967,27 +1096,47 @@ function App({ onComplete }) {
     setTimeout(() => setMessage(""), 1400);
   };
 
-  const tryPlace = (id, point) => {
-    if (!id || placed.includes(id) || !point) return;
+  const tryPlace = async (id, point) => {
+    if (timeUp || !id || placed.includes(id) || !point) return;
     const pl = place(id);
     if (!pl) return;
 
     const size = Math.max(pl.w, pl.h);
     const distance = Math.hypot(point.x - pl.cx, point.y - pl.cy);
 
-    setMoves((m) => m + 1);
+    const newMoves = moves + 1;
+    setMoves(newMoves);
     setDragging(null);
 
     if (distance > size * SNAP_TOLERANCE) {
       flash("Not quite — that fragment belongs elsewhere.");
+      const nextRetries = retries + 1;
+      setRetries(nextRetries);
+      saveLocalSession({ placed, moves: newMoves });
+      try {
+        const { data } = await api.post("/minigames/retry-reset", { minigameId });
+        if (data?.retries !== undefined) {
+          setRetries(data.retries);
+          onSessionUpdate?.({ retries: data.retries });
+        }
+      } catch (err) {
+        console.warn("Retry record failed:", err);
+      }
       return;
     }
 
     const next = [...placed, id];
     setPlaced(next);
+    saveLocalSession({ placed: next, moves: newMoves });
 
     if (next.length === FRAGMENT_IDS.length) {
       setComplete(true);
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", { minigameId, won: true, retries, timeTakenSeconds: timerSeconds - seconds });
+      } catch (err) {
+        console.warn("Win record failed:", err);
+      }
       setTimeout(() => setScreen("win"), 2600);
     }
   };
@@ -1602,7 +1751,18 @@ function App({ onComplete }) {
 
             <button
               type="button"
-              onClick={resetGame}
+              onClick={async () => {
+                const nextRetries = retries + 1;
+                setRetries(nextRetries);
+                resetGame();
+                try {
+                  const { data } = await api.post("/minigames/retry-reset", { minigameId });
+                  if (data?.retries !== undefined) setRetries(data.retries);
+                  onSessionUpdate?.({ retries: data?.retries });
+                } catch (err) {
+                  console.warn("Retry record failed:", err);
+                }
+              }}
               className="mt-3 flex items-center gap-3 text-[9px] uppercase tracking-[3px] text-[#c4a66f] transition-colors hover:text-[#f4ead8]"
             >
               <span className="text-lg">↻</span>

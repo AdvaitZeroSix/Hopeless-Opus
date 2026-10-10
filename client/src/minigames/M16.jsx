@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 
 import { M16_ASSETS } from './minigameAssets.js'
 
@@ -11,7 +12,34 @@ const {
   loseVideo: LOSE_VIDEO,
 } = M16_ASSETS
 
-const MAX_RETRIES = 2
+const TIMER_SECONDS = 5 * 60
+const STORAGE_KEY = 'm16_walls_session'
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
 
 // Grid geometry: every wall is a unit-length segment anchored at an integer
 // grid point, described as {o: 'H' | 'V', x, y}. A horizontal wall at (x, y)
@@ -169,7 +197,8 @@ function CompletedCell({ x, y, glowing }) {
   )
 }
 
-function M16({ globalTimer = null, onSolved, onComplete }) {
+function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || 'MG16'
   const [levelIndex, setLevelIndex] = useState(0)
   const [segments, setSegments] = useState(() =>
     buildSegments(LEVELS[0]),
@@ -179,31 +208,117 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [introPhase, setIntroPhase] = useState('instructions')
   const [hasStarted, setHasStarted] = useState(false)
-  const [secondsRemaining, setSecondsRemaining] = useState(2 * 60)
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || TIMER_SECONDS,
+  )
+  const [secondsRemaining, setSecondsRemaining] = useState(
+    session?.timerSeconds || TIMER_SECONDS,
+  )
   const [levelSolved, setLevelSolved] = useState(false)
   const [complete, setComplete] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [retriesUsed, setRetriesUsed] = useState(0)
+  const [retriesUsed, setRetriesUsed] = useState(
+    session?.retries ?? 0,
+  )
   const [message, setMessage] = useState('')
+
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
 
   const level = LEVELS[levelIndex]
   const movesLeft = Math.max(0, level.movesAllowed - movesUsed)
 
   const timeUp = hasStarted && secondsRemaining === 0
-  const gameLost = failed || timeUp
-  const canRetry = gameLost && !complete && retriesUsed < MAX_RETRIES
-  const finalGameOver = gameLost && !complete && !canRetry
+  const canRetry = failed && !complete && !timeUp
+  const finalGameOver = timeUp && !complete
 
   const locked =
     !hasStarted || complete || failed || timeUp || levelSolved
 
-  useMinigameOutcome(
-    complete ? true : finalGameOver ? false : null,
-    onComplete,
-  )
+  const outcome = useMemo(() => {
+    if (complete) {
+      return { won: true, retries: retriesUsed, timeTakenSeconds: timerDurationSeconds - secondsRemaining }
+    }
+    if (finalGameOver) {
+      return { won: false, retries: retriesUsed, timeTakenSeconds: timerDurationSeconds }
+    }
+    return null
+  }, [complete, finalGameOver, retriesUsed, secondsRemaining, timerDurationSeconds])
+
+  useMinigameOutcome(outcome, onComplete)
+
+  // Sync authoritative session once (StrictMode-safe): timer from startedAt,
+  // retries from server, board from sessionStorage. Skips intro on reload.
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        if (!data?.game) return
+        const game = data.game
+        const duration = game.timerSeconds || data.rules?.timerSeconds || TIMER_SECONDS
+        setTimerDurationSeconds(duration)
+        if (game.retries !== undefined) setRetriesUsed(game.retries)
+
+        if (game.completed) {
+          clearLocalSession()
+          setHasStarted(true)
+          if (game.won) {
+            setComplete(true)
+          } else {
+            handleLoseRef.current = true
+            setSecondsRemaining(0)
+          }
+          return
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+          )
+          const remaining = Math.max(0, duration - elapsed)
+          setSecondsRemaining(remaining)
+
+          if (remaining <= 0) {
+            clearLocalSession()
+            setHasStarted(true)
+          } else {
+            const saved = loadLocalSession()
+            if (saved) {
+              if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
+                setLevelIndex(saved.levelIndex)
+                setSegments(
+                  Array.isArray(saved.segments) && saved.segments.length > 0
+                    ? saved.segments
+                    : buildSegments(LEVELS[saved.levelIndex]),
+                )
+                if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
+                if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
+              }
+            }
+            // Backend says started -> never show briefing/start screen again
+            setHasStarted(true)
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [minigameId])
+
+  // Persist board locally (timer stays server-authoritative via startedAt)
+  useEffect(() => {
+    if (!hasStarted || complete || finalGameOver) return
+    saveLocalSession({ levelIndex, segments, movesUsed, levelSolved })
+  }, [hasStarted, complete, finalGameOver, levelIndex, segments, movesUsed, levelSolved])
 
   useEffect(() => {
-    if (!hasStarted || secondsRemaining === 0) {
+    if (!hasStarted || complete || finalGameOver) {
       return undefined
     }
 
@@ -212,7 +327,19 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
     }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [hasStarted, secondsRemaining])
+  }, [hasStarted, complete, finalGameOver])
+
+  // Record loss once when the clock hits zero
+  useEffect(() => {
+    if (!finalGameOver || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', { minigameId, won: false, retries: retriesUsed })
+      .catch((err) => {
+        console.warn('Could not record loss on server:', err)
+      })
+  }, [finalGameOver, minigameId, retriesUsed])
 
   useEffect(() => {
     if (!instructionsOpen) {
@@ -267,8 +394,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
       if (levelIndex < LEVELS.length - 1) {
         setMessage('The wall aligns. Onward to the next chamber.')
       } else {
-        setComplete(true)
-        setMessage('Every square locks true. The gate rumbles open!')
+        handleWin()
       }
 
       return
@@ -280,8 +406,82 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
     }
   }
 
-  const startGame = () => {
+  const handleWin = async () => {
+    clearLocalSession()
+    try {
+      await api.post('/minigames/complete', {
+        minigameId,
+        won: true,
+        retries: retriesUsed,
+      })
+    } catch (err) {
+      console.warn('Could not record win on server:', err)
+    }
+    setComplete(true)
+    setMessage('Every square locks true. The gate rumbles open!')
+  }
+
+  const recordRetry = async () => {
+    let nextRetries = retriesUsed + 1
+    setRetriesUsed(nextRetries)
+    try {
+      const { data } = await api.post('/minigames/retry-reset', {
+        minigameId,
+        deductLife: false,
+      })
+      if (data?.retries !== undefined) {
+        nextRetries = data.retries
+        setRetriesUsed(data.retries)
+      }
+      onSessionUpdate?.({ retries: nextRetries })
+    } catch (err) {
+      console.warn('Could not record retry on server:', err)
+    }
+  }
+
+  const startGame = async () => {
+    let duration = timerDurationSeconds
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds
+          setTimerDurationSeconds(duration)
+        }
+        if (data.game.retries !== undefined) setRetriesUsed(data.game.retries)
+        // Resumed session: restore remaining time + board, skip briefing
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+          )
+          setSecondsRemaining(Math.max(0, duration - elapsed))
+          const saved = loadLocalSession()
+          if (saved) {
+            if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
+              setLevelIndex(saved.levelIndex)
+              setSegments(
+                Array.isArray(saved.segments) && saved.segments.length > 0
+                  ? saved.segments
+                  : buildSegments(LEVELS[saved.levelIndex]),
+              )
+              if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
+              if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
+            }
+            setHasStarted(true)
+            onSessionUpdate?.(data.game)
+            return
+          }
+        }
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+    }
+
+    setSecondsRemaining(duration)
     setHasStarted(true)
+    saveLocalSession({ levelIndex: 0, segments: buildSegments(LEVELS[0]), movesUsed: 0, levelSolved: false })
   }
 
   const loadLevel = (index) => {
@@ -294,12 +494,9 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
   }
 
   const handlePlayAgain = () => {
-    if (!canRetry) return
-
-    setRetriesUsed((current) => current + 1)
-    setSecondsRemaining(2 * 60)
+    recordRetry()
     setFailed(false)
-    loadLevel(0)
+    loadLevel(levelIndex)
   }
 
   const selectWall = (id) => {
@@ -365,14 +562,27 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
             Time: {formatTime(secondsRemaining)}
           </span>
 
-          <button
-            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
-            type="button"
-            onClick={() => setInstructionsOpen(true)}
-            aria-expanded={instructionsOpen}
-          >
-            Instructions
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                recordRetry()
+                loadLevel(levelIndex)
+              }}
+              disabled={locked && !failed}
+            >
+              Reset
+            </button>
+            <button
+              className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => setInstructionsOpen(true)}
+              aria-expanded={instructionsOpen}
+            >
+              Instructions
+            </button>
+          </div>
         </div>
 
         <h2 className="mb-4 text-center text-lg font-bold uppercase tracking-[0.14em] text-[#f0dba8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
@@ -611,7 +821,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
 
             <div className="my-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left text-sm font-bold text-[#4a2e17]">
               <span>Time</span>
-              <strong>02:00</strong>
+              <strong>05:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -713,11 +923,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
             </h2>
 
             <p className="mx-auto mb-5 max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
-              {timeUp
-                ? 'Time ran out before the walls aligned.'
-                : 'You ran out of moves before the walls aligned.'}{' '}
-              {MAX_RETRIES - retriesUsed} chance
-              {MAX_RETRIES - retriesUsed === 1 ? '' : 's'} remain.
+              You ran out of moves before the walls aligned.
             </p>
 
             <button
@@ -725,7 +931,7 @@ function M16({ globalTimer = null, onSolved, onComplete }) {
               type="button"
               onClick={handlePlayAgain}
             >
-              Play Again
+              Try Again
             </button>
           </section>
         </div>

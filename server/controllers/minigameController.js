@@ -1,16 +1,12 @@
 import User from "../models/user.js";
 import { MINIGAME_RULES, normalizeMinigameId } from "../config/minigameRules.js";
-import { calculateScore } from "../utils/scoringService.js";
+import { scoreMinigameCompletion } from "../services/minigameScoring.js";
 
+// normalizeMinigameId() already folds story-branch aliases (e.g. MG1BD -> MG1B)
+// onto a single canonical id, so a plain normalized comparison is enough here.
 const isUserAtMinigame = (userStoryId, requestedId) => {
   if (!userStoryId || !requestedId) return false;
-  const current = normalizeMinigameId(userStoryId);
-  const target = normalizeMinigameId(requestedId);
-  if (current === target) return true;
-  if ((current === "MG1BD" && target === "MG1B") || (current === "MG1B" && target === "MG1BD")) {
-    return true;
-  }
-  return false;
+  return normalizeMinigameId(userStoryId) === normalizeMinigameId(requestedId);
 };
 
 /**
@@ -47,11 +43,30 @@ export const startMinigame = async (req, res) => {
       });
     }
 
-    let game = user.minigames.find((g) => g.minigameId === minigameId);
+    const matchingGames = user.minigames.filter((g) => g.minigameId === minigameId);
+    let game = matchingGames.find((g) => g.completed) || matchingGames[0];
 
-    // If not started yet, create session entry
+    // Older builds could create a session both while advancing the story and
+    // while mounting the game. Collapse those duplicates to one canonical row.
+    if (matchingGames.length > 1) {
+      const completedGame = matchingGames.find((g) => g.completed);
+      const canonicalGame = {
+        ...(completedGame || game).toObject(),
+        retries: Math.max(...matchingGames.map((g) => g.retries || 0)),
+        hintsUsed: Math.max(...matchingGames.map((g) => g.hintsUsed || 0)),
+        livesLeft: Math.min(...matchingGames.map((g) => g.livesLeft ?? rules.maxLives ?? 3)),
+      };
+      user.minigames = user.minigames.filter((g) => g.minigameId !== minigameId);
+      user.minigames.push(canonicalGame);
+      user.markModified("minigames");
+      await user.save();
+      game = user.minigames.find((g) => g.minigameId === minigameId);
+    }
+
+    // Create the session with a conditional single-document update so concurrent
+    // starts cannot both append a row for the same minigame.
     if (!game) {
-      game = {
+      const newGame = {
         minigameId,
         startedAt: new Date(),
         timerSeconds: rules.timerSeconds,
@@ -63,8 +78,19 @@ export const startMinigame = async (req, res) => {
         won: false,
         score: 0,
       };
-      user.minigames.push(game);
-      await user.save();
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: userId,
+          minigames: { $not: { $elemMatch: { minigameId } } },
+        },
+        { $push: { minigames: newGame } },
+        { new: true },
+      );
+      const currentUser = updatedUser || await User.findById(userId);
+      game = currentUser?.minigames.find((g) => g.minigameId === minigameId);
+      if (!game) {
+        return res.status(409).json({ message: "Could not initialize minigame session" });
+      }
     }
 
     return res.status(200).json({
@@ -111,6 +137,7 @@ export const unlockHint = async (req, res) => {
     }
 
     game.hintsUsed += 1;
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -156,6 +183,7 @@ export const recordRetryOrReset = async (req, res) => {
       game.livesLeft -= 1;
     }
 
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -224,6 +252,7 @@ export const skipMinigame = async (req, res) => {
     game.score = skipPenalty;
 
     user.points = (user.points || 0) + skipPenalty;
+    user.markModified("minigames");
     await user.save();
 
     return res.status(200).json({
@@ -240,12 +269,12 @@ export const skipMinigame = async (req, res) => {
 
 /**
  * POST /api/minigames/complete
- * Body: { minigameId, won }
+ * Body: { minigameId, won, skipped?, retries?, hintsUsed?, timeTakenSeconds? }
  */
 export const completeMinigame = async (req, res) => {
   try {
     const userId = req.user?._id || req.user?.id;
-    const { minigameId: rawId, won } = req.body || {};
+    const { minigameId: rawId, won, skipped = false } = req.body || {};
     if (!rawId) {
       return res.status(400).json({ message: "minigameId is required" });
     }
@@ -263,48 +292,20 @@ export const completeMinigame = async (req, res) => {
       });
     }
 
-    let game = user.minigames.find((g) => g.minigameId === minigameId);
-    if (!game) {
+    if (!user.minigames.find((g) => g.minigameId === minigameId)) {
       return res.status(400).json({ message: "Minigame was not started" });
     }
 
-    if (game.completed) {
-      return res.status(200).json({
-        message: "Minigame was already completed",
-        score: game.score,
-        totalPoints: user.points,
-        game,
-      });
-    }
-
-    const rules = MINIGAME_RULES[minigameId] || { baseScore: 100, timerSeconds: 300 };
-    const now = new Date();
-    const elapsedSeconds = game.startedAt
-      ? (now.getTime() - new Date(game.startedAt).getTime()) / 1000
-      : 0;
-
-    const finalScore = calculateScore({
-      baseScore: rules.baseScore,
-      timerSeconds: game.timerSeconds || rules.timerSeconds,
-      timeTakenSeconds: elapsedSeconds,
-      hintsUsed: game.hintsUsed,
-      retries: game.retries,
-      skipped: false,
-      won: Boolean(won),
-    });
-
-    game.completed = true;
-    game.completedAt = now;
-    game.timeTakenSeconds = Math.round(elapsedSeconds);
-    game.won = Boolean(won);
-    game.score = finalScore;
-
-    user.points = (user.points || 0) + finalScore;
-    await user.save();
+    // hints/retries/elapsed time are never taken from the request body here —
+    // they come only from server-tracked session state (see minigameScoring.js).
+    const { score, game, alreadyCompleted } = scoreMinigameCompletion(user, minigameId, { won, skipped });
+    if (!alreadyCompleted) await user.save();
 
     return res.status(200).json({
-      message: won ? "Minigame completed successfully!" : "Minigame ended (Loss)",
-      score: finalScore,
+      message: alreadyCompleted
+        ? "Minigame was already completed"
+        : game.won ? "Minigame completed successfully!" : "Minigame ended (Loss)",
+      score,
       totalPoints: user.points,
       game,
     });

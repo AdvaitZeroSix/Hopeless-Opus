@@ -10,6 +10,7 @@ import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Profile from "./pages/Profile.jsx";
+import { api } from "./lib/api.js";
 import { DeviceGate } from "./pages/DeviceCheck.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
@@ -31,7 +32,19 @@ function App() {
       window.location.replace("/login");
       return null;
     }
-    const handleDirectComplete = () => {
+    const handleDirectComplete = async (outcome) => {
+      try {
+        await api.post('/minigames/complete', {
+          minigameId: directKey,
+          won: Boolean(outcome?.success ?? outcome?.won),
+          skipped: Boolean(outcome?.skipped),
+          retries: outcome?.retries ?? 0,
+          hintsUsed: outcome?.hintsUsed ?? 0,
+          timeTakenSeconds: outcome?.timeTakenSeconds,
+        });
+      } catch (error) {
+        console.error('Direct minigame completion report failed:', error);
+      }
       const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
       window.location.href = next;
     };

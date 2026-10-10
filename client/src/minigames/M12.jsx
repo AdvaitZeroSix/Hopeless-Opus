@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M12_ASSETS } from "./minigameAssets.js";
 
 const { mazeBackground, floodMeter, gameStartVideo, background } = M12_ASSETS;
+
+const MINIGAME_ID = "MG12";
 
 // The maze is rendered from the real artwork (`FINAL MAZE.png`) rather than
 // procedural shapes. Collision still never touches that image at runtime --
@@ -80,7 +84,7 @@ const formatTime = (seconds) =>
     seconds % 60,
   ).padStart(2, "0")}`;
 
-function WaterfallIntro({ onStart }) {
+function WaterfallIntro({ onStart, duration = GAME_SECONDS }) {
   const [videoEnded, setVideoEnded] = useState(false);
 
   return (
@@ -132,7 +136,7 @@ function WaterfallIntro({ onStart }) {
 
             <dl className="mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left font-bold">
               <dt>Time</dt>
-              <dd className="text-right">{formatTime(GAME_SECONDS)}</dd>
+              <dd className="text-right">{formatTime(duration)}</dd>
             </dl>
 
             <div className="my-4 h-px bg-[#caa35c]/40" />
@@ -193,9 +197,15 @@ function Instructions({ onClose }) {
   );
 }
 
-function M12({ globalTimer = null, onComplete }) {
-  const [stage, setStage] = useState("waterfall");
-  const [seconds, setSeconds] = useState(GAME_SECONDS);
+function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || MINIGAME_ID;
+  const initialDuration = session?.timerSeconds || GAME_SECONDS;
+
+  const [timerDurationSeconds, setTimerDurationSeconds] =
+    useState(initialDuration);
+  const [seconds, setSeconds] = useState(initialDuration);
+  const [stage, setStage] = useState(() => (session?.startedAt ? "playing" : "waterfall"));
+  const [skipped, setSkipped] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [path, setPath] = useState([]);
 
@@ -203,18 +213,99 @@ function M12({ globalTimer = null, onComplete }) {
   const pathRef = useRef([]);
   const draggingRef = useRef(false);
 
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+  const handleWinRef = useRef(false);
+  const handleSkipRef = useRef(false);
+
   const timeUp = stage === "playing" && seconds === 0;
   const lost = stage === "lost" || timeUp;
 
+  const timeTaken = Math.max(0, timerDurationSeconds - seconds);
+  const outcome = useMemo(() => {
+    if (skipped) return { skipped: true, won: false, retries: 0, timeTakenSeconds: timeTaken };
+    if (stage === "won") return { won: true, retries: 0, timeTakenSeconds: timeTaken };
+    if (lost) return { won: false, retries: 0, timeTakenSeconds: timeTaken };
+    return null;
+  }, [skipped, stage, lost, timeTaken]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  // Sync timer and session directly from backend (no local storage)
   useEffect(() => {
-    if (stage !== "playing" || seconds === 0) return undefined;
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration =
+            game.timerSeconds || data.rules?.timerSeconds || GAME_SECONDS;
+          setTimerDurationSeconds(duration);
+
+          if (game.completed) {
+            if (game.skipped) setSkipped(true);
+            else if (game.won) setStage("won");
+            else {
+              handleLoseRef.current = true;
+              setStage("lost");
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+              )
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSeconds(remaining);
+
+            if (remaining <= 0) {
+              setStage("lost");
+              handleLoseRef.current = true;
+            } else {
+              setStage("playing");
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId]);
+
+  // Local timer tick
+  useEffect(() => {
+    if (stage !== "playing" || seconds === 0 || lost || skipped) return undefined;
 
     const timer = window.setInterval(() => {
       setSeconds((current) => Math.max(0, current - 1));
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [stage, seconds]);
+  }, [stage, seconds, lost, skipped]);
+
+  // Record loss on server when time expires
+  useEffect(() => {
+    if (!lost || stage === "won" || skipped || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: 0,
+        timeTakenSeconds: timerDurationSeconds,
+      })
+      .then((res) => onSessionUpdate?.(res.data?.game))
+      .catch((err) => console.warn("Could not record loss on server:", err));
+  }, [lost, stage, skipped, timerDurationSeconds, minigameId, onSessionUpdate]);
 
   useEffect(() => {
     if (!instructionsOpen) return undefined;
@@ -250,13 +341,45 @@ function M12({ globalTimer = null, onComplete }) {
   };
 
   const retry = () => {
-    setSeconds(GAME_SECONDS);
+    setSeconds(timerDurationSeconds);
+    setSkipped(false);
+    handleLoseRef.current = false;
+    handleWinRef.current = false;
     resetAttempt();
     setStage("playing");
   };
 
+  const handleStart = async () => {
+    let duration = timerDurationSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game?.timerSeconds) {
+        duration = data.game.timerSeconds;
+        setTimerDurationSeconds(duration);
+      }
+      onSessionUpdate?.(data.game);
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+
+    setSeconds(duration);
+    setStage("playing");
+  };
+
+  const handleSkip = async () => {
+    if (skipped || handleSkipRef.current) return;
+    handleSkipRef.current = true;
+    setSkipped(true);
+    try {
+      const { data } = await api.post("/minigames/skip", { minigameId });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
+  };
+
   const onPointerDown = (event) => {
-    if (stage !== "playing" || lost) return;
+    if (stage !== "playing" || lost || skipped) return;
 
     const point = toGridCoords(event);
     if (distance(point, ENTRY_POINT) > ENTRY_CAPTURE_RADIUS) return;
@@ -268,7 +391,7 @@ function M12({ globalTimer = null, onComplete }) {
   };
 
   const onPointerMove = (event) => {
-    if (!draggingRef.current || lost) return;
+    if (!draggingRef.current || lost || skipped) return;
 
     const point = toGridCoords(event);
     let current = pathRef.current;
@@ -299,20 +422,34 @@ function M12({ globalTimer = null, onComplete }) {
     if (distance(target, CENTER) <= INNER_RADIUS) {
       draggingRef.current = false;
       setStage("won");
-      onComplete?.(true);
+      if (!handleWinRef.current) {
+        handleWinRef.current = true;
+        const timeElapsed = Math.max(0, timerDurationSeconds - seconds);
+        api
+          .post("/minigames/complete", {
+            minigameId,
+            won: true,
+            retries: 0,
+            timeTakenSeconds: timeElapsed,
+          })
+          .then((res) => onSessionUpdate?.(res.data?.game))
+          .catch((err) => console.warn("Could not complete minigame on server:", err));
+      }
     }
   };
 
   const onPointerUp = () => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
-    if (stage === "playing") resetAttempt();
+    if (stage === "playing") {
+      resetAttempt();
+    }
   };
 
   const trailPoints = path.map((point) => `${point.x},${point.y}`).join(" ");
 
   if (stage === "waterfall") {
-    return <WaterfallIntro onStart={() => setStage("playing")} />;
+    return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds} />;
   }
 
   return (
@@ -322,7 +459,7 @@ function M12({ globalTimer = null, onComplete }) {
       aria-label="Circular stepwell maze"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/40 bg-[#152e35] px-4 py-3 sm:px-6">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {globalTimer && (
             <span className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow">
               {globalTimer}
@@ -334,13 +471,22 @@ function M12({ globalTimer = null, onComplete }) {
           </span>
         </div>
 
-        <button
-          className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
-          type="button"
-          onClick={() => setInstructionsOpen(true)}
-        >
-          Instructions
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
+            type="button"
+            onClick={handleSkip}
+          >
+            Skip
+          </button>
+          <button
+            className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
+            type="button"
+            onClick={() => setInstructionsOpen(true)}
+          >
+            Instructions
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-1 items-center justify-center gap-4 p-4 sm:gap-10 sm:p-8">

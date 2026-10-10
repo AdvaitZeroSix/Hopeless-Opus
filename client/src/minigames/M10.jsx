@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M10_ASSETS } from "./minigameAssets.js";
 
 // ==========================================
@@ -247,7 +248,36 @@ function GameOverBanner() {
   );
 }
 
-export default function BeamBalanceGame({ onComplete }) {
+export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG10";
+  const STORAGE_KEY = `m10_balance_session_${minigameId}`;
+
+  const saveLocalSession = (state) => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const loadLocalSession = () => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // Ignore storage errors
+    }
+    return null;
+  };
+
+  const clearLocalSession = () => {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const [placedWeights, setPlacedWeights] = useState([]);
 
   // Drag state: { id, type, x, y } where x / y are pixels relative to the
@@ -261,13 +291,21 @@ export default function BeamBalanceGame({ onComplete }) {
   const [checkKey, setCheckKey] = useState(0);
   const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [errorType, setErrorType] = useState(null);
-  const [lossReported, setLossReported] = useState(false);
+
+  // Server-synced session state (MG10: timerSeconds 0 = no timer, maxLives 3).
+  const [started, setStarted] = useState(false);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [retries, setRetries] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
 
   const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
 
   const stageRef = useRef(null);
   const latestRef = useRef({ placed: [], balanceState: "targetHeavier" });
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
 
   const dragId = drag?.id ?? null;
   const dragType = drag?.type ?? null;
@@ -277,18 +315,146 @@ export default function BeamBalanceGame({ onComplete }) {
     latestRef.current = { placed: placedWeights, balanceState };
   }, [placedWeights, balanceState]);
 
-  // Delay calling the lose API so the player sees the loss card first
-  useEffect(() => {
-    if (attemptsLeft <= 0 && !hasWon) {
-      const timer = setTimeout(() => {
-        setLossReported(true);
-      }, 2500);
-      return () => clearTimeout(timer);
-    }
-  }, [attemptsLeft, hasWon]);
+  const timeUp = started && timerDurationSeconds > 0 && seconds <= 0;
+  const isLoss = started && !hasWon && (attemptsLeft <= 0 || timeUp || gameOver);
 
   // Reports a win, or failure when attempts run out.
-  useMinigameOutcome(hasWon ? true : lossReported ? false : null, onComplete);
+  const outcome = hasWon
+    ? { won: true, retries }
+    : isLoss
+    ? { won: false, retries }
+    : null;
+  useMinigameOutcome(outcome, onComplete);
+
+  // Mount sync: 1 backend hit. Restores timer from startedAt + local board.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds ?? data.rules?.timerSeconds ?? 0;
+          setTimerDurationSeconds(duration);
+          if (game.retries !== undefined) setRetries(game.retries);
+          if (game.livesLeft !== undefined) {
+            setAttemptsLeft(game.livesLeft);
+          } else if (data.rules?.maxLives !== undefined && data.rules.maxLives !== null) {
+            setAttemptsLeft(data.rules.maxLives);
+          }
+
+          if (game.completed) {
+            clearLocalSession();
+            setStarted(true);
+            setIsInfoOpen(false);
+            if (game.won) {
+              setHasWon(true);
+              setBalanceState("equal");
+            } else {
+              handleLoseRef.current = true;
+              setGameOver(true);
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            // Returning player: timer keeps running from server startedAt.
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+            );
+            const remaining = duration > 0 ? Math.max(0, duration - elapsed) : 0;
+            setSeconds(remaining);
+            setStarted(true);
+            setIsInfoOpen(false);
+            if (duration > 0 && remaining <= 0) {
+              clearLocalSession();
+              setGameOver(true);
+              return;
+            }
+            const saved = loadLocalSession();
+            if (saved) {
+              if (Array.isArray(saved.placedWeights)) setPlacedWeights(saved.placedWeights);
+              if (typeof saved.balanceState === "string") setBalanceState(saved.balanceState);
+            }
+          }
+        } else if (data?.rules) {
+          if (data.rules.timerSeconds !== undefined) {
+            setTimerDurationSeconds(data.rules.timerSeconds);
+            setSeconds(data.rules.timerSeconds);
+          }
+          if (data.rules.maxLives !== undefined && data.rules.maxLives !== null) {
+            setAttemptsLeft(data.rules.maxLives);
+          }
+        }
+      } catch {
+        // Ignore sync errors — game stays playable offline, syncs on action
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  // Local countdown (skipped when timerSeconds is 0). Survives reload via startedAt math above.
+  useEffect(() => {
+    if (!started || hasWon || isLoss || timerDurationSeconds <= 0) return undefined;
+    const interval = window.setInterval(() => {
+      setSeconds((rem) => {
+        if (rem <= 1) {
+          window.clearInterval(interval);
+          return 0;
+        }
+        return rem - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [started, hasWon, isLoss, timerDurationSeconds]);
+
+  // Loss: single POST, then local cleared so reload shows end state.
+  useEffect(() => {
+    if (!isLoss || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    api.post("/minigames/complete", { minigameId, won: false, retries }).catch(() => {
+      // Ignore loss-record errors
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoss, minigameId]);
+
+  // Frontend persistence: board + lives survive reload, server stays source of truth.
+  useEffect(() => {
+    if (!started || hasWon || isLoss) return;
+    saveLocalSession({ placedWeights, balanceState, attemptsLeft, retries });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placedWeights, balanceState, attemptsLeft, started]);
+
+  const handleStart = async () => {
+    let duration = timerDurationSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.timerSeconds !== undefined) {
+          duration = data.game.timerSeconds;
+          setTimerDurationSeconds(duration);
+        }
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        if (data.game.livesLeft !== undefined) setAttemptsLeft(data.game.livesLeft);
+        onSessionUpdate?.(data.game);
+      } else if (data?.rules?.timerSeconds !== undefined) {
+        duration = data.rules.timerSeconds;
+        setTimerDurationSeconds(duration);
+      }
+    } catch {
+      // Ignore start errors — allow local play
+    }
+    setSeconds(duration);
+    setStarted(true);
+    setIsInfoOpen(false);
+    saveLocalSession({ placedWeights, balanceState, attemptsLeft, retries });
+  };
 
   // --- Drag helpers ---
   const getStageRect = () => stageRef.current?.getBoundingClientRect();
@@ -397,7 +563,7 @@ export default function BeamBalanceGame({ onComplete }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragId, dragType]);
 
-  const handleCheck = () => {
+  const handleCheck = async () => {
     if (hasWon || attemptsLeft <= 0) return;
 
     setHasChecked(true);
@@ -418,10 +584,31 @@ export default function BeamBalanceGame({ onComplete }) {
     if (totalUserWeight === TARGET_WEIGHT) {
       setErrorType(null);
       setBalanceState("equal");
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", { minigameId, won: true, retries });
+      } catch {
+        // Ignore win-record errors
+      }
       setHasWon(true);
     } else {
       setErrorType("wrongWeight");
-      setAttemptsLeft((prev) => Math.max(0, prev - 1));
+      const nextAttempts = Math.max(0, attemptsLeft - 1);
+      const nextRetries = retries + 1;
+      setAttemptsLeft(nextAttempts);
+      setRetries(nextRetries);
+
+      try {
+        const { data } = await api.post("/minigames/retry-reset", {
+          minigameId,
+          deductLife: true,
+        });
+        if (data?.retries !== undefined) setRetries(data.retries);
+        if (data?.livesLeft !== undefined) setAttemptsLeft(data.livesLeft);
+        onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+      } catch {
+        // Ignore retry-record errors — local state already updated
+      }
 
       if (totalUserWeight > TARGET_WEIGHT) {
         setBalanceState("userHeavier");
@@ -443,7 +630,6 @@ export default function BeamBalanceGame({ onComplete }) {
     setErrorType(null);
     if (attemptsLeft <= 0) {
       setAttemptsLeft(3);
-      setLossReported(false);
     }
   };
 
@@ -520,7 +706,7 @@ export default function BeamBalanceGame({ onComplete }) {
           </ul>
 
           <button
-            onClick={() => setIsInfoOpen(false)}
+            onClick={() => (started ? setIsInfoOpen(false) : handleStart())}
             className="mt-4 sm:mt-5 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
             style={{ fontFamily: "'Cinzel', serif" }}
           >
