@@ -1,4 +1,4 @@
-import React, {
+import {
   useMemo,
   useRef,
   useState,
@@ -42,6 +42,17 @@ function formatTime(totalSeconds) {
   const m = Math.floor(totalSeconds / 60);
   const s = totalSeconds % 60;
   return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+// Server-authoritative remaining time: reloads derive it from startedAt,
+// never from persisted local state, so the clock can't be reset.
+function remainingFrom(startedAt, duration) {
+  if (!startedAt) return duration;
+  const elapsed = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000),
+  );
+  return Math.max(0, duration - elapsed);
 }
 
 const {
@@ -269,16 +280,20 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   const [timerDurationSeconds, setTimerDurationSeconds] = useState(
     session?.timerSeconds || DEFAULT_DURATION
   );
-  const [secondsLeft, setSecondsLeft] = useState(
-    session?.timerSeconds || DEFAULT_DURATION
+  // Lazy init from the loader session: correct remaining time on first paint,
+  // no full-timer flash before the mount sync resolves.
+  const [secondsLeft, setSecondsLeft] = useState(() =>
+    remainingFrom(session?.startedAt, session?.timerSeconds || DEFAULT_DURATION),
   );
   const [lost, setLost] = useState(false);
   const [won, setWon] = useState(false);
 
-  // First-visit help: open automatically only when neither the backend
-  // session nor a local snapshot exists. After reload startedAt exists,
-  // so the popup stays closed.
-  const [autoHelp, setAutoHelp] = useState(() => !loadLocalSession());
+  // First-visit help: open only when neither the backend session (loader
+  // session counts — it already POSTed /start) nor a local snapshot exists.
+  // Any reload carries startedAt, so the popup stays closed.
+  const [autoHelp, setAutoHelp] = useState(
+    () => !session?.startedAt && !loadLocalSession(),
+  );
 
   const [blueLightOn, setBlueLightOn] = useState(false);
   const [stage1ReadyToContinue, setStage1ReadyToContinue] = useState(false);
@@ -294,20 +309,29 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
 
   const sessionInitRef = useRef(false);
   const handleEndRef = useRef(false);
+  const startedAtRef = useRef(session?.startedAt || null);
 
-  // --- Server sync (one GET on mount, one POST start only if no session) ---
+  // --- Server sync: prefer loader session (zero hits); 1 GET only when
+  // standalone without one; 1 POST start only when no backend session yet.
+  // MG13 rules: 900s timer, no lives, no hints, no skip, no resets.
   useEffect(() => {
     if (sessionInitRef.current) return;
     sessionInitRef.current = true;
 
     async function syncSession() {
       try {
-        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        // Loader already POSTed /start and hands us startedAt — skip the GET.
+        const preloaded = session?.startedAt ? session : null;
+        const { data } = preloaded
+          ? { data: { game: preloaded, rules: null } }
+          : await api.get(`/minigames/status/${minigameId}`);
         const game = data?.game;
         const rules = data?.rules;
         const duration =
           game?.timerSeconds || rules?.timerSeconds || DEFAULT_DURATION;
         setTimerDurationSeconds(duration);
+        startedAtRef.current = game?.startedAt || null;
+        setSecondsLeft(remainingFrom(game?.startedAt, duration));
 
         if (game?.completed) {
           clearLocalSession();
@@ -319,14 +343,7 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
         }
 
         if (game?.startedAt) {
-          const elapsed = Math.max(
-            0,
-            Math.floor(
-              (Date.now() - new Date(game.startedAt).getTime()) / 1000
-            )
-          );
-          const remaining = Math.max(0, duration - elapsed);
-          setSecondsLeft(remaining);
+          const remaining = remainingFrom(game.startedAt, duration);
           if (remaining <= 0) {
             clearLocalSession();
             setAutoHelp(false);
@@ -352,27 +369,15 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        // No backend session yet = true first visit. Create anchor (1 hit).
-        setAutoHelp((prev) => (loadLocalSession() ? false : prev));
-        try {
-          const { data: startData } = await api.post("/minigames/start", {
-            minigameId,
-          });
-          if (startData?.game?.timerSeconds) {
-            setTimerDurationSeconds(startData.game.timerSeconds);
-            setSecondsLeft(startData.game.timerSeconds);
-          }
-          onSessionUpdate?.(startData?.game);
-        } catch {
-          // Ignore storage errors — play continues with local timer
-        }
+        // No backend session yet = true first visit. Loader will POST /start.
+        // Nothing to do here — the MinigameLoader already started it.
       } catch {
         // Ignore storage errors — offline/test play continues locally
       }
     }
 
     syncSession();
-  }, [minigameId, onSessionUpdate]);
+  }, [minigameId, onSessionUpdate, session]);
 
   useEffect(() => {
     if (won || lost) return undefined;
@@ -389,15 +394,23 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
     return () => clearInterval(timer);
   }, [won, lost]);
 
-  const timeTakenSeconds = timerDurationSeconds - secondsLeft;
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!startedAtRef.current) return;
+    const tick = window.setInterval(() => {
+      setElapsedSeconds((Date.now() - new Date(startedAtRef.current).getTime()) / 1000);
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, []);
 
   const outcome = useMemo(() => {
     if (won)
-      return { won: true, retries: 0, hintsUsed: 0, timeTakenSeconds };
+      return { won: true, retries: 0, hintsUsed: 0, timeTakenSeconds: Math.round(elapsedSeconds) };
     if (lost)
-      return { won: false, retries: 0, hintsUsed: 0, timeTakenSeconds };
+      return { won: false, retries: 0, hintsUsed: 0, timeTakenSeconds: Math.round(elapsedSeconds) };
     return null;
-  }, [won, lost, timeTakenSeconds]);
+  }, [won, lost, elapsedSeconds]);
 
   useMinigameOutcome(outcome, onComplete);
 
@@ -412,12 +425,12 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
         won: false,
         retries: 0,
         hintsUsed: 0,
-        timeTakenSeconds: timerDurationSeconds,
+        timeTakenSeconds: Math.round(elapsedSeconds),
       })
       .catch(() => {
         // Ignore storage errors
       });
-  }, [lost, won, minigameId, timerDurationSeconds]);
+  }, [lost, won, minigameId, elapsedSeconds]);
 
   // Record win once, before the story advances (avoids 403 race).
   useEffect(() => {
@@ -430,12 +443,12 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
         won: true,
         retries: 0,
         hintsUsed: 0,
-        timeTakenSeconds,
+        timeTakenSeconds: Math.round(elapsedSeconds),
       })
       .catch(() => {
         // Ignore storage errors
       });
-  }, [won, minigameId, timeTakenSeconds]);
+  }, [won, minigameId, elapsedSeconds]);
 
 
   /* =======================================================

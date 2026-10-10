@@ -358,10 +358,12 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
   }, [elapsedSeconds, minigameId, onSessionUpdate]);
 
   const startMatch = useCallback(async () => {
-    // Frontend-only lock: a won match must never restart in story flow
-    // (replay would cancel the pending onComplete story advance). Standalone
-    // practice (!onComplete) may still replay.
-    if (matchWon && onComplete) return;
+    // Win lock: a won match must never restart (story or standalone).
+    // Replay after a win would cancel the pending onComplete story advance
+    // and allow farming a completed backend row. Loss may still retry.
+    // The session check covers the mount race before async sync resolves.
+    if (matchWon) return;
+    if (session?.completed && session?.won) return;
     window.clearTimeout(strikeTimerRef.current);
     setStrike(null);
     setTap(null);
@@ -387,7 +389,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     saveLocalSession({ round: 1, playerScore: 0, rivalScore: 0, puzzle: null });
     setStage("dealing");
     window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
-  }, [minigameId, onSessionUpdate, matchWon, onComplete]);
+  }, [minigameId, onSessionUpdate, matchWon, session]);
 
   const resolveRound = useCallback(
     (result, picked) => {
@@ -504,7 +506,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     const onKey = (e) => {
       if (e.key === "Escape") {
         setInstructionsOpen((o) => (stage === "briefing" ? o : !o));
-      } else if (e.key === "Enter" && (stage === "briefing" || stage === "lost" || (stage === "won" && !onComplete))) {
+      } else if (e.key === "Enter" && (stage === "briefing" || stage === "lost")) {
         startMatch();
       } else if (stage === "answering" && ["1", "2", "3", "4", "5"].includes(e.key)) {
         pick(Number(e.key) - 1);
@@ -512,7 +514,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stage, pick, startMatch, onComplete]);
+  }, [stage, pick, startMatch]);
 
   useEffect(
     () => () => {
@@ -528,6 +530,10 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
     if (i === selection) return "wrong";
     return "dim";
   };
+
+  // Synchronous win lock for the briefing screen: covers the async mount-sync
+  // window where matchWon is still null but the loader session already won.
+  const wonLocked = matchWon || (session?.completed && session?.won);
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#241407] font-serif text-[#2a1c10]">
@@ -700,7 +706,8 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
               type="button"
               onClick={startMatch}
               autoFocus
-              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px"
+              disabled={Boolean(wonLocked)}
+              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
             >
               Start Duel
             </button>
@@ -759,7 +766,7 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
                   Standalone practice table — the story will call this duel MG14.
                 </p>
               )}
-              {stage === "lost" || !onComplete ? (
+              {stage === "lost" ? (
                 <button
                   type="button"
                   onClick={startMatch}
@@ -767,9 +774,13 @@ export default function M14({ onComplete, session, onSessionUpdate }) {
                 >
                   Duel again (Enter)
                 </button>
-              ) : (
+              ) : onComplete ? (
                 <p className="mt-4 text-xs italic text-[#5a3d22]">
                   Continuing your story…
+                </p>
+              ) : (
+                <p className="mt-4 text-xs italic text-[#5a3d22]">
+                  Victory is final — no rematch.
                 </p>
               )}
             </section>
