@@ -1,199 +1,122 @@
-# Sliding Puzzle
+# M15 — Sliding Puzzle (The Sacred Symbols)
 
-A simple 3×3 sliding puzzle game built with React and Tailwind CSS.
+> **Author**: AdvaitZeroSix
+> **Date modified**: 2026-10-10
+> **Status**: Implemented (frontend prototype)
+> **Classification**: minigame reference
+> **Summary**: A 3 × 3 sliding-tile puzzle set on a desk. The player opens a
+> drawer to find a parchment pairing each of eight symbols with a number, then
+> slides the symbol tiles into order 1–8 with the gap bottom-right. A 5-minute
+> countdown starts on the first move. Win or lose, the player can then read the
+> Old Woman's Letter, a full-screen flipbook.
+>
+> **References — files this doc documents or depends on:**
+> - Minigame: [`client/src/minigames/M15.jsx`](../../src/minigames/M15.jsx)
+> - Assets: [`client/src/assets/M15/`](../../src/assets/M15/) (`1.png`–`8.png` tiles, `overall setting.png`,
+>   `drawer open.png`, `symbolsWcorrespondingNos.png`, `empty top w symbols sheet.png`, `final solution.png`);
+>   letter pages in [`client/src/assets/Old Woman Letter/`](../../src/assets/Old%20Woman%20Letter/)
+> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG15`, `/m15`)
+> - Related docs: [Minigame solutions](./SOLUTIONS.md)
+>
+> **Change log:**
+> - 2026-10-10 AdvaitZeroSix — replaced the generic project README text with a proper game reference
+>   (scenes, controls, shuffle, timer, outcome); kept the letter section.
+> - sparrow7559 — added the Old Woman's Letter flipbook to both the win and lose endings; full-screen book
+>   with a swaying page turn.
 
-## Features
+---
 
-* 3×3 sliding puzzle board
-* Tiles numbered 1–8
-* Empty tile space
-* Click-to-move tiles
-* Randomized but solvable puzzles
-* Shuffle button
-* Reset button
-* Win detection
-* Responsive user interface
-* No timer or move counter
+## 1. Overview
 
-## Tech Stack
+Default export `M15`. `scene` moves through three screens:
 
-* **React**
-* **JavaScript**
-* **Tailwind CSS**
-* **Vite**
+1. **`intro`** — `overall setting.png`, a desk with a closed drawer. Click the
+   drawer (or focus it and press Enter / Space) to open it.
+2. **`drawer`** — `drawer open.png` with the code parchment
+   (`symbolsWcorrespondingNos.png`), which shows each symbol with its number.
+   **CONTINUE TO PUZZLE** moves on.
+3. **`puzzle`** — the board on `empty top w symbols sheet.png`, a
+   **TIME REMAINING** HUD and an **Instructions** button. The instructions
+   panel also shows the goal layout ("SOLVE IT LIKE THIS").
 
-## Getting Started
+## 2. Controls
 
-### 1. Clone the Repository
+- **Click / tap** a tile next to the gap to slide it in.
+- **Arrow keys** slide the tile next to the gap: ↑ moves the tile below the gap
+  up, ↓ the tile above it down, ← the tile to the right of it left, → the tile
+  to the left of it right.
+- **Instructions** opens the goal layout (click outside or the close button to
+  dismiss).
+- Endings: **READ THE LETTER**, and **CONTINUE** (in the story) or
+  **PLAY AGAIN / TRY AGAIN** (standalone).
 
-```bash
-git clone <repository-url>
-cd <repository-name>
-```
+## 3. Working principle
 
-### 2. Install Dependencies
+### 3.1 Board
 
-```bash
-npm install
-```
+- `board` is 9 numbers, row-major; `0` is the gap. `SOLVED = [1, 2, 3, 4, 5,
+  6, 7, 8, 0]`.
+- `shuffleBoard()` starts from solved and makes 180 random legal slides, never
+  undoing the previous one, so every board is solvable. A board that ends up
+  solved is shuffled again.
+- `moveTile(index)` swaps the tile with the gap if they are neighbours
+  (`getNeighbors`) and checks `isSolved`.
 
-### 3. Start the Development Server
+### 3.2 Timer
 
-```bash
-npm run dev
-```
+- `FIVE_MINUTES = 300`. The countdown only starts on the **first move**
+  (`started`), and only ticks in the `puzzle` scene before the game ends.
+- Reaching 0 sets `gameOver` and shows **TIME HAS EXPIRED**.
 
-Open the local URL shown in the terminal, usually:
+### 3.3 Outcome
 
-```text
-http://localhost:5173
-```
+- Solved → the win panel (time remaining, **READ THE LETTER**,
+  **CONTINUE**).
+- Time up → the lose panel (**READ THE LETTER**, **CONTINUE**).
+- In the story, **CONTINUE** calls `onComplete(won)`. Finishing the letter also
+  calls `onComplete(completed)`. Standalone, the button resets with a fresh
+  shuffle.
+- There is no `useMinigameOutcome` call; the player chooses when to continue.
 
-## How to Play
+### 3.4 State summary
 
-The goal is to arrange the tiles in the following order:
+| State | Purpose |
+|---|---|
+| `scene` | `intro` / `drawer` / `puzzle` |
+| `showParchment`, `showInstructions` | parchment and instructions overlays |
+| `board` | tile order, `0` = gap |
+| `timeLeft`, `started` | countdown, first-move flag |
+| `completed`, `gameOver` | win / time-up flags |
+| `showLetter` | letter flipbook open |
 
-```text
-1 2 3
-4 5 6
-7 8
-```
-
-### Rules
-
-1. Click a tile that is directly next to the empty space.
-2. The tile moves into the empty space.
-3. Continue moving tiles until they are arranged correctly.
-4. A success message appears when the puzzle is solved.
-
-You can also use:
-
-* **Shuffle** — creates a new solvable puzzle.
-* **Reset** — returns the puzzle to its solved state.
-
-## Development Workflow
-
-All development must follow the team's contribution guidelines.
-
-Start by creating a branch from the latest `staging` branch:
-
-```bash
-git checkout staging
-git pull
-git checkout -b feat/<issue-number>-sliding-puzzle
-```
-
-Make your changes, then commit them:
-
-```bash
-git add .
-git commit -m "add sliding puzzle game"
-```
-
-Push your branch:
-
-```bash
-git push -u origin feat/<issue-number>-sliding-puzzle
-```
-
-Then open a Pull Request targeting the `staging` branch.
-
-**Never push directly to `staging`.**
-
-For the complete development and contribution workflow, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Testing
-
-Before opening a Pull Request, run:
-
-```bash
-npm run lint
-npm run build
-npm test
-```
-
-Make sure all checks pass before requesting a review.
-
-## Pull Requests
-
-When creating a Pull Request:
-
-* Target the `staging` branch.
-* Use a title such as `feat: sliding puzzle game`.
-* Explain what was changed and why.
-* Link the relevant issue.
-* Include screenshots or a screen recording for UI changes.
-* Keep the PR focused on one feature or issue.
-* Make sure CI checks are passing.
-* Request at least one reviewer.
-* Address all review comments before merging.
-
-Pull Requests are merged using **squash merge** after approval.
-
-## Project Structure
-
-```text
-sliding-puzzle/
-├── src/
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-├── public/
-├── package.json
-├── vite.config.js
-├── README.md
-└── CONTRIBUTING.md
-```
-
-## Future Improvements
-
-Possible future additions include:
-
-* Replace numbered tiles with actual images.
-* Add different puzzle images.
-* Add difficulty levels.
-* Add animations.
-* Add sound effects.
-* Add additional puzzle sizes.
-
-## Ending — The Old Woman's Letter
+## 4. Ending — the Old Woman's Letter
 
 Both end states (puzzle solved and timer expired) offer a **READ THE LETTER**
 button next to the replay button. It opens a two-page flipbook over the whole
-screen showing the 18 pages in `src/assets/Old Woman Letter/` (`1.png`–`18.png`,
+screen, showing the 18 pages in `src/assets/Old Woman Letter/` (`1.png`–`18.png`,
 loaded with `import.meta.glob` and sorted numerically).
 
 * The book fills the whole viewport; the two facing pages are anchored to the
   centre so their inner edges meet at the binding.
 * A hand-laced long-stitch binding sits in the gutter (`Binding`): twelve thin
   cords drawn in CSS, jittered by a sine so no two match. Its height follows the
-  page the browser actually renders — the page images vary from 1.09 to 2.08 in
+  page the browser actually renders. The page images vary from 1.09 to 2.08 in
   aspect, so each `Page` reports its natural ratio and the lacing is sized to the
   shorter of the two facing pages rather than to the viewport.
-* Two facing pages are visible at a time.
-* `←` / `→` or the on-screen **PREVIOUS** / **NEXT** buttons turn the pages,
-  with a 1100 ms CSS `rotateY` page-flip around the spine (`FLIP_MS` is the one
-  knob for its duration), plus `m15-page-sway`, which lifts, bends and settles
-  the sheet, and `m15-page-shade`, a shadow raking across it mid-turn.
-* The control bar uses the game's Cinzel face and gold-on-brown palette.
+* `←` / `→` or the on-screen **PREVIOUS** / **NEXT** buttons turn the pages.
+  The turn is a 1100 ms CSS `rotateY` page-flip around the spine (`FLIP_MS`
+  sets the duration). `m15-page-sway` lifts, bends and settles the sheet, and
+  `m15-page-shade` rakes a shadow across it mid-turn.
 * **NEXT** (or `→`) on the last spread ends the minigame: it calls
   `onComplete(won)`, so the story moves on to the node that result earns. There
   is no close button; `Escape` only returns to the end screen.
-* M15 takes `onComplete` from `MinigameLoader`. Inside the story the end screen
-  also offers **CONTINUE**, which reports the same result for a player who skips
-  the letter. Opened standalone at `/m15` there is no story to return to, so that
-  button stays **PLAY AGAIN** / **TRY AGAIN**.
 * The puzzle's own arrow-key handler is inert once the game has ended, so there
   is no key conflict.
 
-Implemented by the `LetterBook` component in
-[`src/minigames/M15.jsx`](../../src/minigames/M15.jsx).
+Implemented by the `LetterBook` component in `M15.jsx`.
 
-## Change Log
+## 5. Notes / gotchas
 
-* **sparrow7559** — added the Old Woman's Letter flipbook to both the win and
-  lose endings; full-screen book with a swaying page turn.
-
-## License
-
-This project is for educational and development purposes.
+- Tiles are symbol images, so the numbers 1–8 only appear on the drawer
+  parchment and in the Instructions goal layout, not on the tiles.
+- `final solution.png` in the assets folder shows the finished board.
