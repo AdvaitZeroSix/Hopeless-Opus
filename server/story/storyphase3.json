@@ -1276,8 +1276,8 @@
     ],
     "levelEnd": true,
     "choice": [
-      "North Door (Lotus Grid)",
-      "South Door (Coloured Tiles & Numbers)"
+      "South Door (Coloured Tiles & Numbers)",
+      "North Door (Lotus Grid)"
     ],
     "characters": [
       null,
@@ -1323,44 +1323,6 @@
   {
     "storyID": "3_50A",
     "text": [
-      "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
-      "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_51"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null,
-      "Player 2"
-    ]
-  },
-  {
-    "storyID": "3_50B",
-    "text": [
-      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it.)",
-      "PLAYER 2: Whoever built this expected people to fail eventually. They even left a way through for those who were willing to pay for it. (She activates the mechanism.)",
-      "PLAYER 2: I didn't come this far to turn around now."
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_51"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null,
-      "Player 2",
-      "Player 2"
-    ]
-  },
-  {
-    "storyID": "3_50C",
-    "text": [
       "(The final tile falls into place. The colours align and the door releases with a heavy metallic sound.)",
       "PLAYER 2: The symbols weren't random. They were another way of asking the same question. (She steps through.)",
       "PLAYER 2: What did the priests think was dangerous enough to hide this deeply?"
@@ -1379,11 +1341,49 @@
     ]
   },
   {
-    "storyID": "3_50D",
+    "storyID": "3_50B",
     "text": [
       "(The final tile refuses to fit. Player 2 stares at the door, then at the brutal mechanism beside it.)",
       "PLAYER 2: Apparently, the temple wants something from everyone who enters. (She hesitates only briefly before activating it.)",
       "PLAYER 2: Fine. Take your price. I'm still going in."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_50C",
+    "text": [
+      "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
+      "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_51"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3_50D",
+    "text": [
+      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it.)",
+      "PLAYER 2: Whoever built this expected people to fail eventually. They even left a way through for those who were willing to pay for it. (She activates the mechanism.)",
+      "PLAYER 2: I didn't come this far to turn around now."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
