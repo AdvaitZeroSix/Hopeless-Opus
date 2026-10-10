@@ -627,6 +627,12 @@ function M4B({ onComplete, session, onSessionUpdate }) {
   const [localSeconds, setLocalSeconds] = useState(ROUND_SECONDS)
   const [lives, setLives] = useState(3)
   const [retries, setRetries] = useState(0)
+  const livesRef = useRef(lives)
+  const retriesRef = useRef(retries)
+  useEffect(() => {
+    livesRef.current = lives
+    retriesRef.current = retries
+  }, [lives, retries])
 
   const sessionInitRef = useRef(false)
   const handleLoseRef = useRef(false)
@@ -833,8 +839,8 @@ function M4B({ onComplete, session, onSessionUpdate }) {
       if (remaining <= 0 && !localExpired.current) {
         localExpired.current = true
         localDeadline.current = null
-        const nextLives = lives - 1
-        const nextRetries = retries + 1
+        const nextLives = livesRef.current - 1
+        const nextRetries = retriesRef.current + 1
         setLives(nextLives)
         setRetries(nextRetries)
 
@@ -867,9 +873,9 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     }
 
     tick()
-    const timer = window.setInterval(tick, 100)
+    const timer = window.setInterval(tick, 200)
     return () => window.clearInterval(timer)
-  }, [lives, retries, screen, transition, minigameId, clearTransitionTimer, runTransition, onSessionUpdate])
+  }, [screen, transition, minigameId, clearTransitionTimer, runTransition, onSessionUpdate])
 
   useEffect(() => () => clearTransitionTimer(), [clearTransitionTimer])
 

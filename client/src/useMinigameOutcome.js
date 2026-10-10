@@ -13,9 +13,19 @@ import { useEffect, useRef } from "react";
  */
 export default function useMinigameOutcome(outcome, onComplete, delay = 3500) {
   const startTimeRef = useRef(Date.now());
+  const onCompleteRef = useRef(onComplete);
+  const scheduledRef = useRef(false);
+  const timerRef = useRef(null);
 
   useEffect(() => {
-    if (outcome === null || outcome === undefined || !onComplete) return undefined;
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // Scheduling is guarded by scheduledRef rather than effect cleanup, so an
+  // unrelated re-render that hands us a new (but equivalent) outcome object,
+  // or a new onComplete identity, can't reset or cancel an already-pending timer.
+  useEffect(() => {
+    if (scheduledRef.current || outcome === null || outcome === undefined || !onCompleteRef.current) return;
 
     let payload;
     const elapsedNow = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000));
@@ -29,6 +39,9 @@ export default function useMinigameOutcome(outcome, onComplete, delay = 3500) {
         timeTakenSeconds: elapsedNow,
       };
     } else if (typeof outcome === "object") {
+      // Require an explicit result field; an object with none of these set
+      // hasn't actually resolved yet, so wait rather than silently scoring a loss.
+      if (outcome.won === undefined && outcome.success === undefined && outcome.solved === undefined) return;
       const isWin = Boolean(outcome.won ?? outcome.success ?? outcome.solved);
       payload = {
         success: isWin,
@@ -38,13 +51,15 @@ export default function useMinigameOutcome(outcome, onComplete, delay = 3500) {
         timeTakenSeconds: outcome.timeTakenSeconds !== undefined ? outcome.timeTakenSeconds : elapsedNow,
       };
     } else {
-      return undefined;
+      return;
     }
 
+    scheduledRef.current = true;
     const effectiveDelay = payload.skipped ? 0 : delay;
-    const timer = setTimeout(() => onComplete(payload), effectiveDelay);
-    return () => clearTimeout(timer);
-  }, [outcome, onComplete, delay]);
+    timerRef.current = setTimeout(() => onCompleteRef.current(payload), effectiveDelay);
+  }, [outcome, delay]);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 }
 
 export { useMinigameOutcome };
