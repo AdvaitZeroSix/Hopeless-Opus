@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M9C_ASSETS } from "./minigameAssets.js";
 
@@ -19,6 +20,34 @@ const {
 const STARTING_COINS = 2;
 const MAX_EXCHANGES = 10;
 const TARGET_COINS = 7;
+const DEFAULT_DURATION = 900;
+const STORAGE_KEY = "m9c_merchant_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const ITEMS = [
   {
@@ -250,7 +279,6 @@ function StallCard({
       ].join(" ")}
     >
 
-      {/* IMAGE / SHOP HEADER */}
       <div className="relative h-[43%] min-h-0 overflow-hidden border-b-[3px] border-[#5a3a1c]">
 
         <img
@@ -259,60 +287,33 @@ function StallCard({
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Dark gradient behind title */}
         <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-black/65 to-transparent" />
 
-        {/* SHOP NAME */}
         <div className="absolute left-0 right-0 top-0 flex justify-center px-2 pt-2">
+
           <div className="border-[2px] border-[#b88b4a] bg-[#f6dfae]/95 px-5 py-1 shadow-[2px_2px_0_#3c2817]">
+
             <span className="font-serif text-[15px] font-black tracking-[0.14em] text-[#482c17]">
               {item.shopName}
             </span>
+
           </div>
+
         </div>
 
-        {/* HELD BADGE */}
-        {owned && (
-          <div className="absolute bottom-2 right-2 border-2 border-[#164c2d] bg-[#8dc99b] px-2 py-1 font-mono text-[8px] font-black text-[#12341f] shadow-[2px_2px_0_#1d2d20]">
-            IN INVENTORY
-          </div>
-        )}
-
-        {/* USED BADGE */}
         {used && !owned && (
-          <div className="absolute bottom-2 right-2 border-2 border-[#493c2d] bg-[#b7aa93] px-2 py-1 font-mono text-[8px] font-black text-[#30281e]">
+          <div className="absolute bottom-2 right-2 border-[3px] border-[#493c2d] bg-[#b7aa93] px-4 py-2 font-mono text-[12px] font-black tracking-wide text-[#30281e] shadow-[2px_2px_0_#3c2919]">
             USED
           </div>
         )}
 
       </div>
 
-      {/* CARD INFORMATION */}
       <div className="flex min-h-0 flex-1 flex-col p-2">
 
-        {/* ITEM NAME */}
-        <div className="flex items-center gap-2">
+        <div className="flex-1 font-serif text-[13px] font-bold leading-[1.75] text-[#302217]">
 
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#c6a46d] bg-[#f6e4bd] text-[18px]">
-            {item.icon}
-          </div>
-
-          <div>
-            <div className="font-serif text-[16px] font-black leading-none text-[#302217]">
-              {item.name}
-            </div>
-
-            <div className="mt-1 font-mono text-[7px] font-bold tracking-wide text-[#7a6247]">
-              MERCHANT GOODS
-            </div>
-          </div>
-
-        </div>
-
-        {/* PRICES */}
-        <div className="mt-1.5 flex-1 font-mono text-[10px] leading-[1.5] text-[#302217]">
-
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Buy:</span>
 
             <span className="font-bold">
@@ -320,7 +321,7 @@ function StallCard({
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Trade:</span>
 
             <span className="font-bold">
@@ -328,7 +329,7 @@ function StallCard({
             </span>
           </div>
 
-          <div className="flex justify-between">
+          <div className="flex items-center justify-between">
             <span>Sell:</span>
 
             <span className="font-bold">
@@ -338,13 +339,17 @@ function StallCard({
 
         </div>
 
-        {/* BUTTONS */}
         <div className="grid grid-cols-3 gap-[3px]">
 
           <button
             onClick={onBuy}
             disabled={!canBuy}
-            className="border-2 border-[#8499a5] bg-[#aabcc2] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#7897a4] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canBuy
+                ? "border-[#543719] bg-[#65401f] text-[#f8e7c2] shadow-[2px_2px_0_#3b2818] hover:bg-[#795027] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#c9c3ad] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Buy
           </button>
@@ -352,7 +357,12 @@ function StallCard({
           <button
             onClick={onTrade}
             disabled={!canTrade}
-            className="border-2 border-[#b2a588] bg-[#c8bda1] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#a79b7d] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canTrade
+                ? "border-[#543719] bg-[#65401f] text-[#f8e7c2] shadow-[2px_2px_0_#3b2818] hover:bg-[#795027] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#c9c3ad] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Trade
           </button>
@@ -360,7 +370,12 @@ function StallCard({
           <button
             onClick={onSell}
             disabled={!canSell}
-            className="border-2 border-[#9ab879] bg-[#b8cf97] py-1.5 font-serif text-[10px] font-black text-white transition hover:bg-[#8fad6a] disabled:cursor-not-allowed disabled:opacity-40"
+            className={[
+              "border-2 py-2 font-serif text-[12px] font-black transition",
+              canSell
+                ? "border-[#526126] bg-[#667331] text-[#f8e7c2] shadow-[2px_2px_0_#3b3d1b] hover:bg-[#78843d] active:translate-x-[1px] active:translate-y-[1px]"
+                : "border-[#b7ad92] bg-[#d1d0a6] text-[#f4eedf] opacity-70",
+            ].join(" ")}
           >
             Sell
           </button>
@@ -372,9 +387,11 @@ function StallCard({
   );
 }
 
-export default function M9C({ onComplete }) {
+export default function M9C({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9C";
 
   const [showInstructions, setShowInstructions] = useState(true);
+  const [started, setStarted] = useState(false);
 
   const [coins, setCoins] = useState(STARTING_COINS);
 
@@ -385,20 +402,168 @@ export default function M9C({ onComplete }) {
   const [history, setHistory] = useState([]);
 
   const [result, setResult] = useState(null);
+  const [resets, setResets] = useState(0);
+  const [skipped, setSkipped] = useState(false);
+  const [timerDuration, setTimerDuration] = useState(DEFAULT_DURATION);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_DURATION);
+  const [timeUp, setTimeUp] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const finishRef = useRef(false);
 
   const exchangesUsed = history.length;
-  const exchangesLeft = MAX_EXCHANGES - exchangesUsed;
 
   const isGameOver = result !== null;
 
-  useMinigameOutcome(
-    result === "won"
-      ? true
-      : result === "lost"
-        ? false
-        : null,
-    onComplete
-  );
+  const finishGame = async (won, taken) => {
+    if (finishRef.current) return;
+    finishRef.current = true;
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/complete", {
+        minigameId,
+        won,
+        retries: resets,
+        timeTakenSeconds: taken,
+      });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not record result on server:", err);
+    }
+    setResult(won ? "won" : "lost");
+  };
+
+  // Mount sync: timer from server startedAt, restore board from sessionStorage.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION;
+          setTimerDuration(duration);
+          if (game.retries !== undefined) setResets(game.retries);
+
+          if (game.completed) {
+            clearLocalSession();
+            finishRef.current = true;
+            setStarted(true);
+            setShowInstructions(false);
+            if (game.skipped) setSkipped(true);
+            else setResult(game.won ? "won" : "lost");
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSecondsLeft(remaining);
+            if (remaining <= 0) {
+              setStarted(true);
+              setShowInstructions(false);
+              setTimeUp(true);
+              finishGame(false, 0);
+            } else {
+              const saved = loadLocalSession();
+              if (saved) {
+                if (typeof saved.coins === "number") setCoins(saved.coins);
+                if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+                if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+                if (Array.isArray(saved.history)) setHistory(saved.history);
+                setStarted(true);
+                setShowInstructions(false);
+              } else {
+                // Started on backend but no local board: skip instructions on reload.
+                setStarted(true);
+                setShowInstructions(false);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  useEffect(() => {
+    if (!started || showInstructions || isGameOver || timeUp || skipped) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          finishGame(false, 0);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, showInstructions, isGameOver, timeUp, skipped]);
+
+  const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
+
+  const outcome = skipped
+    ? { skipped: true, retries: resets, timeTakenSeconds }
+    : result === "won"
+    ? { won: true, retries: resets, timeTakenSeconds }
+    : result === "lost" || timeUp
+    ? { won: false, retries: resets, timeTakenSeconds }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
+
+  const handleStart = async () => {
+    let duration = timerDuration;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds;
+          setTimerDuration(duration);
+        }
+        onSessionUpdate?.(data.game);
+        // Returning player with live session: resume remaining time + board.
+        if (data.game.startedAt && !data.game.completed) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          const saved = loadLocalSession();
+          if (saved && (saved.history?.length || saved.coins !== STARTING_COINS)) {
+            if (typeof saved.coins === "number") setCoins(saved.coins);
+            if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+            if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+            if (Array.isArray(saved.history)) setHistory(saved.history);
+            setSecondsLeft(remaining);
+            setStarted(true);
+            setShowInstructions(false);
+            return;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+
+    setSecondsLeft(duration);
+    setStarted(true);
+    setShowInstructions(false);
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+  };
 
   const performExchange = ({
     nextCoins,
@@ -420,20 +585,15 @@ export default function M9C({ onComplete }) {
     setInventory(nextInventory);
     setHistory(nextHistory);
 
+    const nextUsed = bargainId ? [...usedBargains, bargainId] : usedBargains;
     if (bargainId) {
-      setUsedBargains((previous) => [
-        ...previous,
-        bargainId,
-      ]);
+      setUsedBargains(nextUsed);
     }
+    saveLocalSession({ coins: nextCoins, inventory: nextInventory, usedBargains: nextUsed, history: nextHistory });
 
     if (nextHistory.length === MAX_EXCHANGES) {
-
-      if (nextCoins === TARGET_COINS) {
-        setResult("won");
-      } else {
-        setResult("lost");
-      }
+      const won = nextCoins === TARGET_COINS;
+      finishGame(won, Math.max(0, timerDuration - secondsLeft));
     }
   };
 
@@ -512,31 +672,55 @@ export default function M9C({ onComplete }) {
     });
   };
 
-  const restartGame = () => {
-
+  const restartGame = async () => {
+    const wasFinished = result !== null || finishRef.current;
+    const nextResets = resets + 1;
+    setResets(nextResets);
     setCoins(STARTING_COINS);
     setInventory([]);
     setUsedBargains([]);
     setHistory([]);
     setResult(null);
+    setTimeUp(false);
+    finishRef.current = false;
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+
+    if (wasFinished) return;
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setResets(data.retries);
+      onSessionUpdate?.({ retries: data?.retries });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/skip", { minigameId });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
+    setSkipped(true);
   };
 
   if (showInstructions) {
     return (
       <Instructions
-        onStart={() => setShowInstructions(false)}
+        onStart={handleStart}
       />
     );
   }
 
   return (
-    <div className="h-svh w-full overflow-hidden bg-[#cfd0b9] p-1">
+    <div className="h-svh w-full overflow-hidden bg-[#c7c5aa] p-1">
 
       <div className="flex h-full min-h-0 gap-2">
-
-        {/* =====================================================
-            LEFT SIDE — MARKET STALLS
-        ====================================================== */}
 
         <section className="min-w-0 flex-1">
 
@@ -586,46 +770,52 @@ export default function M9C({ onComplete }) {
 
         </section>
 
-        {/* =====================================================
-            RIGHT SIDEBAR
-        ====================================================== */}
+        <aside className="flex w-[285px] shrink-0 flex-col gap-2 lg:w-[305px] xl:w-[320px]">
 
-        <aside className="flex w-[250px] shrink-0 flex-col gap-2 lg:w-[270px] xl:w-[290px]">
-
-          {/* PURSE / EXCHANGES */}
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
                   PURSE
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
+                <div className="mt-1 font-mono text-lg font-black text-white">
                   🪙 {coins}
                 </div>
+
               </div>
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
-                  EXCHANGES
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  DEALS
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
-                  {exchangesUsed}
-                  <span className="mx-1 text-[#776247]">
-                    /
-                  </span>
-                  {MAX_EXCHANGES}
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {exchangesUsed}/{MAX_EXCHANGES}
                 </div>
+
+              </div>
+
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  TIME
+                </div>
+
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+                </div>
+
               </div>
 
             </div>
 
           </div>
 
-          {/* INVENTORY */}
           <div className="flex min-h-0 flex-[0.8] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
@@ -653,6 +843,7 @@ export default function M9C({ onComplete }) {
                         key={id}
                         className="border-2 border-[#80613a] bg-[#30251c] p-2 text-center"
                       >
+
                         <div className="text-2xl">
                           {item.icon}
                         </div>
@@ -660,6 +851,7 @@ export default function M9C({ onComplete }) {
                         <div className="mt-1 font-mono text-[9px] font-bold text-[#f2ddb0]">
                           {item.name}
                         </div>
+
                       </div>
                     );
                   })}
@@ -672,7 +864,6 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* EXCHANGE LEDGER */}
           <div className="flex min-h-0 flex-[1.7] flex-col border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="shrink-0 border-b-2 border-[#735632] pb-2 font-mono text-[13px] font-black tracking-[0.12em] text-[#f1cf85]">
@@ -684,9 +875,11 @@ export default function M9C({ onComplete }) {
               {history.length === 0 ? (
 
                 <div className="flex h-full items-center justify-center px-5 text-center">
+
                   <span className="font-mono text-xs text-[#aaa29a]">
                     No bargains struck yet.
                   </span>
+
                 </div>
 
               ) : (
@@ -694,10 +887,12 @@ export default function M9C({ onComplete }) {
                 <div className="h-full overflow-y-auto p-2">
 
                   {history.map((entry, index) => (
+
                     <div
                       key={index}
                       className="border-b border-[#49392a] py-2 last:border-b-0"
                     >
+
                       <div className="flex gap-2">
 
                         <span className="shrink-0 font-mono text-[9px] font-bold text-[#bd9652]">
@@ -709,7 +904,9 @@ export default function M9C({ onComplete }) {
                         </span>
 
                       </div>
+
                     </div>
+
                   ))}
 
                 </div>
@@ -720,24 +917,30 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* GOAL */}
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
             <h2 className="border-b-2 border-[#735632] pb-2 font-mono text-[12px] font-black tracking-wider text-[#f1cf85]">
+
               GOAL AFTER EXCHANGE
+
               <span className="float-right">
                 10
               </span>
+
             </h2>
 
             <div className="mt-2 border-2 border-[#61462c] bg-[#33251c] p-2 text-center">
 
               <div className="font-mono text-[11px] text-[#e5d8bf]">
+
                 Finish with{" "}
+
                 <span className="font-black text-white">
                   🪙 7
                 </span>{" "}
+
                 exactly.
+
               </div>
 
               <div className="mt-2 h-2 border border-[#71593d] bg-[#191716]">
@@ -762,34 +965,34 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          {/* START OVER */}
-          <button
-            onClick={restartGame}
-            className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-sm font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            ↻ &nbsp; START OVER
-          </button>
-
-          {/* FOOTNOTE */}
-          <div className="shrink-0 px-2 text-center">
-
-            <p className="font-mono text-[7px] leading-3 tracking-wide text-[#766c59]">
-              EACH ITEM BARGAIN CAN BE CLAIMED ONLY ONCE.
-              <br />
-              PLAN YOUR PURCHASES, TRADES AND SALES CAREFULLY.
-            </p>
-
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={restartGame}
+              className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-xs font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ↻ START OVER
+            </button>
+            <button
+              onClick={handleSkip}
+              className="shrink-0 border-[3px] border-[#594025] bg-[#755938] py-2 font-mono text-xs font-black tracking-wider text-[#f1cf85] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#856540] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ⏭ SKIP
+            </button>
           </div>
+
+          <button
+            onClick={() => setShowInstructions(true)}
+            className="shrink-0 border-[3px] border-[#594025] bg-[#d6b875] py-2 font-mono text-sm font-black tracking-wider text-[#3b2818] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#e3c98e] active:translate-x-[1px] active:translate-y-[1px]"
+          >
+            ? &nbsp; INSTRUCTIONS
+          </button>
 
         </aside>
 
       </div>
 
-      {/* =====================================================
-          RESULT POPUP
-      ====================================================== */}
-
       {result && (
+
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-5">
 
           <div className="w-full max-w-md border-[4px] border-[#61401f] bg-[#ecd39e] p-2 shadow-[8px_8px_0_#21160e]">
@@ -808,15 +1011,19 @@ export default function M9C({ onComplete }) {
               </div>
 
               <h2 className="mt-3 font-serif text-3xl font-black text-[#ffe4ab]">
+
                 {result === "won"
                   ? "Fair Bargain!"
                   : "The Merchant Wins"}
+
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-[#e4d8c4]">
+
                 {result === "won"
                   ? "You completed all ten exchanges and finished with exactly seven coins."
                   : `You completed all ten exchanges but finished with ${coins} coins instead of seven.`}
+
               </p>
 
               <button
@@ -831,6 +1038,7 @@ export default function M9C({ onComplete }) {
           </div>
 
         </div>
+
       )}
 
     </div>

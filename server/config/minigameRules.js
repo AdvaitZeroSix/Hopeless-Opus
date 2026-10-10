@@ -1,41 +1,48 @@
 export const MINIGAME_RULES = {
   // Phase 1
-  MG1A: { baseScore: 100, timerSeconds: 600, maxLives: 3, maxHints: 3, allowSkip: false, trackResets: false },
+  MG1A: { baseScore: 100, timerSeconds: 600, maxLives: 3, maxHints: 3, allowSkip: false, trackResets: true },
+  // MG1BD is the same puzzle reached via an alternate story branch; normalizeMinigameId()
+  // below folds it into MG1B so there is a single scoring/session entry for both.
   MG1B: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
-  MG2:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 3, allowSkip: true, trackResets: false },
-  MG3:  { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: true, trackResets: true },
-  MG4A: { baseScore: 100, timerSeconds: 180, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
-  MG4B: { baseScore: 100, timerSeconds: 180, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
-  MG4C: { baseScore: 100, timerSeconds: 240, maxLives: 3, maxHints: 2, allowSkip: false, trackResets: false },
-  MG5:  { baseScore: 100, timerSeconds: 180, maxLives: 1, maxHints: 0, allowSkip: false, trackResets: false },
+  MG2:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: false },
+  MG3:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
+  MG4A: { baseScore: 100, timerSeconds: 120, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
+  MG4B: { baseScore: 100, timerSeconds: 900, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG4C: { baseScore: 100, timerSeconds: 240, maxLives: 3, maxHints: 2, allowSkip: true, trackResets: false },
+  MG5:  { baseScore: 100, timerSeconds: 180, maxLives: 1, maxHints: 0, allowSkip: false, trackResets: true },
   MG6:  { baseScore: 100, timerSeconds: 240, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
   MG7:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
 
   // Phase 2
   MG8:  { baseScore: 100, timerSeconds: 180, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
   MG9A: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
-  MG9B: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
-  MG9C: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
-  MG9D: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 3, allowSkip: false, trackResets: false },
-  MG9E: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG9F: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 3, allowSkip: false, trackResets: true },
-  MG10: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG11: { baseScore: 100, timerSeconds: 300, maxLives: 5, maxHints: 0, allowSkip: false, trackResets: false },
-  MG14: { baseScore: 100, timerSeconds: 0, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
+  MG9B: { baseScore: 100, timerSeconds: 0, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG9C: { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
+  MG9D: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: true },
+  MG9E: { baseScore: 100, timerSeconds: 0, maxLives: null, maxHints: 3, allowSkip: true, trackResets: true },
+  MG9F: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 3, allowSkip: true, trackResets: true },
+  MG10: { baseScore: 100, timerSeconds: 0, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG11: { baseScore: 100, timerSeconds: 600, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG12: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: true, trackResets: false },
+  MG13: { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
+
+  // Phase 3
+  MG14: { baseScore: 100, timerSeconds: 0, maxLives: 5, maxHints: 0, allowSkip: false, trackResets: false },
   MG15: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
   MG16: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG17A:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG17B:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG18: { baseScore: 100, timerSeconds: 120, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
+  MG17A:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
+  MG17B:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
+  MG18: { baseScore: 100, timerSeconds: 600, maxLives: null, maxHints: 0, allowSkip: true, trackResets: false },
   MG19: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
 };
 
 /**
- * Normalizes user/client passed minigame keys (e.g., "1a", "m1a", "mg1a", "2_MG8") into "MG1A" / "MG8"
+ * Normalizes user/client passed minigame keys (e.g., "1a", "m1a", "mg1a", "2_MG8", "3_MG14") into "MG1A" / "MG8"
  */
 export const normalizeMinigameId = (id = "") => {
-  const upper = String(id).toUpperCase().trim().replace(/^2_/, "");
-  if (upper.startsWith("MG")) return upper;
-  if (upper.startsWith("M")) return `MG${upper.slice(1)}`;
-  return `MG${upper}`;
+  const upper = String(id).toUpperCase().trim().replace(/^(?:[123]_)+/, "");
+  const normalized = upper.startsWith("MG") ? upper : upper.startsWith("M") ? `MG${upper.slice(1)}` : `MG${upper}`;
+  // MG1BD is an alternate-branch alias of MG1B; fold it here so every lookup
+  // (hints, retries, completion, status) resolves to one shared session.
+  return normalized === "MG1BD" ? "MG1B" : normalized;
 };

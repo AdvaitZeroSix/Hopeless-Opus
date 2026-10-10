@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
-import { ChevronRight, ScrollText } from 'lucide-react'
+import { api } from '../lib/api.js'
+import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
 import { M4A_ASSETS } from './minigameAssets.js'
 
 const {
@@ -62,6 +63,35 @@ const poemStanzas = [
 const expectedHands = { 'palm-1': 'weapon-bow', 'palm-2': 'weapon-sword', 'palm-3': 'weapon-spear', 'palm-4': 'weapon-shield' }
 const getWeapon = (id) => weapons.find((weapon) => weapon.id === id)
 
+const MINIGAME_ID = 'MG4A'
+const STORAGE_KEY = 'm4a_sanctuary_session'
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors in private browsing or quota limits
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 export default function M4A({ onComplete }) {
   const [inspectedId, setInspectedId] = useState(null)
   const [acquiredIds, setAcquiredIds] = useState([])
@@ -75,7 +105,78 @@ export default function M4A({ onComplete }) {
   const [started, setStarted] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [loseShown, setLoseShown] = useState(false)
-  useMinigameOutcome(result ? result === 'success' : null, onComplete)
+
+  // Guards against double-firing in React 18 StrictMode
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
+
+  const outcome = useMemo(() => {
+    if (result === 'success') return { won: true, timeTakenSeconds: TIME_LIMIT - timeLeft }
+    if (result === 'timeout') return { won: false, timeTakenSeconds: TIME_LIMIT }
+    return null
+  }, [result, timeLeft])
+
+  useMinigameOutcome(outcome, onComplete)
+
+  // On mount: read the server session so the timer survives page reload.
+  // sessionInitRef prevents the double-fire from React 18 StrictMode.
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${MINIGAME_ID}`)
+        if (!data?.game) return
+
+        const game = data.game
+        const duration = game.timerSeconds || data.rules?.timerSeconds || TIME_LIMIT
+
+        if (game.completed) {
+          // Session already finished — jump straight to outcome screen
+          clearLocalSession()
+          setStarted(true)
+          if (game.won) {
+            setResult('success')
+          } else {
+            handleLoseRef.current = true
+            setResult('timeout')
+          }
+          return
+        }
+
+        if (game.startedAt) {
+          // Calculate how many seconds have already elapsed server-side
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+          )
+          const remaining = Math.max(0, duration - elapsed)
+          setTimeLeft(remaining)
+
+          if (remaining <= 0) {
+            // Time expired while the user was away
+            clearLocalSession()
+            setStarted(true)
+            setResult('timeout')
+          } else {
+            // Restore in-progress puzzle state from sessionStorage
+            const saved = loadLocalSession()
+            if (saved) {
+              if (Array.isArray(saved.acquiredIds)) setAcquiredIds(saved.acquiredIds)
+              if (saved.placements && typeof saved.placements === 'object') setPlacements(saved.placements)
+              if (Array.isArray(saved.placementOrder)) setPlacementOrder(saved.placementOrder)
+              setStarted(true)
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync M4A session from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [])
 
   // 2-minute countdown: runs only after Start, time out ends the game.
   // Opening the instructions never pauses it.
@@ -88,6 +189,19 @@ export default function M4A({ onComplete }) {
     const timer = setTimeout(() => setTimeLeft((value) => value - 1), 1000)
     return () => clearTimeout(timer)
   }, [timeLeft, result, started])
+
+  // Record a loss on the server when time runs out.
+  // handleLoseRef prevents duplicate calls under StrictMode and on reloads.
+  useEffect(() => {
+    if (result !== 'timeout' || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', { minigameId: MINIGAME_ID, won: false })
+      .catch((err) => {
+        console.warn('Could not record M4A timeout on server:', err)
+      })
+  }, [result])
 
   // Auto-dismiss toasts: start fading after 2s, remove after 2.5s
   useEffect(() => {
@@ -135,9 +249,12 @@ export default function M4A({ onComplete }) {
 
     const old = placements[palmId]
     const next = placementOrder.filter((id) => id !== weaponId && id !== old)
-    setPlacements({ ...placements, [palmId]: weaponId })
-    setPlacementOrder([...next, weaponId])
+    const nextPlacements = { ...placements, [palmId]: weaponId }
+    const nextOrder = [...next, weaponId]
+    setPlacements(nextPlacements)
+    setPlacementOrder(nextOrder)
     setSelected(null)
+    saveLocalSession({ acquiredIds, placements: nextPlacements, placementOrder: nextOrder })
   }
 
   function allowDrop(event) {
@@ -156,6 +273,7 @@ export default function M4A({ onComplete }) {
     setPlacements((value) => {
       const next = { ...value }
       delete next[palmId]
+      saveLocalSession({ acquiredIds, placements: next, placementOrder })
       return next
     })
     setPlacementOrder((value) => value.filter((id) => id !== removed))
@@ -163,12 +281,14 @@ export default function M4A({ onComplete }) {
 
   function acquire(id) {
     if (!id || acquiredIds.includes(id)) return
-    setAcquiredIds((value) => [...value, id])
+    const nextAcquired = [...acquiredIds, id]
+    setAcquiredIds(nextAcquired)
     say('Relic acquired', 'gain')
     setInspectedId(null)
+    saveLocalSession({ acquiredIds: nextAcquired, placements, placementOrder })
   }
 
-  function submit() {
+  async function submit() {
     if (!canSubmit) return
 
     const correct =
@@ -176,14 +296,27 @@ export default function M4A({ onComplete }) {
       order.every((id, index) => placementOrder[index] === id)
 
     if (correct) {
+      clearLocalSession()
+      try {
+        await api.post('/minigames/complete', { minigameId: MINIGAME_ID, won: true })
+      } catch (err) {
+        console.warn('Could not record M4A win on server:', err)
+      }
       setResult('success')
       return
     }
 
+    // Wrong arrangement — record a retry (MG4A has no lives, so deductLife: false)
     say('Wrong offering', 'loss')
+    api
+      .post('/minigames/retry-reset', { minigameId: MINIGAME_ID, deductLife: false })
+      .catch((err) => {
+        console.warn('Could not record M4A retry on server:', err)
+      })
   }
 
-  function reset() {
+  async function reset() {
+    // Reset all local state and kick off a fresh server session
     setInspectedId(null)
     setAcquiredIds([])
     setSelected(null)
@@ -193,9 +326,21 @@ export default function M4A({ onComplete }) {
     setResult(null)
     setPoemPage(0)
     setTimeLeft(TIME_LIMIT)
-    setStarted(true)
     setShowHelp(false)
     setLoseShown(false)
+    handleLoseRef.current = false
+
+    let duration = TIME_LIMIT
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId: MINIGAME_ID })
+      if (data?.game?.timerSeconds) duration = data.game.timerSeconds
+    } catch (err) {
+      console.warn('Could not restart M4A session on server:', err)
+    }
+
+    setTimeLeft(duration)
+    setStarted(true)
+    saveLocalSession({ acquiredIds: [], placements: {}, placementOrder: [] })
   }
 
   return (
@@ -535,9 +680,24 @@ export default function M4A({ onComplete }) {
             <button
               type="button"
               className="mt-6 border border-[#d6ae67] bg-[#d6ae67]/15 px-6 py-2 font-serif text-sm uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25"
-              onClick={() => {
+              onClick={async () => {
+                if (started) {
+                  // Resuming from the help overlay — timer never paused
+                  setShowHelp(false)
+                  return
+                }
+                // First start — register session on the server
+                let duration = TIME_LIMIT
+                try {
+                  const { data } = await api.post('/minigames/start', { minigameId: MINIGAME_ID })
+                  if (data?.game?.timerSeconds) duration = data.game.timerSeconds
+                } catch (err) {
+                  console.warn('Could not start M4A session on server:', err)
+                }
+                setTimeLeft(duration)
                 setStarted(true)
                 setShowHelp(false)
+                saveLocalSession({ acquiredIds: [], placements: {}, placementOrder: [] })
               }}
             >
               {started ? 'Resume' : 'Start'}

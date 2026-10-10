@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M10_ASSETS } from "./minigameAssets.js";
 
 // ==========================================
@@ -59,6 +60,10 @@ const UI_POSITIONS = {
       "diamond-diamond": 0,
       "moon-moon": 0,
     },
+  },
+  errorComponent: {
+    top: "45%",
+    left: "60%", 
   },
 };
 
@@ -171,7 +176,108 @@ function getTrayOffsets(index, currentState, weightsArray) {
   };
 }
 
-export default function BeamBalanceGame({ onComplete }) {
+function WrongWeightBanner({ errorType, balanceState }) {
+  return (
+    <div
+      className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+      style={{
+        top: "7.5cqw",
+        fontFamily: "'Cinzel', serif",
+      }}
+    >
+      {/* Inner golden border with matte finish */}
+      <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+      <div className="flex items-center gap-2 mb-1">
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          {errorType === "empty" ? "Empty Tray" : "Imbalance Detected"}
+        </span>
+        <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+      </div>
+
+      <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+        {errorType === "empty"
+          ? "Tray Is Empty"
+          : balanceState === "userHeavier"
+          ? "Scale Overburdened"
+          : "Counterweight Prevails"}
+      </h3>
+
+      <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
+        {errorType === "empty"
+          ? "Your tray is empty, retry."
+          : balanceState === "userHeavier"
+          ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
+          : "The counterweight drops — your tray is too light. Add more weight to the tray."}
+      </p>
+    </div>
+  );
+}
+
+function GameOverBanner() {
+  return (
+    <div
+      className="absolute z-50 pointer-events-none"
+      style={{
+        top: UI_POSITIONS.errorComponent.top,
+        left: UI_POSITIONS.errorComponent.left,
+        transform: "translate(-50%, -50%)",
+      }}
+    >
+      <div
+        className="relative rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-8 sm:px-10 py-4 sm:py-5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
+        style={{ fontFamily: "'Cinzel', serif" }}
+      >
+        {/* Inner golden border with matte finish */}
+        <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+          <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+            Game Over
+          </span>
+          <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
+        </div>
+
+        <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
+          You ran out of attempts
+        </h3>
+      </div>
+    </div>
+  );
+}
+
+export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG10";
+  const STORAGE_KEY = `m10_balance_session_${minigameId}`;
+
+  const saveLocalSession = (state) => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const loadLocalSession = () => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      // Ignore storage errors
+    }
+    return null;
+  };
+
+  const clearLocalSession = () => {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const [placedWeights, setPlacedWeights] = useState([]);
 
   // Drag state: { id, type, x, y } where x / y are pixels relative to the
@@ -186,11 +292,20 @@ export default function BeamBalanceGame({ onComplete }) {
   const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [errorType, setErrorType] = useState(null);
 
+  // Server-synced session state (MG10: timerSeconds 0 = no timer, maxLives 3).
+  const [started, setStarted] = useState(false);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  const [retries, setRetries] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+
   const [isInfoOpen, setIsInfoOpen] = useState(true);
   const unsupported = useUnsupportedDevice();
 
   const stageRef = useRef(null);
   const latestRef = useRef({ placed: [], balanceState: "targetHeavier" });
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
 
   const dragId = drag?.id ?? null;
   const dragType = drag?.type ?? null;
@@ -200,8 +315,146 @@ export default function BeamBalanceGame({ onComplete }) {
     latestRef.current = { placed: placedWeights, balanceState };
   }, [placedWeights, balanceState]);
 
+  const timeUp = started && timerDurationSeconds > 0 && seconds <= 0;
+  const isLoss = started && !hasWon && (attemptsLeft <= 0 || timeUp || gameOver);
+
   // Reports a win, or failure when attempts run out.
-  useMinigameOutcome(hasWon ? true : attemptsLeft <= 0 ? false : null, onComplete);
+  const outcome = hasWon
+    ? { won: true, retries }
+    : isLoss
+    ? { won: false, retries }
+    : null;
+  useMinigameOutcome(outcome, onComplete);
+
+  // Mount sync: 1 backend hit. Restores timer from startedAt + local board.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds ?? data.rules?.timerSeconds ?? 0;
+          setTimerDurationSeconds(duration);
+          if (game.retries !== undefined) setRetries(game.retries);
+          if (game.livesLeft !== undefined) {
+            setAttemptsLeft(game.livesLeft);
+          } else if (data.rules?.maxLives !== undefined && data.rules.maxLives !== null) {
+            setAttemptsLeft(data.rules.maxLives);
+          }
+
+          if (game.completed) {
+            clearLocalSession();
+            setStarted(true);
+            setIsInfoOpen(false);
+            if (game.won) {
+              setHasWon(true);
+              setBalanceState("equal");
+            } else {
+              handleLoseRef.current = true;
+              setGameOver(true);
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            // Returning player: timer keeps running from server startedAt.
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+            );
+            const remaining = duration > 0 ? Math.max(0, duration - elapsed) : 0;
+            setSeconds(remaining);
+            setStarted(true);
+            setIsInfoOpen(false);
+            if (duration > 0 && remaining <= 0) {
+              clearLocalSession();
+              setGameOver(true);
+              return;
+            }
+            const saved = loadLocalSession();
+            if (saved) {
+              if (Array.isArray(saved.placedWeights)) setPlacedWeights(saved.placedWeights);
+              if (typeof saved.balanceState === "string") setBalanceState(saved.balanceState);
+            }
+          }
+        } else if (data?.rules) {
+          if (data.rules.timerSeconds !== undefined) {
+            setTimerDurationSeconds(data.rules.timerSeconds);
+            setSeconds(data.rules.timerSeconds);
+          }
+          if (data.rules.maxLives !== undefined && data.rules.maxLives !== null) {
+            setAttemptsLeft(data.rules.maxLives);
+          }
+        }
+      } catch {
+        // Ignore sync errors — game stays playable offline, syncs on action
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  // Local countdown (skipped when timerSeconds is 0). Survives reload via startedAt math above.
+  useEffect(() => {
+    if (!started || hasWon || isLoss || timerDurationSeconds <= 0) return undefined;
+    const interval = window.setInterval(() => {
+      setSeconds((rem) => {
+        if (rem <= 1) {
+          window.clearInterval(interval);
+          return 0;
+        }
+        return rem - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [started, hasWon, isLoss, timerDurationSeconds]);
+
+  // Loss: single POST, then local cleared so reload shows end state.
+  useEffect(() => {
+    if (!isLoss || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    api.post("/minigames/complete", { minigameId, won: false, retries }).catch(() => {
+      // Ignore loss-record errors
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoss, minigameId]);
+
+  // Frontend persistence: board + lives survive reload, server stays source of truth.
+  useEffect(() => {
+    if (!started || hasWon || isLoss) return;
+    saveLocalSession({ placedWeights, balanceState, attemptsLeft, retries });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placedWeights, balanceState, attemptsLeft, started]);
+
+  const handleStart = async () => {
+    let duration = timerDurationSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.timerSeconds !== undefined) {
+          duration = data.game.timerSeconds;
+          setTimerDurationSeconds(duration);
+        }
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        if (data.game.livesLeft !== undefined) setAttemptsLeft(data.game.livesLeft);
+        onSessionUpdate?.(data.game);
+      } else if (data?.rules?.timerSeconds !== undefined) {
+        duration = data.rules.timerSeconds;
+        setTimerDurationSeconds(duration);
+      }
+    } catch {
+      // Ignore start errors — allow local play
+    }
+    setSeconds(duration);
+    setStarted(true);
+    setIsInfoOpen(false);
+    saveLocalSession({ placedWeights, balanceState, attemptsLeft, retries });
+  };
 
   // --- Drag helpers ---
   const getStageRect = () => stageRef.current?.getBoundingClientRect();
@@ -310,7 +563,7 @@ export default function BeamBalanceGame({ onComplete }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragId, dragType]);
 
-  const handleCheck = () => {
+  const handleCheck = async () => {
     if (hasWon || attemptsLeft <= 0) return;
 
     setHasChecked(true);
@@ -331,10 +584,31 @@ export default function BeamBalanceGame({ onComplete }) {
     if (totalUserWeight === TARGET_WEIGHT) {
       setErrorType(null);
       setBalanceState("equal");
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", { minigameId, won: true, retries });
+      } catch {
+        // Ignore win-record errors
+      }
       setHasWon(true);
     } else {
       setErrorType("wrongWeight");
-      setAttemptsLeft((prev) => Math.max(0, prev - 1));
+      const nextAttempts = Math.max(0, attemptsLeft - 1);
+      const nextRetries = retries + 1;
+      setAttemptsLeft(nextAttempts);
+      setRetries(nextRetries);
+
+      try {
+        const { data } = await api.post("/minigames/retry-reset", {
+          minigameId,
+          deductLife: true,
+        });
+        if (data?.retries !== undefined) setRetries(data.retries);
+        if (data?.livesLeft !== undefined) setAttemptsLeft(data.livesLeft);
+        onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+      } catch {
+        // Ignore retry-record errors — local state already updated
+      }
 
       if (totalUserWeight > TARGET_WEIGHT) {
         setBalanceState("userHeavier");
@@ -420,11 +694,20 @@ export default function BeamBalanceGame({ onComplete }) {
             src={IMAGE_ASSETS.ruleScroll}
             alt="Rules Scroll"
             draggable={false}
-            className="max-w-full max-h-[70vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
+            className="max-w-full max-h-[55vh] sm:max-h-[58vh] object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]"
           />
+
+          <ul
+            className="mt-3 sm:mt-4 space-y-2 text-center text-sm sm:text-base md:text-lg font-large text-[#fef3c7] tracking-wide"
+            style={{ fontFamily: "'Cinzel', serif" }}
+          >
+            <li>• Check the background for equations</li>
+            <li>• Drag the weights and drop them near the balaance</li>
+          </ul>
+
           <button
-            onClick={() => setIsInfoOpen(false)}
-            className="mt-6 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
+            onClick={() => (started ? setIsInfoOpen(false) : handleStart())}
+            className="mt-4 sm:mt-5 bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold py-2 px-8 text-xs sm:text-sm rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all cursor-pointer"
             style={{ fontFamily: "'Cinzel', serif" }}
           >
             Close
@@ -444,47 +727,18 @@ export default function BeamBalanceGame({ onComplete }) {
           containerType: "size",
         }}
       >
-        {/* Loss Banner with helpful status feedback */}
-        {hasChecked && !hasWon && (
-          <div
+        {/* Wrong Weight Banner (Imbalance or Empty Tray) */}
+        {hasChecked && !hasWon && attemptsLeft > 0 && (
+          <WrongWeightBanner
             key={`fail-banner-${checkKey}`}
-            className="absolute left-1/2 -translate-x-1/2 z-50 rounded-xl border-2 border-[#d4af37] shadow-[0_16px_36px_rgba(0,0,0,0.8),inset_0_0_24px_rgba(0,0,0,0.22)] bg-[#FF474C] px-6 sm:px-8 py-2.5 sm:py-3.5 flex flex-col items-center text-center animate-[banner-drop_0.4s_cubic-bezier(0.16,1,0.3,1)_both]"
-            style={{
-              top: "7.5cqw",
-              fontFamily: "'Cinzel', serif",
-            }}
-          >
-            {/* Inner golden border with matte finish */}
-            <div className="absolute inset-1 rounded-lg border border-[#fde047]/70 pointer-events-none shadow-[inset_0_0_12px_rgba(0,0,0,0.18)]" />
+            errorType={errorType}
+            balanceState={balanceState}
+          />
+        )}
 
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
-              <span className="text-[10px] sm:text-xs tracking-[0.3em] uppercase font-bold text-[#fef08a] drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-                {errorType === "empty" ? "Empty Tray" : "Imbalance Detected"}
-              </span>
-              <span className="text-[#fef08a] text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">❖</span>
-            </div>
-
-            <h3 className="text-base sm:text-xl font-bold tracking-[0.14em] uppercase text-black">
-              {errorType === "empty"
-                ? "Tray Is Empty"
-                : attemptsLeft <= 0
-                ? "Attempts Exhausted"
-                : balanceState === "userHeavier"
-                ? "Scale Overburdened"
-                : "Counterweight Prevails"}
-            </h3>
-
-            <p className="text-xs sm:text-sm font-semibold tracking-[0.03em] text-black mt-1 max-w-sm sm:max-w-md leading-relaxed">
-              {errorType === "empty"
-                ? "Your tray is empty, retry."
-                : attemptsLeft <= 0
-                ? "The mechanisms lock tight — all attempts have been spent."
-                : balanceState === "userHeavier"
-                ? "The scale tips downward — your tray is too heavy. Remove or reduce weights."
-                : "The counterweight drops — your tray is too light. Add more weight to the tray."}
-            </p>
-          </div>
+        {/* Game Over Banner (Centered when attempts run out, shifted left for visual equilibrium) */}
+        {attemptsLeft <= 0 && !hasWon && (
+          <GameOverBanner />
         )}
 
         {/* Win Celestial Halo & Aura */}

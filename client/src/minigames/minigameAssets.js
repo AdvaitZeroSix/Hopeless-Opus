@@ -1,8 +1,37 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
+import m19Room from '../assets/M19/m19_room.png'
+import m19Radio from '../assets/M19/m19_radio.png'
+import m19ClockVideo from '../assets/M19/m19_clock.mp4'
+import m19HowBoxLooks from '../assets/M19/m19_how_box_looks.png'
+import m19BoxOpen from '../assets/M19/m19_box.png'
+import m19RadioAudio from '../assets/M19/radio_audio.mpeg'
+import m19BgAudio from '../assets/M19/m19_bg_audio.mpeg'
+import m19Moon from '../assets/M19/symbols/moon.png'
+import m19Trident from '../assets/M19/symbols/trident.png'
+import m19Wave from '../assets/M19/symbols/wave.png'
+import m19Peacock from '../assets/M19/symbols/peacock.png'
+import m19Elephant from '../assets/M19/symbols/elephant.png'
+import m19Knot from '../assets/M19/symbols/knot.png'
+import m19Tree from '../assets/M19/symbols/tree.png'
+import m19Bow from '../assets/M19/symbols/bow.png'
+import m19Star from '../assets/M19/symbols/star.png'
+import m19Flame from '../assets/M19/symbols/flame.png'
+import m19Sun from '../assets/M19/symbols/sun.png'
+import m19Lotus from '../assets/M19/symbols/lotus.png'
+import m16StartScreen from '../assets/M16/start_screen.png'
+import m16LevelBackground from '../assets/M16/lvl_bg.png'
+import m16WallTextureH from '../assets/M16/wall_texture_h.png'
+import m16WallTextureV from '../assets/M16/wall_texture_v.png'
+import m16LoseVideo from '../assets/M16/m16_loose_scenario.mp4'
+import m12FloodMeterEmpty from '../assets/M12/m12_floodmeter_empty.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
 import catError from '../assets/error404/404cat.png'
+import ancientForest from '../assets/M9b/ancient-forest.jpg'
+import ancientGround from '../assets/M9b/ancient-ground.jpg'
+import ancientProps from '../assets/M9b/ancient-props.png'
+import ancientElders from '../assets/M9b/ancient-elders.png'
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
@@ -75,14 +104,14 @@ export const M5_ASSETS = {
 }
 
 export const M6_ASSETS = {
-  backgroundImage: assetMap['assets/M6/MG_6_bg.png'],
-  mainImage: assetMap['assets/M6/MG_6_main.png'],
+  backgroundImage: assetMap['assets/M6/MG_6_bg.png'] || assetMap['M6/MG_6_bg.png'],
+  mainImage: assetMap['assets/M6/MG_6_main.png'] || assetMap['M6/MG_6_main.png'],
   fragments: {
-    1: assetMap['assets/M6/fragment1.jpeg'],
-    2: assetMap['assets/M6/fragment2.jpeg'],
-    3: assetMap['assets/M6/fragment3.jpeg'],
-    4: assetMap['assets/M6/fragment4.png'],
-    5: assetMap['assets/M6/fragment5.png'],
+    1: assetMap['assets/M6/fragment1.jpeg'] || assetMap['assets/M6/fragment1.png'] || assetMap['M6/fragment1.jpeg'] || assetMap['M6/fragment1.png'],
+    2: assetMap['assets/M6/fragment2.jpeg'] || assetMap['assets/M6/fragment2.png'] || assetMap['M6/fragment2.jpeg'] || assetMap['M6/fragment2.png'],
+    3: assetMap['assets/M6/fragment3.jpeg'] || assetMap['assets/M6/fragment3.png'] || assetMap['M6/fragment3.jpeg'] || assetMap['M6/fragment3.png'],
+    4: assetMap['assets/M6/fragment4.png'] || assetMap['M6/fragment4.png'],
+    5: assetMap['assets/M6/fragment5.png'] || assetMap['M6/fragment5.png'],
   },
 }
 
@@ -127,6 +156,14 @@ export const M4C_ASSETS = {
   },
 }
 
+export const M16_ASSETS = {
+  startScreen: m16StartScreen,
+  background: m16LevelBackground,
+  wallTextureH: m16WallTextureH,
+  wallTextureV: m16WallTextureV,
+  loseVideo: m16LoseVideo,
+}
+
 export const M9A_ASSETS = {
   woodBackground: assetMap['assets/M9A/wood-bg.png'],
   timeCard: assetMap['assets/M9A/time.png'],
@@ -141,10 +178,10 @@ export const M9A_ASSETS = {
 }
 
 export const M9B_ASSETS = {
-  forestBackground: assetMap['assets/M9b/forest.png'],
-  spriteAtlas: assetMap['assets/M9b/sprites.png'],
-  groundTexture: assetMap['assets/M9b/ground.png'],
-  additionalElders: assetMap['assets/M9b/additional-elders.png'],
+  forestBackground: ancientForest,
+  spriteAtlas: ancientProps,
+  groundTexture: ancientGround,
+  elderAtlas: ancientElders,
   playerPortrait: assetMap['assets/M9b/player-reference.png'],
 }
 
@@ -185,8 +222,42 @@ export const M9F_ASSETS = {
 
 export const M12_ASSETS = {
   mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
-  floodMeter: assetMap['assets/M12/floodometer final.png'],
+  floodMeter: m12FloodMeterEmpty,
   gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
+  background: assetMap['assets/M12/m12_bg.png'] || assetMap['M12/m12_bg.png'] || assetMap['m12_bg.png'],
+}
+
+export const M14_ASSETS = {
+  background: assetMap['assets/M14/Background.png'] || assetMap['M14/Background.png'] || assetMap['assets/M14/background.png'] || assetMap['M14/background.png'],
+  saffronFlask: assetMap['assets/M14/Saffron_flask.png'] || assetMap['M14/Saffron_flask.png'],
+  lapisAlembic: assetMap['assets/M14/Lapis_Alembic.png'] || assetMap['M14/Lapis_Alembic.png'],
+  verdigrisMortar: assetMap['assets/M14/Verdigris_Mortar.png'] || assetMap['M14/Verdigris_Mortar.png'],
+  amethystRetort: assetMap['assets/M14/Amethyst_Retort.png'] || assetMap['M14/Amethyst_Retort.png'],
+  cinnabarCrucible: assetMap['assets/M14/Cinnabar_Crucible.png'] || assetMap['M14/Cinnabar_Crucible.png'],
+}
+
+export const M19_ASSETS = {
+  room: m19Room,
+  radio: m19Radio,
+  clockVideo: m19ClockVideo,
+  boxLocked: m19HowBoxLooks,
+  boxOpen: m19BoxOpen,
+  radioAudio: m19RadioAudio,
+  bgAudio: m19BgAudio,
+  symbols: {
+    moon: m19Moon,
+    trident: m19Trident,
+    wave: m19Wave,
+    peacock: m19Peacock,
+    elephant: m19Elephant,
+    knot: m19Knot,
+    tree: m19Tree,
+    bow: m19Bow,
+    star: m19Star,
+    flame: m19Flame,
+    sun: m19Sun,
+    lotus: m19Lotus,
+  },
 }
 
 export const M10_ASSETS = {
@@ -246,7 +317,6 @@ export const MINIGAME_ASSET_URLS = {
   MG3: Object.values(M3_ASSETS).filter(Boolean),
   MG4A: Object.values(M4A_ASSETS).filter(Boolean),
   MG4B: Object.values(M4B_ASSETS).filter(Boolean),
-  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
   MG4C: [
     M4C_ASSETS.sudokuGrid,
     M4C_ASSETS.sudokuBackground,
@@ -261,18 +331,30 @@ export const MINIGAME_ASSET_URLS = {
     ...Object.values(M6_ASSETS.fragments),
   ].filter(Boolean),
   MG7: [],
+  MG16: Object.values(M16_ASSETS).filter(Boolean),
   M9A: Object.values(M9A_ASSETS).filter(Boolean),
   MG9A: Object.values(M9A_ASSETS).filter(Boolean),
   MG9B: Object.values(M9B_ASSETS).filter(Boolean),
   MG9C: Object.values(M9C_ASSETS).filter(Boolean),
   MG9D: Object.values(M9D_ASSETS).filter(Boolean),
-  MG9E: Object.values(M9E_ASSETS).filter(Boolean),
   MG9F: Object.values(M9F_ASSETS).filter(Boolean),
   MG10: Object.values(M10_ASSETS).filter(Boolean),
   MG11: Object.values(M11_ASSETS).filter(Boolean),
   MG12: Object.values(M12_ASSETS).filter(Boolean),
+  MG19: [
+    M19_ASSETS.room,
+    M19_ASSETS.radio,
+    M19_ASSETS.clockVideo,
+    M19_ASSETS.boxLocked,
+    M19_ASSETS.boxOpen,
+    M19_ASSETS.radioAudio,
+    M19_ASSETS.bgAudio,
+    ...Object.values(M19_ASSETS.symbols),
+  ].filter(Boolean),
   MG13: Object.values(M13_ASSETS).filter(Boolean),
   M13: Object.values(M13_ASSETS).filter(Boolean),
+  MG14: Object.values(M14_ASSETS).filter(Boolean),
+  M14: Object.values(M14_ASSETS).filter(Boolean),
 }
 
 
@@ -290,6 +372,7 @@ function preloadImage(url) {
     }
 
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     let settled = false
 
     const done = () => {

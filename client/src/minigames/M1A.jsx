@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
+import { api } from "../lib/api.js";
 
 import { M1A_ASSETS } from "./minigameAssets.js";
 
@@ -56,6 +57,17 @@ const answerSequence = riddles.map(({ answerSymbol }) => answerSymbol);
 const initialSlots = ["", "", ""];
 const GAME_DURATION_SECONDS = 600;
 const MAX_LIVES = 3;
+
+const HINT_STORAGE_KEY = "m1a-hints-unlocked";
+
+function readUnlockedHints() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HINT_STORAGE_KEY) || "null");
+    return Object.fromEntries(riddles.map(({ id }) => [id, raw?.[id] === true]));
+  } catch {
+    return Object.fromEntries(riddles.map(({ id }) => [id, false]));
+  }
+}
 
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
   useEffect(() => {
@@ -291,23 +303,41 @@ function BookScene({
   );
 }
 
-export default function M1A({ onComplete }) {
+export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
-  const [timeRemaining, setTimeRemaining] = useState(
-    GAME_DURATION_SECONDS,
+  const initialLives = session?.livesLeft ?? MAX_LIVES;
+  const initialTimeRemaining = session?.startedAt
+    ? Math.max(
+        0,
+        (session.timerSeconds ?? GAME_DURATION_SECONDS) -
+          Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
+      )
+    : GAME_DURATION_SECONDS;
+  const [timeRemaining, setTimeRemaining] = useState(initialTimeRemaining);
+  const [gameStatus, setGameStatus] = useState(
+    initialTimeRemaining === 0
+      ? "timed-out"
+      : initialLives === 0
+        ? "lost"
+        : "playing",
   );
-  const [gameStatus, setGameStatus] = useState("playing");
-  const [lives, setLives] = useState(MAX_LIVES);
+  const [lives, setLives] = useState(initialLives);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
+  const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
+  const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
 
-  useMinigameOutcome(
-    gameStatus === "playing" ? null : gameStatus === "won",
-    onComplete,
-  );
+  const outcome =
+    gameStatus === "playing"
+      ? null
+      : {
+          won: gameStatus === "won",
+          hintsUsed: hintsUsedCount,
+          retries: retryCount,
+        };
 
-  const [hintsUnlocked, setHintsUnlocked] = useState(() =>
-    Object.fromEntries(riddles.map(({ id }) => [id, false])),
-  );
+  useMinigameOutcome(outcome, onComplete);
 
   const flipOrientation = useCallback(
     () =>
@@ -366,13 +396,43 @@ export default function M1A({ onComplete }) {
       window.removeEventListener("keydown", handleKeyDown);
   }, [flipOrientation, gameStatus]);
 
-  const unlockHint = (riddleId) =>
-    setHintsUnlocked((current) => ({
-      ...current,
-      [riddleId]: true,
-    }));
+  useEffect(() => {
+    if (gameStatus !== "playing") {
+      try {
+        localStorage.removeItem(HINT_STORAGE_KEY);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+  }, [gameStatus]);
 
-  const handleConfirm = () => {
+  const unlockHint = (riddleId) => {
+    if (
+      hintsUnlocked[riddleId] ||
+      hintsUsedCount >= 3
+    ) return;
+    const nextUnlocked = { ...hintsUnlocked, [riddleId]: true };
+    setHintsUnlocked(nextUnlocked);
+    try {
+      localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(nextUnlocked));
+    } catch {
+      /* ignore storage errors */
+    }
+    const nextHintsUsed = hintsUsedCount + 1;
+    setHintsUsedCount(nextHintsUsed);
+    onSessionUpdate?.({ hintsUsed: nextHintsUsed });
+    api.post("/minigames/hint", { minigameId: "MG1A" })
+      .then(({ data }) => {
+        setHintsUsedCount((current) =>
+          Math.max(current, data.hintsUsed ?? nextHintsUsed),
+        );
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed ?? nextHintsUsed });
+      })
+      .catch((error) => console.error("Failed to record MG1A hint:", error));
+  };
+
+  const handleConfirm = async () => {
+    if (isSubmitting || gameStatus !== "playing") return;
     const correct = slotSymbols.every(
       (symbol, index) => symbol === answerSequence[index],
     );
@@ -382,15 +442,29 @@ export default function M1A({ onComplete }) {
       return;
     }
 
-    setLives((currentLives) => {
-      const remainingLives = currentLives - 1;
-
-      if (remainingLives <= 0) {
-        setGameStatus("lost");
-      }
-
-      return remainingLives;
-    });
+    const remainingLives = Math.max(0, lives - 1);
+    const nextRetryCount = retryCount + 1;
+    setRetryCount(nextRetryCount);
+    setLives(remainingLives);
+    onSessionUpdate?.({ retries: nextRetryCount, livesLeft: remainingLives });
+    setIsSubmitting(true);
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId: "MG1A",
+        deductLife: true,
+      });
+      setRetryCount(data.retries ?? nextRetryCount);
+      setLives(data.livesLeft ?? remainingLives);
+      onSessionUpdate?.({
+        retries: data.retries ?? nextRetryCount,
+        livesLeft: data.livesLeft ?? remainingLives,
+      });
+    } catch (error) {
+      console.error("Failed to record MG1A retry:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+    if (remainingLives === 0) setGameStatus("lost");
   };
 
   const active = gameStatus === "playing";
@@ -460,7 +534,7 @@ export default function M1A({ onComplete }) {
           setSlotSymbols={setSlotSymbols}
           hintsUnlocked={hintsUnlocked}
           onUnlockHint={unlockHint}
-          disabled={!active}
+          disabled={!active || isSubmitting}
         />
 
         <div className="pointer-events-none absolute left-1/2 top-[50%] flex w-[calc(100%+80px)] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 items-center justify-between max-[850px]:w-[calc(100%-1rem)]">
@@ -491,7 +565,7 @@ export default function M1A({ onComplete }) {
           className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
           onClick={handleConfirm}
-          disabled={!active}
+          disabled={!active || isSubmitting}
         >
           Confirm sequence{" "}
           <span className="text-[1.1rem]">→</span>
@@ -538,7 +612,7 @@ export default function M1A({ onComplete }) {
                 <button
                   className="w-full cursor-pointer border border-[#c99b50] bg-[#e3c684] px-6 py-[0.72rem] font-semibold text-[#2b1710] shadow-lg transition-colors hover:bg-[#f1dfae] sm:w-auto"
                   type="button"
-                  onClick={() => onComplete?.(true)}
+                  onClick={() => onComplete?.(outcome)}
                 >
                   Continue Story →
                 </button>
@@ -546,7 +620,7 @@ export default function M1A({ onComplete }) {
                 <button
                   className="w-full cursor-pointer border border-[#a75042] bg-[#d77361] px-6 py-[0.72rem] font-semibold text-[#1c1112] shadow-lg transition-colors hover:bg-[#e48b7b] sm:w-auto"
                   type="button"
-                  onClick={() => onComplete?.(false)}
+                  onClick={() => onComplete?.(outcome)}
                 >
                   Continue Story →
                 </button>

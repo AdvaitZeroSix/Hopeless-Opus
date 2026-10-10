@@ -1,17 +1,59 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
+import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import { M11_ASSETS } from './minigameAssets.js'
+import lightImg from '../assets/M11/MG_11_light.png'
+import energyImg from '../assets/M11/MG_11_energy.png'
+import lanternImg from '../assets/M11/MG_11_lantern.png'
+import telescopeImg from '../assets/M11/MG_11_telescope.png'
+import compassImg from '../assets/M11/MG_11_compass.png'
+import workbenchBg from '../assets/M11/WorkbenchBG.png'
 
+/* Staging moved the original five element PNGs to Cloudinary — load those
+   through the shared asset map. The newer painted PNGs above are still local. */
 const {
   fireflyImg,
   stoneImg,
   starImg,
-  stargazerImg,
   navigationImg,
 } = M11_ASSETS
 
+const MAX_LIVES = 3
+const TIMER_SECONDS = 600
+const STORAGE_KEY = 'm11_alchemy_session'
 
-const MAX_LIVES = 5
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${m}:${s < 10 ? '0' : ''}${s}`
+}
 
 const STARTERS = ['stone', 'light', 'energy', 'star']
 
@@ -105,25 +147,23 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'light':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="9" fill="#fde047" />
-          <circle cx="24" cy="24" r="5.5" fill="#fefce8" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const a = (i * Math.PI) / 4
-            const x1 = 24 + Math.cos(a) * 12
-            const y1 = 24 + Math.sin(a) * 12
-            const x2 = 24 + Math.cos(a) * 17
-            const y2 = 24 + Math.sin(a) * 17
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
-          })}
-        </svg>
+        <img
+          src={lightImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'energy':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="27,4 12,27 22,27 20,44 36,20 25,20" fill="#facc15" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
-          <polygon points="27,4 22,14 26,14 20,24 24,15 20,15" fill="#fefce8" opacity="0.8" />
-        </svg>
+        <img
+          src={energyImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'star':
       return (
@@ -134,28 +174,6 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
           draggable={false}
           className={`${cls} pointer-events-none rounded-lg object-cover`}
         />
-      )
-    case 'crystal':
-      return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="24,3 36,16 32,42 16,42 12,16" fill="#67e8f9" stroke="#0e7490" strokeWidth="1.5" />
-          <polygon points="24,3 30,16 24,42 18,16" fill="#a5f3fc" />
-          <polygon points="24,3 36,16 30,16" fill="#ecfeff" />
-          <polygon points="24,3 12,16 18,16" fill="#cffafe" />
-          <line x1="18" y1="24" x2="30" y2="24" stroke="#0e7490" strokeWidth="1" opacity="0.5" />
-        </svg>
-      )
-    case 'spark':
-      return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, i) => {
-            const a = (i * Math.PI) / 3 + 0.26
-            const x = 24 + Math.cos(a) * 13
-            const y = 24 + Math.sin(a) * 13
-            return <circle key={i} cx={x} cy={y} r="3.4" fill="#fdba74" />
-          })}
-          <polygon points="26,12 18,26 24,26 22,38 32,23 25,23" fill="#f97316" stroke="#7c2d12" strokeWidth="1" />
-        </svg>
       )
     case 'firefly':
       return (
@@ -169,33 +187,8 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'lantern':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <rect x="20" y="4" width="8" height="4" rx="1.5" fill="#92400e" />
-          <line x1="24" y1="8" x2="24" y2="11" stroke="#92400e" strokeWidth="2" />
-          <path d="M14 12 H34 L38 40 H10 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" />
-          <path d="M18 15 H30 L32.5 37 H15.5 Z" fill="#fef3c7" />
-          <ellipse cx="24" cy="28" rx="4.5" ry="7" fill="#f97316" />
-          <ellipse cx="24" cy="29" rx="2.2" ry="3.6" fill="#fde047" />
-          <rect x="10" y="40" width="28" height="4" rx="2" fill="#92400e" />
-        </svg>
-      )
-    case 'lighthouse':
-      return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <polygon points="24,2 40,14 38,12 24,5 10,12 8,14" fill="#fde047" opacity="0.55" />
-          <polygon points="24,4 38,13 34,15 24,8 14,15 10,13" fill="#fef9c3" opacity="0.8" />
-          <path d="M18 14 H30 L33 40 H15 Z" fill="#f8fafc" stroke="#334155" strokeWidth="1.5" />
-          <rect x="17" y="20" width="14" height="5" fill="#ef4444" />
-          <rect x="16" y="29" width="16" height="5" fill="#ef4444" />
-          <rect x="19" y="8" width="10" height="6" rx="1" fill="#1f2937" />
-          <circle cx="24" cy="11" r="2.4" fill="#fde047" />
-          <polygon points="10,40 38,40 42,46 6,46" fill="#64748b" />
-        </svg>
-      )
-    case 'stargazer':
-      return (
         <img
-          src={stargazerImg}
+          src={lanternImg}
           alt=""
           aria-hidden="true"
           draggable={false}
@@ -204,18 +197,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'telescope':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <line x1="20" y1="32" x2="14" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <line x1="28" y1="32" x2="34" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <line x1="24" y1="32" x2="24" y2="45" stroke="#92400e" strokeWidth="3" strokeLinecap="round" />
-          <g transform="rotate(-25 24 20)">
-            <rect x="10" y="15" width="24" height="10" rx="3" fill="#334155" />
-            <rect x="32" y="13" width="8" height="14" rx="2" fill="#94a3b8" />
-            <rect x="6" y="17" width="6" height="6" rx="1" fill="#0ea5e9" />
-            <rect x="14" y="15" width="4" height="10" fill="#f59e0b" />
-          </g>
-          <polygon points="40,4 41,6.5 43.7,6.6 41.6,8.2 42.3,10.8 40,9.3 37.7,10.8 38.4,8.2 36.3,6.6 39,6.5" fill="#fde047" />
-        </svg>
+        <img
+          src={telescopeImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     case 'constellation':
       return (
@@ -244,25 +232,13 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
       )
     case 'compass':
       return (
-        <svg viewBox="0 0 48 48" className={cls} aria-hidden="true">
-          <circle cx="24" cy="24" r="19" fill="#1e1b4b" stroke="#facc15" strokeWidth="2" />
-          <circle cx="24" cy="24" r="14" fill="#312e81" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const a = (i * Math.PI) / 4
-            return (
-              <circle
-                key={i}
-                cx={24 + Math.cos(a) * 14}
-                cy={24 + Math.sin(a) * 14}
-                r="1.3"
-                fill="#fefce8"
-              />
-            )
-          })}
-          <polygon points="24,12 27.5,24 24,36 20.5,24" fill="#fde047" />
-          <polygon points="12,24 24,20.5 36,24 24,27.5" fill="#93c5fd" />
-          <circle cx="24" cy="24" r="3.2" fill="#fefce8" stroke="#facc15" strokeWidth="1.4" />
-        </svg>
+        <img
+          src={compassImg}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`${cls} pointer-events-none rounded-lg object-contain`}
+        />
       )
     default:
       return (
@@ -276,42 +252,33 @@ function ElementArt({ id, className = 'h-8 w-8' }) {
 
 const ELEMENTS = {
   stone: { name: 'Stone', tile: 'bg-stone-950', ring: 'border-slate-300/60' },
-  light: { name: 'Light', tile: 'bg-yellow-500', ring: 'border-amber-200/70' },
-  energy: { name: 'Energy', tile: 'bg-orange-600', ring: 'border-orange-200/60' },
+  light: { name: 'Light', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
+  energy: { name: 'Energy', tile: 'bg-stone-950', ring: 'border-orange-200/60' },
   star: { name: 'Star', tile: 'bg-stone-950', ring: 'border-indigo-200/60' },
-  crystal: { name: 'Crystal', tile: 'bg-cyan-500', ring: 'border-cyan-200/70' },
-  spark: { name: 'Spark', tile: 'bg-orange-500', ring: 'border-orange-200/70' },
   firefly: { name: 'Firefly', tile: 'bg-stone-950', ring: 'border-lime-200/60' },
-  lantern: { name: 'Lantern', tile: 'bg-amber-600', ring: 'border-amber-200/70' },
-  lighthouse: { name: 'Lighthouse', tile: 'bg-sky-600', ring: 'border-sky-200/60' },
-  stargazer: { name: 'Stargazer', tile: 'bg-stone-950', ring: 'border-violet-200/60' },
-  telescope: { name: 'Telescope', tile: 'bg-slate-700', ring: 'border-slate-200/60' },
-  constellation: { name: 'Constellation', tile: 'bg-indigo-950', ring: 'border-indigo-200/50' },
-  navigation: { name: 'Navigation', tile: 'bg-amber-700', ring: 'border-amber-100/70' },
-  compass: { name: 'Celestial Compass', tile: 'bg-yellow-600', ring: 'border-yellow-100/80' },
+  lantern: { name: 'Lantern', tile: 'bg-stone-950', ring: 'border-amber-200/70' },
+  telescope: { name: 'Telescope', tile: 'bg-stone-950', ring: 'border-slate-200/60' },
+  constellation: { name: 'Constellation', tile: 'bg-stone-950', ring: 'border-indigo-200/50' },
+  navigation: { name: 'Navigation', tile: 'bg-stone-950', ring: 'border-amber-100/70' },
+  compass: { name: 'Celestial Compass', tile: 'bg-stone-950', ring: 'border-yellow-100/80' },
 }
 
 /* Discovery order (linear chain). */
 const DISCOVERY_ORDER = [
   'stone', 'light', 'energy', 'star',
-  'crystal', 'spark', 'firefly', 'lantern',
-  'lighthouse', 'stargazer', 'telescope',
-  'constellation', 'navigation', 'compass',
+  'firefly', 'lantern', 'telescope',
+  'navigation', 'constellation', 'compass',
 ]
 
 const pairKey = (a, b) => [a, b].sort().join('+')
 
 const RECIPES = {
-  [pairKey('stone', 'light')]: { result: 'crystal', hint: '“When light meets the earth’s stone, something clear is born.”' },
-  [pairKey('crystal', 'energy')]: { result: 'spark', hint: '“Give the silent crystal a force, and watch it answer.”' },
-  [pairKey('spark', 'star')]: { result: 'firefly', hint: '“Join a small flash with a star, and give it wings to light the dark.”' },
-  [pairKey('firefly', 'light')]: { result: 'lantern', hint: '“Gather a wandering glow, and give its light a home.”' },
-  [pairKey('lantern', 'stone')]: { result: 'lighthouse', hint: '“Set a light upon stone, and let it guide those lost at sea.”' },
-  [pairKey('lighthouse', 'star')]: { result: 'stargazer', hint: '“One light guides the lost below; another draws the eyes above.”' },
-  [pairKey('stargazer', 'crystal')]: { result: 'telescope', hint: '“Give the watcher a clear eye, and let the distant draw near.”' },
-  [pairKey('telescope', 'star')]: { result: 'constellation', hint: '“Look beyond one star. Find the shape hidden among them.”' },
-  [pairKey('constellation', 'energy')]: { result: 'navigation', hint: '“Give the pattern of stars a force to guide your path, and the way reveals itself.”' },
-  [pairKey('navigation', 'star')]: { result: 'compass', hint: '“When the stars become your guide, let them point the way.”' },
+  [pairKey('light', 'energy')]: { result: 'firefly', hint: '“Give energy a light to carry, and it becomes a glow that moves through the night.”' },
+  [pairKey('stone', 'star')]: { result: 'lantern', hint: '“Take the warmth of a distant star and give it a solid shelter to hold its light.”' },
+  [pairKey('light', 'star')]: { result: 'telescope', hint: '“One light is within reach, the other lies far beyond it. Find a way to see what is distant.”' },
+  [pairKey('lantern', 'star')]: { result: 'navigation', hint: '“A light you can carry and a light in the sky can both help you find your way.”' },
+  [pairKey('star', 'telescope')]: { result: 'constellation', hint: '“One star is easy to find. Look beyond it, and the telescope reveals the pattern formed by many.”' },
+  [pairKey('telescope', 'energy')]: { result: 'compass', hint: '“Use what lets you see the heavens, and give it the force to guide you.”' },
 }
 
 const RECIPE_LIST = Object.entries(RECIPES).map(([key, value]) => {
@@ -343,25 +310,6 @@ const EMBERS = Array.from({ length: 12 }).map((_, i) => ({
 
 const CONFETTI_COUNT = 16
 
-/* Jagged deckled edge for the torn-paper look (400x300 space, seeded jitter). */
-const DECKLE = (() => {
-  const w = 400
-  const h = 300
-  const inset = 9
-  const step = 20
-  const pts = []
-  let s = 2001
-  const j = (amt) => {
-    s += 1
-    return (seeded(s) - 0.5) * 2 * amt
-  }
-  for (let x = inset; x <= w - inset; x += step) pts.push([x + j(4), inset + j(4)])
-  for (let y = inset; y <= h - inset; y += step) pts.push([w - inset + j(4), y + j(4)])
-  for (let x = w - inset; x >= inset; x -= step) pts.push([x + j(4), h - inset + j(4)])
-  for (let y = h - inset; y >= inset; y -= step) pts.push([inset + j(4), y + j(4)])
-  return `M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')} Z`
-})()
-
 function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart, onDragEnd }) {
   const meta = ELEMENTS[id]
   return (
@@ -387,24 +335,28 @@ function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart,
   )
 }
 
-export default function M11({ onComplete }) {
+export default function M11({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || 'MG11'
   const [status, setStatus] = useState('ready')
   const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(TIMER_SECONDS)
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS)
   const [discovered, setDiscovered] = useState(STARTERS)
   const [slots, setSlots] = useState([null, null])
   const [message, setMessage] = useState('Press Start Alchemy when you are ready.')
-  const [lastDiscovery, setLastDiscovery] = useState(null)
   const [wrongFlash, setWrongFlash] = useState(false)
   const [attempts, setAttempts] = useState(0)
   const [continueMessage, setContinueMessage] = useState('')
   const [popup, setPopup] = useState(null)
+  const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [dragOverSlot, setDragOverSlot] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
 
   const rootRef = useRef(null)
   const workbenchRef = useRef(null)
-  const resultRef = useRef(null)
   const flashTimer = useRef(0)
+  const sessionInitRef = useRef(false)
+  const losePostedRef = useRef(false)
 
   const reducedMotion = useMemo(
     () =>
@@ -427,19 +379,131 @@ export default function M11({ onComplete }) {
   /* Flash-timer cleanup on unmount. */
   useEffect(() => () => window.clearTimeout(flashTimer.current), [])
 
-  const startGame = useCallback(() => {
+  /* StrictMode-safe mount sync: server is authoritative for timer/lives,
+     sessionStorage only restores frontend puzzle state (discovered/attempts). */
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        const game = data?.game
+        if (!game) return
+        const duration = game.timerSeconds || data?.rules?.timerSeconds || TIMER_SECONDS
+        setTimerDurationSeconds(duration)
+        if (game.livesLeft !== undefined) setLivesRemaining(game.livesLeft)
+        if (game.completed) {
+          clearLocalSession()
+          losePostedRef.current = true
+          setSecondsLeft(0)
+          setStatus(game.won ? 'won' : 'lost')
+          setMessage(game.won ? 'The Celestial Compass spins — and points true. You did it!' : 'The crucible goes cold. No hearts remain.')
+          return
+        }
+        if (game.startedAt) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+          const remaining = Math.max(0, duration - elapsed)
+          setSecondsLeft(remaining)
+          if (remaining <= 0) {
+            setStatus('lost')
+            setMessage('Time has run out! The crucible cools.')
+            return
+          }
+          // Active session on backend → skip start/instruction overlay on reload.
+          const saved = loadLocalSession()
+          if (saved) {
+            if (Array.isArray(saved.discovered) && saved.discovered.length) setDiscovered(saved.discovered)
+            if (typeof saved.attempts === 'number') setAttempts(saved.attempts)
+            if (typeof saved.livesRemaining === 'number') setLivesRemaining(saved.livesRemaining)
+          }
+          setMessage('Combine two elements on the workbench. Follow the whisper below.')
+          setStatus('playing')
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+    syncSession()
+  }, [minigameId])
+
+  /* Persist frontend puzzle state locally while playing (minimal backend hits). */
+  useEffect(() => {
+    if (status !== 'playing') return
+    saveLocalSession({ discovered, attempts, livesRemaining })
+  }, [status, discovered, attempts, livesRemaining])
+
+  const startGame = useCallback(async () => {
+    // Local replay after a finished run: backend session is already completed.
+    if (losePostedRef.current) {
+      window.clearTimeout(flashTimer.current)
+      setWrongFlash(false)
+      setDiscovered(STARTERS)
+      setSlots([null, null])
+      setLivesRemaining(MAX_LIVES)
+      setSecondsLeft(timerDurationSeconds)
+      setAttempts(0)
+      setContinueMessage('')
+      setPopup(null)
+      setMessage('Combine two elements on the workbench. Follow the whisper below.')
+      setStatus('playing')
+      return
+    }
+    let duration = timerDurationSeconds
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds
+          setTimerDurationSeconds(duration)
+        }
+        if (data.game.livesLeft !== undefined) setLivesRemaining(data.game.livesLeft)
+        // Resumed session (reload): restore local progress, keep server timer.
+        if (data.game.startedAt && !data.game.completed) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000))
+          duration = Math.max(0, duration - elapsed)
+          const saved = loadLocalSession()
+          if (saved) {
+            if (Array.isArray(saved.discovered) && saved.discovered.length) setDiscovered(saved.discovered)
+            else setDiscovered(STARTERS)
+            if (typeof saved.attempts === 'number') setAttempts(saved.attempts)
+          } else {
+            setDiscovered(STARTERS)
+          }
+        } else {
+          setDiscovered(STARTERS)
+        }
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+      setDiscovered(STARTERS)
+    }
     window.clearTimeout(flashTimer.current)
     setWrongFlash(false)
-    setDiscovered(STARTERS)
     setSlots([null, null])
-    setLivesRemaining(MAX_LIVES)
-    setLastDiscovery(null)
-    setAttempts(0)
+    setSecondsLeft(duration)
     setContinueMessage('')
     setPopup(null)
     setMessage('Combine two elements on the workbench. Follow the whisper below.')
     setStatus('playing')
-  }, [])
+  }, [minigameId, timerDurationSeconds, onSessionUpdate])
+
+  /* Countdown timer while playing */
+  useEffect(() => {
+    if (status !== 'playing') return undefined
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer)
+          setStatus('lost')
+          setMessage('Time has run out! The crucible cools.')
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [status])
 
   /* Cinematic discovery overlay auto-vanishes after a short time. */
   useEffect(() => {
@@ -521,16 +585,6 @@ export default function M11({ onComplete }) {
     }
     return undefined
   }, [status, reducedMotion])
-
-  /* ---- GSAP: result pop on each new discovery ---- */
-  useEffect(() => {
-    if (reducedMotion || !lastDiscovery || !resultRef.current) return
-    gsap.fromTo(
-      resultRef.current,
-      { scale: 0.55, rotation: -6 },
-      { scale: 1, rotation: 0, duration: 0.55, ease: 'back.out(1.8)' },
-    )
-  }, [lastDiscovery, reducedMotion])
 
   /* ---- GSAP: workbench shake on wrong mixture ---- */
   useEffect(() => {
@@ -649,7 +703,20 @@ export default function M11({ onComplete }) {
     if (id) setSlots((current) => current.map((s) => (s === id ? null : s)))
   }
 
-  const combine = useCallback(() => {
+  const recordMistake = useCallback(async () => {
+    try {
+      const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+      // Never resurrect lives: a late/stale response must not overwrite a newer optimistic 0.
+      if (data?.livesLeft !== undefined) setLivesRemaining((prev) => Math.min(prev, data.livesLeft))
+      onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
+      return data
+    } catch (err) {
+      console.warn('Could not record retry on server:', err)
+      return null
+    }
+  }, [minigameId, onSessionUpdate])
+
+  const combine = useCallback(async () => {
     if (status !== 'playing' || popup) return
     const [a, b] = slots
     if (!a || !b) {
@@ -659,21 +726,26 @@ export default function M11({ onComplete }) {
     /* Every Combine press with two slots counts as one combination. */
     setAttempts((n) => n + 1)
     const recipe = RECIPES[pairKey(a, b)]
-    if (!recipe) {
+    const loseHeart = async (msg) => {
       const nextLives = livesRemaining - 1
       setLivesRemaining(nextLives)
       setWrongFlash(true)
       window.clearTimeout(flashTimer.current)
       flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
       if (nextLives <= 0) {
+        // Killing blow: persist the final life loss BEFORE flipping to 'lost',
+        // so the loss effect's /complete can't save over it and leave 1 life stuck.
+        await recordMistake()
         setStatus('lost')
         setMessage('The crucible goes cold. No hearts remain.')
       } else {
-        setMessage(
-          `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${nextLives} left).`,
-        )
+        void recordMistake()
+        setMessage(msg(nextLives))
       }
       setSlots([null, null])
+    }
+    if (!recipe) {
+      await loseHeart((n) => `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${n} left).`)
       return
     }
     if (discoveredSet.has(recipe.result)) {
@@ -681,22 +753,45 @@ export default function M11({ onComplete }) {
       setSlots([null, null])
       return
     }
+    /* Only the whispered element can be born — a real recipe attempted out of
+       order still disturbs the crucible and costs a heart. */
+    if (!nextHint || recipe.result !== nextHint.result) {
+      await loseHeart((n) => `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${n} left).`)
+      return
+    }
     const nextDiscovered = [...discovered, recipe.result]
     setDiscovered(nextDiscovered)
-    setLastDiscovery(recipe.result)
     setSlots([null, null])
     setPopup({ id: recipe.result, hint: recipe.hint, key: `${recipe.result}-${Date.now()}` })
     if (recipe.result === 'compass') {
+      // Await /complete before flipping status so story advance never 403s.
+      clearLocalSession()
+      const retries = MAX_LIVES - livesRemaining
+      const timeTakenSeconds = Math.max(0, timerDurationSeconds - secondsLeft)
+      try {
+        const { data } = await api.post('/minigames/complete', { minigameId, won: true, retries, hintsUsed: 0, timeTakenSeconds })
+        onSessionUpdate?.(data?.game)
+      } catch (err) {
+        console.warn('Could not record win on server:', err)
+      }
+      losePostedRef.current = true
       setStatus('won')
       setMessage('The Celestial Compass spins — and points true. You did it!')
     } else {
       setMessage('Something new stirs on the workbench. Choose your next pairing.')
     }
-  }, [discovered, discoveredSet, livesRemaining, slots, status, popup])
+  }, [discovered, discoveredSet, livesRemaining, nextHint, slots, status, popup, minigameId, timerDurationSeconds, secondsLeft, onSessionUpdate, recordMistake])
 
   useEffect(() => {
     if (status !== 'playing') return undefined
     const onKey = (event) => {
+      if (instructionsOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          setInstructionsOpen(false)
+        }
+        return
+      }
       if (popup) {
         if (event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
           event.preventDefault()
@@ -713,11 +808,40 @@ export default function M11({ onComplete }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [combine, clearSlots, status, popup])
+  }, [combine, clearSlots, status, popup, instructionsOpen])
+
+  const lost = status === 'lost'
+  const finished = won || lost
+
+  const retries = MAX_LIVES - livesRemaining
+  const timeTakenSeconds = Math.max(0, timerDurationSeconds - secondsLeft)
+  const outcome = useMemo(() => {
+    if (status === 'won') return { won: true, retries, hintsUsed: 0, timeTakenSeconds }
+    if (status === 'lost') return { won: false, retries, hintsUsed: 0, timeTakenSeconds }
+    return null
+  }, [status, retries, timeTakenSeconds])
+
+  useMinigameOutcome(outcome, onComplete)
+
+  /* Loss posts once: lives out or timer expired (incl. reload with 0 left). */
+  useEffect(() => {
+    if (status !== 'lost' || losePostedRef.current) return
+    losePostedRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', {
+      minigameId,
+      won: false,
+      retries: MAX_LIVES - livesRemaining,
+      hintsUsed: 0,
+      timeTakenSeconds: Math.max(0, timerDurationSeconds - secondsLeft),
+    }).catch((err) => {
+      console.warn('Could not record loss on server:', err)
+    })
+  }, [status, minigameId, livesRemaining, timerDurationSeconds, secondsLeft])
 
   const continueGame = () => {
-    if (onComplete) {
-      onComplete(status === 'won')
+    if (onComplete && outcome) {
+      onComplete(outcome)
       return
     }
     setContinueMessage(
@@ -726,9 +850,6 @@ export default function M11({ onComplete }) {
         : 'Failure callback ready. The alternate story scene will connect here.',
     )
   }
-
-  const lost = status === 'lost'
-  const finished = won || lost
 
   return (
     <main ref={rootRef} className="relative flex h-svh w-full flex-col overflow-hidden bg-[#160d05] p-4 text-amber-50 sm:p-6">
@@ -862,7 +983,15 @@ export default function M11({ onComplete }) {
           <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-70" aria-hidden="true" preserveAspectRatio="none">
             <rect width="100%" height="100%" fill="#3a2412" filter="url(#m11-wood)" />
           </svg>
-          <span className="relative h-1.5 w-1.5 justify-self-start rounded-full bg-[#c9a227]" aria-hidden="true" />
+          <span className="relative justify-self-start" aria-hidden="true">
+            <button
+              type="button"
+              onClick={() => setInstructionsOpen(true)}
+              className="rounded-lg border border-[#c9a227] bg-[#241407] px-4 py-1.5 font-serif text-sm font-black uppercase tracking-[0.2em] text-[#e8cf9a] shadow-[0_2px_6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,235,190,0.2)] transition hover:-translate-y-0.5 hover:bg-[#3a2412]"
+            >
+              Instructions
+            </button>
+          </span>
           <div className="m11-hearts relative flex items-center justify-center gap-2" role="img" aria-label={`${livesRemaining} of ${MAX_LIVES} hearts left`}>
             {Array.from({ length: MAX_LIVES }).map((_, i) => (
               <HeartIcon
@@ -871,30 +1000,32 @@ export default function M11({ onComplete }) {
               />
             ))}
           </div>
-          <span className="relative justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
-            {discovered.length}/{DISCOVERY_ORDER.length} elements found
+          <span className="relative flex items-center gap-3 justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
+            <span>{formatTime(secondsLeft)}</span>
+            <span>•</span>
+            <span>{discovered.length}/{DISCOVERY_ORDER.length} elements found</span>
           </span>
         </div>
 
         <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[340px_1fr]">
-          {/* Wooden specimen box: element drawers with brass corners */}
+          {/* Specimen box in matching desk-parchment tones */}
           <aside
-            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#5d3d24] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(0,0,0,0.4)]"
+            className="relative flex min-h-0 flex-col overflow-hidden rounded-xl border-4 border-[#1d0f04] bg-[#c69a5e] p-5 shadow-[0_6px_20px_rgba(0,0,0,0.65),inset_0_0_40px_rgba(80,40,10,0.35)]"
             onDragOver={(event) => event.preventDefault()}
             onDrop={dropOnBox}
           >
             <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-60" aria-hidden="true" preserveAspectRatio="none">
-              <rect width="100%" height="100%" fill="#75522f" filter="url(#m11-wood)" />
+              <rect width="100%" height="100%" fill="#c69a5e" filter="url(#m11-wood)" />
             </svg>
-            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-black/45" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-black/45" aria-hidden="true" />
-            <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#c9a227]" aria-hidden="true" />
-            <span className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-md border-b-4 border-r-4 border-[#c9a227]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-1/3 h-px bg-[#4a2c12]/30" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-3 top-2/3 h-px bg-[#4a2c12]/30" aria-hidden="true" />
+            <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-tl-md border-l-4 border-t-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-tr-md border-r-4 border-t-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 left-1.5 h-5 w-5 rounded-bl-md border-b-4 border-l-4 border-[#7a4a1e]" aria-hidden="true" />
+            <span className="absolute bottom-1.5 right-1.5 h-5 w-5 rounded-br-md border-b-4 border-r-4 border-[#7a4a1e]" aria-hidden="true" />
             <div className="relative z-10 flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-end">
-              <span className="font-serif text-xs font-bold italic text-[#e8cf9a]/80">{discovered.length} found</span>
+              <span className="font-serif text-xs font-bold italic text-[#4a2c12]">{discovered.length} found</span>
             </div>
             <div className="m11-specimens mt-4 grid max-h-52 min-h-0 grid-cols-3 gap-2.5 overflow-y-auto pr-1 lg:max-h-none lg:flex-1 lg:grid-cols-2">
               {discovered.map((id) => (
@@ -932,28 +1063,25 @@ export default function M11({ onComplete }) {
               wrongFlash ? 'border-red-900' : ''
             }`}
           >
-            <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
-              <rect width="100%" height="100%" fill="#d2b67f" filter="url(#m11-paper)" />
-            </svg>
-            <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.7)]'}`} aria-hidden="true" />
-            {/* Torn-paper dressing: deckled edge, tears, fold creases, age stains */}
-            <svg className="pointer-events-none absolute inset-1.5 z-[5] h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)]" aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="none">
-              <path d={DECKLE} fill="none" stroke="#4a2c12" strokeWidth="2" opacity="0.55" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-              <line x1="0" y1="62" x2="400" y2="54" stroke="#4a2c12" strokeWidth="3" opacity="0.16" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="64" x2="400" y2="56" stroke="#f7ead0" strokeWidth="1.5" opacity="0.28" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="248" x2="400" y2="256" stroke="#4a2c12" strokeWidth="3" opacity="0.14" vectorEffect="non-scaling-stroke" />
-              <line x1="0" y1="250" x2="400" y2="258" stroke="#f7ead0" strokeWidth="1.5" opacity="0.25" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <div className="pointer-events-none absolute left-[10%] top-[52%] h-28 w-44 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
-            <div className="pointer-events-none absolute bottom-[8%] right-[14%] h-20 w-28 rounded-[50%] bg-[#5f3a10]/15 blur-md" aria-hidden="true" />
-            {/* Coffee-ring stains sunk into the paper */}
-            <div className="pointer-events-none absolute right-10 top-8 h-20 w-20 rounded-full border-[5px] border-[#6b3f12]/20" aria-hidden="true" />
-            <div className="pointer-events-none absolute bottom-10 left-8 h-14 w-14 rounded-full border-4 border-[#6b3f12]/15" aria-hidden="true" />
-            <div className="relative z-10 m-auto flex w-full flex-col items-center justify-center">
-            <span className="mt-1 flex items-center justify-center font-serif text-xl font-black uppercase tracking-[0.25em] text-[#4a2c12]">
-              Workbench
-            </span>
-            <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
+            <img
+              src={workbenchBg}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            />
+            <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.45)]'}`} aria-hidden="true" />
+            <div className="relative z-10 mx-auto flex min-h-full w-full max-w-3xl flex-col">
+            <div className="-mt-2 flex justify-center">
+              <div className="flex items-center gap-4 rounded-lg border-2 border-[#1d0f04] bg-[#dcc493] px-6 py-1.5 shadow-[0_4px_0_#1d0f04]">
+                <span className="h-px w-10 bg-black/60 sm:w-16" aria-hidden="true" />
+                <span className="flex items-center justify-center text-center font-serif text-3xl font-black uppercase tracking-[0.2em] text-black sm:text-4xl">
+                  Workbench
+                </span>
+                <span className="h-px w-10 bg-black/60 sm:w-16" aria-hidden="true" />
+              </div>
+            </div>
+            <div className="flex flex-1 items-center justify-center gap-3 sm:gap-5">
               {[0, 1].map((index) => {
                 const id = slots[index]
                 if (!id) {
@@ -1006,15 +1134,10 @@ export default function M11({ onComplete }) {
                 )
               })}
               <span className="font-serif text-3xl font-black text-[#4a2c12]/60" aria-hidden="true">=</span>
-              <div ref={resultRef} className="grid h-28 w-28 place-items-center rounded-2xl border-4 border-[#8a6a2f] bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48">
-                {lastDiscovery && (
-                  <span className="flex flex-col items-center gap-1.5 saturate-[.45] sepia-[.4]">
-                    <ElementArt id={lastDiscovery} className="h-12 w-12 drop-shadow-lg sm:h-20 sm:w-20 xl:h-24 xl:w-24" />
-                    <span className="max-w-full truncate px-1 font-serif text-xs font-bold text-[#4a2c12] sm:text-sm">
-                      {ELEMENTS[lastDiscovery].name}
-                    </span>
-                  </span>
-                )}
+              <div className="grid h-28 w-28 place-items-center rounded-2xl border-4 border-[#8a6a2f] bg-[#2e1c10]/10 shadow-[inset_0_2px_10px_rgba(62,36,10,0.35)] sm:h-40 sm:w-40 xl:h-48 xl:w-48">
+                <span className="px-2 text-center font-serif text-[10px] font-bold uppercase tracking-widest text-[#7a4a1e]/60 sm:text-xs">
+                  Awaits the whispered element
+                </span>
               </div>
             </div>
 
@@ -1059,6 +1182,55 @@ export default function M11({ onComplete }) {
           </section>
         </div>
 
+        {/* Instructions overlay: a sealed letter explaining the craft */}
+        {instructionsOpen && (
+          <div
+            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/85 p-4 backdrop-blur-sm sm:absolute sm:z-30"
+            role="presentation"
+            onMouseDown={() => setInstructionsOpen(false)}
+          >
+            <section
+              className="relative w-full max-w-lg overflow-hidden rounded-lg border-4 border-[#1d0f04] bg-[#dcc493] p-6 text-left shadow-2xl sm:p-8"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="m11-instructions-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+                <rect width="100%" height="100%" fill="#dcc493" filter="url(#m11-paper)" />
+              </svg>
+              <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_50px_rgba(101,53,15,0.5)]" aria-hidden="true" />
+              <div className="relative">
+                <div className="absolute -right-2 -top-2 rotate-12">
+                  <WaxSeal className="h-12 w-12" />
+                </div>
+                <h2 id="m11-instructions-title" className="pr-12 text-center font-serif text-2xl font-black text-[#2e1c10]">
+                  How to Work the Bench
+                </h2>
+                <ol className="mt-4 list-decimal space-y-2 pl-5 font-serif text-sm leading-6 text-[#4a2c12]">
+                  <li>Pick <strong>two discovered elements</strong> from the specimen box — click to place, or drag them onto the bench slots.</li>
+                  <li>Press <strong>Combine</strong> (<strong>Enter</strong>). A true pairing discovers a new element; a false one costs <strong>one heart</strong>.</li>
+                  <li>You hold <strong>three hearts</strong>. Spend them all and the crucible cools.</li>
+                  <li>The <strong>whisper across time</strong> beneath the bench always hints at the next undiscovered step — never the recipe itself.</li>
+                  <li>Only the <strong>whispered element</strong> can be born — any other pairing costs a heart, even a true recipe tried too soon.</li>
+                  <li>Follow the chain of 6 discoveries to forge the <strong>Celestial Compass</strong>.</li>
+                </ol>
+                <p className="mt-3 font-serif text-xs italic text-[#5f3a10]">
+                  Click a filled slot to lift an element off. Esc clears the bench — or closes this letter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setInstructionsOpen(false)}
+                  autoFocus
+                  className="mt-5 w-full rounded-lg border border-[#3d2410] bg-[#8a5a1c] px-6 py-3 font-serif font-black uppercase tracking-[0.2em] text-[#f7ead0] shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,240,200,0.4)] transition hover:bg-[#75501a]"
+                >
+                  Back to the bench (Esc)
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+
         {/* Start overlay: a sealed letter from the past */}
         {status === 'ready' && (
           <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4 backdrop-blur-sm sm:absolute sm:z-30">
@@ -1076,8 +1248,8 @@ export default function M11({ onComplete }) {
               </div>
               <h2 className="mt-4 font-serif text-2xl font-black text-[#2e1c10]">The Alchemist&apos;s Workbench</h2>
               <p className="mx-auto mt-3 max-w-md font-serif text-sm leading-6 text-[#4a2c12]">
-                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 10 new
-                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have five.
+                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 6 new
+                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have three.
               </p>
               <button
                 type="button"
@@ -1128,12 +1300,6 @@ export default function M11({ onComplete }) {
                   ? `All ${DISCOVERY_ORDER.length} elements discovered in ${attempts} combinations. The story continues on the success path.`
                   : `You discovered ${discovered.length} of ${DISCOVERY_ORDER.length} elements. The story continues on the failure path.`}
               </p>
-              {lastDiscovery && (
-                <div className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-lg border border-[#120903] bg-[#241407] px-3 py-2 saturate-[.5] sepia-[.35]">
-                  <ElementArt id={lastDiscovery} className="h-8 w-8" />
-                  <span className="font-serif text-xs font-bold text-[#f0dfb5]">Last: {ELEMENTS[lastDiscovery].name}</span>
-                </div>
-              )}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"

@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
-import Navbar from '../components/Navbar';
-import { logout } from '../lib/api';
-import assetMap from '../story/cloudinaryAssetMap.json';
+import Navbar from "../components/Navbar";
+import { logout } from "../lib/api";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
-const hoLogo = assetMap['assets/ho_logo.png'] || assetMap['ho_logo.png'];
-const backgroundVideo = assetMap['assets/home-page-bg.mp4'] || assetMap['assets/homefinal.mp4'] || assetMap['homefinal.mp4'];
+const hoLogo = assetMap["assets/ho_logo.png"] || assetMap["ho_logo.png"];
+const backgroundVideo =
+  assetMap["assets/home-page-bg.mp4"] ||
+  assetMap["assets/homefinal.mp4"] ||
+  assetMap["homefinal.mp4"];
 
 const concaveMask = (() => {
   const r = "clamp(10px, 3vmin, 24px)";
@@ -31,7 +34,7 @@ function Field({ label, value }) {
         {label}
       </label>
       <div
-        className="w-full min-w-0 bg-[#e3dac7] h-[clamp(24px,5vmin,48px)] portrait:h-[clamp(34px,5.5vh,56px)] px-[clamp(8px,2vmin,24px)] flex items-center rounded-md text-[#331F11] shadow-inner text-[clamp(0.7rem,2vmin,1.25rem)] portrait:text-[clamp(0.9rem,2.2vmin,1.5rem)] overflow-hidden whitespace-nowrap text-ellipsis"
+        className="w-full min-w-0 bg-[#e3dac7] h-[clamp(24px,5vmin,48px)] portrait:h-[clamp(34px,5.5vh,56px)] px-[clamp(8px,2vmin,24px)] flex items-center rounded-md text-[#331F11] shadow-inner text-[clamp(0.7rem,2vmin,1.25rem)] portrait:text-[clamp(0.9rem,2.2vh,1.5rem)] overflow-hidden whitespace-nowrap text-ellipsis"
         title={value}
       >
         {value}
@@ -49,10 +52,10 @@ function StatCard({ label, value }) {
       <div className="absolute top-1/2 -translate-y-1/2 -right-[clamp(6px,2vmin,16px)] text-[clamp(0.75rem,2vmin,1.25rem)] text-[#331F11] bg-[#f3ebdc] py-1">
         ✥
       </div>
-      <h3 className="text-[clamp(0.75rem,2.2vmin,1.5rem)] portrait:text-[clamp(0.95rem,2.6vmin,1.875rem)] text-[#331F11] mb-1 font-['Cinzel'] font-bold leading-tight truncate w-full text-center">
+      <h3 className="text-[clamp(0.75rem,2.2vmin,1.5rem)] portrait:text-[clamp(0.95rem,2.6vh,1.875rem)] text-[#331F11] mb-1 font-['Cinzel'] font-bold leading-tight truncate w-full text-center">
         {label}
       </h3>
-      <p className="text-[clamp(1.2rem,5vmin,3rem)] portrait:text-[clamp(1.6rem,5.5vmin,3.75rem)] font-bold text-[#331F11] leading-none truncate w-full text-center">
+      <p className="text-[clamp(1.2rem,5vmin,3rem)] portrait:text-[clamp(1.6rem,5.5vh,3.75rem)] font-bold text-[#331F11] leading-none truncate w-full text-center">
         {value}
       </p>
     </div>
@@ -60,29 +63,28 @@ function StatCard({ label, value }) {
 }
 
 export default function Profile() {
-  const [profileData, setProfileData] = useState(null);
+  const [profileData] = useState(() => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch (error) {
+      console.error("Failed to load user:", error);
+      return null;
+    }
+  });
 
   const rank = 10;
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setProfileData(JSON.parse(storedUser));
-      } else {
-        window.location.href = '/login';
-      }
-    } catch (error) {
-      console.error('Failed to load user:', error);
-      window.location.href = '/login';
+    if (!profileData) {
+      window.location.href = "/login";
     }
-  }, []);
+  }, [profileData]);
 
   async function handleLogout() {
     await logout();
-    window.location.href = '/';
+    window.location.href = "/";
   }
-
 
   if (!profileData) {
     return (
@@ -94,9 +96,11 @@ export default function Profile() {
     );
   }
 
+  const teamLeader = profileData.teamLeader || {};
+
   return (
     <div className="relative isolate h-[100dvh] w-full flex flex-col bg-[#17100b] overflow-hidden">
-      {/* BACKGROUND VIDEO + overlay + gold border (same layers as Contact Us) */}
+      {/* BACKGROUND VIDEO + overlay + gold border */}
       <video
         className="absolute inset-0 z-[-3] h-full w-full object-cover object-center"
         autoPlay
@@ -116,7 +120,9 @@ export default function Profile() {
         aria-hidden="true"
       />
 
-      <Navbar />
+      <div className="relative z-30">
+        <Navbar />
+      </div>
 
       <div className="flex-1 min-h-0 w-full overflow-hidden font-serif p-[clamp(6px,2vmin,24px)] relative flex justify-center items-center">
         <div className="w-full h-full max-w-6xl flex flex-col justify-center items-center min-w-0 min-h-0 drop-shadow-[0_0_3px_#1a0f08] drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">
@@ -124,31 +130,24 @@ export default function Profile() {
             className="w-full max-h-full bg-[#f3ebdc] p-[clamp(3px,1vmin,6px)] relative shrink min-h-0 flex"
             style={concaveMask}
           >
+            {/* STATIC FRAME */}
+            <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl relative m-[clamp(6px,1.5vmin,12px)] bg-[#f3ebdc] w-full min-h-0 flex flex-col overflow-hidden">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(1rem,3vmin,1.875rem)] text-[#331F11] bg-[#f3ebdc] px-2 z-10">
+                ⚜
+              </div>
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 text-[clamp(1rem,3vmin,1.875rem)] text-[#331F11] bg-[#f3ebdc] px-2 z-10">
+                ⚜
+              </div>
 
-            <div className="border border-[#331F11] outline outline-[1px] outline-offset-[4px] outline-[#331F11] rounded-xl p-8 md:p-10 relative flex flex-col gap-8 m-3 bg-[#f3ebdc]">
-
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
-              <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-3xl text-[#331F11] bg-[#f3ebdc] px-2 z-10">⚜</div>
-              {/* Logout Button - Top Right */}
+              {/* Logout Button */}
               <button
                 onClick={handleLogout}
-                className="absolute top-4 right-4 px-6 py-3 bg-[#331F11] text-[#f3ebdc] text-lg font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg"
+                className="absolute top-[clamp(6px,2vmin,16px)] right-[clamp(6px,2vmin,16px)] px-[clamp(8px,1.5vmin,24px)] py-[clamp(4px,1vmin,12px)] bg-[#331F11] text-[#f3ebdc] text-[clamp(0.75rem,1.5vmin,1.125rem)] font-bold rounded-lg border-2 border-[#c5a059] hover:bg-[#4a2d1a] hover:scale-105 transition-all duration-200 shadow-lg z-20"
               >
                 Logout
               </button>
 
-              <div className="text-center md:text-left md:w-1/2 mt-2">
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-[#331F11] uppercase font-['Cinzel'] tracking-wider">
-                  {profileData.teamId}
-                </h1>
-                <div className="flex items-center justify-center md:justify-start gap-2 mt-4 text-[#c5a059]">
-                  <span className="text-xl">⤙</span>
-                  <div className="h-[2px] bg-[#c5a059] w-48 md:w-64"></div>
-                  <span className="text-xl">⤚</span>
-                </div>
-              </div>
-
-              {/* CONTENT - no scrolling; everything scales with vmin instead */}
+              {/* CONTENT */}
               <div className="flex-1 min-h-0 overflow-hidden p-[clamp(10px,3vmin,40px)] flex flex-col justify-evenly gap-[clamp(6px,2vmin,28px)] portrait:gap-[clamp(10px,2.5vh,40px)]">
                 <div className="text-center md:text-left md:w-1/2 min-w-0">
                   <h1
@@ -183,16 +182,19 @@ export default function Profile() {
                   <div className="flex flex-col gap-[clamp(4px,1.4vmin,16px)] min-w-0">
                     <Field
                       label="Full Name"
-                      value={profileData.teamLeader.name}
+                      value={teamLeader.name || ""}
                     />
-                    <Field label="Email" value={profileData.teamLeader.email} />
+                    <Field
+                      label="Email"
+                      value={teamLeader.email || ""}
+                    />
                     <Field
                       label="Registration Id"
-                      value={profileData.teamLeader.registrationNumber}
+                      value={teamLeader.registrationNumber || ""}
                     />
                     <Field
                       label="Phone No"
-                      value={profileData.teamLeader.phone}
+                      value={teamLeader.phone || ""}
                     />
                   </div>
                 </div>
@@ -202,7 +204,7 @@ export default function Profile() {
                     label="Rank"
                     value={`#${rank !== null ? rank : "N/A"}`}
                   />
-                  <StatCard label="Points" value={profileData.points} />
+                  <StatCard label="Points" value={profileData.points ?? 0} />
                 </div>
               </div>
             </div>

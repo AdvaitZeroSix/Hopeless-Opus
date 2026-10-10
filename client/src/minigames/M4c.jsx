@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 
 import { M4C_ASSETS } from './minigameAssets.js'
 
@@ -160,6 +161,38 @@ const REVEAL_PATH = [
 
 const SYMBOL_IMAGES = M4C_ASSETS.symbols
 
+const STORAGE_KEY = 'm4c_temple_session'
+const MINIGAME_ID = 'MG4C'
+const DEFAULT_DURATION = 240
+const MAX_LIVES = 3
+const MAX_HINTS = 2
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 function Shape({
   value,
   small = false,
@@ -243,24 +276,119 @@ function M4c({
   globalTimer = null,
   onSolved,
   onComplete,
+  session,
+  onSessionUpdate,
 }) {
+  const minigameId = session?.minigameId || MINIGAME_ID
+
+  const initialDuration = session?.timerSeconds ?? DEFAULT_DURATION
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const computeInitialTime = () => session?.startedAt
+    ? Math.max(0, initialDuration - Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+    : initialDuration
+
+  const initialLives = session?.livesLeft ?? MAX_LIVES
+  const initialHints = MAX_HINTS - (session?.hintsUsed ?? 0)
+  const alreadyCompleted = session?.completed === true
+
   const [board, setBoard] = useState(initialBoard)
-  const [lives, setLives] = useState(3)
-  const [hints, setHints] = useState(2)
+  const [lives, setLives] = useState(initialLives)
+  const [hints, setHints] = useState(initialHints)
+  const [retries, setRetries] = useState(session?.retries ?? 0)
   const [errors, setErrors] = useState(new Set())
   const [hinted, setHinted] = useState(new Set())
   const [instructionsOpen, setInstructionsOpen] =
     useState(false)
-  const [hasStarted, setHasStarted] = useState(false)
+  const [hasStarted, setHasStarted] = useState(() =>
+    alreadyCompleted || (session?.startedAt != null && computeInitialTime() > 0)
+  )
   const [secondsRemaining, setSecondsRemaining] =
-    useState(15 * 60)
-  const [complete, setComplete] = useState(false)
+    useState(computeInitialTime)
+  const [complete, setComplete] = useState(
+    alreadyCompleted && session?.won === true,
+  )
+  const [skipped, setSkipped] = useState(false)
   const [message, setMessage] = useState('')
   const [hallwayMode, setHallwayMode] = useState('none')
   const [pathRevealed, setPathRevealed] =
     useState(false)
   const [litPathCells, setLitPathCells] =
     useState(new Set())
+  const [gameOver, setGameOver] = useState(
+    alreadyCompleted && session?.won === false,
+  )
+
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(alreadyCompleted)
+
+  // Restore board state from sessionStorage on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    if (alreadyCompleted) {
+      clearLocalSession()
+      return
+    }
+
+    const currentTimeRemaining = computeInitialTime()
+    if (currentTimeRemaining <= 0 && session?.startedAt) {
+      clearLocalSession()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGameOver(true)
+       
+      setHasStarted(true)
+      return
+    }
+
+    const saved = loadLocalSession()
+    if (saved?.board && session?.startedAt) {
+      setBoard(saved.board)
+    }
+  }, [alreadyCompleted, computeInitialTime, session?.startedAt])
+
+  // Refresh: re-sync authoritative server state so a reload resumes
+  // instead of restarting (lives / retries / timer / completed).
+  useEffect(() => {
+    let cancelled = false
+    api.get(`/minigames/status/${minigameId}`).then(({ data }) => {
+      if (cancelled || !data?.game) return
+      const game = data.game
+      if (game.completed) {
+        clearLocalSession()
+        handleLoseRef.current = true
+        setHasStarted(true)
+        if (game.won) {
+          setComplete(true)
+          setPathRevealed(false)
+        } else {
+          setGameOver(true)
+        }
+        return
+      }
+      if (game.startedAt) {
+        const duration = game.timerSeconds ?? initialDuration
+        const elapsed = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+        )
+        const remaining = Math.max(0, duration - elapsed)
+        if (remaining <= 0) {
+          clearLocalSession()
+          setHasStarted(true)
+          setGameOver(true)
+          return
+        }
+        setSecondsRemaining(remaining)
+        setHasStarted(true)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.hintsUsed !== undefined) setHints(MAX_HINTS - game.hintsUsed)
+      }
+    }).catch((err) => console.warn('Could not sync M4C session:', err))
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId])
 
   const timeUp =
     hasStarted && secondsRemaining === 0
@@ -269,17 +397,28 @@ function M4c({
     !hasStarted ||
     lives === 0 ||
     complete ||
-    timeUp
+    timeUp ||
+    gameOver
 
   const showPath =
     complete && pathRevealed
 
-  const gameLost = lives === 0 || timeUp
+  const gameLost = !complete && (lives === 0 || timeUp || gameOver)
 
-  useMinigameOutcome(complete ? true : gameLost ? false : null, onComplete)
+  const hintsUsed = MAX_HINTS - hints
+  const outcome = useMemo(() => {
+    if (skipped) return { won: false, skipped: true, hintsUsed, retries }
+    if (complete) return { won: true, hintsUsed, retries }
+    if (gameLost) return { won: false, hintsUsed, retries }
+    return null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skipped, complete, gameLost, hints, retries])
+
+  useMinigameOutcome(outcome, onComplete)
 
   useEffect(() => {
     if (!showPath) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLitPathCells(new Set())
       return undefined
     }
@@ -298,12 +437,24 @@ function M4c({
       timers.forEach((timer) => window.clearTimeout(timer))
   }, [showPath])
 
-  
+  // Loss handler — record on server
+  useEffect(() => {
+    if (!gameLost || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', { minigameId, won: false }).catch((err) => {
+      console.warn('Loss record failed:', err)
+    })
+  }, [gameLost, minigameId])
+
+
 
   useEffect(() => {
     if (
       !hasStarted ||
-      secondsRemaining === 0
+      secondsRemaining === 0 ||
+      complete ||
+      gameOver
     ) {
       return undefined
     }
@@ -319,6 +470,8 @@ function M4c({
   }, [
     hasStarted,
     secondsRemaining,
+    complete,
+    gameOver,
   ])
 
   
@@ -358,8 +511,8 @@ function M4c({
       return
     }
 
-    setBoard((current) =>
-      current.map((line, r) =>
+    setBoard((current) => {
+      const next = current.map((line, r) =>
         line.map((value, c) =>
           r === row && c === col
             ? CYCLE[
@@ -368,8 +521,10 @@ function M4c({
               ]
             : value,
         ),
-      ),
-    )
+      )
+      saveLocalSession({ board: next })
+      return next
+    })
 
     setErrors((current) => {
       const next = new Set(current)
@@ -388,16 +543,28 @@ function M4c({
 
   
 
-  const startGame = () => {
+  const startGame = async () => {
     if (!hasStarted) {
+      try {
+        const { data } = await api.post('/minigames/start', { minigameId })
+        if (data?.game) {
+          if (data.game.retries !== undefined) setRetries(data.game.retries)
+          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
+          if (data.game.timerSeconds) setSecondsRemaining(data.game.timerSeconds)
+          onSessionUpdate?.(data.game)
+        }
+      } catch (err) {
+        console.warn('Could not start minigame on server:', err)
+      }
       setHasStarted(true)
       setHallwayMode('enter')
+      saveLocalSession({ board: board })
     }
   }
 
   
 
-  const submit = () => {
+  const submit = async () => {
     if (locked) return
 
     const conflicts =
@@ -406,14 +573,28 @@ function M4c({
     setErrors(conflicts)
 
     if (conflicts.size) {
-      setLives((current) =>
-        Math.max(0, current - 1),
-      )
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+      setLives(nextLives)
+      setRetries(nextRetries)
 
       setMessage(
         'Conflicting shapes are marked in red.',
       )
 
+      try {
+        const { data } = await api.post('/minigames/retry-reset', {
+          minigameId,
+          deductLife: true,
+        })
+        if (data?.retries !== undefined) setRetries(data.retries)
+        if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
+      } catch (err) {
+        console.warn('Could not record retry on server:', err)
+      }
+
+      saveLocalSession({ board })
       return
     }
 
@@ -443,6 +624,13 @@ function M4c({
       )
 
       return
+    }
+
+    clearLocalSession()
+    try {
+      await api.post('/minigames/complete', { minigameId, won: true })
+    } catch (err) {
+      console.warn('Win record failed:', err)
     }
 
     setComplete(true)
@@ -480,9 +668,12 @@ function M4c({
   const continueFromHallway = () => {
     setHallwayMode('exit')
     onSolved?.({ board })
+    // MinigameLoader only injects onComplete (onSolved is never passed),
+    // so route explicitly — reportComplete guards double-calls.
+    onComplete?.(outcome ?? { won: true, hintsUsed, retries })
   }
 
-  const hint = () => {
+  const hint = async () => {
     if (
       locked ||
       hints === 0
@@ -529,20 +720,19 @@ function M4c({
       target.c,
     )
 
-    setBoard((current) =>
-      current.map((row, r) =>
-        row.map((value, c) =>
-          r === target.r &&
-          c === target.c
-            ? SOLUTION[r][c]
-            : value,
-        ),
+    const nextBoard = board.map((row, r) =>
+      row.map((value, c) =>
+        r === target.r &&
+        c === target.c
+          ? SOLUTION[r][c]
+          : value,
       ),
     )
 
-    setHints(
-      (current) => current - 1,
-    )
+    setBoard(nextBoard)
+
+    const nextHints = hints - 1
+    setHints(nextHints)
 
     setHinted(
       (current) =>
@@ -557,6 +747,18 @@ function M4c({
       next.delete(key)
       return next
     })
+
+    saveLocalSession({ board: nextBoard })
+
+    try {
+      const { data } = await api.post('/minigames/hint', { minigameId })
+      if (data?.hintsUsed !== undefined) {
+        setHints(MAX_HINTS - data.hintsUsed)
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed })
+      }
+    } catch (err) {
+      console.warn('Could not record hint on server:', err)
+    }
 
     setMessage(
       'One correct light has been revealed.',
@@ -606,29 +808,29 @@ function M4c({
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
 
-          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
+          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508] shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
             Lives: {lives}
           </span>
 
           {globalTimer && (
-            <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold">
+            <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508]">
               {globalTimer}
             </span>
           )}
 
-          <span className="min-w-[100px] rounded border border-[#624015] bg-[linear-gradient(135deg,#f0d481,#a9782f)] px-3 py-2 text-center text-sm font-bold tabular-nums shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
+          <span className="min-w-[100px] rounded border border-[#624015] bg-[linear-gradient(135deg,#f0d481,#a9782f)] px-3 py-2 text-center text-sm font-bold tabular-nums text-[#211508] shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
             Time:{' '}
             {formatTime(
               secondsRemaining,
             )}
           </span>
 
-          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold">
+          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508]">
             Hints: {hints}
           </span>
 
           <button
-            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             type="button"
             onClick={() =>
               setInstructionsOpen(true)
@@ -638,6 +840,24 @@ function M4c({
             }
           >
             Instructions
+          </button>
+
+          <button
+            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            type="button"
+            onClick={async () => {
+              try {
+                clearLocalSession()
+                await api.post('/minigames/skip', { minigameId })
+                setSkipped(true)
+              } catch (err) {
+                console.warn('Could not skip minigame on server:', err)
+                setSkipped(true)
+              }
+            }}
+            disabled={locked}
+          >
+            Skip
           </button>
         </div>
 
@@ -759,7 +979,7 @@ function M4c({
               </button>
 
               <button
-                className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2.5 font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
                 onClick={hint}
                 disabled={
@@ -865,7 +1085,7 @@ function M4c({
               <strong>2</strong>
 
               <span>Time</span>
-              <strong>15:00</strong>
+              <strong>4:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -903,7 +1123,7 @@ function M4c({
           >
 
             <button
-              className="absolute right-2.5 top-2.5 h-8 w-8 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] text-xl font-bold"
+              className="absolute right-2.5 top-2.5 h-8 w-8 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] text-xl font-bold text-[#211508]"
               type="button"
               onClick={() =>
                 setInstructionsOpen(
@@ -950,7 +1170,19 @@ function M4c({
             autoPlay
             playsInline
             className="h-full w-full object-cover"
+            onEnded={() =>
+              onComplete?.({ won: false, hintsUsed, retries })
+            }
           />
+          <button
+            type="button"
+            onClick={() =>
+              onComplete?.({ won: false, hintsUsed, retries })
+            }
+            className="absolute bottom-[7%] left-1/2 min-w-[170px] -translate-x-1/2 rounded-lg border border-[#9a6a2d] bg-[linear-gradient(135deg,#4a2c12,#160c05)] px-10 py-3 font-serif text-sm font-bold uppercase tracking-[0.18em] text-[#e0b35e]"
+          >
+            Continue <span className="ml-2">›</span>
+          </button>
         </div>
       )}
     </main>

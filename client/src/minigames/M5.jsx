@@ -1,8 +1,40 @@
 import { useEffect, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M5_ASSETS } from "./minigameAssets.js";
 
 const { lensBlurry, lensClear, gameBg, background, knob3, knob10 } = M5_ASSETS;
+
+const MINIGAME_ID = "MG5";
+const DEFAULT_GAME_SECONDS = 180;
+const STORAGE_KEY = "m5_lighthouse_session";
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";
@@ -394,36 +426,26 @@ function MorseInputForm({ onReset, onComplete }) {
   );
 }
 
-function TelescopeScene({ onComplete }) {
-  const [blur, setBlur] =
-    useState(INITIAL_BLUR);
-
-  const [knobReset, setKnobReset] =
-    useState(0);
-
-  const [morseReset, setMorseReset] =
-    useState(0);
-
+function TelescopeScene({
+  blur,
+  onAdjustBlur,
+  knobReset,
+  onResetLens,
+  morseReset,
+  onResetMorse,
+  timeLeft,
+  resets,
+  outcome,
+  onMorseComplete,
+}) {
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
 
   const clear = blur === 0;
 
-  const adjust = (amount) => (direction) =>
-    setBlur(
-      (current) =>
-        current + direction * amount,
-    );
-
-  const resetLens = () => {
-    setBlur(INITIAL_BLUR);
-    setKnobReset((key) => key + 1);
-  };
-
   const blurRadiusPx = Math.min(
     MAX_BLUR_PX,
-    (Math.abs(blur) / INITIAL_BLUR) *
-      MAX_BLUR_PX,
+    (Math.abs(blur) / INITIAL_BLUR) * MAX_BLUR_PX,
   );
 
   return (
@@ -445,6 +467,20 @@ function TelescopeScene({ onComplete }) {
         <p className="mt-1 text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
           Set the lens to zero.
         </p>
+
+        <p className="mt-1 font-mono text-[0.85rem] text-[#f4e5ba]">
+          Time: {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
+          {resets > 0 && (
+            <span className="ml-3 font-serif text-[0.75rem] text-[#d7c28f]">
+              (Resets: {resets})
+            </span>
+          )}
+        </p>
+        {(timeLeft <= 0 || outcome?.won === false) && (
+          <p className="mt-1 text-[0.85rem] normal-case text-[#e9a28d]">
+            Time has expired. The light has faded.
+          </p>
+        )}
       </header>
 
       {/* Game content */}
@@ -493,10 +529,8 @@ function TelescopeScene({ onComplete }) {
                   key={`one-${knobReset}`}
                   value={KNOB_ONE_STEP}
                   image={knob10}
-                  onStep={adjust(
-                    KNOB_ONE_STEP,
-                  )}
-                  disabled={clear}
+                  onStep={onAdjustBlur(KNOB_ONE_STEP)}
+                  disabled={clear || timeLeft <= 0}
                 />
               </div>
 
@@ -510,18 +544,17 @@ function TelescopeScene({ onComplete }) {
                   key={`two-${knobReset}`}
                   value={KNOB_TWO_STEP}
                   image={knob3}
-                  onStep={adjust(
-                    KNOB_TWO_STEP,
-                  )}
-                  disabled={clear}
+                  onStep={onAdjustBlur(KNOB_TWO_STEP)}
+                  disabled={clear || timeLeft <= 0}
                 />
               </div>
             </div>
 
             <button
-              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0006]"
+              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0006] disabled:cursor-default disabled:opacity-50"
               type="button"
-              onClick={resetLens}
+              onClick={onResetLens}
+              disabled={timeLeft <= 0}
             >
               Reset lens
             </button>
@@ -532,12 +565,8 @@ function TelescopeScene({ onComplete }) {
         {clear && (
           <div className="mt-5 w-full">
             <MorseInputForm
-              onReset={() =>
-                setMorseReset(
-                  (key) => key + 1,
-                )
-              }
-              onComplete={onComplete}
+              onReset={onResetMorse}
+              onComplete={onMorseComplete}
             />
           </div>
         )}
@@ -546,7 +575,7 @@ function TelescopeScene({ onComplete }) {
   );
 }
 
-function LighthouseScene({ onNext }) {
+function LighthouseScene({ onStart }) {
   const [
     instructionsOpen,
     setInstructionsOpen,
@@ -618,7 +647,7 @@ function LighthouseScene({ onNext }) {
           <button
             className="border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
             type="button"
-            onClick={onNext}
+            onClick={onStart}
           >
             Start Game{" "}
             <span>→</span>
@@ -717,21 +746,306 @@ function LighthouseScene({ onNext }) {
   );
 }
 
-export default function M5({ onComplete }) {
-  const [scene, setScene] =
-    useState("lighthouse");
+export default function M5({
+  onComplete,
+  session,
+  onSessionUpdate,
+}) {
+  const minigameId = session?.minigameId || MINIGAME_ID;
+  const saved = loadLocalSession();
+  const initialDuration =
+    session?.timerSeconds || DEFAULT_GAME_SECONDS;
+
+  const [timerDurationSeconds, setTimerDurationSeconds] =
+    useState(initialDuration);
+  const [timeLeft, setTimeLeft] = useState(() => {
+    if (saved && typeof saved.timeLeft === "number") return saved.timeLeft;
+    return initialDuration;
+  });
+  const [started, setStarted] = useState(() =>
+    Boolean(saved?.started || session?.startedAt)
+  );
+  const [blur, setBlur] = useState(() =>
+    typeof saved?.blur === "number" ? saved.blur : INITIAL_BLUR
+  );
+  const [resets, setResets] = useState(() =>
+    typeof saved?.resets === "number"
+      ? saved.resets
+      : session?.retries || 0
+  );
+  const [knobReset, setKnobReset] = useState(0);
+  const [morseReset, setMorseReset] = useState(0);
+  const [outcome, setOutcome] = useState(null);
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+  const handleWinRef = useRef(false);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  // Sync server session once on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const rules = data.rules;
+          const duration =
+            game.timerSeconds || rules?.timerSeconds || timerDurationSeconds;
+          setTimerDurationSeconds(duration);
+
+          if (game.retries !== undefined) {
+            setResets(game.retries);
+          }
+
+          if (game.completed) {
+            clearLocalSession();
+            setStarted(true);
+            if (game.won) {
+              setOutcome({ won: true, retries: game.retries || 0 });
+            } else {
+              handleLoseRef.current = true;
+              setOutcome({ won: false, retries: game.retries || 0 });
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+              )
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            const savedSession = loadLocalSession();
+            const effectiveRemaining =
+              remaining <= 0 && savedSession?.timeLeft > 0
+                ? savedSession.timeLeft
+                : remaining;
+
+            setTimeLeft(effectiveRemaining);
+
+            if (effectiveRemaining <= 0) {
+              clearLocalSession();
+              setStarted(true);
+              handleLoseRef.current = true;
+              setOutcome({ won: false, retries: game.retries || 0 });
+            } else {
+              if (savedSession) {
+                if (typeof savedSession.blur === "number")
+                  setBlur(savedSession.blur);
+                if (typeof savedSession.resets === "number")
+                  setResets(savedSession.resets);
+              }
+              setStarted(true);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId, timerDurationSeconds]);
+
+  // Local countdown timer
+  useEffect(() => {
+    if (!started || outcome !== null || timeLeft <= 0) return undefined;
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [started, outcome, timeLeft]);
+
+  // Persist session state so reload stays intact
+  useEffect(() => {
+    if (!started || outcome !== null) return;
+    saveLocalSession({
+      started: true,
+      blur,
+      resets,
+      timeLeft,
+    });
+  }, [started, blur, resets, timeLeft, outcome]);
+
+  // Record timeout on server when time expires
+  useEffect(() => {
+    if (!started || timeLeft > 0 || outcome !== null || handleLoseRef.current)
+      return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    const timeTaken = timerDurationSeconds;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: resets,
+        timeTakenSeconds: timeTaken,
+      })
+      .then((res) => {
+        onSessionUpdate?.(res.data?.game);
+      })
+      .catch((err) => {
+        console.warn("Could not record timeout on server:", err);
+      });
+    setOutcome({ won: false, retries: resets, timeTakenSeconds: timeTaken });
+  }, [
+    started,
+    timeLeft,
+    outcome,
+    resets,
+    minigameId,
+    timerDurationSeconds,
+    onSessionUpdate,
+  ]);
+
+  const handleStartGame = async () => {
+    let duration = timerDurationSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds;
+          setTimerDurationSeconds(duration);
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+
+    setTimeLeft(duration);
+    setStarted(true);
+    saveLocalSession({
+      started: true,
+      blur: INITIAL_BLUR,
+      resets: 0,
+      timeLeft: duration,
+    });
+  };
+
+  const handleAdjustBlur = (amount) => (direction) => {
+    setBlur((current) => current + direction * amount);
+  };
+
+  const handleResetLens = async () => {
+    setBlur(INITIAL_BLUR);
+    setKnobReset((key) => key + 1);
+    const nextResets = resets + 1;
+    setResets(nextResets);
+    saveLocalSession({
+      started: true,
+      blur: INITIAL_BLUR,
+      resets: nextResets,
+      timeLeft,
+    });
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setResets(data.retries);
+      }
+      onSessionUpdate?.(data);
+    } catch (err) {
+      console.warn("Could not record retry on server:", err);
+    }
+  };
+
+  const handleResetMorse = async () => {
+    setMorseReset((key) => key + 1);
+    const nextResets = resets + 1;
+    setResets(nextResets);
+    saveLocalSession({
+      started: true,
+      blur,
+      resets: nextResets,
+      timeLeft,
+    });
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setResets(data.retries);
+      }
+      onSessionUpdate?.(data);
+    } catch (err) {
+      console.warn("Could not record retry on server:", err);
+    }
+  };
+
+  const handleMorseComplete = async (success) => {
+    if (outcome !== null || handleWinRef.current || handleLoseRef.current)
+      return;
+    clearLocalSession();
+    const timeTaken = Math.max(0, timerDurationSeconds - timeLeft);
+
+    if (success) {
+      handleWinRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won: true,
+          retries: resets,
+          timeTakenSeconds: timeTaken,
+        });
+        onSessionUpdate?.(data?.game);
+      } catch (err) {
+        console.warn("Could not complete minigame win on server:", err);
+      }
+      setOutcome({ won: true, retries: resets, timeTakenSeconds: timeTaken });
+    } else {
+      handleLoseRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won: false,
+          retries: resets,
+          timeTakenSeconds: timeTaken,
+        });
+        onSessionUpdate?.(data?.game);
+      } catch (err) {
+        console.warn("Could not complete minigame loss on server:", err);
+      }
+      setOutcome({ won: false, retries: resets, timeTakenSeconds: timeTaken });
+    }
+  };
 
   return (
     <>
-      {scene === "lighthouse" ? (
-        <LighthouseScene
-          onNext={() =>
-            setScene("telescope")
-          }
-        />
+      {!started ? (
+        <LighthouseScene onStart={handleStartGame} />
       ) : (
         <TelescopeScene
-          onComplete={onComplete}
+          blur={blur}
+          onAdjustBlur={handleAdjustBlur}
+          knobReset={knobReset}
+          onResetLens={handleResetLens}
+          morseReset={morseReset}
+          onResetMorse={handleResetMorse}
+          timeLeft={timeLeft}
+          resets={resets}
+          outcome={outcome}
+          onMorseComplete={handleMorseComplete}
         />
       )}
     </>
