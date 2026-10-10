@@ -1,27 +1,28 @@
 # M10 — The Beam Balance
 
 > **Author**: [abhiraj]
-> **Date modified**: 2026-10-03
+> **Date modified**: 2026-10-09
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
-> **Summary**: A visual mathematics puzzle. The player clicks to select and move Moon and Diamond weights onto a beam balance to exactly match a hidden target weight, featuring dynamic 2D stacking logic.
+> **Summary**: A visual mathematics puzzle. The player drags and drops Moon and Diamond weights onto a beam balance tray to match a target weight derived from background equations, featuring dynamic 2D stacking, attempts limit, and feedback banners.
 > **References — files this doc documents or depends on:**
 >
-> - Minigame: [`client/src/minigames/M10.jsx`](https://www.google.com/search?q=../../src/minigames/M10.jsx)
+> - Minigame: [`client/src/minigames/M10.jsx`](../../src/minigames/M10.jsx)
 >
 > **Change log:**
 >
 > - 2026-10-03 — initial documentation created.
+> - 2026-10-09 — updated to document drag-and-drop interaction, 3-attempt limit, delayed outcome reporting (`useMinigameOutcome`), `UI_POSITIONS.errorComponent` configuration, separate wrong weight & game over banners, and instructions modal pointers.
 
 ---
 
 ## 1. Overview
 
-Default export `BeamBalanceGame`. Uses Tailwind CSS for general layout and interactive states, combined with inline styles heavily reliant on Container Query Width (`cqw`) units to maintain exact relative positioning across fluid screen sizes.
+Default export `BeamBalanceGame`. Built with React and Tailwind CSS for layout and interactive states, combined with Container Query Width (`cqw`) units to maintain exact relative positioning across fluid screen sizes.
 
-The game forces a strict 16:9 aspect ratio stage, filling the remainder of the viewport with a blurred background (letterboxing). It actively restricts usage on mobile devices via a media query guard.
+The game enforces a strict 16:9 aspect ratio stage, filling the remainder of the viewport with fullscreen background art. Mobile and coarse-pointer devices are restricted via `useUnsupportedDevice`.
 
-## 2. Working principle
+## 2. Working Principle
 
 ### 2.1 The Math Target
 
@@ -31,50 +32,67 @@ MOON_VALUE = 2;
 DIAMOND_VALUE = 3;
 ```
 
-The player must combine weights to exactly equal 7. The only valid solution using the provided denominations is two Moons and one Diamond ($2 \times 2 + 3 = 7$).
+The player deduces the weight values and target from equations embedded in the background scene, combining weights to equal 7. The valid solution with available pieces is two Moons and one Diamond ($2 \times 2 + 3 = 7$).
 
-### 2.2 Selection and Placement
+### 2.2 Selection and Placement (Drag & Drop)
 
-- There are 4 Moons (`moon1` to `moon4`) and 4 Diamonds (`diamond1` to `diamond4`) rendered on the "table".
-- Clicking a table weight sets it as `selectedWeight` (highlighted via drop-shadow and brightness).
-- Clicking the `Beam Balance` image transfers the `selectedWeight` into the `placedWeights` array.
-- Transferred weights disappear from the table (filtered out during the map render) and re-render on the balance tray.
+- There are 4 Moons (`moon1` to `moon4`) and 4 Diamonds (`diamond1` to `diamond4`) rendered on the workbench.
+- Weights are placed by pressing and dragging them toward the balance tray.
+- Proximity snapping (`SNAP_RADIUS = 0.07`) snaps the dragged weight into the next available tray slot upon pointer release.
+- Placed weights disappear from the table and render directly in the tray stack. Clicking a placed weight on the tray returns it to the table.
 
 ### 2.3 Stacking Mechanics (`getTrayPosition`)
 
-When weights are placed on the balance, they dynamically stack in a pyramid-like structure:
+Placed weights stack dynamically in a tiered layout:
 
-- **Row limits:** Up to 4 weights in the bottom row, 3 in the middle, and the rest on top.
-- **Micro-adjustments:** Because Moons and Diamonds have different visual widths, a `spacingCorrections` dictionary adjusts the horizontal offset of a weight based on the combination of the previous and current weight type (e.g., `"diamond-moon": -0.3`).
-- **State offsets:** When the balance tips (e.g., from `targetHeavier` to `userHeavier`), the entire stack shifts downward (`top` +12.3) and slightly right (`left` +1.2) to match the new tray position in the swapped background asset.
+- **Row limits:** Up to 4 weights in the bottom row, 3 in the middle, and 1 on top (max 8 weights).
+- **Micro-adjustments:** `spacingCorrections` dictionary offsets widths between moon/diamond sequences.
+- **State offsets:** When the balance tilts (`targetHeavier`, `equal`, or `userHeavier`), tray offsets shift to align with the tilted balance art.
 
-### 2.4 Checking and Resolution
+### 2.4 Checking, Attempts, and Outcome Resolution
 
-- **Check Balance**: Calculates `(moonCount * 2) + (diamondCount * 3)`.
-- `=== 7`: Updates state to `equal`, swaps balance image, sets `hasWon = true`.
-- `> 7`: Updates state to `userHeavier`, swaps balance image, sets `hasWon = false`.
-- `< 7`: Updates state to `targetHeavier`, swaps balance image, sets `hasWon = false`.
+- **Attempts Limit:** The player has 3 attempts to solve the balance (`attemptsLeft`).
+- **Check Balance:**
+  - **Empty tray:** Warns `"Empty Tray"` without deducting attempts.
+  - **Correct ($= 7$):** Sets `balanceState = "equal"`, `hasWon = true`, triggers celestial victory aura & banner, and reports victory via `useMinigameOutcome(true, onComplete)`.
+  - **Incorrect ($\neq 7$):** Decrements `attemptsLeft` by 1, updates balance tilt (`userHeavier` or `targetHeavier`), and displays the `WrongWeightBanner` with contextual guidance.
+  - **Loss ($0$ attempts left):** When attempts run out, displays the `GameOverBanner` ("You ran out of attempts"). Reports failure via `useMinigameOutcome(false, onComplete)` after a 2.5-second delay so the player sees the loss message first.
+- **Reset:** Clears placed weights, resets balance tilt to `targetHeavier`, and restores attempts.
 
-- **Reset**: Clears `placedWeights`, resets state to `targetHeavier`, clears win/check states.
-- **Rules**: Opens a modal overlay displaying the rule scroll image (`isInfoOpen`).
+### 2.5 Instructions Modal
 
-### 2.5 State summary
+Toggled by the top-left **Instructions** button:
+- Displays the rules scroll image (`ruleScroll`).
+- Displays two bullet pointers directly below the image:
+  - `• Check the background for equations`
+  - `• Drag and drop weights`
+- Features a **Close** button underneath to dismiss the modal.
 
-| Component              | State                  | Purpose                                   |
-| ---------------------- | ---------------------- | ----------------------------------------- | --------- | --------------- |
-| `BeamBalanceGame`      | `placedWeights`        | Array of `{id, type}` objects on the tray |
-| `BeamBalanceGame`      | `selectedWeight`       | The weight currently queued for placement |
-| `BeamBalanceGame`      | `balanceState`         | `"targetHeavier"`                         | `"equal"` | `"userHeavier"` |
-| `BeamBalanceGame`      | `hasWon`, `hasChecked` | Controls success/failure banner rendering |
-| `BeamBalanceGame`      | `isInfoOpen`           | Toggles the rule scroll modal             |
-| `useUnsupportedDevice` | `unsupported`          | Tracks desktop vs. mobile/touch viewports |
+### 2.6 UI Positioning & Configuration (`UI_POSITIONS`)
 
-### 2.6 Scoring
+Centralized positioning dictionary configuring coordinate anchors:
+- `beamBalance`: Scale anchor top, left, and width.
+- `tableWeights`: Initial coordinates for moon and diamond weights.
+- `balanceTray`: Base tray anchor, row offsets, tilt offsets, and spacing corrections.
+- `errorComponent`: Configures `top` and `left` anchors (e.g., `{ top: "50%", left: "45%" }`) for positioning the Game Over banner.
 
-None, and no `onComplete` callback is implemented. Success triggers an animated "Perfect Balance Achieved" banner.
+### 2.7 State Summary
 
-## 3. Notes / gotchas
+| Component | State | Purpose |
+| --- | --- | --- |
+| `BeamBalanceGame` | `placedWeights` | Array of `{id, type}` objects placed on the tray |
+| `BeamBalanceGame` | `drag` | Current dragging state `{id, type, x, y}` |
+| `BeamBalanceGame` | `balanceState` | Balance tilt: `"targetHeavier"`, `"equal"`, or `"userHeavier"` |
+| `BeamBalanceGame` | `attemptsLeft` | Number of attempts remaining (starts at 3) |
+| `BeamBalanceGame` | `hasWon` | Winning state flag |
+| `BeamBalanceGame` | `hasChecked` | Tracks whether Check Balance has been clicked |
+| `BeamBalanceGame` | `errorType` | `"empty"`, `"wrongWeight"`, or `null` |
+| `BeamBalanceGame` | `lossReported` | Delayed flag triggering `useMinigameOutcome(false)` |
+| `BeamBalanceGame` | `isInfoOpen` | Controls the instructions modal visibility |
+| `useUnsupportedDevice` | `unsupported` | Restricts non-desktop viewports |
 
-- **Device Guard:** The `UNSUPPORTED_QUERY` (`(max-width: 899px), (pointer: coarse) and (hover: none)`) completely blocks rendering the game on mobile phones, tablets, or small browser windows, displaying a fallback message instead.
-- **Responsive Geometry:** The container relies on `containerType: "size"`. All UI coordinates (top/left) are hardcoded as percentages or `cqw` to guarantee that clickable areas and nested weights always align perfectly with the background image art, regardless of absolute screen resolution.
-- **Image Swapping vs Animation:** The scale tipping is not CSS-animated. It relies on instantly swapping the base image (`getCurrentBalanceImage`) while CSS `transition-all` on the child weights allows them to smoothly slide to their new calculated tray coordinates.
+## 3. Notes / Gotchas
+
+- **Delayed Minigame Completion:** On game over (`attemptsLeft <= 0`), `useMinigameOutcome` intentionally delays failure by 2500ms so the game over card is visible to the player prior to navigation or parent callback execution.
+- **Device Guard:** Completely blocks small screens or touch-only devices with a fallback notice.
+- **Container Units (`cqw`):** Interactive elements scale with the fixed 16:9 stage using container query width units (`cqw`), preserving pixel-accurate alignment across different monitor sizes.

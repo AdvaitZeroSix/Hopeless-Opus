@@ -9,7 +9,11 @@ const phase2Url = new URL("./storyphase2.json", import.meta.url);
 const storyPhase2 = fs.existsSync(phase2Url)
   ? JSON.parse(fs.readFileSync(phase2Url, "utf-8"))
   : [];
-const story = [...storyReal, ...storyPhase2];
+const phase3Url = new URL("./storyphase3.json", import.meta.url);
+const storyPhase3 = fs.existsSync(phase3Url)
+  ? JSON.parse(fs.readFileSync(phase3Url, "utf-8"))
+  : [];
+const story = [...storyReal, ...storyPhase2, ...storyPhase3];
 const registry = fs.readFileSync(new URL("../../client/src/minigames/registry.js", import.meta.url), "utf-8");
 
 const nodes = new Map(story.map((s) => [s.storyID, s]));
@@ -21,14 +25,14 @@ for (const node of story) {
   for (const next of node.nextID) {
     assert(nodes.has(next), `${node.storyID} -> ${next} does not exist`);
   }
-  if (/^MG/i.test(node.storyID) || /^2_MG/i.test(node.storyID)) {
-    const cleanId = node.storyID.toUpperCase().replace(/^2_/, "");
+  if (/^MG/i.test(node.storyID) || /^[23]_MG/i.test(node.storyID)) {
+    const cleanId = node.storyID.toUpperCase().replace(/^[23]_/, "");
     assert(registered.has(cleanId), `${node.storyID} is missing from the client registry`);
     assert(node.nextID.length <= 2, `${node.storyID} needs at most a win and a lose branch`);
   }
-  // A node that hands off to a minigame lets the game pick the branch.
-  if (node.nextID.some((n) => /^MG/i.test(n) || /^2_MG/i.test(n))) {
-    assert(node.nextID.length === 1, `${node.storyID} must point at exactly one minigame`);
+  // A node that hands off to a minigame lets the game pick the branch, or offers player choices (e.g. 3_49)
+  if (node.nextID.some((n) => /^MG/i.test(n) || /^[23]_MG/i.test(n))) {
+    assert(node.nextID.length === 1 || node.choice?.length === node.nextID.length, `${node.storyID} must point at exactly one minigame or offer choice branches`);
   }
 }
 
