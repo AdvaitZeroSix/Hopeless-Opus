@@ -7,6 +7,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
+import TimeJumpScreen from "./TimeJumpScreen";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -317,6 +318,48 @@ export default function GameSlide() {
   // The opening poem (node 01a) is shown without the dialogue box
   const isPoem = story?.storyID === "01a";
 
+  // Time Jump Transition detection
+  const timeJumpData = useMemo(() => {
+    if (!story) return null;
+    const isJumpId = typeof story.storyID === "string" && /jump/i.test(story.storyID);
+    const lineWithJump = (story.text || []).find(
+      (t) => typeof t === "string" && /jump\s*in\s*time/i.test(t)
+    );
+    if (!isJumpId && !lineWithJump && !story.isJumpInTime) return null;
+
+    let fromYear = "YEAR 1";
+    let toYear = "YEAR 2";
+    const text = lineWithJump || story.text?.[0] || "Jump in time";
+
+    const NODE_YEAR_MAP = {
+      "2_img_jumpin_1002c": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1003e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_1013g": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1014e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_501": { fromYear: "1564", toYear: "2026" },
+      "3_3": { fromYear: "2026", toYear: "1987" },
+      "3_37": { fromYear: "1987", toYear: "2026" },
+      "3_43a": { fromYear: "2026", toYear: "1987" },
+      "3_43A": { fromYear: "2026", toYear: "1987" },
+      "3_62": { fromYear: "2007", toYear: "2026" },
+    };
+
+    if (story.storyID && NODE_YEAR_MAP[story.storyID]) {
+      fromYear = NODE_YEAR_MAP[story.storyID].fromYear;
+      toYear = NODE_YEAR_MAP[story.storyID].toYear;
+    }
+
+    if (lineWithJump) {
+      const match = lineWithJump.match(/from\s+([A-Za-z0-9\s]+?)\s+to\s+([A-Za-z0-9\s]+)/i);
+      if (match) {
+        fromYear = match[1].trim();
+        toYear = match[2].trim();
+      }
+    }
+
+    return { fromYear, toYear, text, customMedia: story.backgroundImg || null };
+  }, [story]);
+
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
 
@@ -364,8 +407,8 @@ export default function GameSlide() {
       )}
 
       {/* Top Header Bar */}
-      {/* Hidden during minigames: it sat above them and swallowed clicks on their top bar */}
-      <header hidden={!!activeMinigame} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+      {/* Hidden during minigames and time jumps */}
+      <header hidden={!!activeMinigame || !!timeJumpData} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
           <BookOpen className="w-5 h-5 text-amber-400" />
           <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
@@ -442,6 +485,16 @@ export default function GameSlide() {
               {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
             </p>
           </div>
+        ) : timeJumpData ? (
+          /* Time Jump Transition Screen */
+          <TimeJumpScreen
+            key={`tj-${story.storyID}-${timeJumpData.fromYear}-${timeJumpData.toYear}`}
+            fromYear={timeJumpData.fromYear}
+            toYear={timeJumpData.toYear}
+            text={timeJumpData.text}
+            customMedia={timeJumpData.customMedia}
+            onComplete={advanceDialogue}
+          />
         ) : (
           /* Standard Dialogue Presentation */
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
