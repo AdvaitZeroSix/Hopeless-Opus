@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import GameSlide from "./components/GameSlide.jsx";
 import MinigameLoader from "./components/MinigameLoader.jsx";
 import { keyForRoute, NEXT_MINIGAME_ROUTES } from "./minigames/registry.js";
@@ -10,6 +10,9 @@ import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Profile from "./pages/Profile.jsx";
+import ProtectedRoute from "./routes/ProtectedRoute.jsx";
+import ChangePassword from "./pages/ChangePassword.jsx";
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 
 // There is no router: the path is fixed for the lifetime of the page, so both
 // lookups resolve once at module load.
@@ -36,12 +39,10 @@ function App() {
 
   // The story needs a team to save progress against.
   if (path === "/play") {
-    if (!localStorage.getItem("token")) {
-      window.location.replace("/login");
-      return null;
-    }
-    return <GameSlide />;
+    return <ProtectedRoute><GameSlide /></ProtectedRoute>;
   }
+  if (path === "/admin") return <Suspense fallback={<p role="status">Loading dashboard…</p>}><AdminPage /></Suspense>;
+  if (path === "/change-password") return <ChangePassword />;
   if (path === "/rules") return <Rules />;
   if (path === "/about") return <AboutUs />;
   if (path === "/contact") return <ContactUs />;
