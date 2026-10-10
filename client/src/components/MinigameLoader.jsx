@@ -74,114 +74,157 @@ const DESCRIPTIONS = {
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
-  const description = DESCRIPTIONS[keyId] || 'Reconstructing relic archives...'
+  const description =
+    DESCRIPTIONS[keyId] || 'Reconstructing relic archives...'
 
   const getStatusText = (pct) => {
-    if (pct < 30) return 'Engaging celestial mechanism...'
-    if (pct < 65) return 'Aligning relic harmonics...'
-    if (pct < 95) return 'Synchronizing memory chamber...'
-    return 'The circle awakens...'
+    if (pct < 28) return 'Unsealing the archive...'
+    if (pct < 62) return 'Tracing the missing sequence...'
+    if (pct < 92) return 'Aligning memory fragments...'
+    return 'The record is ready...'
   }
 
+  const safeProgress = Math.max(4, Math.min(progress, 100))
+
   return (
-    <div className="relative w-full h-full min-h-screen flex flex-col items-center justify-center bg-[#0d0703] text-[#f7e6c4] select-none overflow-hidden px-2 sm:px-4 font-serif">
+    <main className="relative min-h-screen w-full overflow-hidden bg-[#0b0704] font-serif text-[#f7ead1] select-none">
       <style>{`
-        @keyframes gear-cw {
-          from { transform: translate(-50%, -50%) rotate(0deg); }
-          to { transform: translate(-50%, -50%) rotate(360deg); }
+        @keyframes opus-gear-cw {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
-        @keyframes gear-ccw {
-          from { transform: translate(-50%, -50%) rotate(0deg); }
-          to { transform: translate(-50%, -50%) rotate(-360deg); }
+
+        @keyframes opus-gear-ccw {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+
+        @keyframes opus-pulse {
+          0%, 100% { opacity: 0.35; transform: scale(0.94); }
+          50% { opacity: 0.85; transform: scale(1.05); }
+        }
+
+        @keyframes opus-ember {
+          0% { transform: translateY(0) scale(0.8); opacity: 0; }
+          20% { opacity: 0.85; }
+          100% { transform: translateY(-90px) scale(1.15); opacity: 0; }
+        }
+
+        .opus-ember {
+          animation: opus-ember 4.5s ease-in infinite;
         }
       `}</style>
 
-      {/* Atmospheric blurred ambient halo */}
+      {/* Darkened local background image */}
       <div
-        className="absolute inset-0 bg-cover bg-center filter blur-2xl scale-110 opacity-35 pointer-events-none"
+        className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${loadingBg})` }}
       />
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#0d070388] to-[#0a0502fa] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,5,3,0.97)_0%,rgba(12,7,4,0.86)_42%,rgba(10,6,3,0.42)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_76%_48%,rgba(207,144,48,0.17),transparent_30%),radial-gradient(circle_at_15%_90%,rgba(117,62,19,0.24),transparent_32%)]" />
 
-      {/* Main Astrolabe Gear Apparatus Container */}
-      <div className="relative w-full max-w-[1000px] aspect-[1024/563] max-h-[88vh] rounded-xl border border-[#b4873b40] shadow-[0_25px_80px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col justify-between p-4 sm:p-6 md:p-8 animate-fade-in">
-        {/* Background Parchment with Astrolabe Markings */}
-        <img
-          src={loadingBg}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-          draggable={false}
-        />
+      {/* Fine outer frame */}
+      <div className="pointer-events-none absolute inset-5 border border-[#bc91454d]" />
+      <div className="pointer-events-none absolute inset-7 border border-[#d6ad6340]" />
 
-        {/* Left Gear (12 teeth, rotates Clockwise) */}
-        <img
-          src={gearLeft}
-          alt="Left Gear"
-          className="absolute pointer-events-none select-none drop-shadow-[0_12px_28px_rgba(0,0,0,0.7)]"
-          draggable={false}
-          style={{
-            left: '41.21%',
-            top: '45.47%',
-            width: '33.2%',
-            animation: 'gear-cw 12s linear infinite',
-            transformOrigin: 'center center',
-          }}
-        />
+      {/* Slow floating ember particles */}
+      <span className="opus-ember absolute left-[48%] top-[76%] h-1 w-1 rounded-full bg-[#f7ca75] shadow-[0_0_10px_#f4b84e]" />
+      <span className="opus-ember absolute left-[65%] top-[82%] h-1.5 w-1.5 rounded-full bg-[#eab654] shadow-[0_0_12px_#eab654] [animation-delay:1.1s]" />
+      <span className="opus-ember absolute left-[85%] top-[68%] h-1 w-1 rounded-full bg-[#f4d48f] shadow-[0_0_10px_#f4b84e] [animation-delay:2.4s]" />
 
-        {/* Right Gear (10 teeth, rotates Counter-Clockwise, exactly ratio 1.2 meshing) */}
-        <img
-          src={gearRight}
-          alt="Right Gear"
-          className="absolute pointer-events-none select-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]"
-          draggable={false}
-          style={{
-            left: '63.18%',
-            top: '57.37%',
-            width: '25.39%',
-            animation: 'gear-ccw 10s linear infinite',
-            transformOrigin: 'center center',
-          }}
-        />
+      <section className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] items-center px-16 py-14">
+        {/* Left archive information panel */}
+        <div className="relative w-[44%] min-w-[500px] border border-[#c495476b] bg-[#100a06d9] px-12 py-14 shadow-[0_24px_70px_rgba(0,0,0,0.58)] backdrop-blur-[2px]">
+          <div className="pointer-events-none absolute inset-2 border border-[#d8af6252]" />
 
-        {/* Top Header Information */}
-        <header className="relative z-10 text-center pointer-events-none">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#d7b96844] bg-[#160d05cc] backdrop-blur-sm text-[#eac775] text-[10px] md:text-xs font-mono uppercase tracking-[0.25em] shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#f6d88b] animate-ping" />
-            <span>RECONSTRUCTING ARCHIVES • {keyId}</span>
+          <div className="relative">
+            <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.34em] text-[#e0bd7b]">
+              <span className="h-px w-9 bg-[#d3aa61]" />
+              <span>Hopeless Opus</span>
+              <span className="h-1.5 w-1.5 rounded-full border border-[#e8c97f]" />
+            </div>
+
+            <p className="mt-14 text-[11px] uppercase tracking-[0.3em] text-[#c9a96d]">
+              Archive entry / {keyId}
+            </p>
+
+            <div className="mt-5 h-px w-28 bg-gradient-to-r from-[#c99a50] to-transparent" />
+
+            <h1 className="mt-7 max-w-md text-5xl leading-[1.03] tracking-wide text-[#fff0d3] [text-shadow:0_3px_18px_rgba(0,0,0,0.85)]">
+              {puzzleTitle}
+            </h1>
+
+            <p className="mt-7 max-w-sm text-base leading-7 text-[#dac39a]">
+              {description}
+            </p>
+
+            <div className="mt-16">
+              <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.15em] text-[#e1c895]">
+                <span className="italic normal-case tracking-wide">
+                  {getStatusText(progress)}
+                </span>
+                <span className="font-mono text-[#f5cb73]">{safeProgress}%</span>
+              </div>
+
+              <div className="relative h-2 border border-[#d0a55c9c] bg-[#160c06] p-[2px] shadow-[inset_0_2px_8px_rgba(0,0,0,0.9)]">
+                <div
+                  className="h-full bg-gradient-to-r from-[#7d4218] via-[#d49334] to-[#ffe0a0] shadow-[0_0_12px_rgba(239,181,79,0.8)] transition-all duration-500 ease-out"
+                  style={{ width: `${safeProgress}%` }}
+                />
+                <span
+                  className="absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border border-[#ffe0a0] bg-[#6e3b16] shadow-[0_0_12px_rgba(255,202,102,0.85)] transition-all duration-500"
+                  style={{ left: `calc(${safeProgress}% - 8px)` }}
+                />
+              </div>
+
+              <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[#b9965c]">
+                Clockwork alignment in progress
+              </p>
+            </div>
           </div>
-          <h2 className="mt-1.5 md:mt-2.5 text-xl md:text-3xl font-semibold tracking-wide text-[#ffedd0] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-            {puzzleTitle}
-          </h2>
-          <p className="hidden sm:block mt-1 text-[11px] md:text-xs text-[#c4a670] max-w-sm mx-auto font-sans opacity-85 leading-tight">
-            {description}
-          </p>
-        </header>
+        </div>
 
-        {/* Bottom Status & Antique Meter Bar */}
-        <footer className="relative z-10 w-full max-w-md mx-auto text-center pointer-events-none">
-          <div className="flex justify-between items-center text-[10px] md:text-xs text-[#d8c39e] mb-1.5 font-mono px-0.5">
-            <span className="tracking-wider italic font-serif text-[#ebd4a8] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-              {getStatusText(progress)}
-            </span>
-            <span className="font-bold text-[#f5cd6c] tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-              {progress}%
-            </span>
-          </div>
+        {/* Right clockwork / astrolabe composition */}
+        <div className="relative ml-auto h-[620px] w-[54%]">
+          <div className="absolute left-1/2 top-1/2 h-[410px] w-[410px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d3a75a55] shadow-[0_0_100px_rgba(205,137,39,0.16)]" />
 
-          {/* Antique Brass Meter Progress Bar */}
-          <div className="w-full h-2 md:h-2.5 rounded-full p-[1.5px] border border-[#d7b96877] bg-[#120a05e6] shadow-[inset_0_2px_6px_rgba(0,0,0,0.9)] overflow-hidden">
+          <div className="absolute left-1/2 top-1/2 h-[295px] w-[295px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e1bc704f]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#945821] via-[#d69838] to-[#ffecb2] transition-all duration-300 ease-out shadow-[0_0_14px_rgba(245,205,108,0.7)]"
-              style={{ width: `${Math.max(5, progress)}%` }}
+              className="absolute inset-4 rounded-full border border-[#d4a85c55]"
+              style={{ animation: 'opus-gear-ccw 18s linear infinite' }}
             />
           </div>
 
-          <p className="mt-1.5 text-[9px] md:text-[10px] text-[#caa46e] tracking-widest uppercase opacity-75 font-mono">
-            Clockwork alignment in progress...
+          <img
+            src={gearLeft}
+            alt=""
+            draggable={false}
+            className="absolute left-[22%] top-[22%] w-[48%] select-none opacity-95 drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)]"
+            style={{ animation: 'opus-gear-cw 18s linear infinite' }}
+          />
+
+          <img
+            src={gearRight}
+            alt=""
+            draggable={false}
+            className="absolute left-[56%] top-[51%] w-[34%] select-none opacity-90 drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
+            style={{ animation: 'opus-gear-ccw 15s linear infinite' }}
+          />
+
+          {/* Central archive seal */}
+          <div className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#f3cf7e] bg-[#2a1509] shadow-[0_0_40px_rgba(238,178,64,0.62)]">
+            <div
+              className="h-16 w-16 rounded-full border border-[#f1c166] bg-[radial-gradient(circle,#ffe5a5_0%,#c87c25_36%,#311507_72%)]"
+              style={{ animation: 'opus-pulse 2.6s ease-in-out infinite' }}
+            />
+          </div>
+
+          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] uppercase tracking-[0.34em] text-[#d6b26f]">
+            Archive mechanism active
           </p>
-        </footer>
-      </div>
-    </div>
+        </div>
+      </section>
+    </main>
   )
 }
 

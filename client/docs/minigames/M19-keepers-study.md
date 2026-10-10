@@ -1,7 +1,7 @@
 # M19 — The Keeper's Study
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-08
+> **Date modified**: 2026-10-10
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A ten-minute room puzzle linking a radio frequency, a symbol clock, a chest, and a four-letter door lock.
@@ -13,6 +13,8 @@
 > - Supplied media: [Google Drive folder](https://drive.google.com/drive/folders/1Q6XhY7ewDsMQS0S0Zuq4Lwvf4Ptkr1wP)
 >
 > **Change log:**
+> - 2026-10-10 sashamakam — centered the emblems on the brass chest discs and replaced their arrow buttons with direct click/tap cycling.
+> - 2026-10-09 sashamakam — pause the background music while inspecting the radio and resume it from the same playback position when returning to the room.
 > - 2026-10-08 sashamakam — reduced the start instructions to “Inspect the room.”, removed the object guidance beneath the room, and made the artwork fill the viewport with floating timer badges.
 > - 2026-10-08 sashamakam — inset the chest emblems to show their complete silhouettes without stretching, and expanded the clock video to an unpadded fullscreen view with its return button overlaid at the top left.
 > - 2026-10-08 sashamakam — restyled the door lock with dark wood grain and aged brass, made its four letter boxes editable with typing and paste support, and removed per-letter correctness hints.
@@ -28,9 +30,11 @@ The player investigates objects already drawn into the room artwork. The radio r
 
 The start panel contains only **“Inspect the room.”** and the **Start Game** button. No object list or puzzle guidance appears beneath the room. Click or tap Start Game to begin. The room artwork fills the viewport without a frame or surrounding padding; the title and timer float over it. Artwork proportions and percentage-based hit areas stay aligned. Narrow viewports can pan horizontally to reach the complete room, and keyboard focus scrolls each object into view. Click or tap the radio, clock, box, or door panel to inspect it. **Back to Room** closes an object view.
 
-Each chest circle has its own **up and down arrows**, which wrap through all twelve symbols in clock-position order: Moon, Trident, Wave, Peacock Feather, Elephant, Endless Knot, Tree, Bow & Arrow, Star, Flame, Sun, Lotus. Tab to a circle and use **ArrowUp / ArrowDown** to change it from the keyboard. Every circle retains its selected symbol when the player returns to the room.
+The game's background music loops after Start Game and has a mute control. Opening the radio pauses this track so only the radio audio plays. Back to Room removes the radio audio and resumes the background track from its previous playback position, preserving the player's mute setting.
 
-The symbol images are local PNG assets. SVG viewboxes exclude the outer transparent margins, preserve each emblem's original proportions, and center it at 86% of the engraved circle's size so its complete silhouette stays visible. Their positions are percentages of the same container as the chest image, so the circles and controls stay aligned on different screen sizes. The asset preloader includes all twelve symbol images.
+Click or tap a chest symbol directly to advance that circle through all twelve symbols in clock-position order: Moon, Trident, Wave, Peacock Feather, Elephant, Endless Knot, Tree, Bow & Arrow, Star, Flame, Sun, Lotus. There are no arrow buttons on the chest. Tab to a circle and use **Enter / Space** to advance it, or **ArrowUp / ArrowDown** to cycle forward or backward from the keyboard. Every circle retains its selected symbol when the player returns to the room.
+
+The symbol images are local PNG assets. SVG viewboxes exclude the outer transparent margins, preserve each emblem's original proportions, and center it at 86% of the engraved circle's size so its complete silhouette stays visible. Each button is centered on the corresponding brass disc and sized to its inner face. Its position is a percentage of the same container as the chest image, so the emblems and click targets stay aligned on different screen sizes. The asset preloader includes all twelve symbol images.
 
 The clock plays the newest **WhatsApp Video 2026-10-08 at 01.07.12.mp4** upload, stored locally as `m19_clock.mp4`. It autoplays muted and loops in an unpadded fullscreen view against black, preserving the complete frame and its aspect ratio. The Back to Room button stays anchored over the video's top-left corner, including on screens that letterbox the complete frame. Closing the clock removes the video element.
 

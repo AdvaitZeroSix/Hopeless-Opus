@@ -43,10 +43,10 @@ const BOX_SOLUTION = FREQUENCY.map(
 // Keep the artwork and controls in one container so letterboxing never
 // shifts the dials away from the engraved circles.
 const CHEST_CIRCLES = [
-  { left: 39.7, top: 67.1 },
-  { left: 50.8, top: 64.8 },
-  { left: 61.5, top: 63 },
-  { left: 72.1, top: 60.8 },
+  { left: 39.83, top: 67.06 },
+  { left: 50.75, top: 65.43 },
+  { left: 61.54, top: 63.75 },
+  { left: 72.32, top: 62.12 },
 ]
 
 const ANSWER_WORD = 'TIME'
@@ -104,71 +104,34 @@ function SymbolDial({ value, index, onChange, disabled }) {
     onChange((value + direction + CLOCK_SYMBOLS.length) % CLOCK_SYMBOLS.length)
 
   return (
-    <div
-      className="absolute h-[15.3%] w-[10%] -translate-x-1/2 -translate-y-1/2"
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={`Chest symbol ${index + 1}: ${entry.name}`}
+      title={entry.name}
+      onClick={() => changeSymbol(1)}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          event.preventDefault()
+          changeSymbol(event.key === 'ArrowUp' ? 1 : -1)
+        }
+      }}
+      className="absolute h-[14.6%] w-[8.6%] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m19-brass disabled:cursor-not-allowed"
       style={{ left: `${circle.left}%`, top: `${circle.top}%` }}
     >
-      <div
-        role="spinbutton"
-        aria-label={`Chest symbol ${index + 1}`}
-        aria-valuemin={1}
-        aria-valuemax={CLOCK_SYMBOLS.length}
-        aria-valuenow={value + 1}
-        aria-valuetext={entry.name}
-        aria-disabled={disabled}
-        tabIndex={disabled ? -1 : 0}
-        title={entry.name}
-        onKeyDown={(event) => {
-          if (disabled) return
-          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            event.preventDefault()
-            changeSymbol(event.key === 'ArrowUp' ? 1 : -1)
-          }
-        }}
-        className="absolute inset-0 overflow-hidden rounded-full shadow-[inset_0_0_10px_4px_rgb(0_0_0/0.4)] focus-visible:outline-m19-brass"
+      <svg
+        viewBox={entry.crop.join(' ')}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[7%] h-[86%] w-[86%]"
       >
-        <svg
-          viewBox={entry.crop.join(' ')}
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden="true"
-          className="absolute inset-[7%] h-[86%] w-[86%]"
-        >
-          <image
-            href={SYMBOL_IMAGES[entry.id]}
-            width={entry.size[0]}
-            height={entry.size[1]}
-          />
-        </svg>
-      </div>
-
-      <div className="absolute left-1/2 top-[105%] z-10 flex -translate-x-1/2 flex-col gap-1">
-        {[1, -1].map((direction) => (
-          <button
-            key={direction}
-            type="button"
-            disabled={disabled}
-            onClick={() => changeSymbol(direction)}
-            aria-label={`${direction === 1 ? 'Next' : 'Previous'} chest symbol ${index + 1}`}
-            className="grid h-[clamp(24px,3vw,32px)] w-[clamp(28px,4vw,40px)] place-items-center rounded border border-m19-bronze bg-linear-to-br from-m19-brass to-m19-wood text-m19-ink shadow-sm transition hover:brightness-125 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <svg
-              viewBox="0 0 20 12"
-              aria-hidden="true"
-              className={`h-2.5 w-4 ${direction === -1 ? 'rotate-180' : ''}`}
-            >
-              <path
-                d="M3 9 10 3 17 9"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        ))}
-      </div>
-    </div>
+        <image
+          href={SYMBOL_IMAGES[entry.id]}
+          width={entry.size[0]}
+          height={entry.size[1]}
+        />
+      </svg>
+    </button>
   )
 }
 
@@ -295,10 +258,16 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
   }, [won])
 
   useEffect(() => {
-    if (!hasStarted) return
+    const backgroundAudio = bgAudioRef.current
+    if (!backgroundAudio) return
 
-    bgAudioRef.current?.play().catch(() => {})
-  }, [hasStarted])
+    if (!hasStarted || view === 'radio') {
+      backgroundAudio.pause()
+      return
+    }
+
+    backgroundAudio.play().catch(() => {})
+  }, [hasStarted, view])
 
   const openView = (id) => {
     if (locked) return

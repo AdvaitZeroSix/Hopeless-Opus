@@ -7,6 +7,13 @@ import React, {
 
 import { M13_ASSETS } from "./minigameAssets.js";
 
+/*
+ * gear7 stays local: this branch flips it (orange half on top) and the copy
+ * on Cloudinary is still the original orientation. Re-upload it, then switch
+ * this back to M13_ASSETS.gearImage7.
+ */
+import gearImage7 from "../assets/M13/assets/gear7.png";
+
 const {
   stage1Background,
   stage1Revealed,
@@ -19,43 +26,59 @@ const {
   gearImage4,
   gearImage5,
   gearImage6,
-  gearImage7,
   gearImage8,
   gearImage9,
   gearImage10,
   gearImage11,
 } = M13_ASSETS;
 
+/*
+ * Use assets/blueprint.png when it exists, otherwise fall
+ * back to the blueprint revealed in Stage 1.
+ */
+const blueprintImage =
+  Object.values(
+    import.meta.glob("../assets/M13/assets/blueprint.png", {
+      eager: true,
+      import: "default",
+    })
+  )[0] ?? stage1Revealed;
+import transitionVideo from "../assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4";
+import finalVideo from "../assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4";
+
+
 
 const MAGNETS = [
   { id: "m2a", intensity: 2 },
   { id: "m2b", intensity: 2 },
-
   { id: "m3a", intensity: 3 },
   { id: "m3b", intensity: 3 },
-
   { id: "m5a", intensity: 5 },
   { id: "m5b", intensity: 5 },
-
   { id: "m7a", intensity: 7 },
   { id: "m7b", intensity: 7 },
 ];
 
-/*
-  Magnet colour is determined ONLY by intensity.
-  2 → Blue
-  3 → Green
-  5 → Red
-  7 → Yellow
-
-  The supplied magnetslol.png contains the four colours
-  in this order: Blue, Green, Red, Yellow.
-*/
 const MAGNET_COLOR_INDEX = {
   2: 0,
   3: 1,
   5: 2,
   7: 3,
+};
+
+/*
+ * Where each magnet rests on the table (viewport %),
+ * scattered on the wood either side of the lotus box.
+ */
+const TABLE_MAGNET_POSITIONS = {
+  m2a: [21, 33],
+  m5a: [25.5, 46],
+  m3b: [21, 59],
+  m7a: [25.5, 72],
+  m3a: [74.5, 33],
+  m7b: [79, 46],
+  m2b: [74.5, 59],
+  m5b: [79, 72],
 };
 
 const getMagnetSpriteIndex = (intensity) =>
@@ -70,152 +93,130 @@ const PETAL_SOLUTION = {
 };
 
 
-/* =========================================================
-   STAGE 3 — GEAR DATA
-=========================================================
-
-   colourFamily determines which yellow node the gear
-   belongs to.
-
-   orange
-   orangeGold
-   split
-   red
-   pink
-========================================================= */
-
 const GEAR_PIECES = [
   {
     id: "gear-orange-1",
     family: "orange",
+    image: gearImage1,
     size: 52,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-gold-1",
     family: "orangeGold",
+    image: gearImage2,
     size: 55,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-split-1",
     family: "split",
+    image: gearImage3,
     size: 58,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-split-2",
     family: "split",
+    image: gearImage4,
     size: 54,
     teeth: 10,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-split-3",
     family: "split",
+    image: gearImage5,
     size: 56,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-split-4",
     family: "split",
+    image: gearImage6,
     size: 56,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-split-5",
     family: "split",
+    image: gearImage7,
     size: 53,
     teeth: 10,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-orange-2",
     family: "orange",
+    image: gearImage8,
     size: 56,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-orange-3",
     family: "orange",
+    image: gearImage9,
     size: 52,
     teeth: 10,
     offsetX: 0,
     offsetY: 25,
   },
-
   {
     id: "gear-red-1",
     family: "red",
+    image: gearImage10,
     size: 58,
+    teeth: 12,
+    offsetX: 0,
+    offsetY: 25,
+  },
+  {
+    id: "gear-11",
+    family: "pink",
+    image: gearImage11,
+    size: 56,
     teeth: 12,
     offsetX: 0,
     offsetY: 25,
   },
 ];
 
-/* =========================================================
-   STAGE 3 — TARGET NODE SOLUTION
-=========================================================
 
-   Positions correspond to the second reference image.
-
-   1  → orange
-   2  → orange-gold
-   3  → split
-   4  → split
-   5  → split
-   6  → split
-   7  → split
-   8  → orange
-   9  → split
-   10 → red
-   11 → pink
-========================================================= */
-
+/*
+ * Accepted gear(s) for each node. Nodes 3 and 5 take the
+ * two near-identical silver/orange gears (gear6, gear7)
+ * in either order.
+ */
 const GEAR_NODE_SOLUTION = {
-  1: "orange",
-  2: "orangeGold",
-  3: "split",
-  4: "split",
-  5: "split",
-  6: "split",
-  7: "split",
-  8: "orange",
-  9: "split",
-  10: "red",
-  11: "pink",
+  1: ["gear-orange-1"],
+  2: ["gear-split-1"],
+  3: ["gear-split-4", "gear-split-5"],
+  4: ["gear-split-2"],
+  5: ["gear-split-4", "gear-split-5"],
+  6: ["gear-orange-2"],
+  7: ["gear-orange-3"],
+  8: ["gear-red-1"],
+  9: ["gear-gold-1"],
+  10: ["gear-split-3"],
+  11: ["gear-11"],
 };
 
 
-/* =========================================================
-   GEAR NODE POSITIONS
-========================================================= */
-
 const GEAR_NODES = [
-  // Exact centers of the 11 circular gear nodes in gearsystem.png (1448 × 1086).
   { id: 1, x: 32.020, y: 19.956 },
   { id: 2, x: 41.815, y: 19.956 },
   { id: 3, x: 57.696, y: 19.845 },
@@ -231,62 +232,23 @@ const GEAR_NODES = [
 
 
 export default function M13({ onComplete }) {
+  const [stage, setStage] = useState(1);
 
-  const [stage, setStage] =
-    useState(1);
-
-
-  /* =======================================================
-     STAGE 1 — BLUE LIGHT VISUAL
-  ======================================================= */
-
-  const [blueLightOn, setBlueLightOn] =
-    useState(false);
-
+  const [blueLightOn, setBlueLightOn] = useState(false);
   const [stage1ReadyToContinue, setStage1ReadyToContinue] =
     useState(false);
 
+  const [selectedMagnet, setSelectedMagnet] = useState(null);
+  const [placedMagnets, setPlacedMagnets] = useState({});
+  const [magnetComplete, setMagnetComplete] = useState(false);
 
-  /* =======================================================
-     STAGE 2
-  ======================================================= */
+  const [selectedGear, setSelectedGear] = useState(null);
+  const [placedGears, setPlacedGears] = useState({});
+  const [gearComplete, setGearComplete] = useState(false);
+  const [finalVideoPlayed, setFinalVideoPlayed] = useState(false);
 
-  const [selectedMagnet, setSelectedMagnet] =
-    useState(null);
-
-  const [placedMagnets, setPlacedMagnets] =
-    useState({});
-
-  const [magnetComplete, setMagnetComplete] =
-    useState(false);
-
-
-  /* =======================================================
-     STAGE 3
-  ======================================================= */
-
-  const [selectedGear, setSelectedGear] =
-    useState(null);
-
-  const [placedGears, setPlacedGears] =
-    useState({});
-
-  const [gearMessage, setGearMessage] =
-    useState("");
-
-  const [gearComplete, setGearComplete] =
-    useState(false);
-
-  const [wrongNode, setWrongNode] =
-    useState(null);
-
-
-  /* =======================================================
-     STAGE 1 — BLUE LIGHT ACTIVATION
-  ======================================================= */
 
   const activateBlueLight = () => {
-
     if (blueLightOn) return;
 
     setBlueLightOn(true);
@@ -299,88 +261,111 @@ export default function M13({ onComplete }) {
 
 
   const continueFromStage1 = () => {
-
     if (!blueLightOn) return;
-
     setStage(2);
   };
 
 
-  /* =======================================================
-     STAGE 2 — MAGNET PLACEMENT
-  ======================================================= */
+  const placeMagnet = (petalId) => {
+    if (!selectedMagnet) return;
 
-  const placeMagnet = (
-    petalId
-  ) => {
-
-    if (!selectedMagnet)
-      return;
-
-    const magnet =
-      MAGNETS.find(
-        (item) =>
-          item.id ===
-          selectedMagnet
-      );
-
-    if (!magnet)
-      return;
-
-    setPlacedMagnets(
-      (previous) => ({
-        ...previous,
-
-        [petalId]: {
-          ...magnet,
-        },
-      })
+    const magnet = MAGNETS.find(
+      (item) => item.id === selectedMagnet
     );
+
+    if (!magnet) return;
+
+    setPlacedMagnets((previous) => ({
+      ...previous,
+      [petalId]: {
+        ...magnet,
+      },
+    }));
 
     setSelectedMagnet(null);
   };
 
 
   useEffect(() => {
-
-    const count =
-      Object.keys(
-        placedMagnets
-      ).length;
+    const count = Object.keys(placedMagnets).length;
 
     if (count !== 5) {
-
-      setMagnetComplete(
-        false
-      );
-
+      setMagnetComplete(false);
       return;
     }
 
-    const correct =
-      Object.entries(
-        PETAL_SOLUTION
-      ).every(
-        ([petal, intensity]) =>
-          placedMagnets[
-            petal
-          ]?.intensity ===
-          intensity
-      );
-
-    setMagnetComplete(
-      correct
+    const correct = Object.entries(PETAL_SOLUTION).every(
+      ([petal, intensity]) =>
+        placedMagnets[petal]?.intensity === intensity
     );
 
-  }, [
-    placedMagnets,
-  ]);
+    setMagnetComplete(correct);
+  }, [placedMagnets]);
 
 
-  const getFieldRadius = (
-    intensity
-  ) => {
+  /*
+   * Once every magnet is correct, give the player a moment
+   * to see the "Configuration Matched" message, then play
+   * the transition video.
+   */
+  useEffect(() => {
+    if (stage !== 2 || !magnetComplete) return;
 
+    const timer = window.setTimeout(() => {
+      setStage("video");
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [stage, magnetComplete]);
+
+
+  const videoRef = useRef(null);
+
+  /*
+   * Once the gear system is solved, show the completed
+   * box briefly, then play the final video before the
+   * win screen.
+   */
+  useEffect(() => {
+    if (stage !== 3 || !gearComplete || finalVideoPlayed) return;
+
+    const timer = window.setTimeout(() => {
+      setStage("finalVideo");
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [stage, gearComplete, finalVideoPlayed]);
+
+
+  useEffect(() => {
+    if (stage !== "video" && stage !== "finalVideo") return;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    /*
+     * Browsers may block autoplay with sound.
+     * Fall back to muted playback if that happens.
+     */
+    video.play().catch(() => {
+      video.muted = true;
+      video.play().catch(() => {});
+    });
+  }, [stage]);
+
+
+  const finishVideo = () => {
+    setStage(3);
+  };
+
+
+  const finishFinalVideo = () => {
+    setFinalVideoPlayed(true);
+    setStage(3);
+  };
+
+
+  const getFieldRadius = (intensity) => {
     const radii = {
       2: 30,
       3: 48,
@@ -388,17 +373,11 @@ export default function M13({ onComplete }) {
       7: 94,
     };
 
-    return (
-      radii[intensity] ||
-      30
-    );
+    return radii[intensity] || 30;
   };
 
 
-  const getFieldLineCount = (
-    intensity
-  ) => {
-
+  const getFieldLineCount = (intensity) => {
     const counts = {
       2: 2,
       3: 4,
@@ -406,17 +385,11 @@ export default function M13({ onComplete }) {
       7: 7,
     };
 
-    return (
-      counts[intensity] ||
-      2
-    );
+    return counts[intensity] || 2;
   };
 
 
-  const getFieldOpacity = (
-    intensity
-  ) => {
-
+  const getFieldOpacity = (intensity) => {
     const opacity = {
       2: 0.42,
       3: 0.58,
@@ -424,17 +397,11 @@ export default function M13({ onComplete }) {
       7: 0.88,
     };
 
-    return (
-      opacity[intensity] ||
-      0.42
-    );
+    return opacity[intensity] || 0.42;
   };
 
 
-  const getFieldLineWidth = (
-    intensity
-  ) => {
-
+  const getFieldLineWidth = (intensity) => {
     const widths = {
       2: 1,
       3: 1.4,
@@ -442,28 +409,34 @@ export default function M13({ onComplete }) {
       7: 2,
     };
 
-    return (
-      widths[intensity] ||
-      1
-    );
+    return widths[intensity] || 1;
   };
 
 
   /* =======================================================
-     STAGE 3 — GEAR FUNCTIONS
+     ROBUST GEAR WIN CHECK
   ======================================================= */
 
-  const selectGear = (
-    gearId
-  ) => {
+  const isWinningGearArrangement = (configuration) => {
+    const nodeIds = Object.keys(GEAR_NODE_SOLUTION);
 
-    setSelectedGear(
-      gearId
-    );
+    if (Object.keys(configuration).length !== 11) {
+      return false;
+    }
 
-    setGearMessage(
-      "Select the matching yellow node."
+    return nodeIds.every(
+      (nodeId) =>
+        GEAR_NODE_SOLUTION[nodeId].includes(
+          configuration[nodeId]
+        )
     );
+  };
+
+
+  const selectGear = (gearId) => {
+    if (gearComplete) return;
+
+    setSelectedGear(gearId);
   };
 
 
@@ -471,70 +444,64 @@ export default function M13({ onComplete }) {
     nodeId,
     gearId = selectedGear
   ) => {
+    if (gearComplete) return;
+    if (!gearId) return;
 
-    if (!gearId)
-      return;
-
-    const gear =
-      GEAR_PIECES.find(
-        (item) =>
-          item.id ===
-          gearId
-      );
-
-    if (!gear)
-      return;
-
-    const expectedFamily =
-      GEAR_NODE_SOLUTION[
-        nodeId
-      ];
-
-    if (
-      gear.family !==
-      expectedFamily
-    ) {
-
-      setWrongNode(
-        nodeId
-      );
-
-      setGearMessage(
-        "Wrong colour — this gear does not belong here."
-      );
-
-      setTimeout(() => {
-        setWrongNode(null);
-      }, 550);
-
-      return;
-    }
-
-    const alreadyPlaced =
-      Object.values(
-        placedGears
-      ).some(
-        (id) =>
-          id === gearId
-      );
-
-    if (alreadyPlaced)
-      return;
-
-    setPlacedGears(
-      (previous) => ({
-        ...previous,
-        [nodeId]: gearId,
-      })
+    const gear = GEAR_PIECES.find(
+      (item) => item.id === gearId
     );
 
-    setSelectedGear(
-      null
-    );
+    if (!gear) return;
 
-    setGearMessage(
-      "Gear locked into position."
-    );
+    setPlacedGears((previous) => {
+      const next = { ...previous };
+
+      /*
+       * Find where this gear currently sits (if it is
+       * already on the board) so it can be moved.
+       */
+      const sourceNode = Object.keys(next).find(
+        (key) => String(next[key]) === String(gearId)
+      );
+
+      if (String(sourceNode) === String(nodeId)) {
+        setSelectedGear(null);
+        return previous;
+      }
+
+      const displacedGear = next[nodeId];
+
+      if (sourceNode) {
+        delete next[sourceNode];
+      }
+
+      next[nodeId] = gearId;
+
+      /*
+       * Moving a gear onto an occupied node swaps them.
+       * A gear coming from the tray sends the displaced
+       * gear back to the tray instead.
+       */
+      if (displacedGear && sourceNode) {
+        next[sourceNode] = displacedGear;
+      }
+
+      /*
+       * IMPORTANT:
+       * Check the completed arrangement immediately.
+       * This means the win screen does not have to wait
+       * for another click or another render.
+       */
+      if (isWinningGearArrangement(next)) {
+        setGearComplete(true);
+        setSelectedGear(null);
+      } else {
+        setGearComplete(false);
+        setSelectedGear(null);
+      }
+
+      return next;
+    });
   };
 
 
@@ -542,6 +509,7 @@ export default function M13({ onComplete }) {
     event,
     gearId
   ) => {
+    if (gearComplete) return;
 
     event.dataTransfer.setData(
       "gearId",
@@ -551,9 +519,7 @@ export default function M13({ onComplete }) {
     event.dataTransfer.effectAllowed =
       "move";
 
-    setSelectedGear(
-      gearId
-    );
+    setSelectedGear(gearId);
   };
 
 
@@ -561,16 +527,17 @@ export default function M13({ onComplete }) {
     event,
     nodeId
   ) => {
-
     event.preventDefault();
+    event.stopPropagation();
+
+    if (gearComplete) return;
 
     const gearId =
       event.dataTransfer.getData(
         "gearId"
       );
 
-    if (!gearId)
-      return;
+    if (!gearId) return;
 
     placeGearOnNode(
       nodeId,
@@ -582,6 +549,7 @@ export default function M13({ onComplete }) {
   const handleNodeDragOver = (
     event
   ) => {
+    if (gearComplete) return;
 
     event.preventDefault();
 
@@ -590,113 +558,121 @@ export default function M13({ onComplete }) {
   };
 
 
+  /*
+   * Secondary safety check.
+   */
   useEffect(() => {
-
-    const nodeIds =
-      Object.keys(
-        GEAR_NODE_SOLUTION
-      );
-
     if (
-      Object.keys(
+      isWinningGearArrangement(
         placedGears
-      ).length !==
-      nodeIds.length
+      )
     ) {
+      setGearComplete(true);
+      setSelectedGear(null);
+    }
+  }, [placedGears]);
 
-      setGearComplete(
-        false
-      );
 
+  const handleNodeClick = (
+    nodeId,
+    placedId
+  ) => {
+    if (gearComplete) return;
+
+    if (selectedGear) {
+      /*
+       * Clicking the selected gear's own node
+       * simply deselects it.
+       */
+      if (selectedGear === placedId) {
+        setSelectedGear(null);
+        return;
+      }
+
+      placeGearOnNode(nodeId);
       return;
     }
 
-    const correct =
-      nodeIds.every(
-        (nodeId) => {
-
-          const gearId =
-            placedGears[
-              nodeId
-            ];
-
-          const gear =
-            GEAR_PIECES.find(
-              (item) =>
-                item.id ===
-                gearId
-            );
-
-          return (
-            gear &&
-            gear.family ===
-              GEAR_NODE_SOLUTION[
-                nodeId
-              ]
-          );
-        }
-      );
-
-    setGearComplete(
-      correct
-    );
-
-    if (correct) {
-
-      setGearMessage(
-        "GEARBOX RESTORED SUCCESSFULLY"
-      );
+    /*
+     * Nothing selected: pick up the gear on this node
+     * so it can be moved to another node.
+     */
+    if (placedId) {
+      setSelectedGear(placedId);
     }
-
-  }, [
-    placedGears,
-  ]);
+  };
 
 
-  /* =======================================================
-     RESET
-  ======================================================= */
+  /*
+   * Dropping a placed gear anywhere off the nodes
+   * returns it to the tray.
+   */
+  const handleBoardDragOver = (event) => {
+    if (gearComplete) return;
+
+    event.preventDefault();
+  };
+
+
+  const handleBoardDrop = (event) => {
+    event.preventDefault();
+
+    if (gearComplete) return;
+
+    const gearId =
+      event.dataTransfer.getData("gearId");
+
+    if (!gearId) return;
+
+    setPlacedGears((previous) => {
+      const next = { ...previous };
+
+      Object.keys(next).forEach((key) => {
+        if (String(next[key]) === String(gearId)) {
+          delete next[key];
+        }
+      });
+
+      return next;
+    });
+
+    setSelectedGear(null);
+  };
+
+
+  const resetGearGame = () => {
+    setSelectedGear(null);
+    setPlacedGears({});
+    setGearComplete(false);
+  };
+
 
   const resetGame = () => {
-
     setStage(1);
 
     setBlueLightOn(false);
     setStage1ReadyToContinue(false);
 
     setSelectedMagnet(null);
-
     setPlacedMagnets({});
-
     setMagnetComplete(false);
 
     setSelectedGear(null);
-
     setPlacedGears({});
-
-    setGearMessage("");
-
     setGearComplete(false);
-
-    setWrongNode(null);
+    setFinalVideoPlayed(false);
   };
 
 
-  /* =========================================================
-     STAGE 1 — VISUAL BLUEPRINT CHAMBER
-  ========================================================= */
+  /* =======================================================
+     STAGE 1
+  ======================================================= */
 
   if (stage === 1) {
-
     return (
+      <div className="relative min-h-screen overflow-hidden bg-black text-[#f3e4bf]">
 
-      <div
-        className="relative min-h-screen overflow-hidden bg-black text-[#f3e4bf]"
-      >
-
-        {/* =================================================
-            INITIAL PARCHMENT BACKGROUND
-        ================================================= */}
+        <InfoButton stage={1} />
 
         <div
           className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[950ms] ease-in-out ${
@@ -710,11 +686,6 @@ export default function M13({ onComplete }) {
           }}
         />
 
-
-        {/* =================================================
-            REVEALED BLUEPRINT BACKGROUND
-        ================================================= */}
-
         <div
           className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[950ms] ease-in-out ${
             blueLightOn
@@ -726,11 +697,6 @@ export default function M13({ onComplete }) {
               `url(${stage1Revealed})`,
           }}
         />
-
-
-        {/* =================================================
-            CINEMATIC OVERLAYS
-        ================================================= */}
 
         <div
           className={`pointer-events-none absolute inset-0 transition-all duration-[950ms] ${
@@ -744,11 +710,6 @@ export default function M13({ onComplete }) {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-
-        {/* =================================================
-            BLUE LIGHT ATMOSPHERE
-        ================================================= */}
-
         <div
           className={`pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/10 blur-[90px] transition-all duration-[1200ms] ${
             blueLightOn
@@ -756,11 +717,6 @@ export default function M13({ onComplete }) {
               : "scale-75 opacity-0"
           }`}
         />
-
-
-        {/* =================================================
-            TOP TITLE
-        ================================================= */}
 
         <div className="absolute left-1/2 top-7 z-20 w-[90%] -translate-x-1/2 text-center">
 
@@ -781,18 +737,13 @@ export default function M13({ onComplete }) {
         </div>
 
 
-        {/* =================================================
-            BLUE LIGHT CONTROL
-        ================================================= */}
-
         <div className="absolute bottom-8 left-1/2 z-30 -translate-x-1/2">
 
           {!blueLightOn ? (
-
             <button
               type="button"
               onClick={activateBlueLight}
-              className="group relative flex min-w-[250px] items-center gap-4 rounded-2xl border border-blue-200/35 bg-[#101522]/85 px-5 py-4 shadow-[0_15px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(40,100,255,0.12)] backdrop-blur-md transition-all duration-300 hover:border-blue-200/70 hover:bg-[#111d35]/95 hover:shadow-[0_15px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(45,125,255,0.25)]"
+              className="group relative flex min-w-[250px] items-center gap-4 rounded-2xl border border-blue-200/35 bg-[#101522]/85 px-5 py-4 shadow-[0_15px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(40,100,255,0.12)] backdrop-blur-md transition-all duration-300 hover:border-blue-200/70 hover:bg-[#111d35]/95"
             >
 
               <div className="relative flex h-14 w-14 items-center justify-center">
@@ -830,12 +781,10 @@ export default function M13({ onComplete }) {
               </div>
 
             </button>
-
           ) : (
-
             <div className="flex flex-col items-center gap-3">
 
-              <div className="rounded-full border border-blue-200/30 bg-[#101522]/70 px-5 py-2 text-[9px] uppercase tracking-[0.24em] text-blue-100/70 backdrop-blur-md shadow-[0_10px_35px_rgba(0,0,0,0.4)]">
+              <div className="rounded-full border border-blue-200/30 bg-[#101522]/70 px-5 py-2 text-[9px] uppercase tracking-[0.24em] text-blue-100/70 backdrop-blur-md">
                 Blueprint revealed
               </div>
 
@@ -855,22 +804,17 @@ export default function M13({ onComplete }) {
               </button>
 
             </div>
-
           )}
 
         </div>
 
-
-        {/* =================================================
-            SMALL STATUS LABEL
-        ================================================= */}
 
         <div className="absolute bottom-8 left-7 z-20 hidden md:block">
 
           <div className="rounded-lg border border-white/10 bg-black/25 px-4 py-3 backdrop-blur-sm">
 
             <div className="font-mono text-[7px] uppercase tracking-[0.3em] text-[#c7b38d]/55">
-              M-11 · STAGE 01
+              M-13 · STAGE 01
             </div>
 
             <div className="mt-1 text-[10px] text-[#dfd0b0]/65">
@@ -887,453 +831,280 @@ export default function M13({ onComplete }) {
     );
   }
 
-  /* =========================================================
-     STAGE 2 — MAGNETIC LOTUS / ANCIENT MECHANISM
-  ========================================================= */
+
+  /* =======================================================
+     STAGE 2
+  ======================================================= */
 
   if (stage === 2) {
-
-    /*
-     * Stage 2 uses ONLY the supplied cinematic mechanism artwork.
-     * The previous flat pink lotus illustration is deliberately NOT rendered.
-     * The five placement targets sit directly over the five metallic petals
-     * in the supplied background image.
-     */
-
     const PETALS = [
-      {
-        id: 1,
-        x: 50,
-        y: 28,
-      },
-      {
-        id: 2,
-        x: 39.5,
-        y: 43,
-      },
-      {
-        id: 3,
-        x: 60.5,
-        y: 43,
-      },
-      {
-        id: 4,
-        x: 41,
-        y: 65,
-      },
-      {
-        id: 5,
-        x: 59,
-        y: 65,
-      },
+      { id: 1, x: 52, y: 32 },
+      { id: 2, x: 43, y: 43 },
+      { id: 3, x: 60.5, y: 43 },
+      { id: 4, x: 46, y: 63 },
+      { id: 5, x: 57, y: 60 },
     ];
-
-    const getPlacedMagnet = (petalId) =>
-      placedMagnets[petalId];
 
     return (
       <div
         className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#090604] bg-center bg-no-repeat text-[#eee3cc]"
         style={{
-          backgroundImage: `url("${stage2Background}")`,
+          backgroundImage:
+            `url("${stage2Background}")`,
           backgroundSize: "100% 100%",
         }}
       >
 
-        {/* =====================================================
-            MATERIALS BAG — FIXED LEFT SIDE
-            ===================================================== */}
+        <InfoButton stage={2} />
 
-        <aside className="fixed left-0 top-0 z-50 h-screen w-[255px] overflow-hidden border-r border-[#4a3828] bg-[#17120e]/96 shadow-[12px_0_45px_rgba(0,0,0,0.55)] backdrop-blur-sm">
+        <BlueprintViewer />
 
-          <div className="border-b border-[#453326] px-5 py-6">
+        {/* Magnets resting on the table either side of the box */}
+        {MAGNETS.map((magnet) => {
 
-            <div className="text-[9px] uppercase tracking-[0.35em] text-[#927b61]">
-              M-11 · STAGE 02
-            </div>
+          const used = Object.values(
+            placedMagnets
+          ).some(
+            (item) =>
+              item?.id === magnet.id
+          );
 
-            <h1 className="mt-1 font-serif text-[24px] text-[#eadbc0]">
-              Materials Bag
-            </h1>
+          if (used) return null;
 
-            <p className="mt-2 text-[10px] leading-relaxed text-[#93816d]">
-              Select a magnetic ring and place it
-              on the five-point mechanism.
-            </p>
+          const isSelected =
+            selectedMagnet === magnet.id;
 
-          </div>
+          const [left, top] =
+            TABLE_MAGNET_POSITIONS[magnet.id];
 
-
-          <div className="p-4">
-
-            <div className="mb-3 text-[8px] uppercase tracking-[0.3em] text-[#88735d]">
-              Magnetic Components
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-
-              {MAGNETS.map((magnet) => {
-
-                const used =
-                  Object.values(placedMagnets).some(
-                    (item) => item?.id === magnet.id
-                  );
-
-                return (
-                  <button
-                    key={magnet.id}
-                    type="button"
-                    disabled={used}
-                    onClick={() => setSelectedMagnet(magnet.id)}
-                    className={`flex w-full min-w-0 items-center gap-2 rounded-xl border p-2 text-left transition-all duration-200 ${
-                      selectedMagnet === magnet.id
-                        ? "border-[#79a9dc] bg-[#243142] shadow-[0_0_20px_rgba(87,146,210,0.18)]"
-                        : used
-                        ? "border-[#302922] bg-[#211d19] opacity-30"
-                        : "border-[#473a2f] bg-[#211c17] hover:border-[#7d674e] hover:bg-[#292119]"
-                    }`}
-                  >
-
-                    <div
-                      className="h-9 w-9 shrink-0 rounded-full border border-[#b68a5a] bg-center bg-no-repeat shadow-[0_5px_14px_rgba(0,0,0,0.55)]"
-                      style={{
-                        backgroundImage: `url("${magnetsImage}")`,
-                        backgroundSize: "400% auto",
-                        backgroundPosition: `${getMagnetSpriteIndex(magnet.intensity) * 33.333333}% 50%`,
-                        mixBlendMode: "screen",
-                      }}
-                    />
-
-                    <div className="min-w-0">
-
-                      <div className="text-[10px] text-[#e0d6c5]">
-                        Magnetic Ring
-                      </div>
-
-                      <div className="mt-0.5 text-[6px] uppercase tracking-[0.15em] text-[#81705e]">
-                        {used
-                          ? "Placed"
-                          : selectedMagnet === magnet.id
-                          ? "Selected"
-                          : "Unidentified"}
-                      </div>
-
-                    </div>
-
-                  </button>
-                );
-              })}
-
-            </div>
+          return (
+            <button
+              key={magnet.id}
+              type="button"
+              aria-label="Magnetic ring"
+              onClick={() =>
+                setSelectedMagnet(
+                  isSelected
+                    ? null
+                    : magnet.id
+                )
+              }
+              className={`fixed z-40 h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-center bg-no-repeat transition-all duration-200 ${
+                isSelected
+                  ? "scale-110 border-[#9cc8f5] shadow-[0_0_0_4px_rgba(121,169,220,0.25),0_0_32px_rgba(121,169,220,0.6)]"
+                  : "border-[#b68a5a] shadow-[0_10px_22px_rgba(0,0,0,0.7)] hover:scale-105 hover:border-[#e0b47a]"
+              }`}
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                backgroundImage:
+                  `url("${magnetsImage}")`,
+                backgroundSize:
+                  "400% auto",
+                backgroundPosition:
+                  `${
+                    getMagnetSpriteIndex(
+                      magnet.intensity
+                    ) * 33.333333
+                  }% 50%`,
+              }}
+            />
+          );
+        })}
 
 
-            <div className="mt-3 rounded-xl border border-[#493a2d] bg-[#211b16]/95 p-3 shadow-inner">
 
-              <div className="text-[13px] uppercase tracking-[0.25em] text-[#88725b]">
-                Current Selection
-              </div>
-
-              <div className="mt-1 text-xs leading-relaxed text-[#c7bba8]">
-                {selectedMagnet
-                  ? "Selected — click the matching petal placeholder"
-                  : "Select a magnetic ring"}
-              </div>
-
-            </div>
-
-
-            <div className="mt-3 rounded-xl border border-[#493a2d] bg-[#1c1713]/90 p-3">
-
-              <div className="text-[13px] uppercase tracking-[0.25em] text-[#88725b]">
-                Procedure
-              </div>
-
-              <div className="mt-2 space-y-1 text-[13px] leading-relaxed text-[#8d7c68]">
-
-                <div>
-                  01 · Select one unidentified magnetic ring.
-                </div>
-
-                <div>
-                  02 · Click the centre of a lotus petal.
-                </div>
-
-                <div>
-                  03 · Observe the field response.
-                </div>
-
-                <div>
-                  04 · Complete all five positions.
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </aside>
-
-
-        {/* =====================================================
-            MAIN STAGE
-            ===================================================== */}
-
-        <main className="relative z-10 ml-[255px] h-screen overflow-hidden">
+        <main className="relative z-10 h-screen overflow-hidden">
 
           <div className="flex h-screen flex-col items-center overflow-hidden px-7 pb-4 pt-4">
 
             <div className="mb-2 text-center">
 
-              <div className="text-[13px] uppercase tracking-[0.5em] text-[#c1a47d]/70">
+              <div className="text-[8px] uppercase tracking-[0.5em] text-[#c1a47d]/70">
                 Magnetic Testing Chamber
               </div>
 
-              <h2 className="mt-1 font-serif text-3xl text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
+              <h2 className="mt-1 font-serif text-[26px] text-[#f0e2c8] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]">
                 The Five-Point Lotus
               </h2>
 
-              <p className="mt-0.5 text-xs text-[#b4a28b]">
-                Place the correct magnetic components on the five petals.
+              <p className="mt-0.5 text-[9px] text-[#b4a28b]">
+                {selectedMagnet
+                  ? "Ring selected — click a petal to place it."
+                  : "Pick up a magnetic ring from the table and place it on a petal."}
               </p>
 
             </div>
 
 
-            <div className="grid h-[calc(100vh-92px)] w-full max-w-[1250px] grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_235px]">
+            <div className="relative h-[calc(100vh-92px)] w-full max-w-[1250px]">
 
-              {/* =================================================
-                  ANCIENT MECHANISM IMAGE
-                  ================================================= */}
+              <div className="fixed inset-0 z-10 pointer-events-none">
 
-              <section className="relative h-full min-h-0 pointer-events-none">
+                <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/10 via-transparent to-black/20" />
 
-                <div className="fixed inset-0 z-10 pointer-events-none">
+                {PETALS.map((petal) => {
 
-                  <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/10 via-transparent to-black/20" />
+                  const placed =
+                    placedMagnets[petal.id];
+
+                  const radius = placed
+                    ? getFieldRadius(
+                        placed.intensity
+                      )
+                    : 0;
+
+                  const lineCount = placed
+                    ? getFieldLineCount(
+                        placed.intensity
+                      )
+                    : 0;
+
+                  const opacity = placed
+                    ? getFieldOpacity(
+                        placed.intensity
+                      )
+                    : 0;
+
+                  const width = placed
+                    ? getFieldLineWidth(
+                        placed.intensity
+                      )
+                    : 1;
+
+                  return (
+                    <button
+                      key={petal.id}
+                      type="button"
+                      aria-label={`Petal ${petal.id}${
+                        placed
+                          ? `, intensity ${placed.intensity}`
+                          : ", empty"
+                      }`}
+                      onClick={() =>
+                        placeMagnet(petal.id)
+                      }
+                      className="fixed z-30 -translate-x-1/2 -translate-y-1/2 pointer-events-auto outline-none"
+                      style={{
+                        left: `${petal.x}%`,
+                        top: `${petal.y}%`,
+                        width: 120,
+                        height: 120,
+                      }}
+                    >
+
+                      {placed && (
+                        <div
+  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+  style={{
+    left: "calc(65% - 48px)",
+    top: "50%",
+    width: radius * 2,
+    height: radius * 2,
+  }}
+>
+
+                          {Array.from(
+                            {
+                              length:
+                                lineCount,
+                            },
+                            (_, ring) => {
+
+                              const progress =
+                                (ring + 1) /
+                                lineCount;
+
+                              const size =
+                                Math.max(
+                                  24,
+                                  radius *
+                                    2 *
+                                    progress
+                                );
+
+                              return (
+                                <div
+                                  key={ring}
+                                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                                  style={{
+                                    width: size,
+                                    height: size,
+                                    border: `${width}px solid rgba(93,167,235,${opacity})`,
+                                    boxShadow: `0 0 9px rgba(75,147,226,${
+                                      opacity * 0.7
+                                    })`,
+                                  }}
+                                />
+                              );
+                            }
+                          )}
+
+                        </div>
+                      )}
 
 
-                    {/* =================================================
-                        FIVE PETAL MAGNETIC TARGETS
-                        ================================================= */}
+                      {!placed && (
+                        <div className="relative z-40 flex h-[66px] w-[66px] items-center justify-center rounded-full border border-[#f0c879]/80 bg-[#2a170c]/60 shadow-[0_0_0_4px_rgba(25,12,5,0.18),0_0_26px_rgba(238,186,91,0.25)] backdrop-blur-[1px] transition-all duration-200 hover:scale-105 hover:border-[#ffe0a0]">
 
-                    {PETALS.map((petal) => {
+                          <span className="text-[25px] font-light leading-none text-[#f1ce82]">
+                            +
+                          </span>
 
-                      const placed = getPlacedMagnet(petal.id);
+                        </div>
+                      )}
 
-                      const radius = placed
-                        ? getFieldRadius(placed.intensity)
-                        : 0;
 
-                      const lineCount = placed
-                        ? getFieldLineCount(placed.intensity)
-                        : 0;
-
-                      const opacity = placed
-                        ? getFieldOpacity(placed.intensity)
-                        : 0;
-
-                      const width = placed
-                        ? getFieldLineWidth(placed.intensity)
-                        : 1;
-
-                      return (
-                        <button
-                          key={petal.id}
-                          type="button"
-                          aria-label={`Petal ${petal.id}${placed ? `, intensity ${placed.intensity}` : ", empty"}`}
-                          onClick={() => placeMagnet(petal.id)}
-                          className="fixed z-30 -translate-x-1/2 -translate-y-1/2 pointer-events-auto outline-none"
+                      {placed && (
+                        <div
+                          className="relative z-50 h-[68px] w-[68px] rounded-full border-2 border-[#c79a68] bg-center bg-no-repeat shadow-[0_7px_24px_rgba(0,0,0,0.7)]"
                           style={{
-                            left: `${petal.x}%`,
-                            top: `${petal.y}%`,
-                            width: 120,
-                            height: 120,
+                            backgroundImage:
+                              `url("${magnetsImage}")`,
+                            backgroundSize:
+                              "400% auto",
+                            backgroundPosition:
+                              `${
+                                getMagnetSpriteIndex(
+                                  placed.intensity
+                                ) *
+                                33.333333
+                              }% 50%`,
+                            mixBlendMode:
+                              "screen",
                           }}
-                        >
+                        />
+                      )}
 
-                          {/* FIELD RINGS */}
+                    </button>
+                  );
+                })}
 
-                          {placed && (
-                            <div
-                              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                              style={{
-                                width: radius * 2,
-                                height: radius * 2,
-                              }}
-                            >
-
-                              {Array.from(
-                                { length: lineCount },
-                                (_, ring) => {
-
-                                  const progress =
-                                    (ring + 1) / lineCount;
-
-                                  const size = Math.max(
-                                    24,
-                                    radius * 2 * progress
-                                  );
-
-                                  return (
-                                    <div
-                                      key={ring}
-                                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-                                      style={{
-                                        width: size,
-                                        height: size,
-                                        border: `${width}px solid rgba(93,167,235,${opacity})`,
-                                        boxShadow: `0 0 9px rgba(75,147,226,${opacity * 0.7})`,
-                                      }}
-                                    />
-                                  );
-                                }
-                              )}
-
-                            </div>
-                          )}
+              </div>
 
 
-                          {/* EMPTY PLACEHOLDER */}
+              {magnetComplete && (
+                <div className="fixed left-1/2 top-[14%] z-[90] -translate-x-1/2 rounded-lg border border-[#527d5d] bg-[#203126]/95 px-6 py-3 text-center shadow-[0_0_24px_rgba(74,142,89,0.25)]">
 
-                          {!placed && (
-                            <div className="relative z-40 flex h-[66px] w-[66px] items-center justify-center rounded-full border border-[#f0c879]/80 bg-[#2a170c]/60 shadow-[0_0_0_4px_rgba(25,12,5,0.18),0_0_26px_rgba(238,186,91,0.25)] backdrop-blur-[1px] transition-all duration-200 hover:scale-105 hover:border-[#ffe0a0] hover:bg-[#422513]/75 hover:shadow-[0_0_0_5px_rgba(25,12,5,0.2),0_0_34px_rgba(238,186,91,0.42)]">
+                  <div className="text-[9px] uppercase tracking-[0.2em] text-[#8fc39a]">
+                    Configuration Matched
+                  </div>
 
-                              <span className="text-[25px] font-light leading-none text-[#f1ce82]">
-                                +
-                              </span>
-
-                            </div>
-                          )}
-
-
-                          {/* PLACED MAGNET */}
-
-                          {placed && (
-                            <div
-                              className="relative z-50 h-[68px] w-[68px] rounded-full border-2 border-[#c79a68] bg-center bg-no-repeat shadow-[0_7px_24px_rgba(0,0,0,0.7)]"
-                              style={{
-                                backgroundImage: `url("${magnetsImage}")`,
-                                backgroundSize: "400% auto",
-                                backgroundPosition: `${getMagnetSpriteIndex(placed.intensity) * 33.333333}% 50%`,
-                                mixBlendMode: "screen",
-                              }}
-                            />
-                          )}
-
-                        </button>
-                      );
-                    })}
-
-                </div>
-
-              </section>
-
-
-              {/* =================================================
-                  MAGNETIC FIELD SENSOR
-                  ================================================= */}
-
-              <aside className="rounded-2xl border border-[#4b3d31] bg-[#1b1713]/96 p-5 shadow-[0_25px_60px_rgba(0,0,0,0.55)] backdrop-blur-sm">
-
-                <div className="text-[13px] uppercase tracking-[0.3em] text-[#8c7760]">
-                  Testing Unit
-                </div>
-
-                <h3 className="mt-2 font-serif text-xl text-[#eadbc2]">
-                  Magnetic Field
-                </h3>
-
-                <div className="mt-5 flex h-[270px] items-center justify-center rounded-xl border border-[#493f35] bg-[#100f0d]/95">
-
-                  <div className="relative h-48 w-48">
-
-                    {[1, 2, 3, 4, 5].map((ring) => (
-                      <div
-                        key={ring}
-                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#4a83be]/55"
-                        style={{
-                          width: 42 + ring * 27,
-                          height: 42 + ring * 27,
-                        }}
-                      />
-                    ))}
-
-                    <div className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9ac7ff] shadow-[0_0_28px_rgba(90,160,255,0.9)]" />
-
+                  <div className="mt-1 text-[9px] text-[#769a7d]">
+                    Five-point field synchronized.
                   </div>
 
                 </div>
-
-
-                <div className="mt-4 text-center text-[13px] uppercase tracking-[0.25em] text-[#82715e]">
-                  Field Sensor
-                </div>
-
-
-                <div className="mt-4 space-y-1">
-
-                  {[1, 2, 3, 4, 5].map((petal) => {
-
-                    const magnet = placedMagnets[petal];
-
-                    return (
-                      <div
-                        key={petal}
-                        className="flex items-center justify-between border-b border-[#3b332c] py-2"
-                      >
-
-                        <span className="text-xs text-[#9a8874]">
-                          Petal {petal}
-                        </span>
-
-                        <span
-                          className={`font-mono text-xs ${
-                            magnet
-                              ? "text-[#8fc6ff]"
-                              : "text-[#595047]"
-                          }`}
-                        >
-                          {magnet
-                            ? `I-${magnet.intensity}`
-                            : "—"}
-                        </span>
-
-                      </div>
-                    );
-                  })}
-
-                </div>
-
-
-                {magnetComplete && (
-                  <div className="mt-5 rounded-lg border border-[#527d5d] bg-[#203126] p-3 text-center shadow-[0_0_24px_rgba(74,142,89,0.16)]">
-
-                    <div className="text-[13px] uppercase tracking-[0.2em] text-[#8fc39a]">
-                      Configuration Matched
-                    </div>
-
-                    <div className="mt-1 text-[13px] text-[#769a7d]">
-                      Five-point field synchronized.
-                    </div>
-
-                  </div>
-                )}
-
-              </aside>
+              )}
 
             </div>
 
 
-            {/* =====================================================
-                PROGRESSION
-                ===================================================== */}
-
             {magnetComplete && (
               <button
                 type="button"
-                onClick={() => setStage(3)}
-                className="fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-xs uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+                onClick={() => setStage("video")}
+                className="fixed bottom-5 left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25"
               >
                 Continue to Gear Box →
               </button>
@@ -1348,60 +1119,119 @@ export default function M13({ onComplete }) {
   }
 
 
-  /* =========================================================
-     STAGE 3 — GEAR BOX
-  ========================================================= */
+  /* =======================================================
+     TRANSITION VIDEO (between Stage 2 and Stage 3)
+  ======================================================= */
+
+  if (stage === "video") {
+    return (
+      <div className="fixed inset-0 z-[300] flex h-screen w-screen items-center justify-center overflow-hidden bg-black">
+
+        <video
+          ref={videoRef}
+          src={transitionVideo}
+          autoPlay
+          playsInline
+          onEnded={finishVideo}
+          onError={finishVideo}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        <button
+          type="button"
+          onClick={finishVideo}
+          className="absolute bottom-6 right-6 z-10 rounded-md border border-[#c0a365]/70 bg-[#17100b]/80 px-6 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#ddc78d] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25"
+        >
+          Skip →
+        </button>
+
+      </div>
+    );
+  }
+
+
+  /* =======================================================
+     FINAL VIDEO (after the gear system is solved)
+  ======================================================= */
+
+  if (stage === "finalVideo") {
+    return (
+      <div className="fixed inset-0 z-[300] flex h-screen w-screen items-center justify-center overflow-hidden bg-black">
+
+        <video
+          ref={videoRef}
+          src={finalVideo}
+          autoPlay
+          playsInline
+          onEnded={finishFinalVideo}
+          onError={finishFinalVideo}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+
+        <button
+          type="button"
+          onClick={finishFinalVideo}
+          className="absolute bottom-6 right-6 z-10 rounded-md border border-[#c0a365]/70 bg-[#17100b]/80 px-6 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#ddc78d] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25"
+        >
+          Skip →
+        </button>
+
+      </div>
+    );
+  }
+
+
+  /* =======================================================
+     STAGE 3
+  ======================================================= */
+
+  const trayPositions = [
+    [23.5, 74.0],
+    [34.22, 74.0],
+    [45.0, 74.0],
+    [55.72, 74.0],
+    [66.0, 74.0],
+    [76.5, 74.0],
+    [28.44, 85.5],
+    [39.5, 85.5],
+    [50.5, 85.5],
+    [61.0, 85.5],
+    [71.5, 85.5],
+  ];
+
 
   return (
-
     <div
       className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#120b08] text-[#f1dfb7]"
       style={{
-        backgroundImage: `url("${gearSystemBackground}")`,
+        backgroundImage:
+          `url("${gearSystemBackground}")`,
         backgroundSize: "100% 100%",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }}
     >
 
-      {/* =====================================================
-          STAGE 3 — FULL-SCREEN GEAR SYSTEM
-          The supplied gearsystem.png is the complete visual
-          board. Interactive elements are layered directly over
-          the printed nodes and gear-tray slots.
-      ===================================================== */}
+      <div
+        className="absolute inset-0 h-full w-full overflow-hidden"
+        onDragOver={handleBoardDragOver}
+        onDrop={handleBoardDrop}
+      >
 
-      <div className="absolute inset-0 h-full w-full overflow-hidden">
+        {!gearComplete && <InfoButton stage={3} />}
 
-        {/* ===================================================
-            HEADER — title + restart
-        =================================================== */}
 
-        <div className="absolute left-0 right-0 top-0 z-50 flex items-start justify-between bg-black/45 px-5 py-3 backdrop-blur-[2px]">
-
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.35em] text-[#c1a47d]/80">
-              M-13 · Stage 03
-            </p>
-            <h2 className="mt-0.5 font-serif text-2xl text-[#f0e2c8] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-              Gear Box
-            </h2>
-          </div>
-
+        {!gearComplete && (
           <button
             type="button"
-            onClick={resetGame}
-            className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
+            onClick={resetGearGame}
+            className="absolute right-[calc(2.5%+52px)] top-[3%] z-[100] rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40 hover:shadow-[0_0_30px_rgba(185,138,60,0.32)] active:scale-95"
+            aria-label="Reset gear game"
           >
-            Reset game
+            ↻ Reset Gears
           </button>
+        )}
 
-        </div>
-
-        {/* ===================================================
-            TARGET NODES
-            Exact positions taken from gearsystem.png.
-        =================================================== */}
 
         {GEAR_NODES.map((node) => {
 
@@ -1411,66 +1241,83 @@ export default function M13({ onComplete }) {
           const placedGear =
             placedId
               ? GEAR_PIECES.find(
-                  (gear) => gear.id === placedId
+                  (gear) =>
+                    gear.id ===
+                    placedId
                 )
               : null;
 
-          const isWrong =
-            wrongNode === node.id;
-
           return (
-
             <div
               key={node.id}
-              className={`absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-transform ${
-                isWrong
-                  ? "animate-[shake_0.35s_ease-in-out]"
-                  : ""
-              }`}
+              className="absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-transform"
               style={{
                 left: `${node.x}%`,
                 top: `${node.y}%`,
               }}
-              onDragOver={handleNodeDragOver}
+              onDragOver={
+                handleNodeDragOver
+              }
               onDrop={(event) =>
-                handleNodeDrop(event, node.id)
+                handleNodeDrop(
+                  event,
+                  node.id
+                )
               }
               onClick={() =>
-                !placedGear &&
-                placeGearOnNode(node.id)
+                handleNodeClick(
+                  node.id,
+                  placedId
+                )
               }
             >
 
               {!placedGear && (
-
                 <div
                   className={`flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-full border-2 transition ${
-                    isWrong
-                      ? "border-red-400 bg-red-500/20"
-                      : selectedGear
+                    selectedGear
                       ? "border-[#ffd15a] bg-[#e8a928]/20 shadow-[0_0_24px_rgba(244,181,58,0.45)]"
                       : "border-[#d6a73d]/70 bg-[#8d5a1b]/15"
                   }`}
                 >
-
                   <div className="h-3 w-3 rounded-full bg-[#f5c45a] shadow-[0_0_12px_rgba(255,194,66,0.9)]" />
-
                 </div>
-
               )}
 
+
               {placedGear && (
-
-                <div className="pointer-events-none">
-
+                <div
+                  draggable={!gearComplete}
+                  onDragStart={(event) =>
+                    handleGearDragStart(
+                      event,
+                      placedGear.id
+                    )
+                  }
+                  onDragEnd={() =>
+                    setSelectedGear(null)
+                  }
+                  className={`rounded-full transition ${
+                    gearComplete
+                      ? "cursor-default"
+                      : "cursor-grab active:cursor-grabbing"
+                  } ${
+                    selectedGear === placedGear.id
+                      ? "shadow-[0_0_30px_rgba(255,209,90,0.75)] ring-2 ring-[#ffd15a]"
+                      : ""
+                  }`}
+                >
                   <GearVisual
-                    image={placedGear.image}
-                    size={placedGear.size}
+                    image={
+                      placedGear.image
+                    }
+                    size={Math.round(
+                      placedGear.size *
+                        1.9
+                    )}
                     placed
                   />
-
                 </div>
-
               )}
 
             </div>
@@ -1478,145 +1325,334 @@ export default function M13({ onComplete }) {
         })}
 
 
-        {/* ===================================================
-            GEAR TRAY
-            Ten gears sit directly over the ten printed slots.
-            The eleventh supplied gear is shown in the spare
-            position between the printed rows.
-        =================================================== */}
+        {GEAR_PIECES.map(
+          (gear, index) => {
 
-        {GEAR_PIECES.map((gear, index) => {
+            const isPlaced =
+              Object.values(
+                placedGears
+              ).includes(
+                gear.id
+              );
 
-          const isPlaced =
-            Object.values(placedGears).includes(gear.id);
+            const isSelected =
+              selectedGear ===
+              gear.id;
 
-          const isSelected =
-            selectedGear === gear.id;
+            const [left, top] =
+              trayPositions[index];
 
-          /*
-           * The supplied background has 10 printed tray panels (5 × 2),
-           * while the supplied asset set contains 11 gears.
-           * The first ten gears occupy the ten printed panels exactly.
-           * Gear 11 is rendered in a small spare slot centered in the gap
-           * between the two printed rows so none of the artwork is hidden.
-           */
-          const trayPositions = [
-            [18.44, 70.30],
-            [34.22, 70.30],
-            [50.07, 70.30],
-            [66.02, 70.30],
-            [81.84, 70.30],
-            [18.44, 82.35],
-            [34.22, 82.35],
-            [50.07, 82.35],
-            [66.02, 82.35],
-            [81.84, 82.35],
-            [50.07, 76.32],
-          ];
-
-          const [left, top] =
-            trayPositions[index];
-
-          return (
-
-            <button
-              key={gear.id}
-              type="button"
-              draggable={!isPlaced}
-              onDragStart={(event) =>
-                handleGearDragStart(event, gear.id)
-              }
-              onClick={() =>
-                !isPlaced &&
-                selectGear(gear.id)
-              }
-              disabled={isPlaced}
-              className={`absolute ${index === 10 ? "z-25 h-[7.5%] w-[10%]" : "z-20 h-[9.6%] w-[13.2%]"} -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
-                isPlaced
-                  ? "cursor-default opacity-20"
-                  : isSelected
-                  ? "bg-[#5b2d0e]/40 shadow-[0_0_25px_rgba(235,164,57,0.35)]"
-                  : "hover:bg-[#51250e]/20"
-              }`}
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-              }}
-              aria-label={`Gear ${index + 1}`}
-            >
-
-              <GearVisual
-                image={gear.image}
-                size={54}
-              />
-
-            </button>
-          );
-        })}
-
-
-        {/* ===================================================
-            COMPLETION MESSAGE
-        =================================================== */}
-
-        {gearComplete && (
-          <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3">
-            {onComplete && (
+            return (
               <button
+                key={gear.id}
                 type="button"
-                onClick={() => onComplete(true)}
-                className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
+                draggable={
+                  !isPlaced &&
+                  !gearComplete
+                }
+                onDragStart={(event) =>
+                  handleGearDragStart(
+                    event,
+                    gear.id
+                  )
+                }
+                onClick={() =>
+                  !isPlaced &&
+                  !gearComplete &&
+                  selectGear(
+                    gear.id
+                  )
+                }
+                disabled={
+                  isPlaced ||
+                  gearComplete
+                }
+                className={`absolute z-20 h-[9.6%] w-[13.2%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
+                  isPlaced
+                    ? "cursor-default opacity-20"
+                    : isSelected
+                    ? "bg-[#5b2d0e]/40 shadow-[0_0_25px_rgba(235,164,57,0.35)]"
+                    : "hover:bg-[#51250e]/20"
+                }`}
+                style={{
+                  left: `${left}%`,
+                  top: `${top}%`,
+                }}
+                aria-label={`Gear ${
+                  index + 1
+                }`}
               >
-                Continue →
+
+                <GearVisual
+                  image={gear.image}
+                  size={54}
+                />
+
               </button>
-            )}
-            <button
-              type="button"
-              onClick={resetGame}
-              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-8 py-3 text-[9px] uppercase tracking-[0.3em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] backdrop-blur-sm transition hover:bg-[#8d5e20]/40"
-            >
-              Restart M-13
-            </button>
+            );
+          }
+        )}
+
+
+        {/* =================================================
+            FINAL WIN SCREEN
+        ================================================= */}
+
+        {gearComplete && finalVideoPlayed && (
+          <div className="absolute inset-0 z-[200] flex items-center justify-center bg-black/75 backdrop-blur-[4px]">
+
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(224,174,77,0.28),transparent_55%)]" />
+
+            <div className="relative flex w-[min(560px,88vw)] flex-col items-center rounded-2xl border border-[#d6ad59] bg-[#130c08]/98 px-10 py-12 text-center shadow-[0_0_100px_rgba(214,173,89,0.5)]">
+
+              <div className="mb-5 flex items-center gap-4">
+
+                <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#d6ad59]" />
+
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#d6ad59] bg-[#2b190b] shadow-[0_0_35px_rgba(214,173,89,0.45)]">
+
+                  <span className="text-3xl text-[#f0cf83]">
+                    ✓
+                  </span>
+
+                </div>
+
+                <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#d6ad59]" />
+
+              </div>
+
+
+              <div className="text-[10px] font-semibold uppercase tracking-[0.5em] text-[#d6ad59]">
+                M-13 · Gear System
+              </div>
+
+
+              <div className="mt-4 font-serif text-5xl font-bold uppercase tracking-[0.18em] text-[#f7e5b1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.9)]">
+                YOU WON
+              </div>
+
+
+              <div className="my-5 h-px w-40 bg-gradient-to-r from-transparent via-[#d6ad59] to-transparent" />
+
+
+              <div className="text-sm uppercase tracking-[0.3em] text-[#e6c77d]">
+                Gear System Restored
+              </div>
+
+
+              <p className="mt-3 max-w-md text-[10px] leading-relaxed tracking-[0.12em] text-[#bca77e]">
+                All 11 gears are correctly aligned.
+                <br />
+                The Astral Mechanism is fully reconstructed.
+              </p>
+
+
+              <div className="mt-7 rounded-lg border border-[#80632f]/60 bg-[#211409]/80 px-8 py-4">
+
+                <div className="text-[8px] uppercase tracking-[0.35em] text-[#8e7954]">
+                  Final Configuration
+                </div>
+
+                <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.2em] text-[#e2c27e]">
+                  11 / 11 GEARS ALIGNED
+                </div>
+
+                <div className="mt-1 text-[8px] uppercase tracking-[0.25em] text-[#7f6b4e]">
+                  MECHANISM ONLINE
+                </div>
+
+              </div>
+
+
+              <div className="mt-7 text-[8px] uppercase tracking-[0.4em] text-[#6f5b43]">
+                M-13 RESTORATION COMPLETE
+              </div>
+
+              {onComplete && (
+                <button
+                  type="button"
+                  onClick={() => onComplete(true)}
+                  className="mt-6 rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-xs uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] transition-all duration-200 hover:bg-[#b79551]/25"
+                >
+                  Continue →
+                </button>
+              )}
+
+            </div>
+
           </div>
         )}
 
       </div>
-
-
-      {/* SHAKE ANIMATION */}
-
-      <style>
-        {`
-          @keyframes shake {
-            0%, 100% {
-              transform: translate(-50%, -50%);
-            }
-
-            25% {
-              transform: translate(calc(-50% - 5px), -50%);
-            }
-
-            50% {
-              transform: translate(calc(-50% + 5px), -50%);
-            }
-
-            75% {
-              transform: translate(calc(-50% - 3px), -50%);
-            }
-          }
-        `}
-      </style>
 
     </div>
   );
 }
 
 
-/* =========================================================
-   GEAR VISUAL
-   ---------------------------------------------------------
-   SVG-based gear so the teeth remain sharp at any size.
-========================================================= */
+const STAGE_INSTRUCTIONS = {
+  1: {
+    title: "Stage 01 · The Blueprint",
+    steps: [
+      "The construction blueprint is hidden from plain sight.",
+      "Click the Blue Light at the bottom of the screen to reveal it.",
+      "Once the blueprint has been read, click Continue to Magnetic Testing.",
+    ],
+  },
+  2: {
+    title: "Stage 02 · The Five-Point Lotus",
+    steps: [
+      "Eight magnetic rings rest on the table, in pairs of four strengths.",
+      "Click a ring to pick it up, then click a petal to place it.",
+      "Each placed ring shows its field strength as rings of light.",
+      "Placing a ring on an occupied petal returns the old ring to the table.",
+      "Fill all five petals with the correct strengths to synchronise the lotus.",
+    ],
+  },
+  3: {
+    title: "Stage 03 · The Gear System",
+    steps: [
+      "Drag a gear from the tray onto a gold node, or click a gear and then a node.",
+      "Placed gears can be dragged — or clicked, then placed — onto another node. Dropping onto an occupied node swaps the two.",
+      "Drag a placed gear off the board to return it to the tray.",
+      "Use Reset Gears to clear the whole board.",
+      "Place all 11 gears in their correct positions to restore the mechanism.",
+    ],
+  },
+};
+
+
+function InfoButton({ stage }) {
+  const [open, setOpen] = useState(false);
+
+  const info = STAGE_INSTRUCTIONS[stage];
+
+  if (!info) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label="How to play"
+        aria-expanded={open}
+        className={`fixed right-[2.5%] top-[3%] z-[150] flex h-10 w-10 items-center justify-center rounded-full border font-serif text-lg italic shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 ${
+          open
+            ? "border-[#e2c27e] bg-[#8d5e20]/50 text-[#f4dc9f]"
+            : "border-[#b98a3c]/80 bg-[#17100b]/90 text-[#e2c27e] hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40"
+        }`}
+      >
+        i
+      </button>
+
+      {open && (
+        <>
+          <div
+            className="fixed inset-0 z-[140]"
+            onClick={() => setOpen(false)}
+          />
+
+          <div className="fixed right-[2.5%] top-[calc(3%+52px)] z-[150] w-[min(340px,90vw)] rounded-xl border border-[#b98a3c]/70 bg-[#17100b]/95 p-5 text-left shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md">
+
+            <div className="flex items-start justify-between gap-3">
+
+              <div>
+                <div className="text-[8px] uppercase tracking-[0.35em] text-[#8e7954]">
+                  How to Play
+                </div>
+
+                <div className="mt-1 font-serif text-lg text-[#f0dcae]">
+                  {info.title}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close instructions"
+                className="text-lg leading-none text-[#a88e62] transition hover:text-[#f0dcae]"
+              >
+                ×
+              </button>
+
+            </div>
+
+            <ol className="mt-4 space-y-2.5">
+              {info.steps.map((step, index) => (
+                <li
+                  key={index}
+                  className="flex gap-3 text-[11px] leading-relaxed text-[#cdb98f]"
+                >
+                  <span className="font-mono text-[10px] text-[#d6ad59]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+
+function BlueprintViewer() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKey);
+
+    return () =>
+      window.removeEventListener("keydown", handleKey);
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="fixed right-[calc(2.5%+52px)] top-[3%] z-[100] flex h-10 items-center rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40"
+      >
+        View Blueprint
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[250] flex items-center justify-center bg-black/85 p-6 backdrop-blur-sm"
+          onClick={() => setOpen(false)}
+        >
+
+          <img
+            src={blueprintImage}
+            alt="Construction blueprint"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-full max-w-full rounded-lg border border-[#b98a3c]/60 object-contain shadow-[0_0_60px_rgba(0,0,0,0.8)]"
+          />
+
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close blueprint"
+            className="absolute right-[2.5%] top-[3%] flex h-10 w-10 items-center justify-center rounded-full border border-[#b98a3c]/80 bg-[#17100b]/90 text-xl leading-none text-[#e2c27e] transition hover:bg-[#8d5e20]/40"
+          >
+            ×
+          </button>
+
+        </div>
+      )}
+    </>
+  );
+}
+
 
 function GearVisual({
   image,
@@ -1645,4 +1681,3 @@ function GearVisual({
     </div>
   );
 }
-

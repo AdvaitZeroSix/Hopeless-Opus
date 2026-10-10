@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { M14_ASSETS } from "./minigameAssets.js";
+// backgroundNew.png and the rest below aren't in cloudinaryAssetMap.json yet,
+// so they stay as local imports until a follow-up upload migrates them too.
 import backgroundImage from "../assets/M14/backgroundNew.png";
 import amethystFlaskImg from "../assets/M14/Amethyst_Flask.png";
 import saffronAlembicImg from "../assets/M14/Saffron_Alembic.png";
 import lapisMortarImg from "../assets/M14/Lapis_Mortar.png";
 import verdigrisRetortImg from "../assets/M14/Verdigris_Retort.png";
-import cinnabarCrucibleImg from "../assets/M14/Cinnabar_Crucible.png";
-import saffronFlaskImg from "../assets/M14/Saffron_flask.png";
-import lapisAlembicImg from "../assets/M14/Lapis_Alembic.png";
-import verdigrisMortarImg from "../assets/M14/Verdigris_Mortar.png";
-import amethystRetortImg from "../assets/M14/Amethyst_Retort.png";
 import amethystCrucibleImg from "../assets/M14/Amethyst_Crucible.png";
 import cinnabarFlaskImg from "../assets/M14/Cinnabar_Flask.png";
 import verdigrisAlembicImg from "../assets/M14/Verdigris_Alembic.png";
 import rivalHandImg from "../assets/M14/alchemisthand.png";
 import playerHandImg from "../assets/M14/playerhand.png";
+
+const saffronFlaskImg = M14_ASSETS.saffronFlask;
+const lapisAlembicImg = M14_ASSETS.lapisAlembic;
+const verdigrisMortarImg = M14_ASSETS.verdigrisMortar;
+const amethystRetortImg = M14_ASSETS.amethystRetort;
+const cinnabarCrucibleImg = M14_ASSETS.cinnabarCrucible;
 
 // ---------------------------------------------------------------------------
 // M14 — Flask Flex: The Alchemist's Duel (frontend prototype)
