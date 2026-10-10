@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import GameSlide from "./components/GameSlide.jsx";
 import MinigameLoader from "./components/MinigameLoader.jsx";
 import { keyForRoute, NEXT_MINIGAME_ROUTES } from "./minigames/registry.js";
@@ -10,6 +9,7 @@ import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Profile from "./pages/Profile.jsx";
+import { DeviceGate } from "./pages/DeviceCheck.jsx";
 
 // There is no router: the path is fixed for the lifetime of the page, so both
 // lookups resolve once at module load.
@@ -31,7 +31,11 @@ function App() {
       const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
       window.location.href = next;
     };
-    return <MinigameLoader id={directKey} onComplete={handleDirectComplete} />;
+    return (
+      <DeviceGate>
+        <MinigameLoader id={directKey} onComplete={handleDirectComplete} />
+      </DeviceGate>
+    );
   }
 
   // The story needs a team to save progress against.
@@ -40,7 +44,11 @@ function App() {
       window.location.replace("/login");
       return null;
     }
-    return <GameSlide />;
+    return (
+      <DeviceGate>
+        <GameSlide />
+      </DeviceGate>
+    );
   }
   if (path === "/rules") return <Rules />;
   if (path === "/about") return <AboutUs />;
