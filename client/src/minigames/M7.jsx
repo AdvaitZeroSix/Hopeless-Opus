@@ -830,21 +830,6 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
     setMessage,
   ] = useState("");
 
-  useEffect(() => {
-    if (!started || timeUp || gameOver) return undefined;
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setTimeUp(true);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [started, timeUp, gameOver]);
-
   const rays = useMemo(
     () =>
       Object.fromEntries(
@@ -875,6 +860,23 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
 
   const isLoss = started && !solved && (timeUp || gameOver);
 
+  // Clock freezes on win so the win outcome stays referentially stable and
+  // useMinigameOutcome's delayed onComplete can actually fire (MG7 -> 5301).
+  useEffect(() => {
+    if (!started || timeUp || gameOver || solved) return undefined;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [started, timeUp, gameOver, solved]);
+
   // Single POST per playthrough: retries bundled here (MG4A trackResets false → no per-reset hits).
   useEffect(() => {
     if ((!solved && !isLoss) || recordedRef.current) return;
@@ -897,11 +899,18 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
       });
   }, [solved, isLoss, minigameId, resets, hints, timerDuration, secondsLeft, onSessionUpdate]);
 
-  const outcome = solved
-    ? { won: true, retries: resets, hintsUsed: hints, timeTakenSeconds: Math.max(0, timerDuration - secondsLeft) }
-    : isLoss
-    ? { won: false, retries: resets, hintsUsed: hints, timeTakenSeconds: timerDuration }
-    : null;
+  // Memoized so its reference only changes on a real result transition.
+  // secondsLeft is intentionally excluded: it is captured at the moment
+  // solved flips true, then frozen so the delayed onComplete isn't reset
+  // by every clock tick.
+  const outcome = useMemo(() => (
+    solved
+      ? { won: true, retries: resets, hintsUsed: hints, timeTakenSeconds: Math.max(0, timerDuration - secondsLeft) }
+      : isLoss
+      ? { won: false, retries: resets, hintsUsed: hints, timeTakenSeconds: timerDuration }
+      : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [solved, isLoss, resets, hints, timerDuration]);
   useMinigameOutcome(outcome, onComplete);
 
   const progress = Math.round(
