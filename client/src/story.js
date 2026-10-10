@@ -1,29 +1,18 @@
 // Story progression: where the team is, and how they move.
 //
 // Progress lives on the user document in Mongo (`user.currentStoryId`) via the
-// authenticated /api/story routes. Until a real login token exists we fall back
-// to the public routes and keep the checkpoint in localStorage.
-// ponytail: localStorage fallback goes away once AuthPage issues a real JWT.
+// authenticated /api/story routes. Requests go through the shared axios instance,
+// so an expired access token is refreshed and the request retried (lib/api.js).
+// If an authenticated call still fails we fall back to the public routes and keep
+// the checkpoint in localStorage.
+// ponytail: localStorage fallback can go now that AuthPage issues a real JWT.
+import { api } from './lib/api.js'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+/** `MG*`, `2_MG*`, and `3_MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
+export const isMinigame = (storyId) => /^(?:[23]_|\d+_)?MG/i.test(storyId || '')
 
-/** `MG*` nodes are minigame hand-offs rather than scenes — see minigames/registry.js. */
-export const isMinigame = (storyId) => /^MG/i.test(storyId || '')
-
-const token = () => localStorage.getItem('token')
-
-async function call(path, options = {}) {
-  const res = await fetch(`${API}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token() ? { Authorization: `Bearer ${token()}` } : {}),
-      ...options.headers,
-    },
-  })
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText)
-  return res.json()
-}
+const get = async (path) => (await api.get(path)).data
+const post = async (path, body) => (await api.post(path, body)).data
 
 const localId = () => localStorage.getItem('storyId') || '01a'
 const setLocalId = (id) => localStorage.setItem('storyId', id)
@@ -31,12 +20,18 @@ const setLocalId = (id) => localStorage.setItem('storyId', id)
 /** The node the team left off at. */
 export async function loadCurrentStory() {
   try {
-    const { story } = await call('/api/story/current/me')
+    const { story } = await get('/story/current/me')
     setLocalId(story.storyID)
     return story
   } catch {
-    const { story } = await call(`/api/story/node/${localId()}`)
-    return story
+    try {
+      const { story } = await get(`/story/node/${localId()}`)
+      return story
+    } catch {
+      setLocalId('01a')
+      const { story } = await get('/story/node/01a')
+      return story
+    }
   }
 }
 
@@ -52,19 +47,10 @@ export async function advanceStory(storyId, { choiceIndex = 0, success } = {}) {
   let data
   try {
     data = isMinigame(storyId)
-      ? await call('/api/story/level-end', {
-          method: 'POST',
-          body: JSON.stringify({ storyId, success }),
-        })
-      : await call('/api/story/current/choice', {
-          method: 'POST',
-          body: JSON.stringify({ storyId, choiceIndex }),
-        })
+      ? await post('/story/level-end', { storyId, success })
+      : await post('/story/current/choice', { storyId, choiceIndex })
   } catch {
-    data = await call('/api/story/advance', {
-      method: 'POST',
-      body: JSON.stringify({ currentStoryId: storyId, choiceIndex, success }),
-    })
+    data = await post('/story/advance', { currentStoryId: storyId, choiceIndex, success })
   }
 
   const nextId = data.minigame?.id || data.nextStory?.storyID

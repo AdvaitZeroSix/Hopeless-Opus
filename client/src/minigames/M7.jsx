@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
 const RINGS = 6;
 const SECTORS = 14;
@@ -660,7 +662,7 @@ function traceRay(
   };
 }
 
-export default function M7() {
+export default function M7({ onComplete }) {
   const [
     mirrorState,
     setMirrorState,
@@ -712,6 +714,9 @@ export default function M7() {
   const complete =
     connectedChannels.length ===
     COLORS.length;
+
+  // No fail state: the apparatus stays playable until every ray connects.
+  useMinigameOutcome(complete ? true : null, onComplete);
 
   const progress = Math.round(
     (connectedChannels.length /
@@ -829,8 +834,7 @@ export default function M7() {
       <div
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage:
-            "url('/spbackground.png')",
+          backgroundImage: `url('${assetMap["spbackground.png"]}')`,
         }}
       />
 

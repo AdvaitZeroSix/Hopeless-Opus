@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 
-const SUDOKU_GRID_IMAGE = new URL('../assets/M4c/MG_4C_grid.png', import.meta.url).href
-const SUDOKU_BACKGROUND_IMAGE = new URL('../assets/M4c/MG_4C_5(bg).png', import.meta.url).href
-const HALLWAY_IMAGE = new URL('../assets/M4c/MG_4C_1.png', import.meta.url).href
-const WIN_IMAGE = new URL('../assets/M4c/MG_4C_win_final.png', import.meta.url).href
-const FAIL_VIDEO = new URL('../assets/M4c/MG_4C_fail_ani.mp4', import.meta.url).href
+import { M4C_ASSETS } from './minigameAssets.js'
+
+const {
+  sudokuGrid: SUDOKU_GRID_IMAGE,
+  sudokuBackground: SUDOKU_BACKGROUND_IMAGE,
+  hallway: HALLWAY_IMAGE,
+  win: WIN_IMAGE,
+  failVideo: FAIL_VIDEO,
+} = M4C_ASSETS
 
 const EMPTY = 'EMPTY'
 const SHAPES = ['CIRCLE', 'TRIANGLE', 'SQUARE', 'STAR', 'DIAMOND', 'HEXAGON']
@@ -154,14 +158,7 @@ const REVEAL_PATH = [
   '5-5',
 ]
 
-const SYMBOL_IMAGES = {
-  CIRCLE: new URL('../assets/M4c/MG_4C_4 (2).png', import.meta.url).href,
-  TRIANGLE: new URL('../assets/M4c/MG_4C_4 (1).png', import.meta.url).href,
-  SQUARE: new URL('../assets/M4c/MG_4C_4 (3).png', import.meta.url).href,
-  STAR: new URL('../assets/M4c/MG_4C_4 (5).png', import.meta.url).href,
-  DIAMOND: new URL('../assets/M4c/MG_4C_4 (4).png', import.meta.url).href,
-  HEXAGON: new URL('../assets/M4c/MG_4C_4.png', import.meta.url).href,
-}
+const SYMBOL_IMAGES = M4C_ASSETS.symbols
 
 function Shape({
   value,
@@ -852,7 +849,10 @@ function M4c({
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
             <p className="text-base font-bold">
-              Instructions to be added
+              Click a cell to cycle through the six temple symbols. Fill the
+              grid so every row, column, and 2&times;3 block holds each
+              symbol exactly once, then submit. A wrong submission costs a
+              life; a hint reveals one correct symbol for you.
             </p>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -923,7 +923,18 @@ function M4c({
             </h2>
 
             <p className="font-bold">
-              Instructions to be added
+              Click any open cell to cycle it through the six symbols&mdash;
+              circle, triangle, square, star, diamond, hexagon&mdash;and
+              click again to continue cycling, back to empty after hexagon.
+              Shaded cells are already fixed and cannot be changed. Complete
+              the grid so every row, every column, and every 2&times;3 block
+              contains each symbol exactly once, matching the temple's true
+              pattern, then press Submit. Submitting an arrangement with a
+              repeated symbol in any row, column, or block marks the clashing
+              cells and costs a life; three lost lives end the attempt. If
+              you are stuck, press Hint to have the temple reveal one correct
+              symbol for you&mdash;you have a limited number of hints. Solve
+              the puzzle before time runs out.
             </p>
 
           </section>

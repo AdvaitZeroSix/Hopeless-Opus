@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import useMinigameOutcome from '../useMinigameOutcome.js'
+import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
 
-import book1 from "../assets/M1A/book1.png";
-import book2 from "../assets/M1A/book2.png";
-import diamond from "../assets/M1A/diamond.png";
-import lotus from "../assets/M1A/lotus.png";
-import moon from "../assets/M1A/moon.png";
-import ring from "../assets/M1A/ring.png";
-import star from "../assets/M1A/star.png";
+import { M1A_ASSETS } from "./minigameAssets.js";
+
+const { background, book1, book2, diamond, lotus, moon, ring, star } = M1A_ASSETS;
 
 const symbolImages = {
   diamond,
@@ -19,6 +15,7 @@ const symbolImages = {
 };
 
 // --- PRECISE ALIGNMENT CONTROLS ---
+
 const BOOK1_VIEWBOX = "0 0 1295 1214";
 
 const spineSlots = [
@@ -27,10 +24,11 @@ const spineSlots = [
   { cx: 449.4, cy: 893.5, rx: 41.2, ry: 40.0, rotate: 18.45 },
 ];
 
-const hintHitboxPositions = [
-  { top: "41.24%", left: "46.54%", width: "7.6%", height: "3.2%" },
-  { top: "54.58%", left: "46.54%", width: "7.6%", height: "3.4%" },
-  { top: "67.58%", left: "46.58%", width: "7.7%", height: "3.2%" },
+// Tailwind classes must be written out in full so the compiler can detect them.
+const hintHitboxClasses = [
+  "top-[41.24%] left-[46.54%] w-[7.6%] h-[3.2%]",
+  "top-[54.58%] left-[46.54%] w-[7.6%] h-[3.4%]",
+  "top-[67.58%] left-[46.58%] w-[7.7%] h-[3.2%]",
 ];
 
 // ----------------------------------
@@ -39,26 +37,17 @@ const riddles = [
   {
     id: "lotus",
     answerSymbol: "lotus",
-    hints: [
-      "Where darkness dwells, seek the one that still emerges pure.",
-      "Among the symbols, find the sacred bloom that rises from still waters.",
-    ],
+    hint: "Among the symbols, find the sacred bloom that rises from still waters.",
   },
   {
     id: "moon",
     answerSymbol: "moon",
-    hints: [
-      "When daylight fades and shadows grow, look to the one that starts to glow.",
-      "No sunlit flame, yet still I shine; I rule the night with borrowed light.",
-    ],
+    hint: "When daylight fades and shadows grow, look to the one that starts to glow.",
   },
   {
     id: "ring",
     answerSymbol: "ring",
-    hints: [
-      "No start, no finish, its form does not bend; what begins in a circle may never quite end.",
-      "An ancient circle, with no end in sight, once held by the chosen, it marked their might.",
-    ],
+    hint: "No start, no finish, its form does not bend; what begins in a circle may never quite end.",
   },
 ];
 
@@ -66,6 +55,7 @@ const symbolCycle = ["moon", "diamond", "lotus", "ring", "star"];
 const answerSequence = riddles.map(({ answerSymbol }) => answerSymbol);
 const initialSlots = ["", "", ""];
 const GAME_DURATION_SECONDS = 600;
+const MAX_LIVES = 3;
 
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
   useEffect(() => {
@@ -85,20 +75,20 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
       data-hint-modal
       role="presentation"
       onMouseDown={onClose}
-      className="fixed inset-0 z-10 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
     >
       <section
         className="relative w-full max-w-[470px] rounded-[7px] border border-[#c49853] bg-[radial-gradient(ellipse,#f1dfae,#c9a971)] p-8 text-[#402917] shadow-[0_20px_70px_#000,inset_0_0_30px_#8b6434]"
         role="dialog"
         aria-modal="true"
-        aria-label="Riddle hints"
+        aria-label="Riddle hint"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <button
           className="absolute right-[0.8rem] top-[0.65rem] cursor-pointer border-0 bg-transparent text-[1.8rem] text-[#4a1d16]"
           type="button"
           onClick={onClose}
-          aria-label="Close hints"
+          aria-label="Close hint"
         >
           ×
         </button>
@@ -111,41 +101,31 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
           A hint for the riddle
         </h2>
 
-        <div className="grid gap-3">
-          {riddle.hints.map((hint, index) => {
-            const isUnlocked = unlocked[index];
+        <button
+          type="button"
+          className={`min-h-[94px] w-full rounded border p-4 transition-[transform,background] duration-200 ${
+            unlocked
+              ? "cursor-default border-[#8a6a3a] bg-[#f6e9c4] text-left text-[1.02rem] font-medium leading-[1.5] text-[#2e1b0c] shadow-[inset_0_0_10px_#c9a56a]"
+              : "cursor-pointer border-[#87562c] bg-[linear-gradient(120deg,#40201d,#6b3329)] text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
+          }`}
+          onClick={() => !unlocked && onUnlock(riddle.id)}
+        >
+          {unlocked ? (
+            <span className="block motion-safe:animate-[reveal_0.35s_ease]">
+              {riddle.hint}
+            </span>
+          ) : (
+            <>
+              <b className="block text-[1.1rem] tracking-[0.06em]">
+                Unlock
+              </b>
 
-            return (
-              <button
-                key={hint}
-                type="button"
-                className={`min-h-[94px] w-full rounded border border-[#87562c] p-4 text-[#f4dca0] shadow-[inset_0_0_14px_#1f0c0a] transition-[transform,background] duration-200 ${
-                  isUnlocked
-                    ? "cursor-default bg-[#e5cd98] text-left leading-[1.4] text-[#432b17] shadow-[inset_0_0_12px_#906c42]"
-                    : "cursor-pointer bg-[linear-gradient(120deg,#40201d,#6b3329)] hover:scale-[1.01] hover:[transform:rotateX(5deg)]"
-                }`}
-                onClick={() =>
-                  !isUnlocked && onUnlock(riddle.id, index)
-                }
-              >
-                {isUnlocked ? (
-                  <span className="motion-safe:animate-[reveal_0.35s_ease]">
-                    {hint}
-                  </span>
-                ) : (
-                  <>
-                    <b className="block text-[1.1rem] tracking-[0.06em]">
-                      Unlock
-                    </b>
-                    <small className="text-[#d8b77e]">
-                      Break the wax seal
-                    </small>
-                  </>
-                )}
-              </button>
-            );
-          })}
-        </div>
+              <small className="text-[#d8b77e]">
+                Break the wax seal
+              </small>
+            </>
+          )}
+        </button>
       </section>
     </div>
   );
@@ -167,9 +147,7 @@ function BookScene({
     setSlotSymbols((current) =>
       current.map((symbol, index) =>
         index === slotIndex
-          ? symbolCycle[
-              (symbolCycle.indexOf(symbol) + 1) % symbolCycle.length
-            ]
+          ? symbolCycle[(symbolCycle.indexOf(symbol) + 1) % symbolCycle.length]
           : symbol,
       ),
     );
@@ -192,7 +170,6 @@ function BookScene({
             viewBox={BOOK1_VIEWBOX}
             preserveAspectRatio="none"
             aria-label="Symbol lock"
-            style={{ userSelect: "none" }}
           >
             <defs>
               <filter
@@ -229,7 +206,7 @@ function BookScene({
                       handleSlotClick(index);
                     }
                   }}
-                  className={`book-slot ${
+                  className={`group select-none ${
                     disabled ? "" : "cursor-pointer"
                   }`}
                 >
@@ -253,8 +230,8 @@ function BookScene({
                       preserveAspectRatio="xMidYMid meet"
                       pointerEvents="none"
                       filter="url(#symbolGlow)"
-                      className="book-slot-symbol select-none"
                       draggable={false}
+                      className="select-none transition-[filter] duration-200 [-webkit-user-drag:none] group-hover:[filter:brightness(1.35)_url(#symbolGlow)]"
                     />
                   ) : (
                     <text
@@ -265,7 +242,7 @@ function BookScene({
                       opacity="0.6"
                       fontSize={iconSize * 0.5}
                       pointerEvents="none"
-                      userSelect="none"
+                      className="select-none"
                     >
                       ✦
                     </text>
@@ -274,24 +251,6 @@ function BookScene({
               );
             })}
           </svg>
-
-          <style>{`
-            .book-slot-symbol {
-              transition: filter 180ms ease;
-              user-select: none;
-              -webkit-user-select: none;
-              -webkit-user-drag: none;
-            }
-
-            .book-slot:hover .book-slot-symbol {
-              filter: brightness(1.35) url(#symbolGlow);
-            }
-
-            .book-slot {
-              user-select: none;
-              -webkit-user-select: none;
-            }
-          `}</style>
         </div>
       ) : (
         <div className="relative inline-block transition-opacity duration-500 fade-in">
@@ -307,14 +266,7 @@ function BookScene({
             <div key={riddle.id}>
               <button
                 type="button"
-                className="absolute cursor-pointer rounded bg-white/0 hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] transition-all disabled:cursor-not-allowed"
-                style={{
-                  top: hintHitboxPositions[index].top,
-                  left: hintHitboxPositions[index].left,
-                  width: hintHitboxPositions[index].width,
-                  height: hintHitboxPositions[index].height,
-                  transform: "translate(-50%, -50%)",
-                }}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded bg-white/0 transition-all hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] disabled:cursor-not-allowed ${hintHitboxClasses[index]}`}
                 onClick={() => setOpenRiddle(riddle)}
                 disabled={disabled}
                 title="Reveal a hint"
@@ -346,12 +298,15 @@ export default function M1A({ onComplete }) {
     GAME_DURATION_SECONDS,
   );
   const [gameStatus, setGameStatus] = useState("playing");
-  useMinigameOutcome(gameStatus === "playing" ? null : gameStatus === "won", onComplete);
+  const [lives, setLives] = useState(MAX_LIVES);
+
+  useMinigameOutcome(
+    gameStatus === "playing" ? null : gameStatus === "won",
+    onComplete,
+  );
 
   const [hintsUnlocked, setHintsUnlocked] = useState(() =>
-    Object.fromEntries(
-      riddles.map(({ id }) => [id, [false, false]]),
-    ),
+    Object.fromEntries(riddles.map(({ id }) => [id, false])),
   );
 
   const flipOrientation = useCallback(
@@ -411,30 +366,31 @@ export default function M1A({ onComplete }) {
       window.removeEventListener("keydown", handleKeyDown);
   }, [flipOrientation, gameStatus]);
 
-  const unlockHint = (riddleId, hintIndex) =>
+  const unlockHint = (riddleId) =>
     setHintsUnlocked((current) => ({
       ...current,
-      [riddleId]: current[riddleId].map(
-        (unlocked, index) =>
-          unlocked || index === hintIndex,
-      ),
+      [riddleId]: true,
     }));
 
-  const restart = (resetTimer = false) => {
-    setOrientation("cover");
-    setSlotSymbols(initialSlots);
+  const handleConfirm = () => {
+    const correct = slotSymbols.every(
+      (symbol, index) => symbol === answerSequence[index],
+    );
 
-    if (resetTimer) {
-      setTimeRemaining(GAME_DURATION_SECONDS);
+    if (correct) {
+      setGameStatus("won");
+      return;
     }
 
-    setGameStatus("playing");
+    setLives((currentLives) => {
+      const remainingLives = currentLives - 1;
 
-    setHintsUnlocked(
-      Object.fromEntries(
-        riddles.map(({ id }) => [id, [false, false]]),
-      ),
-    );
+      if (remainingLives <= 0) {
+        setGameStatus("lost");
+      }
+
+      return remainingLives;
+    });
   };
 
   const active = gameStatus === "playing";
@@ -451,17 +407,47 @@ export default function M1A({ onComplete }) {
   const won = gameStatus === "won";
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#465261_0%,#19212a_35%,#0e1013_85%)] px-5 pb-[5.25rem] pt-8 font-serif text-[#f1dfb5] select-none">
+    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1013] px-5 pb-[5.25rem] pt-8 font-serif text-[#f1dfb5] select-none">
+      {/* Background image + dark overlay (no inline styles) */}
+      <img
+        src={background}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="pointer-events-none fixed inset-0 -z-20 h-full w-full select-none object-cover object-center"
+      />
+
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_50%_42%,rgba(70,82,97,0.25)_0%,rgba(25,33,42,0.4)_35%,rgba(14,16,19,0.6)_85%)]" />
+
       <div className="absolute -left-72 -top-80 z-[-1] size-[42rem] rounded-full bg-[#c38b44] opacity-[0.16] blur-[80px]" />
 
       <div className="absolute -bottom-[22rem] -right-72 z-[-1] size-[42rem] rounded-full bg-[#772e2e] opacity-[0.16] blur-[80px]" />
 
-      <div className="fixed right-6 top-5 z-[2] flex flex-col items-end text-[0.61rem] uppercase tracking-[0.14em] text-[#d4bd88] max-[560px]:right-4 max-[560px]:top-4">
-        <span>Time remaining</span>
+      <div className="fixed right-6 top-5 z-[10] flex items-center gap-6 rounded-md border border-[#b38953]/60 bg-[#171215]/70 px-4 py-2 text-[0.61rem] uppercase tracking-[0.14em] text-[#d4bd88] backdrop-blur-sm max-[560px]:right-4 max-[560px]:top-4 max-[560px]:gap-3 max-[560px]:px-3">
+        <div className="flex flex-col items-end">
+          <span>Lives</span>
 
-        <strong className="text-[1.35rem] tracking-[0.08em] text-[#f1dfb5]">
-          {minutes}:{seconds}
-        </strong>
+          <strong
+            className={`text-[1.35rem] tracking-[0.08em] ${
+              lives === 1 ? "text-[#d77361]" : "text-[#f1dfb5]"
+            }`}
+          >
+            {"♥ ".repeat(lives)}
+            <span className="text-[#6b5147]">
+              {"♥ ".repeat(MAX_LIVES - lives)}
+            </span>
+          </strong>
+        </div>
+
+        <div className="h-8 w-px bg-[#b38953]/50" />
+
+        <div className="flex flex-col items-end">
+          <span>Time remaining</span>
+
+          <strong className="text-[1.35rem] tracking-[0.08em] text-[#f1dfb5]">
+            {minutes}:{seconds}
+          </strong>
+        </div>
       </div>
 
       <section
@@ -500,27 +486,11 @@ export default function M1A({ onComplete }) {
         </div>
       </section>
 
-      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-4 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
-        <button
-          className="border border-[#856d4c] bg-[#171a1b] text-[#d5c198] transition-colors hover:bg-[#252a2d]"
-          type="button"
-        >
-          Skip puzzle
-        </button>
-
+      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
           className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
-          onClick={() =>
-            setGameStatus(
-              slotSymbols.every(
-                (symbol, index) =>
-                  symbol === answerSequence[index],
-              )
-                ? "won"
-                : "lost",
-            )
-          }
+          onClick={handleConfirm}
           disabled={!active}
         >
           Confirm sequence{" "}
@@ -563,15 +533,25 @@ export default function M1A({ onComplete }) {
                   : "The sequence is not the key"}
             </h2>
 
-            {!timedOut && (
-              <button
-                className="cursor-pointer border border-[#c99b50] bg-[#e3c684] px-4 py-[0.72rem] font-semibold text-[#2b1710] transition-colors hover:bg-[#f1dfae]"
-                type="button"
-                onClick={() => restart(won)}
-              >
-                {won ? "Seal it anew" : "Try again"}
-              </button>
-            )}
+            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+              {won ? (
+                <button
+                  className="w-full cursor-pointer border border-[#c99b50] bg-[#e3c684] px-6 py-[0.72rem] font-semibold text-[#2b1710] shadow-lg transition-colors hover:bg-[#f1dfae] sm:w-auto"
+                  type="button"
+                  onClick={() => onComplete?.(true)}
+                >
+                  Continue Story →
+                </button>
+              ) : (
+                <button
+                  className="w-full cursor-pointer border border-[#a75042] bg-[#d77361] px-6 py-[0.72rem] font-semibold text-[#1c1112] shadow-lg transition-colors hover:bg-[#e48b7b] sm:w-auto"
+                  type="button"
+                  onClick={() => onComplete?.(false)}
+                >
+                  Continue Story →
+                </button>
+              )}
+            </div>
           </section>
         </div>
       )}

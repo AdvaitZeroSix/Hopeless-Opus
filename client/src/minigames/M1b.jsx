@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 
-import MG1B1 from '../assets/M1b/MG_1B_1 (1).png'
-import MG1B2 from '../assets/M1b/MG_1B_2 (1).png'
-import MG1B3 from '../assets/M1b/MG_1B_3 (1).png'
-import Creepy1 from '../assets/M1b/MG_1B_creepy1.jpeg'
-import Creepy2 from '../assets/M1b/MG_1B_creepy2.png'
+import { M1B_ASSETS } from './minigameAssets.js'
+
+const { MG1B1, MG1B2, MG1B3, Creepy1, Creepy2 } = M1B_ASSETS
 
 const GAME_SECONDS = 15 * 60
 
