@@ -786,22 +786,26 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     clearTransitionTimer()
     globalDeadline.current = null
     localDeadline.current = null
+    localExpired.current = true
+    handleLoseRef.current = true
     setInfoOpen(false)
     setTransition(null)
     clearLocalSession()
+    setScreen('win')
     try {
       await api.post('/minigames/complete', { minigameId, won: true })
     } catch (err) {
       console.warn('Win record failed:', err)
     }
-    setScreen('win')
   }, [clearTransitionTimer, minigameId])
 
   // ── Global countdown ──────────────────────────────────────────────────
   useEffect(() => {
     if (screen !== 'ocean' && screen !== 'game') return undefined
+    if (globalDeadline.current == null) return undefined
 
     const tick = () => {
+      if (globalDeadline.current == null) return
       const remaining = Math.max(0, (globalDeadline.current - Date.now()) / 1000)
       setGlobalSeconds(remaining)
       if (remaining <= 0) {

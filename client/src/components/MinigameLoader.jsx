@@ -10,7 +10,7 @@ import { api } from '../lib/api.js'
 const sessionStartRequests = new Map()
 
 function getSessionCacheKey(minigameId) {
-  if (minigameId !== 'MG1A') return null
+  if (minigameId !== 'MG1A' && minigameId !== 'MG4C') return null
   try {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const identity = user._id || user.id || user.teamId || 'current-user'

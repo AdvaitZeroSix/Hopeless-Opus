@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
 
@@ -347,6 +347,49 @@ function M4c({
     }
   }, [alreadyCompleted, computeInitialTime, session?.startedAt])
 
+  // Refresh: re-sync authoritative server state so a reload resumes
+  // instead of restarting (lives / retries / timer / completed).
+  useEffect(() => {
+    let cancelled = false
+    api.get(`/minigames/status/${minigameId}`).then(({ data }) => {
+      if (cancelled || !data?.game) return
+      const game = data.game
+      if (game.completed) {
+        clearLocalSession()
+        handleLoseRef.current = true
+        setHasStarted(true)
+        if (game.won) {
+          setComplete(true)
+          setPathRevealed(false)
+        } else {
+          setGameOver(true)
+        }
+        return
+      }
+      if (game.startedAt) {
+        const duration = game.timerSeconds ?? initialDuration
+        const elapsed = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+        )
+        const remaining = Math.max(0, duration - elapsed)
+        if (remaining <= 0) {
+          clearLocalSession()
+          setHasStarted(true)
+          setGameOver(true)
+          return
+        }
+        setSecondsRemaining(remaining)
+        setHasStarted(true)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.hintsUsed !== undefined) setHints(MAX_HINTS - game.hintsUsed)
+      }
+    }).catch((err) => console.warn('Could not sync M4C session:', err))
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId])
+
   const timeUp =
     hasStarted && secondsRemaining === 0
 
@@ -363,13 +406,13 @@ function M4c({
   const gameLost = !complete && (lives === 0 || timeUp || gameOver)
 
   const hintsUsed = MAX_HINTS - hints
-  const outcome = skipped
-    ? { won: false, skipped: true, hintsUsed, retries }
-    : complete
-    ? { won: true, hintsUsed, retries }
-    : gameLost
-    ? { won: false, hintsUsed, retries }
-    : null
+  const outcome = useMemo(() => {
+    if (skipped) return { won: false, skipped: true, hintsUsed, retries }
+    if (complete) return { won: true, hintsUsed, retries }
+    if (gameLost) return { won: false, hintsUsed, retries }
+    return null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skipped, complete, gameLost, hints, retries])
 
   useMinigameOutcome(outcome, onComplete)
 
@@ -625,6 +668,9 @@ function M4c({
   const continueFromHallway = () => {
     setHallwayMode('exit')
     onSolved?.({ board })
+    // MinigameLoader only injects onComplete (onSolved is never passed),
+    // so route explicitly — reportComplete guards double-calls.
+    onComplete?.(outcome ?? { won: true, hintsUsed, retries })
   }
 
   const hint = async () => {
@@ -1124,7 +1170,19 @@ function M4c({
             autoPlay
             playsInline
             className="h-full w-full object-cover"
+            onEnded={() =>
+              onComplete?.({ won: false, hintsUsed, retries })
+            }
           />
+          <button
+            type="button"
+            onClick={() =>
+              onComplete?.({ won: false, hintsUsed, retries })
+            }
+            className="absolute bottom-[7%] left-1/2 min-w-[170px] -translate-x-1/2 rounded-lg border border-[#9a6a2d] bg-[linear-gradient(135deg,#4a2c12,#160c05)] px-10 py-3 font-serif text-sm font-bold uppercase tracking-[0.18em] text-[#e0b35e]"
+          >
+            Continue <span className="ml-2">›</span>
+          </button>
         </div>
       )}
     </main>
