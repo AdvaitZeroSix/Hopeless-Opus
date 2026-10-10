@@ -10,6 +10,7 @@ import Leaderboard from "./pages/Leaderboard.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Profile from "./pages/Profile.jsx";
+import { DeviceGate } from "./pages/DeviceCheck.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
@@ -34,12 +35,22 @@ function App() {
       const next = NEXT_MINIGAME_ROUTES[directKey] || "/play";
       window.location.href = next;
     };
-    return <MinigameLoader id={directKey} onComplete={handleDirectComplete} />;
+    return (
+      <DeviceGate>
+        <MinigameLoader id={directKey} onComplete={handleDirectComplete} />
+      </DeviceGate>
+    );
   }
 
   // The story needs a team to save progress against.
   if (path === "/play") {
-    return <ProtectedRoute><GameSlide /></ProtectedRoute>;
+    return (
+      <ProtectedRoute>
+        <DeviceGate>
+          <GameSlide />
+        </DeviceGate>
+      </ProtectedRoute>
+    );
   }
   if (path === "/admin") return <Suspense fallback={<p role="status">Loading dashboard…</p>}><AdminPage /></Suspense>;
   if (path === "/change-password") return <ChangePassword />;
