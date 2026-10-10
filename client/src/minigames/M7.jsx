@@ -323,6 +323,7 @@ function traceRay(colorId, mirrorState, activatedMirrors) {
   ) {
     return {
       segments,
+      cells: [],
       connected: false,
       waitingAt: null,
       bounced: 0,
@@ -334,6 +335,7 @@ function traceRay(colorId, mirrorState, activatedMirrors) {
   if (launchDirection == null) {
     return {
       segments,
+      cells: [],
       connected: false,
       waitingAt: null,
       bounced: 0,
@@ -345,6 +347,9 @@ function traceRay(colorId, mirrorState, activatedMirrors) {
 
   let waitingAt = null;
   let bounced = 0;
+
+  // Every cell the ray occupies, source and receiver included, in order.
+  const cells = [keyOf(source.ring, source.sector)];
 
   const visited = new Set();
 
@@ -366,10 +371,12 @@ function traceRay(colorId, mirrorState, activatedMirrors) {
     });
 
     const nextKey = keyOf(next.ring, next.sector);
+    cells.push(nextKey);
 
     if (nextKey === keyOf(target.ring, target.sector)) {
       return {
         segments,
+        cells,
         connected: true,
         waitingAt: null,
         bounced,
@@ -442,6 +449,7 @@ function traceRay(colorId, mirrorState, activatedMirrors) {
 
   return {
     segments,
+    cells,
     connected: false,
     waitingAt,
     bounced,
@@ -600,6 +608,8 @@ const COLOR_BY_ID = Object.fromEntries(
   COLORS.map((color) => [color.id, color]),
 );
 
+const PLAYABLE_CELL_COUNT = MIRROR_CELLS.length + ENDPOINT_KEYS.size;
+
 const RAY_NAMES = {
   red: "Crimson",
   orange: "Saffron",
@@ -651,11 +661,16 @@ export default function M7({ onComplete }) {
     [mirrorState, activatedMirrors],
   );
 
-  // Solved only when the board matches the reference picture: every mirror on
-  // every colour's path sends its ray the way the answer does.
-  const complete = Object.values(SOLUTION_STEPS).every((steps) =>
-    steps.every((step) => isStepSet(step, mirrorState, activatedMirrors)),
-  );
+  // Solved by the Flow Free rules, judged on the traced rays themselves: every
+  // ray reaches its receiver, and together they fill all 84 cells exactly once.
+  // The reference answer (SOLUTION_PATHS) satisfies this; so would any other
+  // arrangement that obeys the same rules.
+  const allConnected = COLORS.every((color) => rays[color.id].connected);
+  const litCells = COLORS.flatMap((color) => rays[color.id].cells);
+  const fillsBoard =
+    litCells.length === PLAYABLE_CELL_COUNT &&
+    new Set(litCells).size === PLAYABLE_CELL_COUNT;
+  const complete = allConnected && fillsBoard;
 
   // No fail state: the apparatus stays playable until it is solved.
   useMinigameOutcome(complete ? true : null, onComplete);
@@ -755,7 +770,32 @@ export default function M7({ onComplete }) {
       });
       return;
     }
+
+    // Unreachable while the reference answer satisfies the win rule, but say
+    // something rather than ignore the press.
+    setMessage({
+      text: "The Record falls silent. Restore the chamber and begin anew.",
+    });
   }
+
+  // All eight lights arrive but the floor is not yet woven correctly: explain
+  // why the chamber has not yielded instead of staying silent.
+  const darkCells = PLAYABLE_CELL_COUNT - new Set(litCells).size;
+  const sharedCells = litCells.length - new Set(litCells).size;
+  const unsolvedNotice =
+    allConnected && !complete
+      ? [
+          "Every light has found its stone, yet the chamber does not yield.",
+          darkCells > 0
+            ? `${darkCells} ${darkCells === 1 ? "chamber stands" : "chambers stand"} dark — every chamber must carry a light.`
+            : null,
+          sharedCells > 0
+            ? `${sharedCells} ${sharedCells === 1 ? "chamber is" : "chambers are"} crossed twice — no two lights may share a chamber.`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : null;
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#0b0905] text-[#eee3c7]">
@@ -1207,6 +1247,23 @@ export default function M7({ onComplete }) {
             Hints
           </button>
 
+          <button
+            type="button"
+            onClick={reset}
+            className="w-full rounded-xl border border-[#d6bc7a]/15 bg-[#120e08]/45 px-4 py-2.5 text-left font-cinzel text-[10px] font-bold tracking-[0.14em] text-[#eadfca]/75 backdrop-blur-xl transition hover:bg-[#eee3c7]/8"
+          >
+            Reset
+          </button>
+
+          {unsolvedNotice && (
+            <div
+              role="status"
+              className="rounded-2xl border border-[#e0a35a]/35 bg-[#2a1608]/75 p-4 font-serif text-[13px] italic leading-relaxed text-[#f0c995] backdrop-blur-xl"
+            >
+              {unsolvedNotice}
+            </div>
+          )}
+
           {message && (
             <div
               className={`flex gap-3 rounded-2xl border p-4 font-serif text-[13px] italic leading-relaxed backdrop-blur-xl ${
@@ -1309,7 +1366,9 @@ export default function M7({ onComplete }) {
                   Victory.
                 </span>{" "}
                 No sand runs through the glass here, and none may fail. The
-                chamber yields only when every light follows its rightful path.
+                chamber yields when every light reaches its stone and every
+                chamber carries exactly one light — none dark, none shared.
+                Press Reset at any time to begin anew.
               </li>
             </ol>
 
