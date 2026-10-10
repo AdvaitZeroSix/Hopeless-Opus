@@ -6,600 +6,173 @@ const backgroundImage = M6_ASSETS.backgroundImage;
 const getFragment = (n) => M6_ASSETS.fragments[n];
 const MAIN_SRC = M6_ASSETS.mainImage;
 
-const loadImg = (src) =>
-  new Promise((resolve) => {
-    const i = new Image();
-    i.crossOrigin = "anonymous";
-    i.onload = () => resolve(i);
-    i.onerror = () => resolve(null);
-    i.src = src;
-  });
+/*
+  Where each fragment sits on MG_6_main.png, measured offline (SIFT feature
+  match + edge-correlation refinement against the main image). Maps a point
+  (x, y) in the ORIGINAL fragment file to the ORIGINAL main file:
+    X = s·cos(rot)·x − s·sin(rot)·y + tx
+    Y = s·sin(rot)·x + s·cos(rot)·y + ty
+  Re-measure these if any M6 artwork is replaced.
+*/
+const FRAGMENT_FIT = {
+  1: { s: 0.7588, rot: -0.51, tx: 135.5, ty: 256.8 },
+  2: { s: 0.5522, rot: 0.99, tx: 557.3, ty: 155.4 },
+  3: { s: 0.759, rot: -0.38, tx: 331.9, ty: 282.5 },
+  4: { s: 0.548, rot: -2.5, tx: 14.7, ty: 251.9 },
+  5: { s: 0.6029, rot: -0.28, tx: 325.7, ty: 27.1 },
+};
+
+/* Bottom-to-top: fragment 4's art is slightly undersized, so its neighbours
+   overlap it and hide the difference. */
+const Z_ORDER = [4, 1, 3, 2, 5];
 
 const processImage = (src, MAX = 1400) =>
   new Promise((resolve) => {
     const img = new Image();
+    // Assets come from Cloudinary; without CORS the canvas is tainted and
+    // getImageData() throws.
     img.crossOrigin = "anonymous";
+
+    // Strip the background and crop to the visible piece.
+    const crop = () => {
+      const scale = Math.min(
+        1,
+        MAX / Math.max(img.naturalWidth, img.naturalHeight),
+      );
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const data = ctx.getImageData(0, 0, w, h);
+      const px = data.data;
+
+      const isBg = (p) => {
+        const i = p * 4;
+        if (px[i + 3] < 10) return true;
+        return px[i] > 228 && px[i + 1] > 228 && px[i + 2] > 228;
+      };
+
+      const visited = new Uint8Array(w * h);
+      const stack = [];
+      const push = (x, y) => {
+        const p = y * w + x;
+        if (!visited[p] && isBg(p)) {
+          visited[p] = 1;
+          stack.push(p);
+        }
+      };
+      for (let x = 0; x < w; x++) {
+        push(x, 0);
+        push(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        push(0, y);
+        push(w - 1, y);
+      }
+      while (stack.length) {
+        const p = stack.pop();
+        px[p * 4 + 3] = 0;
+        const x = p % w;
+        const y = (p / w) | 0;
+        if (x > 0) push(x - 1, y);
+        if (x < w - 1) push(x + 1, y);
+        if (y > 0) push(x, y - 1);
+        if (y < h - 1) push(x, y + 1);
+      }
+
+      for (let pass = 0; pass < 2; pass++) {
+        const kill = [];
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = y * w + x;
+            const i = p * 4;
+            if (px[i + 3] === 0) continue;
+            const touches =
+              px[(p - 1) * 4 + 3] === 0 ||
+              px[(p + 1) * 4 + 3] === 0 ||
+              px[(p - w) * 4 + 3] === 0 ||
+              px[(p + w) * 4 + 3] === 0;
+            if (touches && px[i] + px[i + 1] + px[i + 2] > 510)
+              kill.push(i + 3);
+          }
+        }
+        kill.forEach((i) => (px[i] = 0));
+      }
+
+      let minX = w,
+        minY = h,
+        maxX = -1,
+        maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (px[(y * w + x) * 4 + 3] > 10) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX < 0) {
+        resolve(null);
+        return;
+      }
+
+      ctx.putImageData(data, 0, 0);
+
+      const cw = maxX - minX + 1;
+      const ch = maxY - minY + 1;
+      const out = document.createElement("canvas");
+      out.width = cw;
+      out.height = ch;
+      out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+
+      resolve({
+        src: out.toDataURL("image/png"),
+        nw: cw,
+        nh: ch,
+        /* crop offset + downscale, to map back to original file pixels */
+        ox: minX,
+        oy: minY,
+        sc: scale,
+      });
+    };
 
     img.onload = () => {
       try {
-        const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.round(img.naturalWidth * scale);
-        const h = Math.round(img.naturalHeight * scale);
-
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const data = ctx.getImageData(0, 0, w, h);
-        const px = data.data;
-
-        const isBg = (p) => {
-          const i = p * 4;
-          if (px[i + 3] < 10) return true;
-          return px[i] > 228 && px[i + 1] > 228 && px[i + 2] > 228;
-        };
-
-        const visited = new Uint8Array(w * h);
-        const stack = [];
-        const push = (x, y) => {
-          const p = y * w + x;
-          if (!visited[p] && isBg(p)) {
-            visited[p] = 1;
-            stack.push(p);
-          }
-        };
-        for (let x = 0; x < w; x++) {
-          push(x, 0);
-          push(x, h - 1);
-        }
-        for (let y = 0; y < h; y++) {
-          push(0, y);
-          push(w - 1, y);
-        }
-        while (stack.length) {
-          const p = stack.pop();
-          px[p * 4 + 3] = 0;
-          const x = p % w;
-          const y = (p / w) | 0;
-          if (x > 0) push(x - 1, y);
-          if (x < w - 1) push(x + 1, y);
-          if (y > 0) push(x, y - 1);
-          if (y < h - 1) push(x, y + 1);
-        }
-
-        for (let pass = 0; pass < 2; pass++) {
-          const kill = [];
-          for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-              const p = y * w + x;
-              const i = p * 4;
-              if (px[i + 3] === 0) continue;
-              const touches =
-                px[(p - 1) * 4 + 3] === 0 ||
-                px[(p + 1) * 4 + 3] === 0 ||
-                px[(p - w) * 4 + 3] === 0 ||
-                px[(p + w) * 4 + 3] === 0;
-              if (touches && px[i] + px[i + 1] + px[i + 2] > 510) kill.push(i + 3);
-            }
-          }
-          kill.forEach((i) => (px[i] = 0));
-        }
-
-        let minX = w, minY = h, maxX = -1, maxY = -1, area = 0;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (px[(y * w + x) * 4 + 3] > 10) {
-              area++;
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-        }
-
-        if (maxX < 0) {
-          console.warn("processImage: no content found, fallback for:", src);
-          resolve({
-            src,
-            nw: img.naturalWidth || 500,
-            nh: img.naturalHeight || 500,
-            area: (img.naturalWidth || 500) * (img.naturalHeight || 500),
-          });
-          return;
-        }
-
-        ctx.putImageData(data, 0, 0);
-
-        const cw = maxX - minX + 1;
-        const ch = maxY - minY + 1;
-        const out = document.createElement("canvas");
-        out.width = cw;
-        out.height = ch;
-        out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
-
-        resolve({ src: out.toDataURL("image/png"), nw: cw, nh: ch, area });
+        crop();
       } catch (err) {
-        console.warn("processImage canvas error for:", src, err);
+        // A tainted canvas (no CORS) or similar: use the file as-is instead of
+        // hanging on "Preparing". Placement still works, since FRAGMENT_FIT is
+        // in original-file pixels and this keeps the file uncropped at scale 1.
+        console.warn(
+          "M6: could not process image, using it uncropped:",
+          src,
+          err,
+        );
         resolve({
           src,
-          nw: img.naturalWidth || 500,
-          nh: img.naturalHeight || 500,
-          area: (img.naturalWidth || 500) * (img.naturalHeight || 500),
+          nw: img.naturalWidth,
+          nh: img.naturalHeight,
+          ox: 0,
+          oy: 0,
+          sc: 1,
         });
       }
     };
 
-    img.onerror = (e) => {
-      console.warn("processImage failed to load image:", src, e);
+    img.onerror = (err) => {
+      console.warn("M6: failed to load image:", src, err);
       resolve(null);
     };
     img.src = src;
   });
-
-const tick = () => new Promise((r) => setTimeout(r, 0));
-
-const getMainData = (img, w, h) => {
-  const n = w * h;
-  const r = new Uint8Array(n), g = new Uint8Array(n), b = new Uint8Array(n), a = new Uint8Array(n);
-  try {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, w, h);
-    const d = ctx.getImageData(0, 0, w, h).data;
-    for (let i = 0; i < n; i++) {
-      r[i] = d[i * 4];
-      g[i] = d[i * 4 + 1];
-      b[i] = d[i * 4 + 2];
-      a[i] = d[i * 4 + 3];
-    }
-  } catch (err) {
-    console.warn("getMainData canvas error:", err);
-  }
-  return { w, h, r, g, b, a };
-};
-
-const makeSamples = (img, nw, nh, k, angle, maxS) => {
-  const fw = Math.max(2, Math.round(nw * k));
-  const fh = Math.max(2, Math.round(nh * k));
-  const rad = (angle * Math.PI) / 180;
-  const cs = Math.abs(Math.cos(rad));
-  const sn = Math.abs(Math.sin(rad));
-  const Wr = Math.ceil(fw * cs + fh * sn) + 4;
-  const Hr = Math.ceil(fw * sn + fh * cs) + 4;
-
-  const c = document.createElement("canvas");
-  c.width = Wr;
-  c.height = Hr;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.translate(Wr / 2, Hr / 2);
-  ctx.rotate(rad);
-  ctx.drawImage(img, -fw / 2, -fh / 2, fw, fh);
-  let d;
-  try {
-    d = ctx.getImageData(0, 0, Wr, Hr).data;
-  } catch (err) {
-    console.warn("makeSamples canvas error:", err);
-    return { n: 0, sx: new Int32Array(0), sy: new Int32Array(0), sr: new Uint8Array(0), sg: new Uint8Array(0), sb: new Uint8Array(0), Wr, Hr };
-  }
-
-  const E = 2;
-  const idx = [];
-  for (let y = E; y < Hr - E; y++) {
-    for (let x = E; x < Wr - E; x++) {
-      const p = y * Wr + x;
-      if (
-        d[p * 4 + 3] >= 250 &&
-        d[(p - E) * 4 + 3] >= 250 &&
-        d[(p + E) * 4 + 3] >= 250 &&
-        d[(p - E * Wr) * 4 + 3] >= 250 &&
-        d[(p + E * Wr) * 4 + 3] >= 250
-      )
-        idx.push(p);
-    }
-  }
-
-  const stride = Math.max(1, Math.floor(idx.length / maxS));
-  const n = Math.floor(idx.length / stride);
-  const sx = new Int32Array(n), sy = new Int32Array(n);
-  const sr = new Uint8Array(n), sg = new Uint8Array(n), sb = new Uint8Array(n);
-  for (let j = 0; j < n; j++) {
-    const p = idx[j * stride];
-    sx[j] = p % Wr;
-    sy[j] = (p / Wr) | 0;
-    sr[j] = d[p * 4];
-    sg[j] = d[p * 4 + 1];
-    sb[j] = d[p * 4 + 2];
-  }
-  return { n, sx, sy, sr, sg, sb, Wr, Hr };
-};
-
-const PEN = 3 * 255 * 255 * 0.5;
-
-const scan = (M, S, x0, x1, y0, y1, step) => {
-  const best = { cost: Infinity, ox: x0, oy: y0 };
-  const { n, sx, sy, sr, sg, sb } = S;
-  if (n === 0) return best;
-
-  for (let oy = y0; oy <= y1; oy += step) {
-    for (let ox = x0; ox <= x1; ox += step) {
-      let cost = 0;
-      const lim = best.cost * n;
-      let ok = true;
-      for (let i = 0; i < n; i++) {
-        const x = ox + sx[i];
-        const y = oy + sy[i];
-        if (x < 0 || y < 0 || x >= M.w || y >= M.h) {
-          cost += PEN;
-        } else {
-          const p = y * M.w + x;
-          if (M.a[p] < 200) cost += PEN;
-          else {
-            const dr = sr[i] - M.r[p];
-            const dg = sg[i] - M.g[p];
-            const db = sb[i] - M.b[p];
-            cost += dr * dr + dg * dg + db * db;
-          }
-        }
-        if (cost > lim) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok && cost / n < best.cost) {
-        best.cost = cost / n;
-        best.ox = ox;
-        best.oy = oy;
-      }
-    }
-  }
-  return best;
-};
-
-const angDiff = (a, b) => {
-  const d = Math.abs(a - b) % 360;
-  return d > 180 ? 360 - d : d;
-};
-
-async function solveLayoutGlobal(ref, fragList, onProgress) {
-  const refImg = await loadImg(ref.src);
-  const imgs = {};
-  for (const f of fragList) imgs[f.id] = await loadImg(f.p.src);
-
-  const sumA = fragList.reduce((a, f) => a + f.p.area, 0);
-  const kf0 = Math.sqrt(ref.area / sumA);
-
-  const sA = 150 / ref.nw;
-  const MA = getMainData(refImg, Math.round(ref.nw * sA), Math.round(ref.nh * sA));
-  const sB = 420 / ref.nw;
-  const MB = getMainData(refImg, Math.round(ref.nw * sB), Math.round(ref.nh * sB));
-
-  const MULTS = [0.9, 0.95, 1, 1.05];
-  const result = {};
-
-  for (let fi = 0; fi < fragList.length; fi++) {
-    const { id, p } = fragList[fi];
-    const img = imgs[id];
-    const cands = [];
-
-    for (let angle = 0; angle < 360; angle += 6) {
-      for (const mult of MULTS) {
-        const S = makeSamples(img, p.nw, p.nh, kf0 * mult * sA, angle, 260);
-        if (S.n < 30) continue;
-        const b = scan(
-          MA,
-          S,
-          Math.round(-S.Wr / 2),
-          Math.round(MA.w - S.Wr / 2),
-          Math.round(-S.Hr / 2),
-          Math.round(MA.h - S.Hr / 2),
-          2
-        );
-        cands.push({
-          cost: b.cost,
-          angle,
-          mult,
-          cx: (b.ox + S.Wr / 2) / sA,
-          cy: (b.oy + S.Hr / 2) / sA,
-        });
-      }
-      onProgress((fi + (angle / 360) * 0.7) / fragList.length);
-      await tick();
-    }
-
-    cands.sort((a, b) => a.cost - b.cost);
-    const picked = [];
-    for (const c of cands) {
-      const near = picked.some(
-        (q) =>
-          Math.abs(q.cx - c.cx) + Math.abs(q.cy - c.cy) < 60 &&
-          angDiff(q.angle, c.angle) <= 20
-      );
-      if (!near) picked.push(c);
-      if (picked.length >= 4) break;
-    }
-
-    let bestR = { cost: Infinity };
-    for (let ci = 0; ci < picked.length; ci++) {
-      const cand = picked[ci];
-      for (let ang = cand.angle - 6; ang <= cand.angle + 6.01; ang += 1.5) {
-        for (const mm of [0.97, 0.985, 1, 1.015, 1.03]) {
-          const m = cand.mult * mm;
-          const S = makeSamples(img, p.nw, p.nh, kf0 * m * sB, ang, 450);
-          if (S.n < 30) continue;
-          const ox0 = Math.round(cand.cx * sB - S.Wr / 2);
-          const oy0 = Math.round(cand.cy * sB - S.Hr / 2);
-          const b = scan(MB, S, ox0 - 8, ox0 + 8, oy0 - 8, oy0 + 8, 1);
-          if (b.cost < bestR.cost) {
-            bestR = {
-              cost: b.cost,
-              rot: ang,
-              kf: kf0 * m,
-              mx: (b.ox + S.Wr / 2) / sB,
-              my: (b.oy + S.Hr / 2) / sB,
-            };
-          }
-        }
-      }
-      onProgress((fi + 0.7 + (0.3 * (ci + 1)) / picked.length) / fragList.length);
-      await tick();
-    }
-
-    result[id] = bestR;
-  }
-
-  return result;
-}
-
-async function refineOuterPiece(ref, fragment, baseline, side, onProgress) {
-  const refImg = await loadImg(ref.src);
-  const img = await loadImg(fragment.src);
-
-  if (!refImg || !img || !baseline) {
-    return baseline;
-  }
-
-  const sA = 180 / ref.nw;
-  const sB = 520 / ref.nw;
-
-  const MA = getMainData(
-    refImg,
-    Math.round(ref.nw * sA),
-    Math.round(ref.nh * sA)
-  );
-
-  const MB = getMainData(
-    refImg,
-    Math.round(ref.nw * sB),
-    Math.round(ref.nh * sB)
-  );
-
-  const WINDOWS = [
-    {
-      x0: 350,
-      x1: 700,
-      y0: 500,
-      y1: 870,
-    },
-    {
-      x0: 650,
-      x1: 1010,
-      y0: 500,
-      y1: 870,
-    },
-  ];
-
-  const baseCx = baseline.mx;
-  const baseCy = baseline.my;
-
-  const angles = [
-    0,
-    -3,
-    3,
-    -6,
-    6,
-  ];
-
-  const scales = [
-    0.985,
-    0.9925,
-    1,
-    1.0075,
-    1.015,
-  ];
-
-  let best = {
-    ...baseline,
-    cost: Infinity,
-  };
-
-  const candidates = [];
-
-  for (let wi = 0; wi < WINDOWS.length; wi++) {
-    const win = WINDOWS[wi];
-
-    for (const angle of angles) {
-      for (const mult of scales) {
-        const k =
-          baseline.kf * mult;
-
-        const S = makeSamples(
-          img,
-          fragment.nw,
-          fragment.nh,
-          k * sA,
-          angle,
-          420
-        );
-
-        if (S.n < 30) continue;
-
-        /*
-          Convert image-space window into the downscaled
-          reference coordinates.
-        */
-        const x0 = Math.round(
-          win.x0 * sA - S.Wr / 2
-        );
-
-        const x1 = Math.round(
-          win.x1 * sA - S.Wr / 2
-        );
-
-        const y0 = Math.round(
-          win.y0 * sA - S.Hr / 2
-        );
-
-        const y1 = Math.round(
-          win.y1 * sA - S.Hr / 2
-        );
-
-        const coarse = scan(
-          MA,
-          S,
-          x0,
-          x1,
-          y0,
-          y1,
-          2
-        );
-
-        if (!Number.isFinite(coarse.cost)) {
-          continue;
-        }
-
-        candidates.push({
-          cost: coarse.cost,
-          angle,
-          k,
-          cx:
-            (coarse.ox + S.Wr / 2) /
-            sA,
-          cy:
-            (coarse.oy + S.Hr / 2) /
-            sA,
-        });
-      }
-    }
-
-    onProgress?.(
-      0.35 +
-        (wi + 1) * 0.2
-    );
-
-    await tick();
-  }
-
-  candidates.sort(
-    (a, b) => a.cost - b.cost
-  );
-
-  const picked = [];
-  for (const candidate of candidates) {
-    const near = picked.some(
-      (p) =>
-        Math.abs(p.cx - candidate.cx) < 45 &&
-        Math.abs(p.cy - candidate.cy) < 45 &&
-        angDiff(p.angle, candidate.angle) < 8
-    );
-
-    if (!near) {
-      picked.push(candidate);
-    }
-
-    if (picked.length >= 8) {
-      break;
-    }
-  }
-
-  for (const candidate of picked) {
-    const angleSet = [
-      candidate.angle - 2,
-      candidate.angle - 1,
-      candidate.angle,
-      candidate.angle + 1,
-      candidate.angle + 2,
-    ];
-
-    const scaleSet = [
-      0.995,
-      1,
-      1.005,
-    ];
-
-    for (const angle of angleSet) {
-      for (const scaleMult of scaleSet) {
-        const k =
-          candidate.k * scaleMult;
-
-        const S = makeSamples(
-          img,
-          fragment.nw,
-          fragment.nh,
-          k * sB,
-          angle,
-          850
-        );
-
-        if (S.n < 30) continue;
-
-        const centerX =
-          candidate.cx * sB;
-
-        const centerY =
-          candidate.cy * sB;
-
-        const ox0 = Math.round(
-          centerX - S.Wr / 2
-        );
-
-        const oy0 = Math.round(
-          centerY - S.Hr / 2
-        );
-
-        const fine = scan(
-          MB,
-          S,
-          ox0 - 14,
-          ox0 + 14,
-          oy0 - 14,
-          oy0 + 14,
-          1
-        );
-
-        if (fine.cost < best.cost) {
-          best = {
-            cost: fine.cost,
-            rot: angle,
-            kf: k,
-            mx:
-              (fine.ox + S.Wr / 2) /
-              sB,
-            my:
-              (fine.oy + S.Hr / 2) /
-              sB,
-          };
-        }
-      }
-    }
-  }
-
-
-  if (
-    !Number.isFinite(best.cost) ||
-    best.my < 500
-  ) {
-    return baseline;
-  }
-
-  onProgress?.(1);
-
-  return best;
-}
 
 const IMAGE_WIDTH = 1358;
 const IMAGE_HEIGHT = 1159;
@@ -611,17 +184,14 @@ const params =
 
 const CALIBRATE = params.get("calibrate") === "1";
 
-const SOLVE_KEY = "M6_solved_v4_seam_locked";
-const OLD_SOLVE_KEYS = ["M6_solved_v3_focus_1_3", "M6_solved_v1"];
-const LOTUS_KEY = "M6_lotus_pos_v1";
+const LOTUS_KEY = "M6_lotus_pos_v3";
 
-/* where the finished lotus sits on the background (image px) */
-const DEFAULT_LOTUS = { cx: 681, cy: 565, w: 520 };
+/* where the finished lotus sits on the background (image px) — fitted to
+   the lotus-shaped recess carved into MG_6_bg.png */
+const DEFAULT_LOTUS = { cx: 676, cy: 513, w: 492 };
 
 const FRAGMENT_IDS = [1, 2, 3, 4, 5];
 const SNAP_TOLERANCE = 0.32;
-
-const SEAM_DILATE_RADIUS = 1.5;
 
 const loadLotusPos = () => {
   try {
@@ -632,7 +202,6 @@ const loadLotusPos = () => {
   }
   return DEFAULT_LOTUS;
 };
-
 
 const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
   const overlayClass =
@@ -650,27 +219,14 @@ const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
       />
-      <div
-        className={`pointer-events-none absolute inset-0 ${overlayClass}`}
-      />
+      <div className={`pointer-events-none absolute inset-0 ${overlayClass}`} />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(220,180,110,0.08),transparent_55%)]" />
     </>
   );
 };
 
-
-function App({ onComplete }) {
+function M6({ onComplete }) {
   const [screen, setScreen] = useState(CALIBRATE ? "game" : "landing");
-  useMinigameOutcome(screen === "win" ? true : null, onComplete);
-
-  const handleContinue = () => {
-    if (onComplete) {
-      onComplete(true);
-    } else {
-      window.location.href = "/m7";
-    }
-  };
-
   const [placed, setPlaced] = useState([]);
   const [dragging, setDragging] = useState(null);
   const [moves, setMoves] = useState(0);
@@ -679,15 +235,14 @@ function App({ onComplete }) {
   const [message, setMessage] = useState("");
 
   const [pieces, setPieces] = useState({}); /* ref, 1..5 */
-  const [solved, setSolved] = useState(null);
-  const [progress, setProgress] = useState(0);
   const [lotus, setLotus] = useState(loadLotusPos);
   const [showRefGuide, setShowRefGuide] = useState(true);
 
   const svgRef = useRef(null);
   const previewRefs = useRef({});
-  const solvingRef = useRef(false);
   const calibDrag = useRef(null);
+
+  useMinigameOutcome(screen === "win" ? true : null, onComplete);
 
   useEffect(() => {
     let alive = true;
@@ -713,179 +268,6 @@ function App({ onComplete }) {
   const ref = pieces.ref;
   const ready = !!ref && FRAGMENT_IDS.every((id) => pieces[id]);
 
-  const keepOuterPieceInLowerBand = (solution, side) => {
-    if (!solution) return solution;
-
-    const minY = 500;
-
-    if (
-      Number.isFinite(solution.my) &&
-      solution.my >= minY
-    ) {
-      return solution;
-    }
-
-    return {
-      ...solution,
-      my: minY + 20,
-      mx:
-        side === "left"
-          ? Math.min(solution.mx, 660)
-          : Math.max(solution.mx, 700),
-    };
-  };
-
-
-  useEffect(() => {
-    if (!ready || solved || solvingRef.current) return;
-
-    const sig = [
-      "v4-seam-lock",
-      ref.nw,
-      ref.nh,
-      ...FRAGMENT_IDS.map(
-        (id) =>
-          `${id}:${pieces[id].nw}x${pieces[id].nh}`
-      ),
-    ].join("|");
-
-    try {
-      const cached = JSON.parse(
-        localStorage.getItem(SOLVE_KEY)
-      );
-
-      if (
-        cached &&
-        cached.sig === sig &&
-        cached.solved
-      ) {
-        setSolved(cached.solved);
-        return;
-      }
-    } catch {
-      /* ignore */
-    }
-    let previous = null;
-
-    try {
-      for (const key of OLD_SOLVE_KEYS) {
-        const cached = JSON.parse(
-          localStorage.getItem(key)
-        );
-
-        if (
-          cached &&
-          cached.solved
-        ) {
-          previous = cached.solved;
-          break;
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-
-    solvingRef.current = true;
-
-    const runBaseSolver =
-      previous
-        ? Promise.resolve(previous)
-        : solveLayoutGlobal(
-            ref,
-            FRAGMENT_IDS.map(
-              (id) => ({
-                id,
-                p: pieces[id],
-              })
-            ),
-            (value) => {
-              setProgress(
-                value * 0.55
-              );
-            }
-          );
-
-    runBaseSolver
-      .then(async (base) => {
-
-        let result = {
-          ...base,
-        };
-
-        if (base[1] && pieces[1]) {
-          result[1] =
-            await refineOuterPiece(
-              ref,
-              pieces[1],
-              base[1],
-              "left",
-              (value) => {
-                setProgress(
-                  0.55 +
-                    value * 0.20
-                );
-              }
-            );
-        }
-
-        if (base[3] && pieces[3]) {
-          result[3] =
-            await refineOuterPiece(
-              ref,
-              pieces[3],
-              base[3],
-              "right",
-              (value) => {
-                setProgress(
-                  0.75 +
-                    value * 0.20
-                );
-              }
-            );
-        }
-
-        result[1] =
-          keepOuterPieceInLowerBand(
-            result[1],
-            "left"
-          );
-
-        result[3] =
-          keepOuterPieceInLowerBand(
-            result[3],
-            "right"
-          );
-
-        setProgress(1);
-        setSolved(result);
-
-        try {
-          localStorage.setItem(
-            SOLVE_KEY,
-            JSON.stringify({
-              sig,
-              solved: result,
-            })
-          );
-        } catch {
-          /* ignore */
-        }
-      })
-      .catch((error) => {
-        console.error(
-          "M6 fragment solve failed:",
-          error
-        );
-        if (previous) {
-          setSolved(previous);
-        }
-      })
-      .finally(() => {
-        solvingRef.current = false;
-      });
-
-  }, [ready, solved, ref, pieces]);
-
   useEffect(() => {
     if (!CALIBRATE) return;
     try {
@@ -895,25 +277,34 @@ function App({ onComplete }) {
     }
   }, [lotus]);
 
-
   const refW = lotus.w;
   const refH = ref ? (lotus.w * ref.nh) / ref.nw : 0;
   const refScale = ref ? lotus.w / ref.nw : 0;
 
+  /* Fragment centre → original fragment px → original main px → board. */
   const place = (id) => {
-    const s = solved && solved[id];
+    const fit = FRAGMENT_FIT[id];
     const p = pieces[id];
-    if (!s || !p || !ref) return null;
-    const k = s.kf * refScale;
+    if (!fit || !p || !ref) return null;
+
+    const fx = (p.ox + p.nw / 2) / p.sc;
+    const fy = (p.oy + p.nh / 2) / p.sc;
+    const rad = (fit.rot * Math.PI) / 180;
+    const c = fit.s * Math.cos(rad);
+    const sn = fit.s * Math.sin(rad);
+    const mx = c * fx - sn * fy + fit.tx;
+    const my = sn * fx + c * fy + fit.ty;
+
+    const k = (fit.s / p.sc) * ref.sc * refScale;
+
     return {
-      cx: lotus.cx - refW / 2 + s.mx * refScale,
-      cy: lotus.cy - refH / 2 + s.my * refScale,
+      cx: lotus.cx - refW / 2 + (mx * ref.sc - ref.ox) * refScale,
+      cy: lotus.cy - refH / 2 + (my * ref.sc - ref.oy) * refScale,
       w: k * p.nw,
       h: k * p.nh,
-      rot: s.rot,
+      rot: fit.rot,
     };
   };
-
 
   useEffect(() => {
     if (screen !== "game" || complete || CALIBRATE) return;
@@ -927,7 +318,6 @@ function App({ onComplete }) {
     return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
-
   const toImageSpace = (clientX, clientY) => {
     const svg = svgRef.current;
     if (!svg) return null;
@@ -936,7 +326,6 @@ function App({ onComplete }) {
     const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
     return { x: pt.x, y: pt.y };
   };
-
 
   const resetGame = () => {
     setPlaced([]);
@@ -992,7 +381,6 @@ function App({ onComplete }) {
     }
   };
 
-
   const handleDragStart = (event, id) => {
     if (placed.includes(id)) return;
     setDragging(id);
@@ -1004,7 +392,7 @@ function App({ onComplete }) {
       event.dataTransfer.setDragImage(
         preview,
         preview.clientWidth / 2,
-        preview.clientHeight / 2
+        preview.clientHeight / 2,
       );
     }
   };
@@ -1031,7 +419,6 @@ function App({ onComplete }) {
     if (!dragging) return;
     tryPlace(dragging, toImageSpace(event.clientX, event.clientY));
   };
-
 
   const onCalibPointerDown = (event) => {
     if (!CALIBRATE) return;
@@ -1062,9 +449,12 @@ function App({ onComplete }) {
     const onKey = (e) => {
       const step = e.shiftKey ? 10 : 1;
       if (e.key === "ArrowLeft") setLotus((l) => ({ ...l, cx: l.cx - step }));
-      else if (e.key === "ArrowRight") setLotus((l) => ({ ...l, cx: l.cx + step }));
-      else if (e.key === "ArrowUp") setLotus((l) => ({ ...l, cy: l.cy - step }));
-      else if (e.key === "ArrowDown") setLotus((l) => ({ ...l, cy: l.cy + step }));
+      else if (e.key === "ArrowRight")
+        setLotus((l) => ({ ...l, cx: l.cx + step }));
+      else if (e.key === "ArrowUp")
+        setLotus((l) => ({ ...l, cy: l.cy - step }));
+      else if (e.key === "ArrowDown")
+        setLotus((l) => ({ ...l, cy: l.cy + step }));
       else if (e.key === "+" || e.key === "=")
         setLotus((l) => ({ ...l, w: l.w + step * 2 }));
       else if (e.key === "-" || e.key === "_")
@@ -1078,15 +468,6 @@ function App({ onComplete }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const resolveAgain = () => {
-    try {
-      localStorage.removeItem(SOLVE_KEY);
-    } catch {
-      /* ignore */
-    }
-    window.location.reload();
-  };
-
   const resetLotusPos = () => {
     try {
       localStorage.removeItem(LOTUS_KEY);
@@ -1098,7 +479,8 @@ function App({ onComplete }) {
 
   const remaining = FRAGMENT_IDS.filter((id) => !placed.includes(id));
 
-  const pieceTransform = (pl) => `translate(${pl.cx} ${pl.cy}) rotate(${pl.rot})`;
+  const pieceTransform = (pl) =>
+    `translate(${pl.cx} ${pl.cy}) rotate(${pl.rot})`;
 
   if (screen === "landing") {
     return (
@@ -1147,7 +529,7 @@ function App({ onComplete }) {
             <button
               type="button"
               onClick={startGame}
-              className="group flex min-w-[270px] items-center justify-between gap-8 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[11px] font-semibold uppercase tracking-[2px] text-[#21150d] transition-all duration-300 hover:bg-[#ead7ad]"
+              className="group flex min-w-67.5 items-center justify-between gap-8 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[11px] font-semibold uppercase tracking-[2px] text-[#21150d] transition-all duration-300 hover:bg-[#ead7ad]"
             >
               <span>Begin the Reconstruction</span>
               <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
@@ -1163,7 +545,6 @@ function App({ onComplete }) {
       </main>
     );
   }
-
 
   if (screen === "win") {
     return (
@@ -1239,20 +620,11 @@ function App({ onComplete }) {
             <div className="mt-10 flex w-full flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <button
                 type="button"
-                onClick={handleContinue}
-                className="group flex min-w-[200px] cursor-pointer items-center justify-center gap-3 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[10px] font-bold uppercase tracking-[2px] text-[#21150d] shadow-[0_10px_30px_rgba(216,189,133,0.3)] transition-all duration-300 hover:bg-[#ead7ad]"
-              >
-                <span>Continue</span>
-                <span className="text-sm">→</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={playAgain}
-                className="group flex min-w-[200px] cursor-pointer items-center justify-between gap-7 border border-[#c4a66f]/40 px-6 py-4 text-[10px] font-semibold uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
+                className="group flex min-w-57.5 items-center justify-between gap-7 border border-[#d8bd85] bg-[#d8bd85] px-6 py-4 text-[10px] font-semibold uppercase tracking-[2px] text-[#21150d] transition-all duration-300 hover:bg-[#ead7ad]"
               >
                 <span>Reconstruct Again</span>
-                <span className="text-lg transition-transform duration-300 group-hover:rotate-[-45deg]">
+                <span className="text-lg transition-transform duration-300 group-hover:-rotate-45">
                   ↻
                 </span>
               </button>
@@ -1260,7 +632,7 @@ function App({ onComplete }) {
               <button
                 type="button"
                 onClick={backToLanding}
-                className="min-w-[200px] cursor-pointer border border-[#c4a66f]/40 px-6 py-4 text-[10px] uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
+                className="min-w-57.5 border border-[#c4a66f]/40 px-6 py-4 text-[10px] uppercase tracking-[2px] text-[#d0c0a5] transition-all duration-300 hover:border-[#c4a66f] hover:text-[#f4ead8]"
               >
                 Return to beginning
               </button>
@@ -1274,6 +646,17 @@ function App({ onComplete }) {
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#17100b] text-[#f0e3ca]">
       <Background overlay="rgba(20,12,7,0.30)" />
+
+      <style>{`
+        @keyframes fragmentIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes finishedIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+      `}</style>
 
       <div className="relative z-20 h-full w-full">
         {/* ================= HEADER ================= */}
@@ -1393,11 +776,7 @@ function App({ onComplete }) {
               height="124%"
               colorInterpolationFilters="sRGB"
             >
-              <feMorphology
-                in="SourceGraphic"
-                operator="dilate"
-                radius="1.5"
-              />
+              <feMorphology in="SourceGraphic" operator="dilate" radius="1.5" />
             </filter>
 
             <radialGradient id="plate">
@@ -1446,8 +825,8 @@ function App({ onComplete }) {
           )}
 
           {/* ---- PLACED PIECES (all of them in calibrate mode) ---- */}
-          {solved &&
-            FRAGMENT_IDS.map((id) => {
+          {ready &&
+            Z_ORDER.map((id) => {
               if (!CALIBRATE && !placed.includes(id)) return null;
               const pl = place(id);
               if (!pl) return null;
@@ -1502,7 +881,7 @@ function App({ onComplete }) {
 
         {/* ================= PREPARING OVERLAY ================= */}
 
-        {!solved && (
+        {!ready && (
           <div className="absolute left-1/2 top-[52%] z-40 -translate-x-1/2 -translate-y-1/2 border border-[#c4a66f]/50 bg-[#120b07]/90 px-8 py-6 text-center">
             {MAIN_SRC ? (
               <>
@@ -1512,7 +891,13 @@ function App({ onComplete }) {
                 <div className="mt-4 h-px w-64 bg-[#c4a66f]/25">
                   <div
                     className="h-px bg-[#e8d4ae] transition-all"
-                    style={{ width: `${Math.round(progress * 100)}%` }}
+                    style={{
+                      width: `${Math.round(
+                        (Object.keys(pieces).length /
+                          (FRAGMENT_IDS.length + 1)) *
+                          100,
+                      )}%`,
+                    }}
                   />
                 </div>
               </>
@@ -1545,9 +930,7 @@ function App({ onComplete }) {
         {/* ================= FRAGMENTS PANEL ================= */}
 
         {!CALIBRATE && (
-          <section
-            className="absolute right-6 top-[18%] z-30 max-h-[76%] w-[290px] overflow-y-auto border border-[#c4a66f]/40 bg-[#120b07]/85 p-4 backdrop-blur-sm [scrollbar-color:#8d7048_transparent] [scrollbar-width:thin] sm:right-8 lg:right-12 lg:w-[320px]"
-          >
+          <section className="absolute right-6 top-[18%] z-30 max-h-[76%] w-72.5 overflow-y-auto border border-[#c4a66f]/40 bg-[#120b07]/85 p-4 backdrop-blur-sm [scrollbar-color:#8d7048_transparent] scrollbar-thin sm:right-8 lg:right-12 lg:w-[320px]">
             <div className="mb-3">
               <div className="text-[10px] uppercase tracking-[4px] text-[#d8bd85]">
                 FRAGMENTS
@@ -1648,7 +1031,7 @@ function App({ onComplete }) {
         {/* ================= CALIBRATION PANEL ================= */}
 
         {CALIBRATE && (
-          <div className="absolute bottom-4 left-4 z-50 w-[520px] max-w-[95vw] border border-red-500/60 bg-black/85 p-4 font-mono text-[11px] text-red-300">
+          <div className="absolute bottom-4 left-4 z-50 w-130 max-w-[95vw] border border-red-500/60 bg-black/85 p-4 font-mono text-[11px] text-red-300">
             <div className="mb-2 flex items-center justify-between gap-2 text-red-400">
               <span>
                 LOTUS: x {lotus.cx} · y {lotus.cy} · width {lotus.w}
@@ -1660,13 +1043,6 @@ function App({ onComplete }) {
                   className="border border-red-500/50 px-2 py-1 text-[10px] hover:bg-red-500/20"
                 >
                   RESET POSITION
-                </button>
-                <button
-                  type="button"
-                  onClick={resolveAgain}
-                  className="border border-red-500/50 px-2 py-1 text-[10px] hover:bg-red-500/20"
-                >
-                  RE-SOLVE PIECES
                 </button>
               </span>
             </div>
@@ -1685,4 +1061,4 @@ function App({ onComplete }) {
   );
 }
 
-export default App;
+export default M6;
