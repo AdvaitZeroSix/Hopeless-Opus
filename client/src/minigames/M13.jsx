@@ -5,10 +5,38 @@ import React, {
   useEffect,
 } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M13_ASSETS } from "./minigameAssets.js";
 
-const TIMER_SECONDS = 15 * 60;
+const DEFAULT_DURATION = 15 * 60;
+const STORAGE_KEY = "m13_astral_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 function formatTime(totalSeconds) {
   const m = Math.floor(totalSeconds / 60);
@@ -28,6 +56,7 @@ const {
   gearImage4,
   gearImage5,
   gearImage6,
+  gearImage7,
   gearImage8,
   gearImage9,
   gearImage10,
@@ -233,15 +262,117 @@ const GEAR_NODES = [
 ];
 
 
-export default function M13({ onComplete }) {
+export default function M13({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG13";
   const [stage, setStage] = useState(1);
 
-  const [stage, setStage] =
-    useState(1);
-
-  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || DEFAULT_DURATION
+  );
+  const [secondsLeft, setSecondsLeft] = useState(
+    session?.timerSeconds || DEFAULT_DURATION
+  );
   const [lost, setLost] = useState(false);
   const [won, setWon] = useState(false);
+
+  // First-visit help: open automatically only when neither the backend
+  // session nor a local snapshot exists. After reload startedAt exists,
+  // so the popup stays closed.
+  const [autoHelp, setAutoHelp] = useState(() => !loadLocalSession());
+
+  const [blueLightOn, setBlueLightOn] = useState(false);
+  const [stage1ReadyToContinue, setStage1ReadyToContinue] = useState(false);
+
+  const [selectedMagnet, setSelectedMagnet] = useState(null);
+  const [placedMagnets, setPlacedMagnets] = useState({});
+  const [magnetComplete, setMagnetComplete] = useState(false);
+
+  const [selectedGear, setSelectedGear] = useState(null);
+  const [placedGears, setPlacedGears] = useState({});
+  const [gearComplete, setGearComplete] = useState(false);
+  const [finalVideoPlayed, setFinalVideoPlayed] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const handleEndRef = useRef(false);
+
+  // --- Server sync (one GET on mount, one POST start only if no session) ---
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        const game = data?.game;
+        const rules = data?.rules;
+        const duration =
+          game?.timerSeconds || rules?.timerSeconds || DEFAULT_DURATION;
+        setTimerDurationSeconds(duration);
+
+        if (game?.completed) {
+          clearLocalSession();
+          setAutoHelp(false);
+          handleEndRef.current = true;
+          if (game.won) setWon(true);
+          else setLost(true);
+          return;
+        }
+
+        if (game?.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor(
+              (Date.now() - new Date(game.startedAt).getTime()) / 1000
+            )
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          setSecondsLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setAutoHelp(false);
+            setLost(true);
+          } else {
+            const saved = loadLocalSession();
+            if (saved) {
+              // Returning player — never auto-open help again.
+              setAutoHelp(false);
+              if (saved.stage !== undefined) setStage(saved.stage);
+              if (typeof saved.blueLightOn === "boolean")
+                setBlueLightOn(saved.blueLightOn);
+              if (saved.placedMagnets) setPlacedMagnets(saved.placedMagnets);
+              if (saved.placedGears) setPlacedGears(saved.placedGears);
+              if (typeof saved.stage1ReadyToContinue === "boolean")
+                setStage1ReadyToContinue(saved.stage1ReadyToContinue);
+            } else {
+              // Backend session exists but no local snapshot (e.g. fresh
+              // login on another device) — not first visit.
+              setAutoHelp(false);
+            }
+          }
+          return;
+        }
+
+        // No backend session yet = true first visit. Create anchor (1 hit).
+        setAutoHelp((prev) => (loadLocalSession() ? false : prev));
+        try {
+          const { data: startData } = await api.post("/minigames/start", {
+            minigameId,
+          });
+          if (startData?.game?.timerSeconds) {
+            setTimerDurationSeconds(startData.game.timerSeconds);
+            setSecondsLeft(startData.game.timerSeconds);
+          }
+          onSessionUpdate?.(startData?.game);
+        } catch {
+          // Ignore storage errors — play continues with local timer
+        }
+      } catch {
+        // Ignore storage errors — offline/test play continues locally
+      }
+    }
+
+    syncSession();
+  }, [minigameId, onSessionUpdate]);
 
   useEffect(() => {
     if (won || lost) return undefined;
@@ -258,33 +389,79 @@ export default function M13({ onComplete }) {
     return () => clearInterval(timer);
   }, [won, lost]);
 
+  const timeTakenSeconds = timerDurationSeconds - secondsLeft;
+
   const outcome = useMemo(() => {
-    if (won) return { won: true };
-    if (lost) return { won: false };
+    if (won)
+      return { won: true, retries: 0, hintsUsed: 0, timeTakenSeconds };
+    if (lost)
+      return { won: false, retries: 0, hintsUsed: 0, timeTakenSeconds };
     return null;
-  }, [won, lost]);
+  }, [won, lost, timeTakenSeconds]);
 
   useMinigameOutcome(outcome, onComplete);
+
+  // Record loss once (timer expiry). Minimal: single POST /complete.
+  useEffect(() => {
+    if (!lost || won || handleEndRef.current) return;
+    handleEndRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: timerDurationSeconds,
+      })
+      .catch(() => {
+        // Ignore storage errors
+      });
+  }, [lost, won, minigameId, timerDurationSeconds]);
+
+  // Record win once, before the story advances (avoids 403 race).
+  useEffect(() => {
+    if (!won || handleEndRef.current) return;
+    handleEndRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: true,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds,
+      })
+      .catch(() => {
+        // Ignore storage errors
+      });
+  }, [won, minigameId, timeTakenSeconds]);
 
 
   /* =======================================================
      STAGE 1 — BLUE LIGHT VISUAL
   ======================================================= */
 
-  const [blueLightOn, setBlueLightOn] =
-    useState(false);
-
-  const [stage1ReadyToContinue, setStage1ReadyToContinue] =
-    useState(false);
-
-  const [selectedMagnet, setSelectedMagnet] = useState(null);
-  const [placedMagnets, setPlacedMagnets] = useState({});
-  const [magnetComplete, setMagnetComplete] = useState(false);
-
-  const [selectedGear, setSelectedGear] = useState(null);
-  const [placedGears, setPlacedGears] = useState({});
-  const [gearComplete, setGearComplete] = useState(false);
-  const [finalVideoPlayed, setFinalVideoPlayed] = useState(false);
+  // Persist frontend progress (stage + placements). Timer stays
+  // server-authoritative via startedAt, so reloads can't reset it.
+  useEffect(() => {
+    if (won || lost) return;
+    saveLocalSession({
+      stage,
+      blueLightOn,
+      stage1ReadyToContinue,
+      placedMagnets,
+      placedGears,
+    });
+  }, [
+    stage,
+    blueLightOn,
+    stage1ReadyToContinue,
+    placedMagnets,
+    placedGears,
+    won,
+    lost,
+  ]);
 
 
   const activateBlueLight = () => {
@@ -687,10 +864,12 @@ export default function M13({ onComplete }) {
 
 
   const resetGame = () => {
+    clearLocalSession();
     setStage(1);
-    setSecondsLeft(TIMER_SECONDS);
+    setSecondsLeft(timerDurationSeconds);
     setLost(false);
     setWon(false);
+    handleEndRef.current = false;
 
     setBlueLightOn(false);
     setStage1ReadyToContinue(false);
@@ -714,7 +893,7 @@ export default function M13({ onComplete }) {
     return (
       <div className="relative min-h-screen overflow-hidden bg-black text-[#f3e4bf]">
 
-        <InfoButton stage={1} />
+        <InfoButton key={`help-1-${autoHelp}`} stage={1} defaultOpen={autoHelp} />
 
         <div
           className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-[950ms] ease-in-out ${
@@ -919,7 +1098,7 @@ export default function M13({ onComplete }) {
         }}
       >
 
-        <InfoButton stage={2} />
+        <InfoButton key={`help-2-${autoHelp}`} stage={2} defaultOpen={autoHelp} />
 
         <BlueprintViewer />
 
@@ -1271,21 +1450,6 @@ export default function M13({ onComplete }) {
      STAGE 3
   ======================================================= */
 
-  const trayPositions = [
-    [23.5, 74.0],
-    [34.22, 74.0],
-    [45.0, 74.0],
-    [55.72, 74.0],
-    [66.0, 74.0],
-    [76.5, 74.0],
-    [28.44, 85.5],
-    [39.5, 85.5],
-    [50.5, 85.5],
-    [61.0, 85.5],
-    [71.5, 85.5],
-  ];
-
-
   return (
     <div
       className="fixed inset-0 h-screen w-screen overflow-hidden bg-[#120b08] text-[#f1dfb7]"
@@ -1304,7 +1468,7 @@ export default function M13({ onComplete }) {
         onDrop={handleBoardDrop}
       >
 
-        {!gearComplete && <InfoButton stage={3} />}
+        {!gearComplete && <InfoButton key={`help-3-${autoHelp}`} stage={3} defaultOpen={autoHelp} />}
 
 
           <div className="flex items-center gap-3">
@@ -1426,9 +1590,6 @@ export default function M13({ onComplete }) {
             const isSelected =
               selectedGear ===
               gear.id;
-
-            const [left, top] =
-              trayPositions[index];
 
           /*
            * The supplied background has 10 printed tray panels (5 × 2),
@@ -1570,8 +1731,9 @@ const STAGE_INSTRUCTIONS = {
 };
 
 
-function InfoButton({ stage }) {
-  const [open, setOpen] = useState(false);
+function InfoButton({ stage, defaultOpen = false }) {
+  // Remounted via key when defaultOpen flips, so lazy init is enough.
+  const [open, setOpen] = useState(defaultOpen);
 
   const info = STAGE_INSTRUCTIONS[stage];
 
