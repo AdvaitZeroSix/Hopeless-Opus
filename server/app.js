@@ -11,6 +11,8 @@ import adminRoutes from "./routes/adminRoutes.js";
 import errorHandler from "./middlewares/errorHandler.js";
 const app = express();
 
+app.set("trust proxy", 1);
+
 const corsOrigins = process.env.CORS_ORIGINS?.split(",").map((o) => o.trim()) || ["http://localhost:5173"];
 
 app.use(
