@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import bgImg from "../assets/M17A/background.png";
 import instructionsImg from "../assets/M17A/instructions.png";
@@ -70,6 +71,34 @@ const placeGhost = (el, d) => {
 
 /* ----------------------------- Hooks ----------------------------- */
 
+const STORAGE_KEY = "m17a_tiles_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 /** Ticks once per second while `active`. Updaters are pure (StrictMode-safe). */
 function useCountdown(duration, active) {
   const [timeLeft, setTimeLeft] = useState(duration);
@@ -81,7 +110,7 @@ function useCountdown(duration, active) {
   }, [active]);
 
   const reset = useCallback(() => setTimeLeft(duration), [duration]);
-  return [timeLeft, reset];
+  return [timeLeft, reset, setTimeLeft];
 }
 
 /**
@@ -269,34 +298,104 @@ function InstructionsModal({ open, onClose }) {
 
 /* ----------------------------- Main component ----------------------------- */
 
-export default function TileMatchGame({ duration = 300, onWin, onLose, onComplete, className = "" }) {
+export default function TileMatchGame({ duration = 300, onWin, onLose, onComplete, session, onSessionUpdate, className = "" }) {
+  const minigameId = session?.minigameId || "MG17A";
   const [slots, setSlots] = useState(freshSlots);
   const [status, setStatus] = useState("idle"); // idle | running | won | lost
   const [showHelp, setShowHelp] = useState(true); // instructions pop up on load
-  const [resets, setResets] = useState(0);
+  const [resets, setResets] = useState(session?.retries ?? 0);
   const [skipped, setSkipped] = useState(false);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || duration
+  );
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
 
   const running = status === "running";
   // Timer depends only on game status: opening Instructions never pauses it.
-  const [timeLeft] = useCountdown(duration, running);
+  const [timeLeft, , setTimeLeft] = useCountdown(timerDurationSeconds, running);
 
   const outcome = useMemo(() => {
     if (skipped) {
-      return { won: false, skipped: true, retries: resets, timeTakenSeconds: duration - timeLeft };
+      return { won: false, skipped: true, retries: resets, timeTakenSeconds: timerDurationSeconds - timeLeft };
     }
     if (status === "won") {
-      return { won: true, retries: resets, timeTakenSeconds: duration - timeLeft };
+      return { won: true, retries: resets, timeTakenSeconds: timerDurationSeconds - timeLeft };
     }
     if (status === "lost") {
-      return { won: false, retries: resets, timeTakenSeconds: duration };
+      return { won: false, retries: resets, timeTakenSeconds: timerDurationSeconds };
     }
     return null;
-  }, [status, skipped, resets, duration, timeLeft]);
+  }, [status, skipped, resets, timerDurationSeconds, timeLeft]);
 
   useMinigameOutcome(outcome, onComplete);
 
   const cb = useRef({ onWin, onLose });
   cb.current = { onWin, onLose };
+
+  // Authoritative sync once (StrictMode-safe): server timer via startedAt,
+  // retries from server, board from sessionStorage. Skips instructions on reload.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (!data?.game) return;
+        const game = data.game;
+        const total = game.timerSeconds || data.rules?.timerSeconds || duration;
+        setTimerDurationSeconds(total);
+        if (game.retries !== undefined) setResets(game.retries);
+
+        if (game.completed) {
+          clearLocalSession();
+          setShowHelp(false);
+          if (game.won) setStatus("won");
+          else if (game.skipped) setSkipped(true);
+          else {
+            handleLoseRef.current = true;
+            setTimeLeft(0);
+            setStatus("lost");
+          }
+          return;
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, total - elapsed);
+          setTimeLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setShowHelp(false);
+            setStatus("lost");
+          } else {
+            const saved = loadLocalSession();
+            if (saved && Array.isArray(saved.slots) && saved.slots.length === CELLS * 2) {
+              setSlots(saved.slots);
+            }
+            // Backend says started -> skip instructions, resume timer
+            setShowHelp(false);
+            setStatus("running");
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId, duration, setTimeLeft]);
+
+  // Persist board locally (timer stays server-authoritative via startedAt)
+  useEffect(() => {
+    if (!running) return;
+    saveLocalSession({ slots });
+  }, [running, slots]);
 
   const swap = useCallback((from, to) => {
     if (from === to) return;
@@ -310,6 +409,12 @@ export default function TileMatchGame({ duration = 300, onWin, onLose, onComplet
 
   useEffect(() => {
     if (running && isSolved(slots)) {
+      clearLocalSession();
+      api
+        .post("/minigames/complete", { minigameId, won: true, retries: resets })
+        .catch((err) => {
+          console.warn("Could not record win on server:", err);
+        });
       setStatus("won");
       cb.current.onWin?.({ timeLeft });
     }
@@ -317,23 +422,79 @@ export default function TileMatchGame({ duration = 300, onWin, onLose, onComplet
   }, [slots]);
 
   useEffect(() => {
-    if (running && timeLeft === 0) {
+    if (running && timeLeft === 0 && !handleLoseRef.current) {
+      handleLoseRef.current = true;
+      clearLocalSession();
+      api
+        .post("/minigames/complete", { minigameId, won: false, retries: resets })
+        .catch((err) => {
+          console.warn("Could not record loss on server:", err);
+        });
       setStatus("lost");
       cb.current.onLose?.();
     }
-  }, [running, timeLeft]);
+  }, [running, timeLeft, minigameId, resets]);
 
-  // First "Got it" starts the game; later closes just hide the dialog.
-  const closeHelp = useCallback(() => {
+  // First "Got it" starts the session on the server; later closes just hide the dialog.
+  const closeHelp = useCallback(async () => {
     setShowHelp(false);
-    setStatus((s) => (s === "idle" ? "running" : s));
-  }, []);
+    if (status !== "idle") return;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        const total = data.game.timerSeconds || timerDurationSeconds;
+        setTimerDurationSeconds(total);
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
+          );
+          setTimeLeft(Math.max(0, total - elapsed));
+          const saved = loadLocalSession();
+          if (saved && Array.isArray(saved.slots) && saved.slots.length === CELLS * 2) {
+            setSlots(saved.slots);
+            setStatus("running");
+            onSessionUpdate?.(data.game);
+            return;
+          }
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+    setStatus("running");
+    saveLocalSession({ slots });
+  }, [status, minigameId, timerDurationSeconds, setTimeLeft, onSessionUpdate, slots]);
 
   // Reset only reshuffles the tiles; the timer keeps running (or stays stopped if the game ended).
-  const reset = () => {
+  const reset = async () => {
     if (status !== "running") return;
-    setResets((r) => r + 1);
+    const next = resets + 1;
+    setResets(next);
     setSlots(freshSlots());
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setResets(data.retries);
+      onSessionUpdate?.({ retries: data?.retries ?? next });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    if (status === "won" || status === "lost" || skipped) return;
+    setSkipped(true);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
   };
 
   const message = {
@@ -364,7 +525,7 @@ export default function TileMatchGame({ duration = 300, onWin, onLose, onComplet
             </span>
           </div>
           <div className="flex gap-2">
-            <Btn onClick={() => setSkipped(true)}>Skip</Btn>
+            <Btn onClick={handleSkip}>Skip</Btn>
             <Btn onClick={() => setShowHelp(true)}>Instructions</Btn>
             <Btn onClick={reset}>Reset</Btn>
           </div>
