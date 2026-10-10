@@ -706,10 +706,13 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
   const recordMistake = useCallback(async () => {
     try {
       const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
-      if (data?.livesLeft !== undefined) setLivesRemaining(data.livesLeft)
+      // Never resurrect lives: a late/stale response must not overwrite a newer optimistic 0.
+      if (data?.livesLeft !== undefined) setLivesRemaining((prev) => Math.min(prev, data.livesLeft))
       onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
+      return data
     } catch (err) {
       console.warn('Could not record retry on server:', err)
+      return null
     }
   }, [minigameId, onSessionUpdate])
 
@@ -723,23 +726,26 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
     /* Every Combine press with two slots counts as one combination. */
     setAttempts((n) => n + 1)
     const recipe = RECIPES[pairKey(a, b)]
-    const loseHeart = (msg) => {
+    const loseHeart = async (msg) => {
       const nextLives = livesRemaining - 1
       setLivesRemaining(nextLives)
       setWrongFlash(true)
       window.clearTimeout(flashTimer.current)
       flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
-      void recordMistake()
       if (nextLives <= 0) {
+        // Killing blow: persist the final life loss BEFORE flipping to 'lost',
+        // so the loss effect's /complete can't save over it and leave 1 life stuck.
+        await recordMistake()
         setStatus('lost')
         setMessage('The crucible goes cold. No hearts remain.')
       } else {
+        void recordMistake()
         setMessage(msg(nextLives))
       }
       setSlots([null, null])
     }
     if (!recipe) {
-      loseHeart((n) => `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${n} left).`)
+      await loseHeart((n) => `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${n} left).`)
       return
     }
     if (discoveredSet.has(recipe.result)) {
@@ -750,7 +756,7 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
     /* Only the whispered element can be born — a real recipe attempted out of
        order still disturbs the crucible and costs a heart. */
     if (!nextHint || recipe.result !== nextHint.result) {
-      loseHeart((n) => `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${n} left).`)
+      await loseHeart((n) => `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${n} left).`)
       return
     }
     const nextDiscovered = [...discovered, recipe.result]
