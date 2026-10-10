@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 
@@ -197,40 +197,58 @@ function formatTime(totalSeconds) {
 function ClayButton({ children, onClick, disabled, className = "" }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       className={`px-5 py-2.5 rounded-xl font-bold text-[#5a2e14] shadow-md
         bg-gradient-to-b from-[#e3a06a] to-[#cf7f46] border-2 border-[#a9662f]
         hover:from-[#e8ab7a] hover:to-[#d88c53]
-        disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all ${className}`}
+        disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-95 transition-all cursor-pointer ${className}`}
     >
       {children}
     </button>
   );
 }
 
-// small square "i" button — soft slate-teal, same weathered-plank feel
-function InfoButton({ onClick, className = "" }) {
+// Larger square "i" button — soft slate-teal, prominent and toggleable
+function InfoButton({ onClick, disabled, isActive = false, className = "" }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`rounded-xl font-extrabold text-[#17333a] shadow-md
+      disabled={disabled}
+      className={`rounded-2xl font-black text-[#17333a] shadow-lg
         bg-gradient-to-b from-[#9bc6cc] to-[#78abb2] border-2 border-[#558489]
         hover:from-[#a8d0d5] hover:to-[#85b5bb]
-        active:scale-95 transition-all flex items-center justify-center ${className}`}
+        disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none
+        ${isActive ? "ring-4 ring-amber-400 brightness-110 shadow-amber-300/50" : ""}
+        active:scale-95 transition-all flex items-center justify-center cursor-pointer ${className}`}
       aria-label="Instructions"
+      title="Instructions"
     >
       i
     </button>
   );
 }
 
-// ---------- Instructions modal (plain parchment card, no striped borders) ----------
+// ---------- Instructions modal (plain parchment card, stays open until turned off) ----------
 
 function InstructionsModal({ onClose, buttonLabel }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-      <div className="max-w-md w-full bg-[#f6ead2] border-2 border-[#c89b5c] rounded-2xl shadow-2xl p-6">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="relative max-w-md w-full bg-[#f6ead2] border-2 border-[#c89b5c] rounded-2xl shadow-2xl p-6">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-3.5 top-3.5 h-8 w-8 rounded-full border border-[#a9662f] bg-[#e3a06a] text-lg font-bold text-[#5a2e14] hover:bg-[#e8ab7a] flex items-center justify-center cursor-pointer transition-all"
+          aria-label="Close instructions"
+        >
+          ×
+        </button>
         <h2 className="text-xl font-extrabold text-[#6b4423] mb-3">How to play</h2>
         <ul className="text-sm text-stone-800 space-y-2 leading-relaxed list-disc pl-5">
           <li>
@@ -246,10 +264,11 @@ function InstructionsModal({ onClose, buttonLabel }) {
           </li>
         </ul>
         <button
+          type="button"
           onClick={onClose}
           className="mt-5 w-full py-2.5 rounded-xl font-bold text-[#5a2e14] shadow-md
             bg-gradient-to-b from-[#e3a06a] to-[#cf7f46] hover:from-[#e8ab7a] hover:to-[#d88c53]
-            border-2 border-[#a9662f] active:scale-95 transition-all"
+            border-2 border-[#a9662f] active:scale-95 transition-all cursor-pointer"
         >
           {buttonLabel}
         </button>
@@ -373,18 +392,11 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
             finishGame(false, duration);
           } else {
             const saved = loadLocalSession();
-            // Session just created by the loader (a few seconds old) with no
-            // local board = first visit: keep instructions, timer starts on close.
             if (saved) {
               if (Array.isArray(saved.towerOf)) setTowerOf(saved.towerOf);
               if (Array.isArray(saved.color)) setColor(saved.color);
               if (typeof saved.moves === "number") setMoves(saved.moves);
               setTimerStarted(true);
-              setShowInstructions(false);
-            } else if (elapsed > 5) {
-              // Reload with no local board: resume clock, skip instructions.
-              setTimerStarted(true);
-              setShowInstructions(false);
             }
           }
         }
@@ -618,10 +630,15 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
 
   return (
     <div
-      className="min-h-screen w-full relative bg-cover bg-center bg-no-repeat overflow-hidden"
+      className="min-h-screen w-full relative bg-cover bg-center bg-no-repeat overflow-hidden select-none"
       style={{ backgroundImage: `url(${bgImage})` }}
     >
-      {showInstructions && <InstructionsModal onClose={closeInstructions} buttonLabel="Start playing" />}
+      {showInstructions && !gameOver && (
+        <InstructionsModal
+          onClose={closeInstructions}
+          buttonLabel={timerStarted ? "Close" : "Start playing"}
+        />
+      )}
 
       {/* ---- Top-left: Hint + Instructions ---- */}
       <div className="absolute left-[3%] top-[4%] flex items-center gap-3 z-20">
@@ -630,14 +647,26 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
             Hints ({hintsRemaining})
           </ClayButton>
 
-          {hintPopup && (
+          {hintPopup && !gameOver && (
             <div className="absolute left-0 top-full mt-2 w-64 md:w-72 bg-[#f6ead2] border-2 border-[#c89b5c] rounded-xl shadow-lg px-4 py-3 text-sm text-[#6b4423] font-medium z-30">
               {hintPopup}
             </div>
           )}
         </div>
 
-        <InfoButton onClick={() => setShowInstructions(true)} className="w-9 h-9 md:w-10 md:h-10 text-base" />
+        <InfoButton
+          onClick={() => {
+            if (gameOver) return;
+            if (showInstructions) {
+              closeInstructions();
+            } else {
+              setShowInstructions(true);
+            }
+          }}
+          disabled={gameOver}
+          isActive={showInstructions}
+          className="w-12 h-12 md:w-14 md:h-14 text-xl md:text-2xl"
+        />
       </div>
 
       {/* ---- Top-right: Timer + Reset + Skip ---- */}
@@ -652,7 +681,7 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
           {formatTime(secondsLeft)}
         </div>
         <div className="flex items-center gap-2">
-          <ClayButton onClick={handleReset} className="text-sm md:text-base">
+          <ClayButton onClick={handleReset} disabled={gameOver} className="text-sm md:text-base">
             Reset
           </ClayButton>
           <ClayButton onClick={handleSkip} disabled={gameOver} className="text-sm md:text-base">
@@ -677,8 +706,9 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
             <div key={t} className="flex flex-col items-center">
               <div
                 onClick={() => handleTowerClick(t)}
-                className={`relative h-[26rem] md:h-[34rem] w-40 md:w-56 cursor-pointer rounded-2xl transition-all
-                  ${isOrigin ? "bg-yellow-200/10 ring-2 ring-yellow-300" : "hover:bg-white/5"}
+                className={`relative h-[26rem] md:h-[34rem] w-40 md:w-56 rounded-2xl transition-all
+                  ${gameOver ? "pointer-events-none cursor-default" : "cursor-pointer"}
+                  ${isOrigin ? "bg-yellow-200/10 ring-2 ring-yellow-300" : gameOver ? "" : "hover:bg-white/5"}
                   ${hintTower === t ? "ring-2 ring-emerald-400" : ""}
                 `}
               >
@@ -734,23 +764,13 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
 
       {/* ---- End states ---- */}
       {won && (
-        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-lg md:text-xl font-extrabold text-[#4a6b3a] bg-[#f6ead2]/95 px-6 py-4 rounded-xl shadow-xl border-2 border-[#a3c293] z-20">
+        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-lg md:text-xl font-extrabold text-[#4a6b3a] bg-[#f6ead2]/95 px-8 py-5 rounded-xl shadow-xl border-2 border-[#a3c293] z-20 pointer-events-none select-none">
           <div>🏆 You solved it in {moves} moves, with {formatTime(secondsLeft)} to spare!</div>
-          <button
-            type="button"
-            onClick={() => {
-              if (onComplete) onComplete(true);
-              else window.location.href = "/m10";
-            }}
-            className="cursor-pointer rounded-lg bg-gradient-to-b from-[#9bc090] to-[#7fa872] px-6 py-2.5 text-sm font-bold text-[#2f4a2f] shadow hover:from-[#a6c99c] hover:to-[#8ab27e] transition border-2 border-[#6b8f5f]"
-          >
-            Continue →
-          </button>
         </div>
       )}
       {timeUp && !won && (
-        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 text-lg md:text-xl font-extrabold text-[#a35a3a] bg-[#f6ead2]/95 px-6 py-2 rounded-xl shadow-lg border-2 border-[#d19a7c] z-20">
-          ⏰ Time's up! Tap Reset to try again.
+        <div className="absolute bottom-[22%] left-1/2 -translate-x-1/2 text-lg md:text-xl font-extrabold text-[#a35a3a] bg-[#f6ead2]/95 px-8 py-4 rounded-xl shadow-lg border-2 border-[#d19a7c] z-20 pointer-events-none select-none">
+          ⏰ Time&apos;s up!
         </div>
       )}
     </div>
