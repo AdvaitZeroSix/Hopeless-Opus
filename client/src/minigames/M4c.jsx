@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 
 import { M4C_ASSETS } from './minigameAssets.js'
 
@@ -160,6 +161,38 @@ const REVEAL_PATH = [
 
 const SYMBOL_IMAGES = M4C_ASSETS.symbols
 
+const STORAGE_KEY = 'm4c_temple_session'
+const MINIGAME_ID = 'MG4C'
+const DEFAULT_DURATION = 240
+const MAX_LIVES = 3
+const MAX_HINTS = 2
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 function Shape({
   value,
   small = false,
@@ -243,18 +276,37 @@ function M4c({
   globalTimer = null,
   onSolved,
   onComplete,
+  session,
+  onSessionUpdate,
 }) {
+  const minigameId = session?.minigameId || MINIGAME_ID
+
+  const initialDuration = session?.timerSeconds ?? DEFAULT_DURATION
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const computeInitialTime = () => session?.startedAt
+    ? Math.max(0, initialDuration - Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+    : initialDuration
+
+  const initialLives = session?.livesLeft ?? MAX_LIVES
+  const initialHints = MAX_HINTS - (session?.hintsUsed ?? 0)
+  const alreadyCompleted = session?.completed === true
+
   const [board, setBoard] = useState(initialBoard)
-  const [lives, setLives] = useState(3)
-  const [hints, setHints] = useState(2)
+  const [lives, setLives] = useState(initialLives)
+  const [hints, setHints] = useState(initialHints)
+  const [retries, setRetries] = useState(session?.retries ?? 0)
   const [errors, setErrors] = useState(new Set())
   const [hinted, setHinted] = useState(new Set())
   const [instructionsOpen, setInstructionsOpen] =
     useState(false)
-  const [hasStarted, setHasStarted] = useState(false)
+  const [hasStarted, setHasStarted] = useState(() =>
+    alreadyCompleted || (session?.startedAt != null && computeInitialTime() > 0)
+  )
   const [secondsRemaining, setSecondsRemaining] =
-    useState(4 * 60)
-  const [complete, setComplete] = useState(false)
+    useState(computeInitialTime)
+  const [complete, setComplete] = useState(
+    alreadyCompleted && session?.won === true,
+  )
   const [skipped, setSkipped] = useState(false)
   const [message, setMessage] = useState('')
   const [hallwayMode, setHallwayMode] = useState('none')
@@ -262,6 +314,38 @@ function M4c({
     useState(false)
   const [litPathCells, setLitPathCells] =
     useState(new Set())
+  const [gameOver, setGameOver] = useState(
+    alreadyCompleted && session?.won === false,
+  )
+
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(alreadyCompleted)
+
+  // Restore board state from sessionStorage on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    if (alreadyCompleted) {
+      clearLocalSession()
+      return
+    }
+
+    const currentTimeRemaining = computeInitialTime()
+    if (currentTimeRemaining <= 0 && session?.startedAt) {
+      clearLocalSession()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGameOver(true)
+       
+      setHasStarted(true)
+      return
+    }
+
+    const saved = loadLocalSession()
+    if (saved?.board && session?.startedAt) {
+      setBoard(saved.board)
+    }
+  }, [alreadyCompleted, computeInitialTime, session?.startedAt])
 
   const timeUp =
     hasStarted && secondsRemaining === 0
@@ -270,15 +354,15 @@ function M4c({
     !hasStarted ||
     lives === 0 ||
     complete ||
-    timeUp
+    timeUp ||
+    gameOver
 
   const showPath =
     complete && pathRevealed
 
-  const gameLost = lives === 0 || timeUp
+  const gameLost = !complete && (lives === 0 || timeUp || gameOver)
 
-  const hintsUsed = 2 - hints
-  const retries = 3 - lives
+  const hintsUsed = MAX_HINTS - hints
   const outcome = skipped
     ? { won: false, skipped: true, hintsUsed, retries }
     : complete
@@ -291,6 +375,7 @@ function M4c({
 
   useEffect(() => {
     if (!showPath) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLitPathCells(new Set())
       return undefined
     }
@@ -309,12 +394,24 @@ function M4c({
       timers.forEach((timer) => window.clearTimeout(timer))
   }, [showPath])
 
-  
+  // Loss handler — record on server
+  useEffect(() => {
+    if (!gameLost || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', { minigameId, won: false }).catch((err) => {
+      console.warn('Loss record failed:', err)
+    })
+  }, [gameLost, minigameId])
+
+
 
   useEffect(() => {
     if (
       !hasStarted ||
-      secondsRemaining === 0
+      secondsRemaining === 0 ||
+      complete ||
+      gameOver
     ) {
       return undefined
     }
@@ -330,6 +427,8 @@ function M4c({
   }, [
     hasStarted,
     secondsRemaining,
+    complete,
+    gameOver,
   ])
 
   
@@ -369,8 +468,8 @@ function M4c({
       return
     }
 
-    setBoard((current) =>
-      current.map((line, r) =>
+    setBoard((current) => {
+      const next = current.map((line, r) =>
         line.map((value, c) =>
           r === row && c === col
             ? CYCLE[
@@ -379,8 +478,10 @@ function M4c({
               ]
             : value,
         ),
-      ),
-    )
+      )
+      saveLocalSession({ board: next })
+      return next
+    })
 
     setErrors((current) => {
       const next = new Set(current)
@@ -399,16 +500,28 @@ function M4c({
 
   
 
-  const startGame = () => {
+  const startGame = async () => {
     if (!hasStarted) {
+      try {
+        const { data } = await api.post('/minigames/start', { minigameId })
+        if (data?.game) {
+          if (data.game.retries !== undefined) setRetries(data.game.retries)
+          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
+          if (data.game.timerSeconds) setSecondsRemaining(data.game.timerSeconds)
+          onSessionUpdate?.(data.game)
+        }
+      } catch (err) {
+        console.warn('Could not start minigame on server:', err)
+      }
       setHasStarted(true)
       setHallwayMode('enter')
+      saveLocalSession({ board: board })
     }
   }
 
   
 
-  const submit = () => {
+  const submit = async () => {
     if (locked) return
 
     const conflicts =
@@ -417,14 +530,28 @@ function M4c({
     setErrors(conflicts)
 
     if (conflicts.size) {
-      setLives((current) =>
-        Math.max(0, current - 1),
-      )
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+      setLives(nextLives)
+      setRetries(nextRetries)
 
       setMessage(
         'Conflicting shapes are marked in red.',
       )
 
+      try {
+        const { data } = await api.post('/minigames/retry-reset', {
+          minigameId,
+          deductLife: true,
+        })
+        if (data?.retries !== undefined) setRetries(data.retries)
+        if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
+      } catch (err) {
+        console.warn('Could not record retry on server:', err)
+      }
+
+      saveLocalSession({ board })
       return
     }
 
@@ -454,6 +581,13 @@ function M4c({
       )
 
       return
+    }
+
+    clearLocalSession()
+    try {
+      await api.post('/minigames/complete', { minigameId, won: true })
+    } catch (err) {
+      console.warn('Win record failed:', err)
     }
 
     setComplete(true)
@@ -493,7 +627,7 @@ function M4c({
     onSolved?.({ board })
   }
 
-  const hint = () => {
+  const hint = async () => {
     if (
       locked ||
       hints === 0
@@ -540,20 +674,19 @@ function M4c({
       target.c,
     )
 
-    setBoard((current) =>
-      current.map((row, r) =>
-        row.map((value, c) =>
-          r === target.r &&
-          c === target.c
-            ? SOLUTION[r][c]
-            : value,
-        ),
+    const nextBoard = board.map((row, r) =>
+      row.map((value, c) =>
+        r === target.r &&
+        c === target.c
+          ? SOLUTION[r][c]
+          : value,
       ),
     )
 
-    setHints(
-      (current) => current - 1,
-    )
+    setBoard(nextBoard)
+
+    const nextHints = hints - 1
+    setHints(nextHints)
 
     setHinted(
       (current) =>
@@ -568,6 +701,18 @@ function M4c({
       next.delete(key)
       return next
     })
+
+    saveLocalSession({ board: nextBoard })
+
+    try {
+      const { data } = await api.post('/minigames/hint', { minigameId })
+      if (data?.hintsUsed !== undefined) {
+        setHints(MAX_HINTS - data.hintsUsed)
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed })
+      }
+    } catch (err) {
+      console.warn('Could not record hint on server:', err)
+    }
 
     setMessage(
       'One correct light has been revealed.',
@@ -654,7 +799,16 @@ function M4c({
           <button
             className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             type="button"
-            onClick={() => setSkipped(true)}
+            onClick={async () => {
+              try {
+                clearLocalSession()
+                await api.post('/minigames/skip', { minigameId })
+                setSkipped(true)
+              } catch (err) {
+                console.warn('Could not skip minigame on server:', err)
+                setSkipped(true)
+              }
+            }}
             disabled={locked}
           >
             Skip
