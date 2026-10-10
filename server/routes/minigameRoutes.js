@@ -1,5 +1,8 @@
 import express from "express";
 import { protect } from "../middlewares/protect.js";
+import { loadControl, assertRunning, STORY_PHASE } from "../services/storyContent.js";
+import { assertPhaseAccess } from "../services/phaseAccess.js";
+import asyncHandler from "../utils/asyncHandler.js";
 import {
   startMinigame,
   unlockHint,
@@ -13,6 +16,12 @@ const router = express.Router();
 
 // All minigame scoring endpoints require a valid JWT token
 router.use(protect);
+router.use(asyncHandler(async (req, _res, next) => {
+  const control = await loadControl();
+  assertRunning(control);
+  assertPhaseAccess(req.user, control, STORY_PHASE.get(req.user.currentStoryId) || 1);
+  next();
+}));
 
 router.post("/start", startMinigame);
 router.post("/hint", unlockHint);

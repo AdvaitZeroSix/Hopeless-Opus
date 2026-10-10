@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./server
+    container_name: backend
+    env_file:
+      - ./server/.env
+    expose:
+      - "8000"
+    restart: always
+
+  frontend:
+    build:
+      context: ./client
+    container_name: frontend
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    restart: always
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - backend
+    restart: always

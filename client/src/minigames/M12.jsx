@@ -554,24 +554,54 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
           </svg>
         </div>
 
-        <img
-          src={floodMeter}
-          alt="Flood meter"
-          className="hidden h-[62vh] max-h-[560px] w-auto select-none sm:block"
-        />
+        <div className="relative hidden h-[62vh] max-h-[560px] w-auto select-none sm:block">
+          <img
+            src={floodMeter}
+            alt="Flood meter"
+            className="relative z-0 h-full w-auto"
+          />
+
+          {/* The channel is an empty recessed groove baked into floodMeter
+              (see m12_floodmeter_empty.png); this fills it bottom-up inside
+              that groove's exact bounding box as the timer counts down. */}
+          <div
+            className="pointer-events-none absolute z-10 overflow-hidden"
+            style={{
+              left: '67.2%',
+              width: '5.7%',
+              top: '39.4%',
+              height: '41.7%',
+            }}
+          >
+            <div
+              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1793ac] via-[#5fd0e8] to-[#8fe9fbcc] shadow-[0_0_12px_4px_rgba(143,233,251,0.55)] transition-[height] duration-1000 ease-linear"
+              style={{
+                height: `${((GAME_SECONDS - seconds) / GAME_SECONDS) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
       </div>
 
       {stage === "won" && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
-          <p className="w-fit max-w-[90vw] rounded border border-[#caa35c] bg-[#0f2026] px-6 py-3 text-center font-bold text-[#f0d495] shadow-2xl">
-            The flood empties into the stepwell. The settlements are spared.
-          </p>
+          <div className="flex w-fit max-w-[90vw] flex-col items-center gap-2 rounded border border-[#caa35c] bg-[#0f2026] px-6 py-4 text-center shadow-2xl">
+            <h2 className="text-xl font-bold uppercase tracking-[0.1em] text-[#f0d495]">
+              You Were Successful
+            </h2>
+            <p className="font-bold text-[#f0d495]">
+              The flood empties into the stepwell. The settlements are spared.
+            </p>
+          </div>
         </div>
       )}
 
       {lost && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
           <div className="flex w-fit max-w-[90vw] flex-col items-center gap-3 rounded border border-red-900/70 bg-black/80 px-6 py-4 text-center font-bold text-red-200 shadow-2xl">
+            <h2 className="text-xl font-bold uppercase tracking-[0.1em] text-red-200">
+              You Failed
+            </h2>
             <p role="alert">The flood reaches the settlements. Vijayanagara drowns.</p>
             <button
               type="button"

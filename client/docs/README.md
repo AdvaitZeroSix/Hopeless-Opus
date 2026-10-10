@@ -12,6 +12,7 @@
 
 | Doc | Covers |
 |---|---|
+| [`admin.md`](./admin.md) | Protected dashboard, moderation and analytics coverage |
 | [`client-overview.md`](./client-overview.md) | The `client/` folder as it stands today — stack, structure, entry point, how a minigame is currently rendered, what is still scaffold |
 | [`api-documentation.md`](./api-documentation.md) | Minigame Backend API & Score Tracking Integration Guide — session sync, blackboard formula, anti-wipe persistence, retries, and MongoDB `user.minigames[]` array tracking |
 | [`api-implementation.md`](./api-implementation.md) | Alias / standard reference for minigame API implementation patterns |

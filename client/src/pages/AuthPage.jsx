@@ -175,9 +175,8 @@ function AuthPage({ initialMode = 'login' }) {
         await register(form)
         setIsComplete(true)
       } else {
-        await login(form.email, form.password)
-        // Redirect to /play after successful login
-        window.location.href = '/'
+        const data = await login(form.email, form.password)
+        window.location.href = data.user?.mustChangePassword ? '/change-password' : data.user?.role === 'admin' ? '/admin' : '/'
       }
     } catch (error) {
       setMessage(error.message || 'An error occurred. Please try again.')

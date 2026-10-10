@@ -13,6 +13,7 @@ export const isMinigame = (storyId) => /^(?:[23]_|\d+_)?MG/i.test(storyId || '')
 
 const get = async (path) => (await api.get(path)).data
 const post = async (path, body) => (await api.post(path, body)).data
+export const loadPhaseAccess = () => get('/story/phase-access')
 
 const localId = () => localStorage.getItem('storyId') || '01a'
 const setLocalId = (id) => localStorage.setItem('storyId', id)

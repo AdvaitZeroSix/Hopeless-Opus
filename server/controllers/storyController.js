@@ -5,6 +5,8 @@ import Story from "../models/storySchema.js";
 import User from "../models/user.js";
 import { MINIGAME_RULES, normalizeMinigameId } from "../config/minigameRules.js";
 import { calculateScore } from "../utils/scoringService.js";
+import { loadControl, STORY_PHASE } from "../services/storyContent.js";
+import { phaseStatus } from "../services/phaseAccess.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -506,6 +508,44 @@ export const syncStoriesDirect = async (req, res) => {
       message: `Successfully synchronized ${count} stories into MongoDB!`,
       count,
     });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/**
+ * GET /api/story/status
+ * Runtime control state (pause/notice/revision) for clients polling game availability.
+ */
+export const getRuntimeStatus = async (req, res) => {
+  try {
+    const { paused, notice, revision } = await loadControl();
+    return res.status(200).json({ paused, notice, revision });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/**
+ * GET /api/story/phase-access
+ * Team's phase access state. Read-only view over the shared control document;
+ * scoring and progression stay authoritative in the endpoints above.
+ */
+export const getTeamPhaseAccess = async (req, res) => {
+  try {
+    const userId = req.user?.id || req.user?._id;
+    const [control, user] = await Promise.all([
+      loadControl(),
+      User.findById(userId).select("currentStoryId phaseAccess phaseCompletion").lean(),
+    ]);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
+    const status = current.allowed ? phaseStatus(user, control) : current;
+    return res.status(200).json({ ...status, revision: control.revision, paused: control.paused });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Internal server error" });
