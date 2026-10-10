@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M9C_ASSETS } from "./minigameAssets.js";
 
@@ -19,6 +20,34 @@ const {
 const STARTING_COINS = 2;
 const MAX_EXCHANGES = 10;
 const TARGET_COINS = 7;
+const DEFAULT_DURATION = 900;
+const STORAGE_KEY = "m9c_merchant_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const ITEMS = [
   {
@@ -358,9 +387,11 @@ function StallCard({
   );
 }
 
-export default function M9C({ onComplete }) {
+export default function M9C({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9C";
 
   const [showInstructions, setShowInstructions] = useState(true);
+  const [started, setStarted] = useState(false);
 
   const [coins, setCoins] = useState(STARTING_COINS);
 
@@ -373,38 +404,166 @@ export default function M9C({ onComplete }) {
   const [result, setResult] = useState(null);
   const [resets, setResets] = useState(0);
   const [skipped, setSkipped] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(900);
+  const [timerDuration, setTimerDuration] = useState(DEFAULT_DURATION);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_DURATION);
   const [timeUp, setTimeUp] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const finishRef = useRef(false);
 
   const exchangesUsed = history.length;
 
   const isGameOver = result !== null;
 
+  const finishGame = async (won, taken) => {
+    if (finishRef.current) return;
+    finishRef.current = true;
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/complete", {
+        minigameId,
+        won,
+        retries: resets,
+        timeTakenSeconds: taken,
+      });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not record result on server:", err);
+    }
+    setResult(won ? "won" : "lost");
+  };
+
+  // Mount sync: timer from server startedAt, restore board from sessionStorage.
   useEffect(() => {
-    if (showInstructions || isGameOver || timeUp || skipped) return;
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION;
+          setTimerDuration(duration);
+          if (game.retries !== undefined) setResets(game.retries);
+
+          if (game.completed) {
+            clearLocalSession();
+            finishRef.current = true;
+            setStarted(true);
+            setShowInstructions(false);
+            if (game.skipped) setSkipped(true);
+            else setResult(game.won ? "won" : "lost");
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSecondsLeft(remaining);
+            if (remaining <= 0) {
+              setStarted(true);
+              setShowInstructions(false);
+              setTimeUp(true);
+              finishGame(false, 0);
+            } else {
+              const saved = loadLocalSession();
+              if (saved) {
+                if (typeof saved.coins === "number") setCoins(saved.coins);
+                if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+                if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+                if (Array.isArray(saved.history)) setHistory(saved.history);
+                setStarted(true);
+                setShowInstructions(false);
+              } else {
+                // Started on backend but no local board: skip instructions on reload.
+                setStarted(true);
+                setShowInstructions(false);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  useEffect(() => {
+    if (!started || showInstructions || isGameOver || timeUp || skipped) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
           setTimeUp(true);
-          setResult("lost");
+          finishGame(false, 0);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [showInstructions, isGameOver, timeUp, skipped]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, showInstructions, isGameOver, timeUp, skipped]);
+
+  const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
 
   const outcome = skipped
-    ? { skipped: true, retries: resets }
+    ? { skipped: true, retries: resets, timeTakenSeconds }
     : result === "won"
-    ? { won: true, retries: resets }
+    ? { won: true, retries: resets, timeTakenSeconds }
     : result === "lost" || timeUp
-    ? { won: false, retries: resets }
+    ? { won: false, retries: resets, timeTakenSeconds }
     : null;
 
   useMinigameOutcome(outcome, onComplete);
+
+  const handleStart = async () => {
+    let duration = timerDuration;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds;
+          setTimerDuration(duration);
+        }
+        onSessionUpdate?.(data.game);
+        // Returning player with live session: resume remaining time + board.
+        if (data.game.startedAt && !data.game.completed) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          const saved = loadLocalSession();
+          if (saved && (saved.history?.length || saved.coins !== STARTING_COINS)) {
+            if (typeof saved.coins === "number") setCoins(saved.coins);
+            if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+            if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+            if (Array.isArray(saved.history)) setHistory(saved.history);
+            setSecondsLeft(remaining);
+            setStarted(true);
+            setShowInstructions(false);
+            return;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+
+    setSecondsLeft(duration);
+    setStarted(true);
+    setShowInstructions(false);
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+  };
 
   const performExchange = ({
     nextCoins,
@@ -426,20 +585,15 @@ export default function M9C({ onComplete }) {
     setInventory(nextInventory);
     setHistory(nextHistory);
 
+    const nextUsed = bargainId ? [...usedBargains, bargainId] : usedBargains;
     if (bargainId) {
-      setUsedBargains((previous) => [
-        ...previous,
-        bargainId,
-      ]);
+      setUsedBargains(nextUsed);
     }
+    saveLocalSession({ coins: nextCoins, inventory: nextInventory, usedBargains: nextUsed, history: nextHistory });
 
     if (nextHistory.length === MAX_EXCHANGES) {
-
-      if (nextCoins === TARGET_COINS) {
-        setResult("won");
-      } else {
-        setResult("lost");
-      }
+      const won = nextCoins === TARGET_COINS;
+      finishGame(won, Math.max(0, timerDuration - secondsLeft));
     }
   };
 
@@ -518,19 +672,47 @@ export default function M9C({ onComplete }) {
     });
   };
 
-  const restartGame = () => {
-    setResets((r) => r + 1);
+  const restartGame = async () => {
+    const wasFinished = result !== null || finishRef.current;
+    const nextResets = resets + 1;
+    setResets(nextResets);
     setCoins(STARTING_COINS);
     setInventory([]);
     setUsedBargains([]);
     setHistory([]);
     setResult(null);
+    setTimeUp(false);
+    finishRef.current = false;
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+
+    if (wasFinished) return;
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setResets(data.retries);
+      onSessionUpdate?.({ retries: data?.retries });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/skip", { minigameId });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
+    setSkipped(true);
   };
 
   if (showInstructions) {
     return (
       <Instructions
-        onStart={() => setShowInstructions(false)}
+        onStart={handleStart}
       />
     );
   }
@@ -791,7 +973,7 @@ export default function M9C({ onComplete }) {
               ↻ START OVER
             </button>
             <button
-              onClick={() => setSkipped(true)}
+              onClick={handleSkip}
               className="shrink-0 border-[3px] border-[#594025] bg-[#755938] py-2 font-mono text-xs font-black tracking-wider text-[#f1cf85] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#856540] active:translate-x-[1px] active:translate-y-[1px]"
             >
               ⏭ SKIP
