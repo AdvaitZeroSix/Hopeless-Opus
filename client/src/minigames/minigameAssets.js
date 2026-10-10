@@ -23,6 +23,7 @@ import m16LevelBackground from '../assets/M16/lvl_bg.png'
 import m16WallTextureH from '../assets/M16/wall_texture_h.png'
 import m16WallTextureV from '../assets/M16/wall_texture_v.png'
 import m16LoseVideo from '../assets/M16/m16_loose_scenario.mp4'
+import m12FloodMeterEmpty from '../assets/M12/m12_floodmeter_empty.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
@@ -221,7 +222,7 @@ export const M9F_ASSETS = {
 
 export const M12_ASSETS = {
   mazeBackground: assetMap['assets/M12/FINAL MAZE.png'],
-  floodMeter: assetMap['assets/M12/floodometer final.png'],
+  floodMeter: m12FloodMeterEmpty,
   gameStartVideo: assetMap['assets/M12/video_without_watermark.mp4'],
   background: assetMap['assets/M12/m12_bg.png'] || assetMap['M12/m12_bg.png'] || assetMap['m12_bg.png'],
 }
