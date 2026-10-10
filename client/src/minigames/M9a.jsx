@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
-import { Check, Heart, Info, RotateCcw, Sparkles, X } from "lucide-react";
+import { Check, Heart, Info, RotateCcw, Sparkles, X, Orbit } from "lucide-react";
 import { M9A_ASSETS } from "./minigameAssets.js";
 
 const {
@@ -62,9 +63,11 @@ const CARDS = [
   },
 ];
 
+const CARD_PAIRS = [CARDS.slice(0, 2), CARDS.slice(2, 4), CARDS.slice(4, 6)];
+
 const INSTRUCTIONS = [
-  "Drag three principle cards into the answer box.",
-  "Tap any chosen card to reveal its teaching immediately.",
+  "Press the node after each pair to reveal its two teachings. Opening another node closes the previous pair.",
+  "Read the teachings, then drag or tap three principle cards to place them in the answer box.",
   "Four teachings speak truth and two speak falsehood.",
   "Use their claims to determine the three true principles, then press Check.",
   "You have three lives. Redo your selection freely before checking again.",
@@ -112,7 +115,9 @@ function SceneDecor() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,transparent_0,transparent_35%,#1209008f_100%)]" />
-      <div className="absolute inset-0 bg-black/10 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-black/20 mix-blend-multiply" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#e5af5522,transparent_65%)]" />
+      <div className="absolute inset-x-[10%] top-[8%] h-px bg-[linear-gradient(90deg,transparent,#d7b96855,transparent)]" />
     </div>
   );
 }
@@ -121,64 +126,128 @@ function PrincipleCard({
   card,
   flipped = false,
   inSelection = false,
-  onFlip,
+  chosen = false,
+  pairIndex,
   onPointerDown,
   onPointerMove,
   onPointerUp,
   onPointerCancel,
   onChoose,
 }) {
-  const revealLabel = flipped
-    ? `${card.label}. Teaching revealed: ${card.teaching}`
-    : `${card.label}. Tap to reveal its teaching.`;
+  const cardRef = useRef(null);
+  const tiltRef = useRef(null);
+  const glowRef = useRef(null);
+  const hoverTweens = useRef([]);
+
+  useLayoutEffect(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(tiltRef.current,
+        { y: 22, rotationX: -12, scale: 0.94, opacity: 0 },
+        { y: 0, rotationX: 0, scale: 1, opacity: 1, duration: 0.65, ease: "power3.out" },
+      );
+    });
+    return () => {
+      media.revert();
+      hoverTweens.current.forEach((tween) => tween.kill());
+    };
+  }, []);
+
+  const tiltCard = (event) => {
+    onPointerMove?.(event);
+    if (event.pointerType !== "mouse" || inSelection || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bounds = cardRef.current.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    hoverTweens.current.forEach((tween) => tween.kill());
+    hoverTweens.current = [
+      gsap.to(tiltRef.current, { rotationY: x * 14, rotationX: -y * 12, y: -5, scale: 1.025, duration: 0.3, ease: "power2.out", overwrite: true }),
+      gsap.to(glowRef.current, { opacity: 0.55, x: x * 12, y: y * 12, duration: 0.3, overwrite: true }),
+    ];
+  };
+
+  const settleCard = () => {
+    hoverTweens.current.forEach((tween) => tween.kill());
+    hoverTweens.current = [
+      gsap.to(tiltRef.current, { rotationX: 0, rotationY: 0, y: 0, scale: 1, duration: 0.5, ease: "power3.out", overwrite: true }),
+      gsap.to(glowRef.current, { opacity: 0, x: 0, y: 0, duration: 0.35, overwrite: true }),
+    ];
+  };
 
   return (
     <button
-      className={`group relative touch-none border-0 bg-transparent p-0 text-inherit [perspective:70rem] ${
-        inSelection ? "h-full w-full" : "aspect-[2/3] w-full"
-      }`}
+      ref={cardRef}
+      className={`relative touch-none border-0 bg-transparent p-0 text-inherit [perspective:85rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3d996] ${inSelection ? "h-full w-full" : "aspect-[2/3] w-full cursor-grab active:cursor-grabbing"}`}
       type="button"
-      aria-label={
-        inSelection
-          ? revealLabel
-          : `${card.label} principle card. Tap to place it or drag it into the answer box.`
-      }
-      aria-pressed={inSelection ? flipped : undefined}
-      onClick={inSelection ? onFlip : onChoose}
+      disabled={inSelection}
+      data-source-card={inSelection ? undefined : card.id}
+      data-pair-index={inSelection ? undefined : pairIndex}
+      aria-label={inSelection
+        ? `${card.label}, chosen principle.`
+        : `${card.label} principle card.${flipped ? ` Teaching: ${card.teaching}` : ""}${chosen ? " Already chosen." : " Tap to place it or drag it into the answer box."}`}
+      onClick={onChoose}
       onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
+      onPointerMove={tiltCard}
+      onPointerLeave={settleCard}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
-      <span
-        className={`absolute inset-0 shadow-[0_0.8rem_1.5rem_#0008] [transform-style:preserve-3d] transition-[transform,filter] duration-500 ${
-          inSelection ? "" : "group-hover:brightness-110"
-        } ${
-          flipped
-            ? "[transform:rotateY(180deg)]"
-            : inSelection
-              ? ""
-              : "group-hover:-translate-y-1.5"
-        }`}
-      >
-        <span className="absolute inset-0 overflow-hidden [backface-visibility:hidden]">
-          <img className="size-full object-cover" src={card.image} alt="" draggable="false" />
-        </span>
-
-        {inSelection && (
-          <span className="absolute inset-0 flex items-center justify-center overflow-hidden text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
-            <span className="relative mx-[6%] flex max-h-[84%] w-[88%] flex-col items-center gap-[clamp(0.2rem,0.65vh,0.45rem)] overflow-hidden rounded-sm bg-black/60 px-[5%] py-[5%] text-center shadow-[0_0_1.5rem_#000] backdrop-blur-[1px]">
-              <span className="flex w-full shrink-0 items-center justify-center gap-1 border-b border-[#c9955155] pb-[clamp(0.12rem,0.45vh,0.3rem)] font-['Cinzel',Georgia,serif] text-[clamp(0.5rem,0.9vw,0.76rem)] font-bold uppercase tracking-[0.08em] text-[#f3d996] [text-shadow:0_2px_4px_#000]">
-                <span>{card.label}</span>
-                <span className="text-[#c99551]" aria-hidden="true">· {card.numeral}</span>
-              </span>
-              <span className="font-serif text-[clamp(0.5rem,0.94vw,0.8rem)] font-semibold leading-[1.16] text-[#ead2a1]">{card.teaching}</span>
-            </span>
+      <span ref={tiltRef} className="absolute inset-0 [transform-style:preserve-3d]">
+        <span data-card-flipper className="absolute inset-0 rounded-md shadow-[0_1rem_1.8rem_#000b,0_0_0_1px_#d7b96844] [transform-style:preserve-3d]">
+          <span className="absolute inset-0 overflow-hidden rounded-md [backface-visibility:hidden] [transform:translateZ(1px)]" aria-hidden={flipped}>
+            <img className="size-full object-cover" src={card.image} alt="" draggable="false" />
+            <span className="pointer-events-none absolute inset-0 rounded-md border border-[#f3d99644] shadow-[inset_0_0_0_2px_#0b0907aa]" />
           </span>
-        )}
+          {!inSelection && (
+            <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md bg-[#100d09] text-[#ead2a1] [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(1px)]" aria-hidden={!flipped}>
+              <img className="absolute inset-0 size-full object-cover" src={teachingBack} alt="" draggable="false" />
+              {flipped && (
+                <span data-teaching={card.id} className="relative mx-[5%] flex max-h-[90%] w-[90%] flex-col items-center gap-2 rounded-sm border border-[#d7b9683d] bg-[#080604e6] px-[6%] py-[8%] text-center shadow-[0_0_1.5rem_#000]">
+                  <span className="w-full border-b border-[#c9955155] pb-1.5 text-[clamp(0.65rem,0.95vw,0.85rem)] font-bold uppercase tracking-[0.04em] text-[#f3d996]">{card.label}</span>
+                  <span className="font-serif text-[clamp(0.75rem,1.05vw,0.95rem)] font-medium leading-[1.24] text-[#f7e6c4]">{card.teaching}</span>
+                </span>
+              )}
+            </span>
+          )}
+        </span>
+        <span ref={glowRef} className="pointer-events-none absolute inset-0 rounded-md bg-[radial-gradient(ellipse_at_25%_10%,#fff3c277,transparent_65%)] opacity-0 mix-blend-screen [transform:translateZ(3px)]" aria-hidden="true" />
       </span>
+      {chosen && !inSelection && <span className="pointer-events-none absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border border-[#f8e4ac] bg-[#a77538] text-[#fff4d9] shadow-[0_3px_12px_#000a]" aria-hidden="true"><Check className="size-3.5" /></span>}
     </button>
+  );
+}
+
+function PairCardBank({ activePair, selected, onRevealPair, onChoose, onDragStart, onDragMove, onDragEnd, onDragCancel }) {
+  const bankRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const cards = [...bankRef.current.querySelectorAll("[data-source-card]")];
+    const opening = cards.filter((card) => Number(card.dataset.pairIndex) === activePair).map((card) => card.querySelector("[data-card-flipper]"));
+    const closing = cards.filter((card) => Number(card.dataset.pairIndex) !== activePair).map((card) => card.querySelector("[data-card-flipper]"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Close the old pair before turning the next one; no third teaching is exposed.
+    const timeline = gsap.timeline();
+    timeline.to(closing, { rotationY: 0, duration: reducedMotion ? 0 : 0.3, ease: "power2.inOut", overwrite: true });
+    if (opening.length) timeline.to(opening, { rotationY: 180, duration: reducedMotion ? 0 : 0.65, stagger: reducedMotion ? 0 : 0.075, ease: "power3.inOut", overwrite: true });
+    return () => timeline.kill();
+  }, [activePair]);
+
+  return (
+    <section ref={bankRef} className="mx-auto grid w-full max-w-[68rem] grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3" aria-label="Principle card pairs">
+      {CARD_PAIRS.map((pair, pairIndex) => (
+        <div key={pairIndex} className={`relative grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.6rem] items-center gap-2 rounded-lg border px-3 py-2.5 transition-[border-color,box-shadow,background] duration-300 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.3rem] sm:px-2.5 ${activePair === pairIndex ? "border-[#deb67b99] bg-[#251a10c7] shadow-[inset_0_0_30px_#d7b96816,0_8px_30px_#0007]" : "border-[#ad834d44] bg-[#09070470] shadow-[0_8px_20px_#0005]"}`}>
+          {pair.map((card) => (
+            <div className="mx-auto w-[clamp(5.4rem,23vw,6.5rem)] sm:w-full sm:max-w-[8rem]" key={card.id}>
+              <PrincipleCard card={card} pairIndex={pairIndex} flipped={activePair === pairIndex} chosen={selected.includes(card.id)} onChoose={() => onChoose(card.id)} onPointerDown={(event) => onDragStart(event, card.id)} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragCancel} />
+            </div>
+          ))}
+          <button type="button" onClick={() => onRevealPair(pairIndex)} aria-label={`Node ${pairIndex + 1}: ${pair.map((card) => card.label).join(" and ")}`} aria-pressed={activePair === pairIndex} className={`group relative grid size-10 cursor-pointer place-items-center rounded-full border transition-[color,border-color,box-shadow,transform] duration-300 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3d996] sm:size-9 ${activePair === pairIndex ? "border-[#f4d89f] bg-[#a4783e] text-[#fff3d6] shadow-[0_0_22px_#e6b96866,inset_0_0_12px_#f3d99633]" : "border-[#bd925699] bg-[#100d09] text-[#cfa76c] shadow-[0_4px_12px_#0009] hover:border-[#f4d89f] hover:text-[#fff3d6]"}`}>
+            <Orbit className="absolute size-8 opacity-50 transition-transform duration-700 group-hover:rotate-90" aria-hidden="true" />
+            <span className="relative text-[0.65rem] font-bold">{["I", "II", "III"][pairIndex]}</span>
+          </button>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -274,9 +343,10 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   const [retries, setRetries] = useState(session?.retries ?? 0);
   const [secondsLeft, setSecondsLeft] = useState(computeRemaining);
   const [selected, setSelected] = useState(() => loadLocalSession()?.selected ?? []);
-  const [flipped, setFlipped] = useState(
-    () => new Set(loadLocalSession()?.flipped ?? []),
+  const [readCards, setReadCards] = useState(
+    () => new Set(loadLocalSession()?.readCards ?? []),
   );
+  const [activePair, setActivePair] = useState(() => loadLocalSession()?.activePair ?? null);
   const [feedback, setFeedback] = useState("");
   const [attemptLocked, setAttemptLocked] = useState(false);
   const [dragGhost, setDragGhost] = useState(null);
@@ -284,14 +354,24 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   const pointerDrag = useRef(null);
   const suppressClick = useRef(null);
   const handleLoseRef = useRef(alreadyCompleted);
+  const stageRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (screen !== "game") return undefined;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo("[data-m9a-section]", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.1, ease: "power3.out" });
+    }, stageRef);
+    return () => media.revert();
+  }, [screen]);
 
   // Persist lightweight puzzle interaction only (selection/reveals). Lives,
   // retries and the clock re-sync from the backend session on reload.
   useEffect(() => {
     if (screen === "game") {
-      saveLocalSession({ started: true, selected, flipped: [...flipped] });
+      saveLocalSession({ started: true, selected, readCards: [...readCards], activePair });
     }
-  }, [screen, selected, flipped]);
+  }, [screen, selected, readCards, activePair]);
 
   useEffect(() => {
     if (screen !== "game") return undefined;
@@ -355,14 +435,16 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   };
 
   const selectedCards = selected.map((id) => CARDS.find((card) => card.id === id));
-  const availableCards = CARDS.filter((card) => !selected.includes(card.id));
   const selectionFull = selected.length === 3;
-  const allRead = selectionFull && selected.every((id) => flipped.has(id));
+  const allRead = selectionFull && selected.every((id) => readCards.has(id));
   const canCheck = allRead && !attemptLocked;
 
-  const resetRound = () => {
+  const resetRound = (resetReading = false) => {
     setSelected([]);
-    setFlipped(new Set());
+    if (resetReading === true) {
+      setReadCards(new Set());
+      setActivePair(null);
+    }
     setFeedback("");
     setAttemptLocked(false);
     setDragGhost(null);
@@ -375,9 +457,9 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     setLives(session?.livesLeft ?? MAX_LIVES);
     setRetries(session?.retries ?? 0);
     setSecondsLeft(computeRemaining());
-    resetRound();
+    resetRound(true);
     setShowInstructions(false);
-    saveLocalSession({ started: true, selected: [], flipped: [] });
+    saveLocalSession({ started: true, selected: [], readCards: [], activePair: null });
     setScreen("game");
   };
 
@@ -385,7 +467,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     setLives(session?.livesLeft ?? MAX_LIVES);
     setRetries(session?.retries ?? 0);
     setSecondsLeft(computeRemaining());
-    resetRound();
+    resetRound(true);
     setShowInstructions(false);
     setScreen("instructions");
   };
@@ -404,13 +486,9 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     addCard(cardId);
   };
 
-  const revealCard = (cardId) => {
-    setFlipped((current) => {
-      if (current.has(cardId)) return current;
-      const next = new Set(current);
-      next.add(cardId);
-      return next;
-    });
+  const revealPair = (pairIndex) => {
+    setActivePair((current) => current === pairIndex ? null : pairIndex);
+    setReadCards((current) => new Set([...current, ...CARD_PAIRS[pairIndex].map((card) => card.id)]));
   };
 
   const beginPointerDrag = (event, cardId) => {
@@ -500,7 +578,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   }
 
   return (
-    <main className={`${PAGE_CLASS} flex h-svh flex-col overflow-hidden px-[clamp(0.45rem,2vw,1.5rem)] py-2`} style={WOOD_BACKGROUND_STYLE}>
+    <main ref={stageRef} className={`${PAGE_CLASS} flex min-h-svh flex-col overflow-y-auto px-[clamp(0.75rem,2vw,1.5rem)] py-3 sm:h-svh sm:overflow-y-auto`} style={WOOD_BACKGROUND_STYLE}>
       <SceneDecor />
       <header className="relative mx-auto min-h-10 w-full max-w-[74rem] shrink-0">
         <div className="absolute left-0 top-0 flex min-h-10 items-center gap-3">
@@ -561,44 +639,38 @@ function M9a({ onComplete, session, onSessionUpdate }) {
       )}
 
       <section className="mx-auto flex min-h-0 w-full max-w-[74rem] flex-1 flex-col justify-start gap-[clamp(0.45rem,1.2vh,0.85rem)] sm:justify-center" aria-labelledby="m9a-prompt">
-        <div className="grid shrink-0 gap-[clamp(0.35rem,0.8vh,0.6rem)]">
+        <div data-m9a-section className="grid shrink-0 gap-[clamp(0.35rem,0.8vh,0.6rem)]">
           <h1 id="m9a-prompt" className="mx-auto grid w-full max-w-[64rem] gap-0.5 rounded-sm border border-[#d7b96873] bg-[#080604c7] px-3 py-2 text-center text-[clamp(0.74rem,1.45vw,1.1rem)] font-normal leading-[1.25] text-[#f8edcf] shadow-[0_0.6rem_1.4rem_#0007]">
             <span>Six teachings stand before you.</span>
             <span className="text-[#f0d68d]">Four speak truth. Two speak falsehood.</span>
             <span>Determine which three principles shall open the way.</span>
           </h1>
 
-          <section className="mx-auto grid w-full max-w-[54rem] grid-cols-3 items-start justify-items-center gap-x-3 gap-y-2 px-[8%] sm:grid-cols-6 sm:gap-[clamp(0.3rem,0.85vw,0.75rem)] sm:px-0" aria-label="Available principle cards">
-            {availableCards.map((card) => (
-              <div className="w-[clamp(4rem,18vw,4.5rem)] shrink-0 sm:w-[clamp(5rem,11vw,8rem)]" key={card.id}>
-                <PrincipleCard
-                  card={card}
-                  onChoose={() => chooseSourceCard(card.id)}
-                  onPointerDown={(event) => beginPointerDrag(event, card.id)}
-                  onPointerMove={movePointerDrag}
-                  onPointerUp={finishPointerDrag}
-                  onPointerCancel={cancelPointerDrag}
-                />
-              </div>
-            ))}
-          </section>
+          <PairCardBank
+            activePair={activePair}
+            selected={selected}
+            onRevealPair={revealPair}
+            onChoose={chooseSourceCard}
+            onDragStart={beginPointerDrag}
+            onDragMove={movePointerDrag}
+            onDragEnd={finishPointerDrag}
+            onDragCancel={cancelPointerDrag}
+          />
 
           <p className="m-0 min-h-4 text-center font-serif text-[clamp(0.74rem,1.45vw,0.9rem)] italic leading-5 text-[#f2ddb0] [text-shadow:0_2px_4px_#000]" aria-live="polite">
-            {selectionFull
-              ? "Tap each chosen card to reveal its teaching."
-              : selected.length > 0
-                ? "Tap any chosen card to reveal it now, or keep adding cards."
-                : "Drag three cards below, or tap a card to place it immediately."}
+            {activePair === null
+              ? "Open a node to read two teachings. Tap or drag cards to choose three."
+              : `Node ${activePair + 1} is open · ${readCards.size} of 6 teachings read. Switch nodes to compare pairs.`}
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-center gap-1.5">
+        <div data-m9a-section className="flex shrink-0 flex-col items-center gap-1.5">
           <div className="flex w-full max-w-[43rem] shrink-0 items-center justify-between px-[7%] text-[clamp(0.72rem,1.2vw,0.86rem)] font-bold uppercase tracking-[0.14em] text-[#f0c77e] [text-shadow:0_2px_4px_#000]">
             <span>Chosen Principles</span>
             <small className="text-[clamp(0.76rem,1.2vw,0.9rem)] tracking-[0.08em] text-[#f5dfb5]">{selected.length} / 3</small>
           </div>
           <section
-            className="relative aspect-[762/422] h-[clamp(10rem,28svh,20rem)] w-auto max-w-full bg-[length:100%_100%] bg-center bg-no-repeat shadow-[0_0.8rem_2rem_#0009] sm:h-[clamp(11rem,31svh,21rem)]"
+            className="relative aspect-[762/422] h-[clamp(10rem,22svh,17rem)] w-auto max-w-full bg-[length:100%_100%] bg-center bg-no-repeat shadow-[0_0.8rem_2rem_#0009] sm:h-[clamp(10rem,27svh,18rem)]"
             style={{ backgroundImage: `url(${chosenFrame})` }}
             data-m9a-drop-zone
             aria-label={`Answer box. ${selected.length} of 3 cards placed.`}
@@ -611,8 +683,6 @@ function M9a({ onComplete, session, onSessionUpdate }) {
                     key={card.id}
                     card={card}
                     inSelection
-                    flipped={flipped.has(card.id)}
-                    onFlip={() => revealCard(card.id)}
                   />
                 ) : (
                   <div className="h-full w-full" key={`slot-${index}`} aria-hidden="true" />
@@ -622,13 +692,13 @@ function M9a({ onComplete, session, onSessionUpdate }) {
           </section>
         </div>
 
-        <div className="grid shrink-0 gap-1.5">
+        <div data-m9a-section className="grid shrink-0 gap-1.5">
           <p className={`m-0 min-h-4 text-center font-serif text-[clamp(0.74rem,1.45vw,0.9rem)] italic leading-5 [text-shadow:0_2px_4px_#000] ${feedback ? "text-[#ffd0c6]" : "text-[#f2ddb0]"}`} role="status">
-            {feedback || "Read all three teachings before you check your answer."}
+            {feedback || (canCheck ? "Your chosen teachings have been read. Check when you are ready." : "Choose three principles and read their teachings using the nodes before checking.")}
           </p>
 
           <div className="flex justify-center gap-3">
-            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm border-[#d7b968] bg-[#151927] text-[#e4d7b8] shadow-[inset_0_0_0_1px_#ffffff0a,0_0.55rem_1.5rem_#0005] max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={resetRound} disabled={selected.length === 0}>
+            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm border-[#d7b968] bg-[#151927] text-[#e4d7b8] shadow-[inset_0_0_0_1px_#ffffff0a,0_0.55rem_1.5rem_#0005] max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={() => resetRound()} disabled={selected.length === 0}>
               <RotateCcw className="size-5" aria-hidden="true" />
               Redo
             </button>
