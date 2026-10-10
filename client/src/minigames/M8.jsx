@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import useMinigameOutcome from '../useMinigameOutcome.js'
 import hintImage from '../assets/M8/parchment-hint.png'
 
 const CODES = [
@@ -294,7 +293,9 @@ function PadlockIcon({ closed }) {
   )
 }
 
-function WheelHub({ locked, disabled, onLock }) {
+// The centre hub locks the calibration; once calibrated it becomes the
+// Reveal button.
+function WheelHub({ locked, disabled, onLock, onReveal }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-30">
       <div
@@ -306,10 +307,10 @@ function WheelHub({ locked, disabled, onLock }) {
       />
       <button
         type="button"
-        onClick={onLock}
+        onClick={locked ? onReveal : onLock}
         disabled={disabled}
-        aria-label={locked ? 'Lock and reveal the letter' : 'Lock calibration'}
-        title={locked ? 'Lock & reveal' : 'Lock calibration'}
+        aria-label={locked ? 'Reveal the letter at the pointer' : 'Lock calibration'}
+        title={locked ? 'Reveal' : 'Lock calibration'}
         className="
           pointer-events-auto
           absolute
@@ -333,7 +334,13 @@ function WheelHub({ locked, disabled, onLock }) {
             'radial-gradient(circle at 40% 32%, #f0cc78, #b98228 60%, #8a5a14)',
         }}
       >
-        <PadlockIcon closed={locked} />
+        {locked ? (
+          <span className="font-serif text-[2cqw] font-bold tracking-[.08em]">
+            REVEAL
+          </span>
+        ) : (
+          <PadlockIcon closed={false} />
+        )}
       </button>
     </div>
   )
@@ -388,7 +395,7 @@ const GRAB_FRICTION = 0.9
 const MIN_FLING = 0.03
 const ALL_RINGS = ['binary', 'letter', 'symbol']
 
-function CipherWheel({ angles, setAngles, locked, canLock, onLock, letterShift }) {
+function CipherWheel({ angles, setAngles, locked, canLock, onLock, canReveal, onReveal, letterShift }) {
   const wheelRef = useRef(null)
   const drag = useRef(null)
   const frame = useRef(0)
@@ -525,7 +532,7 @@ function CipherWheel({ angles, setAngles, locked, canLock, onLock, letterShift }
         relative
         mx-auto
         aspect-square
-        w-[min(100%,calc(100svh-13rem))]
+        w-[min(100%,calc(100svh-10.5rem))]
         touch-none
         select-none
         [container-type:inline-size]
@@ -547,7 +554,12 @@ function CipherWheel({ angles, setAngles, locked, canLock, onLock, letterShift }
       ))}
 
       <ReadingWindow />
-      <WheelHub locked={locked} disabled={!canLock} onLock={onLock} />
+      <WheelHub
+        locked={locked}
+        disabled={locked ? !canReveal : !canLock}
+        onLock={onLock}
+        onReveal={onReveal}
+      />
       <PointerMarker />
     </div>
   )
@@ -686,7 +698,7 @@ function Hearts({ lives }) {
   return (
     <div
       ref={scope}
-      className="flex items-center gap-3 border border-amber-200/20 bg-amber-200/10 px-4 pb-1.5 pt-3"
+      className="flex items-center gap-3 px-4 pb-1.5 pt-3"
       aria-label={`${lives} lives left`}
       role="img"
     >
@@ -721,7 +733,7 @@ function InstructionsContent() {
       number: '02',
       title: 'Reveal the letters',
       description:
-        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
+        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press the Reveal button at the centre.',
     },
     {
       number: '03',
@@ -907,10 +919,23 @@ export default function M8({ onComplete }) {
     (lives <= 0 || timeLeft <= 0)
 
 
-  useMinigameOutcome(
-    allSolved ? true : lost ? false : null,
-    onComplete
-  )
+  const gameOver =
+    allSolved || lost
+
+
+  // The result is reported only when the player presses Continue on the
+  // end window, so the outcome is always seen before the story moves on.
+  const reported = useRef(false)
+
+  const finishGame =
+    () => {
+
+      if (reported.current || !onComplete) return
+
+      reported.current = true
+
+      onComplete(allSolved)
+    }
 
 
   const clockRunning =
@@ -1303,7 +1328,7 @@ export default function M8({ onComplete }) {
 
           <SandTimer timeLeft={timeLeft} />
 
-          <header className="shrink-0 text-center">
+          <header className="relative -top-3 shrink-0 text-center">
 
             <p className="text-[9px] tracking-[.34em] text-amber-200/60">
               ◆ CIPHER ARCHIVE ◆
@@ -1332,34 +1357,11 @@ export default function M8({ onComplete }) {
             letterShift={letterShift}
             canLock={!calibrated && !lost}
             onLock={lockWheel}
+            canReveal={calibrated && Boolean(targetCode) && !lost}
+            onReveal={revealLetter}
           />
 
           </div>
-
-          <button
-            type="button"
-            onClick={revealLetter}
-            disabled={!calibrated || !targetCode || lost}
-            className="
-              absolute
-              bottom-12
-              right-3
-              border
-              border-[#d2ae69]/25
-              bg-[#b58d4c]
-              px-10
-              py-4
-              text-sm
-              font-bold
-              text-[#21180d]
-              shadow-[0_3px_8px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,231,177,.22)]
-              transition
-              hover:bg-[#c6a360]
-              disabled:opacity-40
-            "
-          >
-            Reveal
-          </button>
 
         </section>
 
@@ -1528,33 +1530,89 @@ export default function M8({ onComplete }) {
       </div>
 
 
-      {lost && (
+      {/* ==========================================================
+          END WINDOW — YOU WIN / YOU LOSE. Only Continue, no retry.
+          ========================================================== */}
+
+      {gameOver && (
 
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           role="alertdialog"
           aria-modal="true"
-          aria-labelledby="sealed-title"
+          aria-labelledby="m8-end-title"
         >
 
-          <div className="w-full max-w-md border border-rose-300/25 bg-[#191612] px-6 py-8 text-center shadow-[0_25px_100px_#000c]">
+          <div
+            className={`w-full max-w-md border bg-[#191612] text-center shadow-[0_25px_100px_#000c] ${
+              allSolved ? 'border-amber-200/30' : 'border-rose-300/25'
+            }`}
+          >
 
-            <p className="text-[9px] tracking-[.3em] text-rose-300/70">
-              ◆ THE CIPHER IS SEALED ◆
-            </p>
+            <div className="border-b border-white/10 bg-[#241a10] px-6 py-6">
 
-            <h2
-              id="sealed-title"
-              className="mt-2 font-serif text-3xl text-amber-50"
-            >
-              {timeLeft <= 0 ? 'The sands have run out' : 'The wheel has turned against you'}
-            </h2>
+              <p
+                className={`text-[9px] tracking-[.3em] ${
+                  allSolved ? 'text-amber-200/70' : 'text-rose-300/70'
+                }`}
+              >
+                {allSolved ? '◆ THE CIPHER YIELDS ◆' : '◆ THE CIPHER IS SEALED ◆'}
+              </p>
 
-            <p className="mt-3 text-sm leading-relaxed text-stone-400">
-              {timeLeft <= 0
-                ? 'Time is up — the inscriptions remain unread.'
-                : 'Every life is spent — the inscriptions remain unread.'}
-            </p>
+              <h2
+                id="m8-end-title"
+                className={`mt-2 font-serif text-5xl tracking-[.14em] ${
+                  allSolved ? 'text-amber-50' : 'text-rose-100'
+                }`}
+              >
+                {allSolved ? 'YOU WIN' : 'YOU LOSE'}
+              </h2>
+
+            </div>
+
+            <div className="px-6 py-6">
+
+              {allSolved ? (
+
+                <>
+                  <p className="text-sm leading-relaxed text-stone-300">
+                    Both inscriptions are recovered.
+                  </p>
+
+                  <p className="mt-3 font-serif text-2xl tracking-[.2em] text-amber-100">
+                    {WORDS.map((item) => item.answer).join(' · ')}
+                  </p>
+                </>
+
+              ) : (
+
+                <>
+                  <p className="font-serif text-xl text-amber-50">
+                    {timeLeft <= 0 ? 'The sands have run out' : 'The wheel has turned against you'}
+                  </p>
+
+                  <p className="mt-2 text-sm leading-relaxed text-stone-400">
+                    {timeLeft <= 0
+                      ? 'Time is up — the inscriptions remain unread.'
+                      : 'Every life is spent — the inscriptions remain unread.'}
+                  </p>
+                </>
+
+              )}
+
+              {onComplete && (
+
+                <button
+                  type="button"
+                  onClick={finishGame}
+                  className="mt-6 bg-[#b58d4c] px-10 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
+                >
+                  Continue →
+                </button>
+
+              )}
+
+            </div>
 
           </div>
 
@@ -1584,7 +1642,7 @@ export default function M8({ onComplete }) {
           INSCRIPTION DECODED
           ========================================================== */}
 
-      {finishedWord && (
+      {finishedWord && !gameOver && (
 
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -1613,9 +1671,7 @@ export default function M8({ onComplete }) {
             <div className="px-6 py-5">
 
               <p className="text-sm leading-relaxed text-stone-300">
-                {allSolved
-                  ? 'Both inscriptions are recovered. The ancient cipher yields to you.'
-                  : 'The first inscription is decoded. You may move on to the next one.'}
+                The first inscription is decoded. You may move on to the next one.
               </p>
 
               <button
@@ -1623,7 +1679,7 @@ export default function M8({ onComplete }) {
                 onClick={continueAfterWord}
                 className="mt-5 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
               >
-                {allSolved ? 'Close' : 'Next inscription →'}
+                Next inscription →
               </button>
 
             </div>
