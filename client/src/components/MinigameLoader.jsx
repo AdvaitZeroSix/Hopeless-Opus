@@ -10,7 +10,7 @@ import { api } from '../lib/api.js'
 const sessionStartRequests = new Map()
 
 function getSessionCacheKey(minigameId) {
-  if (minigameId !== 'MG1A' && minigameId !== 'MG4C') return null
+  if (!minigameId) return null
   try {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const identity = user._id || user.id || user.teamId || 'current-user'
@@ -331,21 +331,31 @@ export default function MinigameLoader({ id, onComplete }) {
     })
   }, [key])
 
+  const sessionRef = useRef(session)
+  useEffect(() => {
+    sessionRef.current = session
+  }, [session])
+
+  // Reads session via a ref instead of depending on it, so this callback's
+  // identity stays stable across the hint/retry/life-loss updates that
+  // replace `session` during normal play (consumers like useMinigameOutcome
+  // key an effect off this identity).
   const reportComplete = useCallback((outcome) => {
     if (!onComplete || completionReported.current) return
     completionReported.current = true
     clearCachedSession(key)
+    const currentSession = sessionRef.current
     const payload = typeof outcome === 'object' && outcome !== null
       ? { ...outcome }
       : { success: Boolean(outcome) }
-    const elapsed = session?.startedAt
-      ? Math.max(1, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+    const elapsed = currentSession?.startedAt
+      ? Math.max(1, Math.floor((Date.now() - new Date(currentSession.startedAt).getTime()) / 1000))
       : undefined
     if (elapsed !== undefined) payload.timeTakenSeconds = elapsed
-    payload.retries ??= session?.retries ?? 0
-    payload.hintsUsed ??= session?.hintsUsed ?? 0
+    payload.retries ??= currentSession?.retries ?? 0
+    payload.hintsUsed ??= currentSession?.hintsUsed ?? 0
     onComplete(payload)
-  }, [key, onComplete, session])
+  }, [key, onComplete])
 
   useEffect(() => {
     let isCancelled = false
