@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 /**
  * Tower of Hanoi — Color Twist (M9F)
@@ -78,8 +79,34 @@ const POT_IMAGE = {
   pink: [redPot1Img, redPot2Img, redPot3Img],
 };
 
-const TIMER_SECONDS = 10 * 60;
-const MAX_HINTS = 5;
+const DEFAULT_DURATION = 300; // MG9F rule: timerSeconds 300, maxHints 3
+const STORAGE_KEY = "m9f_hanoi_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 // ---------- Pure game-state helpers (shared by the game and the solver) ----------
 
@@ -233,7 +260,8 @@ function InstructionsModal({ onClose, buttonLabel }) {
 
 // ---------- React component ----------
 
-export default function TowerOfHanoi({ onComplete }) {
+export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9F";
   const [towerOf, setTowerOf] = useState(INITIAL_TOWER_OF.slice());
   const [color, setColor] = useState(INITIAL_COLOR.slice());
   const [heldDisk, setHeldDisk] = useState(null);
@@ -247,28 +275,135 @@ export default function TowerOfHanoi({ onComplete }) {
 
   const [showInstructions, setShowInstructions] = useState(true);
   const [timerStarted, setTimerStarted] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
+  const [timerDuration, setTimerDuration] = useState(
+    session?.timerSeconds || DEFAULT_DURATION
+  );
+  const [secondsLeft, setSecondsLeft] = useState(
+    session?.timerSeconds || DEFAULT_DURATION
+  );
   const [timeUp, setTimeUp] = useState(false);
 
-  const [hintsRemaining, setHintsRemaining] = useState(MAX_HINTS);
-  const [hintsUsed, setHintsUsed] = useState(0);
-  const [resets, setResets] = useState(0);
+  const [maxHints, setMaxHints] = useState(3);
+  const [hintsUsed, setHintsUsed] = useState(session?.hintsUsed ?? 0);
+  const [resets, setResets] = useState(session?.retries ?? 0);
   const [skipped, setSkipped] = useState(false);
+  const [result, setResult] = useState(null); // "won" | "lost" | null
 
-  const won = isGoal(towerOf, color);
-  const gameOver = won || timeUp || skipped;
+  const sessionInitRef = useRef(false);
+  const needsStartRef = useRef(true);
+  const finishRef = useRef(false);
+
+  const won = result === "won" || (!result && isGoal(towerOf, color) && timerStarted);
+  const gameOver = Boolean(result) || won || timeUp || skipped;
+  const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
+  const hintsRemaining = Math.max(0, maxHints - hintsUsed);
 
   const outcome = skipped
-    ? { skipped: true, hintsUsed, retries: resets }
-    : won
-    ? { won: true, hintsUsed, retries: resets }
-    : timeUp
-    ? { won: false, hintsUsed, retries: resets }
+    ? { skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
+    : result === "won" || won
+    ? { won: true, hintsUsed, retries: resets, timeTakenSeconds }
+    : result === "lost" || timeUp
+    ? { won: false, hintsUsed, retries: resets, timeTakenSeconds }
     : null;
 
   useMinigameOutcome(outcome, onComplete);
 
-  // countdown
+  function finishGame(wonFlag, taken) {
+    if (finishRef.current) return;
+    finishRef.current = true;
+    clearLocalSession();
+    setResult(wonFlag ? "won" : "lost");
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: wonFlag,
+        retries: resets,
+        hintsUsed,
+        timeTakenSeconds: taken,
+      })
+      .then(({ data }) => {
+        onSessionUpdate?.(data?.game);
+      })
+      .catch((err) => {
+        console.warn("Could not record result on server:", err);
+      });
+  }
+
+  // Mount sync (1 GET): server clock from startedAt, restore board, skip
+  // instructions for returning players. First visit keeps the popup.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        const game = data?.game;
+        if (!game) return;
+        const duration =
+          game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION;
+        setTimerDuration(duration);
+        if (data.rules?.maxHints !== undefined) setMaxHints(data.rules.maxHints);
+        if (game.retries !== undefined) setResets(game.retries);
+        if (game.hintsUsed !== undefined) setHintsUsed(game.hintsUsed);
+
+        if (game.completed) {
+          clearLocalSession();
+          finishRef.current = true;
+          setTimerStarted(true);
+          setShowInstructions(false);
+          if (game.skipped) setSkipped(true);
+          else setResult(game.won ? "won" : "lost");
+          if (game.won) setTimeUp(false);
+          return;
+        }
+
+        if (game.startedAt) {
+          needsStartRef.current = false;
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          setSecondsLeft(remaining);
+          if (remaining <= 0) {
+            setTimerStarted(true);
+            setShowInstructions(false);
+            setTimeUp(true);
+            finishGame(false, duration);
+          } else {
+            const saved = loadLocalSession();
+            // Session just created by the loader (a few seconds old) with no
+            // local board = first visit: keep instructions, timer starts on close.
+            if (saved) {
+              if (Array.isArray(saved.towerOf)) setTowerOf(saved.towerOf);
+              if (Array.isArray(saved.color)) setColor(saved.color);
+              if (typeof saved.moves === "number") setMoves(saved.moves);
+              setTimerStarted(true);
+              setShowInstructions(false);
+            } else if (elapsed > 5) {
+              // Reload with no local board: resume clock, skip instructions.
+              setTimerStarted(true);
+              setShowInstructions(false);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  // Persist frontend board every change; timer recomputes from startedAt.
+  useEffect(() => {
+    if (!timerStarted || result || timeUp || skipped) return;
+    saveLocalSession({ towerOf, color, moves });
+  }, [towerOf, color, moves, timerStarted, result, timeUp, skipped]);
+
+  // countdown (server-authoritative remaining, ticks locally)
   useEffect(() => {
     if (!timerStarted || gameOver) return;
     const id = setInterval(() => {
@@ -276,17 +411,53 @@ export default function TowerOfHanoi({ onComplete }) {
         if (s <= 1) {
           clearInterval(id);
           setTimeUp(true);
+          finishGame(false, timerDuration);
           return 0;
         }
         return s - 1;
       });
     }, 1000);
     return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerStarted, gameOver]);
 
-  function closeInstructions() {
+  // Win posts exactly once when the goal pattern is reached.
+  useEffect(() => {
+    if (!timerStarted || result || skipped || timeUp) return;
+    if (isGoal(towerOf, color)) {
+      finishGame(true, Math.max(0, timerDuration - secondsLeft));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [towerOf, color, timerStarted]);
+
+  async function closeInstructions() {
     setShowInstructions(false);
     if (!timerStarted) setTimerStarted(true);
+    if (!needsStartRef.current) return;
+    needsStartRef.current = false;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.timerSeconds) {
+          setTimerDuration(data.game.timerSeconds);
+          // Fresh session: full clock; resumed session: remaining from startedAt.
+          if (data.game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
+            );
+            setSecondsLeft(Math.max(0, data.game.timerSeconds - elapsed));
+          } else {
+            setSecondsLeft(data.game.timerSeconds);
+          }
+        }
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.hintsUsed !== undefined) setHintsUsed(data.game.hintsUsed);
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
   }
 
   function showToast(text, type = "info") {
@@ -369,20 +540,28 @@ export default function TowerOfHanoi({ onComplete }) {
   }
 
   function handleReset() {
-    // Resets the board only — the countdown keeps running from wherever
-    // it currently is (doesn't restart it back to 5:00).
-    setResets((r) => r + 1);
+    // Resets the board only — the countdown keeps running.
+    const nextResets = resets + 1;
+    setResets(nextResets);
     setTowerOf(INITIAL_TOWER_OF.slice());
     setColor(INITIAL_COLOR.slice());
     setHeldDisk(null);
     setMoves(0);
     clearHint();
     showToast("Board reset.", "info");
+    api
+      .post("/minigames/retry-reset", { minigameId, deductLife: false })
+      .then(({ data }) => {
+        if (data?.retries !== undefined) setResets(data.retries);
+        onSessionUpdate?.({ retries: data?.retries ?? nextResets });
+      })
+      .catch((err) => {
+        console.warn("Could not record reset on server:", err);
+      });
   }
 
   function handleHint() {
     if (gameOver || showInstructions) return;
-
 
     const action = findNextHintAction(towerOf, color);
     if (!action) {
@@ -390,14 +569,38 @@ export default function TowerOfHanoi({ onComplete }) {
       return;
     }
 
-    setHintsRemaining((remaining) => Math.max(0, remaining - 1));
-    setHintsUsed((h) => h + 1);
+    const nextUsed = hintsUsed + 1;
+    setHintsUsed(nextUsed);
     setHintTower(action.from);
     setHintPopup(
       action.rotate
         ? `Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1}, rotate it, then place it on Tower ${action.to + 1}.`
         : `Pick up the ${DISK_LABELS[action.disk]} pot on Tower ${action.from + 1} and place it on Tower ${action.to + 1}.`
     );
+    api
+      .post("/minigames/hint", { minigameId })
+      .then(({ data }) => {
+        if (data?.hintsUsed !== undefined) setHintsUsed(data.hintsUsed);
+        if (data?.maxHints !== undefined) setMaxHints(data.maxHints);
+        onSessionUpdate?.({ hintsUsed: data?.hintsUsed ?? nextUsed });
+      })
+      .catch((err) => {
+        console.warn("Could not record hint on server:", err);
+      });
+  }
+
+  function handleSkip() {
+    if (gameOver) return;
+    clearLocalSession();
+    setSkipped(true);
+    api
+      .post("/minigames/skip", { minigameId })
+      .then(({ data }) => {
+        onSessionUpdate?.(data?.game);
+      })
+      .catch((err) => {
+        console.warn("Could not record skip on server:", err);
+      });
   }
 
   // held disk stays in its natural spot in the stack — just highlighted
@@ -452,7 +655,7 @@ export default function TowerOfHanoi({ onComplete }) {
           <ClayButton onClick={handleReset} className="text-sm md:text-base">
             Reset
           </ClayButton>
-          <ClayButton onClick={() => setSkipped(true)} disabled={gameOver} className="text-sm md:text-base">
+          <ClayButton onClick={handleSkip} disabled={gameOver} className="text-sm md:text-base">
             Skip
           </ClayButton>
         </div>
