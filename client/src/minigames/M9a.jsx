@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { Check, Heart, Info, RotateCcw, Sparkles, X } from "lucide-react";
 import { M9A_ASSETS } from "./minigameAssets.js";
 
@@ -71,6 +72,35 @@ const INSTRUCTIONS = [
 
 const WINNING_PRINCIPLES = new Set(["knowledge", "power", "material"]);
 const MAX_LIVES = 3;
+const FALLBACK_MINIGAME_ID = "MG9A";
+const DEFAULT_DURATION = 300;
+const STORAGE_KEY = "m9a_cardinal_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const PAGE_CLASS = "relative isolate min-h-svh overflow-x-hidden bg-[#3b210f] bg-cover bg-center bg-fixed font-['Cinzel',Georgia,serif] text-[#f4e7c2]";
 const PRIMARY_BUTTON_CLASS = "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#d5a45d] bg-[linear-gradient(180deg,#d8ad6a,#a76e32)] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#171008] shadow-[inset_0_1px_#f6d79b,0_0.55rem_1.5rem_#0008] transition-[transform,filter,opacity] duration-150 hover:not-disabled:-translate-y-0.5 hover:not-disabled:brightness-110 disabled:cursor-not-allowed disabled:opacity-35";
@@ -217,19 +247,59 @@ function EndScreen({ result, onRestart, onContinue }) {
   );
 }
 
-function M9a({ onComplete }) {
-  const [screen, setScreen] = useState("instructions");
-  const [lives, setLives] = useState(MAX_LIVES);
-  const [secondsLeft, setSecondsLeft] = useState(300);
-  const [timeUp, setTimeUp] = useState(false);
+function M9a({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || FALLBACK_MINIGAME_ID;
+  // Server-authoritative clock: remaining time derives from backend startedAt,
+  // so a reload resumes the same countdown with zero extra backend hits.
+  const duration = session?.timerSeconds || DEFAULT_DURATION;
+  const computeRemaining = () =>
+    session?.startedAt
+      ? Math.max(
+          0,
+          duration -
+            Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
+        )
+      : duration;
+  const alreadyCompleted = session?.completed === true;
+
+  const [screen, setScreen] = useState(() => {
+    if (alreadyCompleted) return session?.won ? "solved" : "gameover";
+    if (session?.startedAt && computeRemaining() <= 0) return "gameover";
+    // Instructions show only on first visit: a saved local session means the
+    // player already began this backend session, so skip straight to the game.
+    const saved = loadLocalSession();
+    if (saved?.started && session?.startedAt) return "game";
+    return "instructions";
+  });
+  const [lives, setLives] = useState(session?.livesLeft ?? MAX_LIVES);
+  const [retries, setRetries] = useState(session?.retries ?? 0);
+  const [secondsLeft, setSecondsLeft] = useState(computeRemaining);
+  const [selected, setSelected] = useState(() => loadLocalSession()?.selected ?? []);
+  const [flipped, setFlipped] = useState(
+    () => new Set(loadLocalSession()?.flipped ?? []),
+  );
+  const [feedback, setFeedback] = useState("");
+  const [attemptLocked, setAttemptLocked] = useState(false);
+  const [dragGhost, setDragGhost] = useState(null);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const pointerDrag = useRef(null);
+  const suppressClick = useRef(null);
+  const handleLoseRef = useRef(alreadyCompleted);
+
+  // Persist lightweight puzzle interaction only (selection/reveals). Lives,
+  // retries and the clock re-sync from the backend session on reload.
+  useEffect(() => {
+    if (screen === "game") {
+      saveLocalSession({ started: true, selected, flipped: [...flipped] });
+    }
+  }, [screen, selected, flipped]);
 
   useEffect(() => {
-    if (screen !== "game" || timeUp) return;
+    if (screen !== "game") return undefined;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          setTimeUp(true);
           setScreen("gameover");
           return 0;
         }
@@ -237,31 +307,53 @@ function M9a({ onComplete }) {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [screen, timeUp]);
+  }, [screen]);
 
-  const outcome = screen === "solved"
-    ? { won: true, retries: MAX_LIVES - lives }
-    : screen === "gameover" || timeUp
-    ? { won: false, retries: MAX_LIVES - lives }
-    : null;
+  const timeTakenSeconds = Math.max(0, duration - secondsLeft);
+  const outcome =
+    screen === "solved"
+      ? { won: true, retries, hintsUsed: 0, timeTakenSeconds }
+      : screen === "gameover"
+        ? { won: false, retries, hintsUsed: 0, timeTakenSeconds }
+        : null;
 
   useMinigameOutcome(outcome, onComplete);
 
+  // Loss is recorded on the server exactly once (guarded for reloads, where
+  // the backend session is already completed).
+  useEffect(() => {
+    if (screen !== "gameover" || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", { minigameId, won: false })
+      .catch((err) => {
+        console.warn("Could not record M9A loss on server:", err);
+      });
+  }, [screen, minigameId]);
+
+  const handleWin = async () => {
+    clearLocalSession();
+    try {
+      await api.post("/minigames/complete", { minigameId, won: true });
+    } catch (err) {
+      console.warn("Could not record M9A win on server:", err);
+    }
+    setScreen("solved");
+  };
+
   const handleContinue = (didWin) => {
     if (onComplete) {
-      onComplete(didWin);
+      onComplete({
+        success: didWin,
+        retries,
+        hintsUsed: 0,
+        timeTakenSeconds,
+      });
     } else {
       window.location.href = "/m9b";
     }
   };
-  const [selected, setSelected] = useState([]);
-  const [flipped, setFlipped] = useState(() => new Set());
-  const [feedback, setFeedback] = useState("");
-  const [attemptLocked, setAttemptLocked] = useState(false);
-  const [dragGhost, setDragGhost] = useState(null);
-  const [showInstructions, setShowInstructions] = useState(false);
-  const pointerDrag = useRef(null);
-  const suppressClick = useRef(null);
 
   const selectedCards = selected.map((id) => CARDS.find((card) => card.id === id));
   const availableCards = CARDS.filter((card) => !selected.includes(card.id));
@@ -279,18 +371,21 @@ function M9a({ onComplete }) {
   };
 
   const startGame = () => {
-    setLives(MAX_LIVES);
-    setSecondsLeft(300);
-    setTimeUp(false);
+    // Backend session is already owned by MinigameLoader (POST /start on
+    // mount), so Begin only resumes the server clock — no extra backend hit.
+    setLives(session?.livesLeft ?? MAX_LIVES);
+    setRetries(session?.retries ?? 0);
+    setSecondsLeft(computeRemaining());
     resetRound();
     setShowInstructions(false);
+    saveLocalSession({ started: true, selected: [], flipped: [] });
     setScreen("game");
   };
 
   const restartFromInstructions = () => {
-    setLives(MAX_LIVES);
-    setSecondsLeft(300);
-    setTimeUp(false);
+    setLives(session?.livesLeft ?? MAX_LIVES);
+    setRetries(session?.retries ?? 0);
+    setSecondsLeft(computeRemaining());
     resetRound();
     setShowInstructions(false);
     setScreen("instructions");
@@ -361,19 +456,36 @@ function M9a({ onComplete }) {
     setDragGhost(null);
   };
 
-  const checkAnswer = () => {
+  const checkAnswer = async () => {
     if (!canCheck) return;
     const correct = selected.every((id) => WINNING_PRINCIPLES.has(id));
 
     if (correct) {
-      setScreen("solved");
+      await handleWin();
       return;
     }
 
-    const nextLives = lives - 1;
+    const nextLives = Math.max(0, lives - 1);
+    const nextRetries = retries + 1;
     setLives(nextLives);
+    setRetries(nextRetries);
+    onSessionUpdate?.({ retries: nextRetries, livesLeft: nextLives });
     setAttemptLocked(true);
     setFeedback("The teachings resist this answer. One heart has faded—redo your selection.");
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: true,
+      });
+      if (data?.retries !== undefined) setRetries(data.retries);
+      if (data?.livesLeft !== undefined) setLives(data.livesLeft);
+      onSessionUpdate?.({
+        retries: data?.retries ?? nextRetries,
+        livesLeft: data?.livesLeft ?? nextLives,
+      });
+    } catch (err) {
+      console.warn("Could not record M9A retry on server:", err);
+    }
     if (nextLives === 0) setScreen("gameover");
   };
 
