@@ -606,29 +606,29 @@ function M4c({
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
 
-          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
+          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508] shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
             Lives: {lives}
           </span>
 
           {globalTimer && (
-            <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold">
+            <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508]">
               {globalTimer}
             </span>
           )}
 
-          <span className="min-w-[100px] rounded border border-[#624015] bg-[linear-gradient(135deg,#f0d481,#a9782f)] px-3 py-2 text-center text-sm font-bold tabular-nums shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
+          <span className="min-w-[100px] rounded border border-[#624015] bg-[linear-gradient(135deg,#f0d481,#a9782f)] px-3 py-2 text-center text-sm font-bold tabular-nums text-[#211508] shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
             Time:{' '}
             {formatTime(
               secondsRemaining,
             )}
           </span>
 
-          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold">
+          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508]">
             Hints: {hints}
           </span>
 
           <button
-            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2 text-sm font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:-translate-y-px hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             type="button"
             onClick={() =>
               setInstructionsOpen(true)
@@ -759,7 +759,7 @@ function M4c({
               </button>
 
               <button
-                className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2.5 font-bold shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] px-4 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
                 onClick={hint}
                 disabled={
@@ -903,7 +903,7 @@ function M4c({
           >
 
             <button
-              className="absolute right-2.5 top-2.5 h-8 w-8 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] text-xl font-bold"
+              className="absolute right-2.5 top-2.5 h-8 w-8 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#d6b46d,#987039)] text-xl font-bold text-[#211508]"
               type="button"
               onClick={() =>
                 setInstructionsOpen(
