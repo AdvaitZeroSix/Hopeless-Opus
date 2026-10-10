@@ -1,7 +1,7 @@
 # Authentication Pages — Feature Guide
 
 > **Author**: Sasha Makam ([sashamakam](https://github.com/sashamakam))
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-07
 > **Status**: Implemented
 > **Classification**: client feature guide
 > **Summary**: Documents the responsive login, signup, and password-recovery interface, and how the session token is kept alive.
@@ -13,6 +13,8 @@
 > - Related docs: [Client overview](./client-overview.md)
 >
 > **Change log:**
+> - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
+> - 2026-10-06 sashamakam — admin landing and mandatory shared-password change.
 > - 2026-10-05 sparrow7559 — documented the session: Bearer token on every request, refresh-and-retry on 401, redirect to `/login` when the refresh fails (replaces the 5-minute `tokenRefresh.js` timer)
 > - 2026-09-17 Sasha Makam — redesigned registration as a two-player team profile form
 > - 2026-09-16 Sasha Makam — moved authentication styling into Tailwind classes in `AuthPage.jsx`
@@ -91,3 +93,9 @@ pre-filled and a visible success message.
   request retries at most once, so a bad token cannot loop.
 - If the refresh fails (the refresh cookie expired or was cleared), the token and
   user are removed and the browser goes to `/login`.
+
+## Admin recovery extension
+
+Admins land at /admin after login; teams requiring a shared-password change land at /change-password. Both emails use the same team password. Admin reset ends old sessions; verified password change is mandatory before play. AuthContext reads the current server identity and observes credential events; the guard does not trust a locally cached role. See [admin.md](./admin.md).
+
+Overview now generates and emails the same shared temporary password to both registered members after confirmation; no separate admin recovery page is used. The player change-password page remains for choosing the final shared password.

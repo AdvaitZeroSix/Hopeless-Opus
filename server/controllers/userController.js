@@ -4,6 +4,8 @@ import jwt from "jsonwebtoken";
 import { hashPassword, comparePassword } from "../utils/password.js";
 import crypto from "crypto";
 import { sendPasswordResetEmail } from "../utils/email.js";
+import { isBlocked, loginMember } from "../services/accountAccess.js";
+import publicUser from "../utils/publicUser.js";
 
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -162,13 +164,13 @@ async function registerUser(req, res) {
         // 9. Generate refresh & access tokens, tagged by type + sessionId so
         // logout (which clears sessionId) actually revokes both.
         const refreshtoken = jwt.sign(
-            { userId: user._id, sessionId, type: "refresh" },
+            { userId: user._id, sessionId, member: "teamLeader", type: "refresh" },
             JWT_SECRET,
             { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId, type: "access" },
+            { userId: user._id, sessionId, member: "teamLeader", type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
@@ -181,8 +183,7 @@ async function registerUser(req, res) {
             maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
-        const userResponse = user.toObject();
-        delete userResponse.password;
+        const userResponse = publicUser(user);
 
         return res.status(201).json({
             message: "User registered successfully",
@@ -222,18 +223,23 @@ async function loginUser(req, res) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
 
+        const member = loginMember(user, cleanEmail);
+        if (isBlocked(user, member)) {
+            return res.status(403).json({ message: "This member or team is blacklisted. Use an unblocked member email or contact an administrator.", code: "ACCOUNT_BLACKLISTED" });
+        }
+
         const sessionId = generateSessionId();
         user.sessionId = sessionId;
         await user.save();
 
         const refreshtoken = jwt.sign(
-            { userId: user._id, sessionId, type: "refresh" },
+            { userId: user._id, sessionId, member, type: "refresh" },
             JWT_SECRET,
             { expiresIn: "1d" }
         );
 
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId, type: "access" },
+            { userId: user._id, sessionId, member, type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
@@ -245,8 +251,7 @@ async function loginUser(req, res) {
             maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
-        const userResponse = user.toObject();
-        delete userResponse.password;
+        const userResponse = publicUser(user);
 
         return res.status(200).json({
             message: "Logged in successfully",
@@ -263,8 +268,8 @@ async function loginUser(req, res) {
 async function changePassword(req, res) {
     try {
         const { currentPassword, newPassword } = req.body;
-        if (!currentPassword || !newPassword) {
-            return res.status(400).json({ message: "Current and new password are required" });
+        if (typeof currentPassword !== "string" || typeof newPassword !== "string" || newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
+            return res.status(400).json({ message: "Provide the current password and a new password of 8 characters or more, up to 72 bytes" });
         }
 
         const userId = req.user?.id || req.body?.userId;
@@ -285,6 +290,10 @@ async function changePassword(req, res) {
 
         // Hash new password with bcrypt
         user.password = await hashPassword(newPassword);
+        user.mustChangePassword = false;
+        user.sessionId = "";
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
         await user.save();
 
         return res.status(200).json({ message: "Password updated successfully" });
@@ -308,13 +317,13 @@ async function getme(req, res) {
             return res.status(401).json({ message: "Invalid or expired token" });
         }
 
-        const user = await User.findById(decoded.userId).select("-password");
+        const user = await User.findById(decoded.userId).select("-password -resetPasswordToken -resetPasswordExpires");
 
         if (!user || decoded.sessionId !== user.sessionId) {
             return res.status(401).json({ message: "Invalid or expired token" });
         }
 
-        return res.status(200).json({ user });
+        return res.status(200).json({ user: publicUser(user) });
     } catch (error) {
         return res.status(401).json({ message: "Invalid or expired token" });
     }
@@ -333,19 +342,21 @@ async function refreshtoken(req, res) {
             return res.status(401).json({ message: "Invalid or expired token" });
         }
 
-        const user = await User.findById(decoded.userId).select("-password");
+        const user = await User.findById(decoded.userId).select("-password -resetPasswordToken -resetPasswordExpires");
         if (!user || decoded.sessionId !== user.sessionId) {
             return res.status(401).json({ message: "Invalid or expired token" });
         }
 
+        if (isBlocked(user, decoded.member)) return res.status(403).json({ message: "This member or team is blacklisted", code: "ACCOUNT_BLACKLISTED" });
+
         const accessToken = jwt.sign(
-            { userId: user._id, sessionId: user.sessionId, type: "access" },
+            { userId: user._id, sessionId: user.sessionId, member: decoded.member || "team", type: "access" },
             JWT_SECRET,
             { expiresIn: "15m" }
         );
 
         const newRefreshToken = jwt.sign(
-            { userId: user._id, sessionId: user.sessionId, type: "refresh" },
+            { userId: user._id, sessionId: user.sessionId, member: decoded.member || "team", type: "refresh" },
             JWT_SECRET,
             { expiresIn: "1d" }
         );
@@ -357,7 +368,7 @@ async function refreshtoken(req, res) {
             maxAge: 1 * 24 * 60 * 60 * 1000,
         });
 
-        return res.status(200).json({ user, accessToken });
+        return res.status(200).json({ user: publicUser(user), accessToken });
     } catch (error) {
         return res.status(401).json({ message: "Invalid or expired token" });
     }
@@ -389,8 +400,8 @@ async function logout(req, res) {
 // ---------------- Get All Users (Admin / Internal) ----------------
 async function getAllUsers(req, res) {
     try {
-        const users = await User.find().select("-password");
-        return res.status(200).json(users);
+        const users = await User.find().select("-password -resetPasswordToken -resetPasswordExpires");
+        return res.status(200).json(users.map(publicUser));
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Internal server error" });
@@ -404,12 +415,12 @@ async function getUserById(req, res) {
             return res.status(400).json({ message: "User ID is required" });
         }
 
-        const user = await User.findById(req.params.id).select("-password");
+        const user = await User.findById(req.params.id).select("-password -resetPasswordToken -resetPasswordExpires");
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
 
-        return res.status(200).json(user);
+        return res.status(200).json(publicUser(user));
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Internal server error" });
@@ -466,13 +477,13 @@ async function updateUser(req, res) {
         const updatedUser = await User.findByIdAndUpdate(req.params.id, { $set: updates }, {
             new: true,
             runValidators: true,
-        }).select("-password");
+        }).select("-password -resetPasswordToken -resetPasswordExpires");
 
         if (!updatedUser) {
             return res.status(404).json({ message: "User not found" });
         }
 
-        return res.status(200).json(updatedUser);
+        return res.status(200).json(publicUser(updatedUser));
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: "Internal server error" });
@@ -603,7 +614,7 @@ async function resetPassword(req, res) {
             return res.status(400).json({ message: "Token and new password are required" });
         }
 
-        if (newPassword.length < 8) {
+        if (typeof newPassword !== "string" || newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
             return res.status(400).json({ message: "Password must be at least 8 characters" });
         }
 
@@ -628,6 +639,8 @@ async function resetPassword(req, res) {
         // Hash new password
         user.password = await hashPassword(newPassword);
         
+        user.mustChangePassword = false;
+
         // Clear reset token fields
         user.resetPasswordToken = null;
         user.resetPasswordExpires = null;
