@@ -54,6 +54,72 @@ const MINIGAME_RESOLUTION_MAP = {
   Whirlpool: { win: "3901c", fail: "3901c" },
 };
 
+// Character visual definitions and themes
+const CHARACTER_CONFIGS = {
+  PLAYER1: {
+    id: "PLAYER1",
+    name: "Player 1",
+    avatarKey: "characters/player1.jpeg",
+    borderColor: "border-amber-400",
+    activeRing: "ring-2 ring-amber-400/40 shadow-[0_0_20px_rgba(245,158,11,0.5)]",
+    tagBg: "bg-amber-950/95 border-amber-500 text-amber-300",
+    textColor: "text-amber-300",
+    dialogueTextColor: "text-amber-50",
+    dialogueBorder: "border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]",
+    pulseColor: "bg-amber-400",
+    cursorColor: "bg-amber-400",
+  },
+  PLAYER2: {
+    id: "PLAYER2",
+    name: "Player 2",
+    avatarKey: "characters/player2.png",
+    borderColor: "border-cyan-400",
+    activeRing: "ring-2 ring-cyan-400/40 shadow-[0_0_20px_rgba(6,182,212,0.5)]",
+    tagBg: "bg-cyan-950/95 border-cyan-500 text-cyan-300",
+    textColor: "text-cyan-300",
+    dialogueTextColor: "text-cyan-50",
+    dialogueBorder: "border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.15)]",
+    pulseColor: "bg-cyan-400",
+    cursorColor: "bg-cyan-400",
+  },
+  LIBRARIAN: {
+    id: "LIBRARIAN",
+    name: "Librarian",
+    avatarKey: "characters/librarian.png",
+    borderColor: "border-rose-500",
+    activeRing: "ring-2 ring-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.5)]",
+    tagBg: "bg-rose-950/95 border-rose-500 text-rose-300",
+    textColor: "text-rose-300",
+    dialogueTextColor: "text-rose-100",
+    dialogueBorder: "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)]",
+    pulseColor: "bg-rose-400",
+    cursorColor: "bg-rose-400",
+  },
+  SHOPKEEPER: {
+    id: "SHOPKEEPER",
+    name: "Shopkeeper",
+    avatarKey: "characters/shopkeeper.png",
+    borderColor: "border-emerald-500",
+    activeRing: "ring-2 ring-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.5)]",
+    tagBg: "bg-emerald-950/95 border-emerald-500 text-emerald-300",
+    textColor: "text-emerald-300",
+    dialogueTextColor: "text-emerald-100",
+    dialogueBorder: "border-emerald-500/60 shadow-[0_0_30px_rgba(16,185,129,0.15)]",
+    pulseColor: "bg-emerald-400",
+    cursorColor: "bg-emerald-400",
+  },
+};
+
+const getCharacterKey = (name) => {
+  if (!name || typeof name !== "string") return null;
+  const upper = name.trim().toUpperCase();
+  if (upper.includes("PLAYER 1") || upper === "P1") return "PLAYER1";
+  if (upper.includes("PLAYER 2") || upper === "P2") return "PLAYER2";
+  if (upper.includes("LIBRARIAN")) return "LIBRARIAN";
+  if (upper.includes("SHOPKEEPER")) return "SHOPKEEPER";
+  return null;
+};
+
 import { minigameFor } from "../minigames/registry.js";
 import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
 
@@ -165,10 +231,12 @@ export default function GameSlide() {
     if (!story || !story.text || story.text.length === 0) {
       return {
         speaker: null,
+        characterKey: null,
         dialogue: "",
         isPlayer1: false,
         isPlayer2: false,
         isLibrarian: false,
+        isShopkeeper: false,
         isAction: false,
       };
     }
@@ -185,27 +253,136 @@ export default function GameSlide() {
     if (speakerMatch) {
       speakerName = speakerMatch[1].trim();
       dialogueText = speakerMatch[2].trim();
-    } else if (characterFromSchema) {
+    } else if (characterFromSchema && characterFromSchema.toLowerCase() !== "narrator") {
       speakerName = characterFromSchema;
     }
 
-    const upperSpeaker = (speakerName || "").toUpperCase();
-    const isPlayer1 = upperSpeaker.includes("PLAYER 1");
-    const isPlayer2 = upperSpeaker.includes("PLAYER 2");
-    const isLibrarian = upperSpeaker.includes("LIBRARIAN");
-    const isShopkeeper = upperSpeaker.includes("SHOPKEEPER");
+    const characterKey = getCharacterKey(speakerName);
     const isAction = dialogueText.startsWith("(") && dialogueText.endsWith(")");
 
     return {
-      speaker: speakerName,
+      speaker: isAction ? null : speakerName,
+      characterKey: isAction ? null : characterKey,
       dialogue: dialogueText,
-      isPlayer1,
-      isPlayer2,
-      isLibrarian,
-      isShopkeeper,
+      isPlayer1: !isAction && characterKey === "PLAYER1",
+      isPlayer2: !isAction && characterKey === "PLAYER2",
+      isLibrarian: !isAction && characterKey === "LIBRARIAN",
+      isShopkeeper: !isAction && characterKey === "SHOPKEEPER",
       isAction,
     };
   }, [story, currentLineIndex]);
+
+  // Determine stage participants for the current slide (who is in the scene)
+  const sceneParticipants = useMemo(() => {
+    if (!story) return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+
+    const speakerKeys = new Set();
+    const mentionedKeys = new Set();
+
+    if (Array.isArray(story.characters)) {
+      story.characters.forEach((c) => {
+        const k = getCharacterKey(c);
+        if (k) speakerKeys.add(k);
+      });
+    }
+
+    if (Array.isArray(story.text)) {
+      story.text.forEach((line) => {
+        if (typeof line === "string") {
+          const match = line.match(/^([A-Za-z0-9\s_]+):\s*(.*)$/s);
+          if (match) {
+            const k = getCharacterKey(match[1]);
+            if (k) speakerKeys.add(k);
+          } else {
+            const lower = line.toLowerCase();
+            if (lower.includes("librarian")) mentionedKeys.add("LIBRARIAN");
+            if (lower.includes("shopkeeper")) mentionedKeys.add("SHOPKEEPER");
+            if (lower.includes("player 1")) mentionedKeys.add("PLAYER1");
+            if (lower.includes("player 2")) mentionedKeys.add("PLAYER2");
+          }
+        }
+      });
+    }
+
+    const hasP1 = speakerKeys.has("PLAYER1");
+    const hasP2 = speakerKeys.has("PLAYER2");
+    const hasLibrarian = speakerKeys.has("LIBRARIAN") || mentionedKeys.has("LIBRARIAN");
+    const hasShopkeeper = speakerKeys.has("SHOPKEEPER") || mentionedKeys.has("SHOPKEEPER");
+
+    // Both players speaking -> standard P1 & P2 stage
+    if (hasP1 && hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Librarian + Player 2 (e.g. nodes 0502, 0504, 0602, 0603) - Never show Player 1 here
+    if (hasLibrarian && hasP2 && !hasP1) {
+      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Librarian + Player 1 (e.g. nodes 0501, 0503, 2_502, 2_503)
+    if (hasLibrarian && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.LIBRARIAN };
+    }
+
+    // Shopkeeper + Player 1
+    if (hasShopkeeper && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.SHOPKEEPER };
+    }
+
+    // Shopkeeper + Player 2
+    if (hasShopkeeper && hasP2 && !hasP1) {
+      return { left: CHARACTER_CONFIGS.SHOPKEEPER, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Only Librarian is present
+    if (hasLibrarian && !hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: null };
+    }
+
+    // Only Player 1
+    if (hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: null };
+    }
+
+    // Only Player 2
+    if (hasP2 && !hasP1) {
+      return { left: null, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+  }, [story]);
+
+  // Active speaker positioning on stage
+  const activeSpeakerSide = useMemo(() => {
+    if (!currentLineData.characterKey) return null;
+    if (sceneParticipants.left && sceneParticipants.left.id === currentLineData.characterKey) {
+      return "left";
+    }
+    if (sceneParticipants.right && sceneParticipants.right.id === currentLineData.characterKey) {
+      return "right";
+    }
+    return currentLineData.isPlayer2 ? "right" : "left";
+  }, [currentLineData.characterKey, currentLineData.isPlayer2, sceneParticipants]);
+
+  const activeSpeakerConfig = useMemo(() => {
+    if (!currentLineData.speaker) return null;
+    if (currentLineData.characterKey && CHARACTER_CONFIGS[currentLineData.characterKey]) {
+      return CHARACTER_CONFIGS[currentLineData.characterKey];
+    }
+    return {
+      id: "OTHER",
+      name: currentLineData.speaker,
+      avatarKey: null,
+      borderColor: "border-amber-400/60",
+      activeRing: "ring-2 ring-amber-400/30 shadow-md",
+      tagBg: "bg-gray-900/95 border-white/20 text-gray-200",
+      textColor: "text-gray-300",
+      dialogueTextColor: "text-gray-200",
+      dialogueBorder: "border-white/20",
+      pulseColor: "bg-amber-400",
+      cursorColor: "bg-white",
+    };
+  }, [currentLineData.speaker, currentLineData.characterKey]);
 
   // Typewriter effect driven by currentLineIndex
   useEffect(() => {
@@ -431,9 +608,8 @@ export default function GameSlide() {
               {[0, Math.ceil(story.text.length / 2)].map((start, half) => (
                 <div
                   key={half === 1 ? `${start}-${poemStage}` : start}
-                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${
-                    half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
-                  }`}
+                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
+                    }`}
                 >
                   {story.text
                     .slice(start, start + Math.ceil(story.text.length / 2))
@@ -478,143 +654,150 @@ export default function GameSlide() {
               </div>
             )}
 
-            {/* Character Stage: Left (Player 1 / Librarian / Shopkeeper) vs Right (Player 2) */}
+            {/* Character Stage: Dynamic Scene Participants */}
             <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
-              {/* LEFT CHARACTER: Player 1 / Librarian / Shopkeeper */}
-              <div
-                className={`flex items-center gap-3 transition-all duration-300 ${currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper
-                  ? "scale-105 translate-x-0"
-                  : "scale-100"
-                  }`}
-              >
+              {/* LEFT CHARACTER */}
+              {sceneParticipants.left ? (
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer1
-                    ? "border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] ring-2 ring-amber-400/40"
-                    : currentLineData.isLibrarian
-                      ? "border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)] ring-2 ring-rose-500/40"
-                      : currentLineData.isShopkeeper
-                        ? "border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)] ring-2 ring-emerald-500/40"
+                  className={`flex items-center gap-3 transition-all duration-300 ${
+                    activeSpeakerSide === "left"
+                      ? "scale-105 translate-x-0 opacity-100"
+                      : activeSpeakerSide === "right"
+                        ? "scale-95 opacity-70"
+                        : "scale-100 opacity-90"
+                  }`}
+                >
+                  <div
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                      activeSpeakerSide === "left"
+                        ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
-                >
-                  <img
-                    src={
-                      currentLineData.isLibrarian
-                        ? assetMap["characters/librarian.png"]
-                        : currentLineData.isShopkeeper
-                          ? assetMap["characters/shopkeeper.png"]
-                          : assetMap["characters/player1.jpeg"]
-                    }
-                    alt={currentLineData.speaker || "Player 1"}
-                    className="w-full h-full object-cover block"
-                  />
-                  {(currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper) && (
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
-                  )}
-                </div>
-                <div className="flex flex-col">
-                  <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isLibrarian
-                      ? "text-rose-300"
-                      : currentLineData.isShopkeeper
-                        ? "text-emerald-300"
-                        : currentLineData.isPlayer1
-                          ? "text-amber-300"
-                          : "text-gray-300"
-                      }`}
                   >
-                    {currentLineData.isLibrarian
-                      ? "Librarian"
-                      : currentLineData.isShopkeeper
-                        ? "Shopkeeper"
-                        : "Player 1"}
-                  </span>
+                    <img
+                      src={assetMap[sceneParticipants.left.avatarKey]}
+                      alt={sceneParticipants.left.name}
+                      className="w-full h-full object-cover block"
+                    />
+                    {activeSpeakerSide === "left" && (
+                      <span
+                        className={`absolute -top-1 -right-1 w-3 h-3 ${sceneParticipants.left.pulseColor} rounded-full animate-ping`}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col">
+                    <span
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
+                        activeSpeakerSide === "left"
+                          ? sceneParticipants.left.textColor
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {sceneParticipants.left.name}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div />
+              )}
 
-              {/* RIGHT CHARACTER: Player 2 */}
-              <div
-                className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${currentLineData.isPlayer2
-                  ? "scale-105 translate-x-0"
-                  : "scale-100"
-                  }`}
-              >
+              {/* RIGHT CHARACTER */}
+              {sceneParticipants.right ? (
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer2
-                    ? "border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)] ring-2 ring-cyan-400/40"
-                    : "border-white/30 shadow-md"
-                    }`}
+                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
+                    activeSpeakerSide === "right"
+                      ? "scale-105 translate-x-0 opacity-100"
+                      : activeSpeakerSide === "left"
+                        ? "scale-95 opacity-70"
+                        : "scale-100 opacity-90"
+                  }`}
                 >
-                  <img
-                    src={assetMap["characters/player2.png"]}
-                    alt="Player 2"
-                    className="w-full h-full object-cover block"
-                  />
-                  {currentLineData.isPlayer2 && (
-                    <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
-                  )}
-                </div>
-                <div className="flex flex-col items-end">
-                  <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-300"
-                      }`}
+                  <div
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                      activeSpeakerSide === "right"
+                        ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
+                        : "border-white/30 shadow-md"
+                    }`}
                   >
-                    Player 2
-                  </span>
+                    <img
+                      src={assetMap[sceneParticipants.right.avatarKey]}
+                      alt={sceneParticipants.right.name}
+                      className="w-full h-full object-cover block"
+                    />
+                    {activeSpeakerSide === "right" && (
+                      <span
+                        className={`absolute -top-1 -left-1 w-3 h-3 ${sceneParticipants.right.pulseColor} rounded-full animate-ping`}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <span
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
+                        activeSpeakerSide === "right"
+                          ? sceneParticipants.right.textColor
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {sceneParticipants.right.name}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div />
+              )}
             </div>
 
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${currentLineData.isPlayer1
-                ? "border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]"
-                : currentLineData.isPlayer2
-                  ? "border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.15)]"
-                  : currentLineData.isLibrarian
-                    ? "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)]"
-                    : "border-white/15 hover:border-amber-500/30"
-                }`}
+              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
+                activeSpeakerConfig
+                  ? activeSpeakerConfig.dialogueBorder
+                  : "border-white/15 hover:border-amber-500/30"
+              }`}
             >
-              {/* Speaker Tag */}
-              {currentLineData.speaker && (
+              {/* Speaker Profile Badge with Photo */}
+              {activeSpeakerConfig && (
                 <div
-                  className={`absolute -top-4 px-4 py-1 rounded-lg text-xs font-mono font-bold tracking-wider uppercase shadow-md border ${currentLineData.isPlayer1
-                    ? "left-8 bg-amber-950/95 border-amber-500 text-amber-300"
-                    : currentLineData.isPlayer2
-                      ? "right-8 bg-cyan-950/95 border-cyan-500 text-cyan-300"
-                      : currentLineData.isLibrarian
-                        ? "left-8 bg-rose-950/95 border-rose-500 text-rose-300"
-                        : "left-8 bg-gray-900 border-white/20 text-gray-200"
-                    }`}
+                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${
+                    activeSpeakerConfig.tagBg
+                  } ${
+                    activeSpeakerSide === "right"
+                      ? "right-6 sm:right-8"
+                      : "left-6 sm:left-8"
+                  }`}
                 >
-                  {currentLineData.speaker}
+                  {activeSpeakerConfig.avatarKey && assetMap[activeSpeakerConfig.avatarKey] && (
+                    <div
+                      className={`relative w-7 h-7 rounded-lg overflow-hidden border ${activeSpeakerConfig.borderColor} bg-gray-950 flex-shrink-0 shadow-md`}
+                    >
+                      <img
+                        src={assetMap[activeSpeakerConfig.avatarKey]}
+                        alt={activeSpeakerConfig.name}
+                        className="w-full h-full object-cover block"
+                      />
+                    </div>
+                  )}
+                  <span>{currentLineData.speaker || activeSpeakerConfig.name}</span>
                 </div>
               )}
 
               {/* Dialogue Text with Typewriter */}
               <div
-                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${currentLineData.isAction
-                  ? "italic text-amber-200/80"
-                  : currentLineData.isPlayer1
-                    ? "text-amber-50"
-                    : currentLineData.isPlayer2
-                      ? "text-cyan-50"
-                      : currentLineData.isLibrarian
-                        ? "text-rose-100"
-                        : "text-gray-200"
-                  }`}
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
+                  currentLineData.isAction
+                    ? "italic text-amber-200/80"
+                    : activeSpeakerConfig
+                      ? activeSpeakerConfig.dialogueTextColor
+                      : "text-gray-200"
+                }`}
               >
                 {displayedText}
                 {!isLineComplete && (
                   <span
-                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${currentLineData.isPlayer1
-                      ? "bg-amber-400"
-                      : currentLineData.isPlayer2
-                        ? "bg-cyan-400"
-                        : "bg-white"
-                      }`}
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
+                      activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
+                    }`}
                   />
                 )}
               </div>
