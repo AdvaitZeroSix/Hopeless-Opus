@@ -50,12 +50,17 @@ export const PHASES = [
   { phase: 1, day: 1, startNode: "01a", endNode: "55", contentAvailable: true },
   { phase: 2, day: 2, startNode: "2_1001", endNode: "2_520a", contentAvailable: true },
   // Keep release unavailable as requested, even though staging supplies its graph.
-  { phase: 3, day: 3, startNode: null, endNode: null, contentAvailable: false },
+  { phase: 3, day: 3, startNode: "3_1", endNode: "3_90A", contentAvailable: true },
 ];
 export const isMinigame = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
 // Phase 2 now has several terminal outcomes after the completed Yantra.
 export function phaseEndingIds(phase) {
-  return [PHASES[phase - 1]?.endNode, ...(phase === 2 ? (phaseStories[1] || []).filter((node) => node.nextID.length === 0).map((node) => node.storyID) : [])].filter(Boolean);
+  return [
+    PHASES[phase - 1]?.endNode,
+    ...((phase === 2 || phase === 3)
+      ? (phaseStories[phase - 1] || []).filter((node) => node.nextID.length === 0).map((node) => node.storyID)
+      : []),
+  ].filter(Boolean);
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
 export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };

@@ -72,21 +72,11 @@ const {
   gearImage9,
   gearImage10,
   gearImage11,
+  transitionVideo,
+  finalVideo,
 } = M13_ASSETS;
 
-/*
- * Use assets/blueprint.png when it exists, otherwise fall
- * back to the blueprint revealed in Stage 1.
- */
-const blueprintImage =
-  Object.values(
-    import.meta.glob("../assets/M13/assets/blueprint.png", {
-      eager: true,
-      import: "default",
-    })
-  )[0] ?? stage1Revealed;
-import transitionVideo from "../assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4";
-import finalVideo from "../assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4";
+const blueprintImage = stage1Revealed;
 
 
 

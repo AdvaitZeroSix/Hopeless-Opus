@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMinigameOutcome } from "../useMinigameOutcome";
 import { api } from "../lib/api.js";
 
-import backgroundImage from "../assets/M17B/M17B_background.png";
-import boardImage from "../assets/M17B/M17B_board.png";
-import lotusImage from "../assets/M17B/M17B_lotus.png";
-import swordsImage from "../assets/M17B/M17B_swords.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const backgroundImage = assetMap["assets/M17B/M17B_background.png"] || assetMap["M17B/M17B_background.png"];
+const boardImage = assetMap["assets/M17B/M17B_board.png"] || assetMap["M17B/M17B_board.png"];
+const lotusImage = assetMap["assets/M17B/M17B_lotus.png"] || assetMap["M17B/M17B_lotus.png"];
+const swordsImage = assetMap["assets/M17B/M17B_swords.png"] || assetMap["M17B/M17B_swords.png"];
 
 const SIZE = 7;
 const TIMER_SECONDS = 5 * 60;
