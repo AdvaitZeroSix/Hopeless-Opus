@@ -20,7 +20,20 @@ export function phaseEndingIds(phase) {
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
 export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
-export const loadControl = async () => (await GameControl.findById("global").select("paused notice revision phases").lean()) || { ...DEFAULT_CONTROL };
+
+// ponytail: loadControl() is called on every story request; cache it briefly so
+// a Mongo round-trip doesn't happen per-request. Bump CONTROL_CACHE_MS down (or
+// to 0) if admin pause/notice changes need to take effect faster than this.
+const CONTROL_CACHE_MS = 5000;
+let controlCache = null;
+let controlCacheAt = 0;
+export const loadControl = async () => {
+  const now = Date.now();
+  if (controlCache && now - controlCacheAt < CONTROL_CACHE_MS) return controlCache;
+  controlCache = (await GameControl.findById("global").select("paused notice revision phases").lean()) || { ...DEFAULT_CONTROL };
+  controlCacheAt = now;
+  return controlCache;
+};
 
 export function getStory(id) {
   const node = STORY_BY_ID.get(id);
