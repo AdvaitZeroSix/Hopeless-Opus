@@ -1447,10 +1447,10 @@
       "PLAYER 1: I can't, I can't do either!",
       "The pages tear free from the spine entirely, spiraling around them in a chaotic storm of paper."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791697204/hopeless_opus/assets/phase1/restricted_section/2302and2303.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
     "backgroundMusic": null,
     "nextID": [
-      "2303"
+      "2302_video"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1461,13 +1461,27 @@
     ]
   },
   {
+    "storyID": "2302_video",
+    "text": [],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791697204/hopeless_opus/assets/phase1/restricted_section/2302and2303.mp4",
+    "backgroundMusic": null,
+    "nextID": [
+      "2303"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [],
+    "isCutscene": true,
+    "dialogueBox": false
+  },
+  {
     "storyID": "2303",
     "text": [
       "PLAYER 2: Grab the pages, there are hundreds of them!",
       "PLAYER 1: Just get whatever you can!",
       "The book splits apart in Player 1's hands with a sound like breaking bone. Player 2 shouts their name. Then, just as suddenly, the pages fall still, drifting to the floor or settling into their hands."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791697204/hopeless_opus/assets/phase1/restricted_section/2302and2303.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
     "backgroundMusic": null,
     "nextID": [
       "2304"
