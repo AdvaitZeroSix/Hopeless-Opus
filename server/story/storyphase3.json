@@ -1368,8 +1368,8 @@
     ],
     "levelEnd": true,
     "choice": [
-      "North Door (Lotus Grid)",
-      "South Door (Coloured Tiles & Numbers)"
+      "South Door (Coloured Tiles & Numbers)",
+      "North Door (Lotus Grid)"
     ],
     "characters": [
       null,
@@ -1415,8 +1415,9 @@
   {
     "storyID": "3_50A",
     "text": [
-      "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
-      "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
+      "(The final tile falls into place. The colours align and the door releases with a heavy metallic sound.)",
+      "PLAYER 2: The symbols weren't random. They were another way of asking the same question. (She steps through.)",
+      "PLAYER 2: What did the priests think was dangerous enough to hide this deeply?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714492/hopeless_opus/assets/phase3/story/3_50A.png",
     "backgroundMusic": null,
@@ -1427,18 +1428,19 @@
     "choice": [],
     "characters": [
       null,
+      "Player 2",
       "Player 2"
     ]
   },
   {
     "storyID": "3_50B",
     "text": [
-      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it, a small curved blade set into a stone basin shaped, unmistakably, for a foot.)",
-      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They don't want courage. They want a piece of you, literally, left behind in this room.",
+      "(The final tile refuses to fit, once, twice, the pattern collapsing each time she's certain it's right. Player 2 stares at the door, then at the mechanism waiting beside it: the same small blade, the same basin shaped for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They want a piece of you, literally, left behind in this room.",
       "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
-      "PLAYER 2: (low, steadying herself) A toe. For a door. I've given up more for less and called it reasonable.",
-      "(She doesn't let herself think further. The blade comes down.)",
-      "PLAYER 2: (a sharp cry through her teeth, breathing hard) I didn't cross a century to let a door decide where I stop."
+      "PLAYER 2: Fine. Take it. I am not standing outside this door after everything it's already cost me to reach it.",
+      "(The blade falls. The sound that follows is small, and it is enough. She doesn't look down at what's left behind.)",
+      "PLAYER 2: (through clenched teeth, forcing the door open) I'm still going in."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714494/hopeless_opus/assets/phase3/story/3_50B.png",
     "backgroundMusic": null,
@@ -1459,9 +1461,8 @@
   {
     "storyID": "3_50C",
     "text": [
-      "(The final tile falls into place. The colours align and the door releases with a heavy metallic sound.)",
-      "PLAYER 2: The symbols weren't random. They were another way of asking the same question. (She steps through.)",
-      "PLAYER 2: What did the priests think was dangerous enough to hide this deeply?"
+      "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
+      "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714497/hopeless_opus/assets/phase3/story/3_50C.png",
     "backgroundMusic": null,
@@ -1472,19 +1473,18 @@
     "choice": [],
     "characters": [
       null,
-      "Player 2",
       "Player 2"
     ]
   },
   {
     "storyID": "3_50D",
     "text": [
-      "(The final tile refuses to fit, once, twice, the pattern collapsing each time she's certain it's right. Player 2 stares at the door, then at the mechanism waiting beside it: the same small blade, the same basin shaped for a foot.)",
-      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They want a piece of you, literally, left behind in this room.",
+      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it, a small curved blade set into a stone basin shaped, unmistakably, for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They don't want courage. They want a piece of you, literally, left behind in this room.",
       "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
-      "PLAYER 2: Fine. Take it. I am not standing outside this door after everything it's already cost me to reach it.",
-      "(The blade falls. The sound that follows is small, and it is enough. She doesn't look down at what's left behind.)",
-      "PLAYER 2: (through clenched teeth, forcing the door open) I'm still going in."
+      "PLAYER 2: (low, steadying herself) A toe. For a door. I've given up more for less and called it reasonable.",
+      "(She doesn't let herself think further. The blade comes down.)",
+      "PLAYER 2: (a sharp cry through her teeth, breathing hard) I didn't cross a century to let a door decide where I stop."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714499/hopeless_opus/assets/phase3/story/3_50D.png",
     "backgroundMusic": null,

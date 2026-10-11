@@ -79,7 +79,8 @@ const getCharacterKey = (name) => {
 };
 
 import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess } from "../story.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
+import { preloadUpcoming } from "../story/preloadUpcoming.js";
 
 /**
  * The /play visual novel.
@@ -161,6 +162,7 @@ export default function GameSlide() {
     loadedNodeRef.current = current?.storyID || null;
     setActiveMinigame(null);
     setStory(normalizeStoryNode(current) || null);
+    if (current?.storyID) preloadUpcoming(current.storyID);
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
@@ -184,24 +186,39 @@ export default function GameSlide() {
   }, [show, revision, phaseAvailable, teamAccess.isError, savedStoryId]);
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
-  // minigame node. The server decides where that leads.
+  // minigame node. The server decides where that leads and persists it; we
+  // also predict the answer from the already-cached story graph (see
+  // predictNext) and render it immediately so the player isn't staring at a
+  // blank wait on every click. If the server ever disagrees, or the request
+  // fails, we correct the screen once the real response lands.
   const advance = useCallback(
     async (fromId, options) => {
       if (busy || paused || phaseLocked) return;
       setBusy(true);
       setError("");
+
+      const previousStory = story;
+      const previousMinigame = activeMinigame;
+      const predicted = predictNext(fromId, options);
+      if (predicted) await show(predicted.minigameId ? { storyID: predicted.minigameId } : predicted.story);
+
       try {
         const result = await advanceStory(fromId, options);
-        await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        const actualId = result.minigameId || result.story?.storyID;
+        const predictedId = predicted?.minigameId || predicted?.story?.storyID;
+        if (!predicted || actualId !== predictedId) {
+          await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        }
         void refreshPhaseAccess();
       } catch (err) {
         setError(err.response?.data?.message || err.message);
+        if (predicted) await show(previousMinigame ? { storyID: previousMinigame } : previousStory);
         void refreshPhaseAccess();
       } finally {
         setBusy(false);
       }
     },
-    [busy, show, paused, phaseLocked, refreshPhaseAccess]
+    [busy, show, paused, phaseLocked, refreshPhaseAccess, story, activeMinigame]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
