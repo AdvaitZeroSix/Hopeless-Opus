@@ -94,9 +94,13 @@
   {
     "storyID": "3_6",
     "text": [
-      "She drags him, inch by inch, into the small laboratory behind her house, more a converted shed than a proper study, but lined floor to ceiling with the half-finished evidence of a mind that doesn't know how to stop asking questions. Days pass in fevers and stitched wounds and a stranger's mumbled apologies to people who aren't in the room. He wakes, finally, to find her at her desk, elbow-deep in a half-built circuit, entirely unbothered by the impossible man bleeding on her workbench.",
+      "She drags him, inch by inch, into the small laboratory behind her house, more a converted shed than a proper study, but lined floor to ceiling with the half-finished evidence of a mind that doesn't know how to stop asking questions. Days pass in fevers and stitched wounds and a stranger's mumbled apologies to people who aren't in the room.",
+      "He wakes, finally, to find her at her desk, elbow-deep in a half-built circuit, entirely unbothered by the impossible man bleeding on her workbench.",
+      "ACHARYA: (His gaze falls upon the weathered book in his hands. Regret darkens his face as he traces its brittle pages.) I failed to get to her… yet fate has left me with her final words. What secrets did you bury within these pages, woman?",
+      "ACHARYA: This is no ordinary manuscript. A translation, perhaps… but from what forgotten tongue? And why does every passage lead back to the Kamal Yantra?",
+      "ACHARYA: She has recorded everything-the Yantra, its workings, its power over time… Everything I have spent years seeking. What she has concealed for years may finally lie within my grasp.",
       "ACHARYA: You should have let the ground keep me.",
-      "YOUNG WOMAN: (not looking up) I considered it. You talk in your sleep about things that don't exist yet. That bought you a few more days of my attention."
+      "YOUNG WOMAN: I considered it. You talk in your sleep about things that don't exist yet. That bought you a few more days of my attention."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555688/hopeless_opus/assets/phase3/story/6.png",
     "backgroundMusic": null,
@@ -107,6 +111,10 @@
     "choice": [],
     "characters": [
       null,
+      null,
+      "Acharya",
+      "Acharya",
+      "Acharya",
       "Acharya",
       "Young Woman"
     ]
