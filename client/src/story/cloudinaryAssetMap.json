@@ -1,4 +1,7 @@
 {
+  "1801": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697184/hopeless_opus/assets/phase1/restricted_section/1801.png",
+  "1802": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697188/hopeless_opus/assets/phase1/restricted_section/1802.png",
+  "2702": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697223/hopeless_opus/assets/phase1/restricted_section/2702.png",
   "01a.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033217/hopeless_opus/story/01a.png",
   "01band02.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033219/hopeless_opus/story/01band02.png",
   "01_hallway.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033221/hopeless_opus/story/01_hallway.png",
@@ -1129,5 +1132,20 @@
   "characters/librarian.jpeg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791451730/hopeless_opus/characters/librarian_v2.jpg",
   "characters/librarian.jpg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791451730/hopeless_opus/characters/librarian_v2.jpg",
   "librarian.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791451730/hopeless_opus/characters/librarian_v2.jpg",
-  "assets/characters/librarian.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791451730/hopeless_opus/characters/librarian_v2.jpg"
+  "assets/characters/librarian.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791451730/hopeless_opus/characters/librarian_v2.jpg",
+  "1801.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697184/hopeless_opus/assets/phase1/restricted_section/1801.png",
+  "1802.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697188/hopeless_opus/assets/phase1/restricted_section/1802.png",
+  "2302and2303.mp4": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791697204/hopeless_opus/assets/phase1/restricted_section/2302and2303.mp4",
+  "2302and2303": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791697204/hopeless_opus/assets/phase1/restricted_section/2302and2303.mp4",
+  "2501b.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697208/hopeless_opus/assets/phase1/restricted_section/2501b.png",
+  "2501b": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697208/hopeless_opus/assets/phase1/restricted_section/2501b.png",
+  "2502b and 2503b.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697211/hopeless_opus/assets/phase1/restricted_section/2502b_and_2503b.png",
+  "2502b_and_2503b": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697211/hopeless_opus/assets/phase1/restricted_section/2502b_and_2503b.png",
+  "2504b and 2601b.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697215/hopeless_opus/assets/phase1/restricted_section/2504b_and_2601b.png",
+  "2504b_and_2601b": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697215/hopeless_opus/assets/phase1/restricted_section/2504b_and_2601b.png",
+  "2602b and 2701.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697219/hopeless_opus/assets/phase1/restricted_section/2602b_and_2701.png",
+  "2602b_and_2701": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697219/hopeless_opus/assets/phase1/restricted_section/2602b_and_2701.png",
+  "2702.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697223/hopeless_opus/assets/phase1/restricted_section/2702.png",
+  "2703 and 2704.png": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697228/hopeless_opus/assets/phase1/restricted_section/2703_and_2704.png",
+  "2703_and_2704": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697228/hopeless_opus/assets/phase1/restricted_section/2703_and_2704.png"
 }
