@@ -1363,8 +1363,8 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714490/hopeless_opus/assets/phase3/story/3_49.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_MG17B",
-      "3_MG17A"
+      "3_MG17A",
+      "3_MG17B"
     ],
     "levelEnd": true,
     "choice": [
@@ -1386,8 +1386,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_50C",
-      "3_50D"
+      "3_50A",
+      "3_50B"
     ],
     "levelEnd": true,
     "choice": [],
@@ -1403,8 +1403,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_50A",
-      "3_50B"
+      "3_50C",
+      "3_50D"
     ],
     "levelEnd": true,
     "choice": [],
