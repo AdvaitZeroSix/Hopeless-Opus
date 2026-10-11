@@ -174,7 +174,7 @@ function BookScene({
             alt="The Locked Volume Spine"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[90vh] w-auto select-none pointer-events-none drop-shadow-2xl"
+            className="block max-h-[96vh] w-auto select-none pointer-events-none drop-shadow-2xl"
           />
 
           <svg
@@ -271,7 +271,7 @@ function BookScene({
             alt="The Locked Volume Cover"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[90vh] w-auto pointer-events-none select-none drop-shadow-2xl"
+            className="block max-h-[96vh] w-auto pointer-events-none select-none drop-shadow-2xl"
           />
 
           {riddles.map((riddle, index) => (
@@ -327,6 +327,8 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
   const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
   const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
+  const [lifeLossNotice, setLifeLossNotice] = useState(null);
+  const [confirmPulse, setConfirmPulse] = useState(false);
 
   const outcome =
     gameStatus === "playing"
@@ -406,6 +408,20 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     }
   }, [gameStatus]);
 
+  useEffect(() => {
+    if (!lifeLossNotice) return undefined;
+
+    const timeoutId = window.setTimeout(() => setLifeLossNotice(null), 3200);
+    return () => window.clearTimeout(timeoutId);
+  }, [lifeLossNotice]);
+
+  useEffect(() => {
+    if (!confirmPulse) return undefined;
+
+    const timeoutId = window.setTimeout(() => setConfirmPulse(false), 700);
+    return () => window.clearTimeout(timeoutId);
+  }, [confirmPulse]);
+
   const unlockHint = (riddleId) => {
     if (
       hintsUnlocked[riddleId] ||
@@ -433,6 +449,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
   const handleConfirm = async () => {
     if (isSubmitting || gameStatus !== "playing") return;
+    setConfirmPulse(true);
     const correct = slotSymbols.every(
       (symbol, index) => symbol === answerSequence[index],
     );
@@ -446,6 +463,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     const nextRetryCount = retryCount + 1;
     setRetryCount(nextRetryCount);
     setLives(remainingLives);
+    setLifeLossNotice(remainingLives);
     onSessionUpdate?.({ retries: nextRetryCount, livesLeft: remainingLives });
     setIsSubmitting(true);
     try {
@@ -524,6 +542,19 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         </div>
       </div>
 
+      {lifeLossNotice !== null && (
+        <div
+          role="status"
+          aria-live="assertive"
+          className="fixed left-1/2 top-6 z-30 -translate-x-1/2 border border-[#e08a77] bg-[#421d1b]/95 px-6 py-3 text-center text-[#ffe0d6] shadow-[0_0_28px_rgba(215,115,97,0.75)] motion-safe:animate-[pulse_0.7s_ease-out]"
+        >
+          <strong className="block text-[1.1rem] tracking-[0.08em]">Life lost</strong>
+          <span className="text-[0.72rem] uppercase tracking-[0.14em]">
+            {lifeLossNotice} {lifeLossNotice === 1 ? "life remains" : "lives remain"}
+          </span>
+        </div>
+      )}
+
       <section
         className="relative flex w-full justify-center text-center"
         aria-label="The Locked Volume puzzle"
@@ -562,7 +593,11 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
-          className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${
+            confirmPulse
+              ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,222,135,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
+              : ""
+          }`}
           type="button"
           onClick={handleConfirm}
           disabled={!active || isSubmitting}
