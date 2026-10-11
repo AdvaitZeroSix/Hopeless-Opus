@@ -2,6 +2,7 @@
   {
     "storyID": "3_1",
     "text": [
+      "Player 1 sits across from the Librarian in the dimly lit library, an ancient journal lying open between them. As dust drifts through the faint shafts of light, the Librarian begins to unravel the tragic fate of Player 1’s friend, revealing a truth buried within the journal’s weathered pages.",
       "The silence in the library has gone on long enough that Player 1 has stopped expecting it to break on its own.",
       "PLAYER 1: You said she's connected to what's happening to her. You still haven't told me how.",
       "LIBRARIAN: (quiet, resigned) Because the how isn't a sentence. It's a lifetime. Mine, mostly. Hers, by the end of it."
@@ -14,6 +15,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
       null,
       "Player 1",
       "Librarian"
@@ -364,10 +366,8 @@
   {
     "storyID": "3_19A",
     "text": [
-      "She notices that several vessels form a deliberate sequence when viewed from above. Rearranging them reveals a concealed compartment beneath one of the displays.",
-      "PLAYER 2: Someone went to an extraordinary amount of trouble to hide something in a place where nobody would think to look.",
-      "(Inside is a small bundle of handwritten pages, along with a reference to an old family journal.)",
-      "PLAYER 2: This mentions an Alchemist. If these pages belonged to him, then the journal might contain whatever he couldn't leave here."
+      "PLAYER 2: Everything I've found so far leads back to Vijayanagara. The symbols, the Yantra, even these writings. They all belong to the same trail.",
+      "PLAYER 2: If anyone could have unravelled the secrets of time, it was the Alchemist. And if he continued his work after I was gone, his research may hold the answers I seek. I must find his records. Whatever he discovered, whatever he left behind, it may be the only way to rebuild the Yantra in this timeline."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555760/hopeless_opus/assets/phase3/story/19A.png",
     "backgroundMusic": null,
@@ -377,9 +377,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -408,10 +406,9 @@
   {
     "storyID": "3_19B",
     "text": [
-      "She notices faint markings hidden beneath the frame and carefully follows them across several paintings. Together, they form a sequence leading toward a concealed compartment.",
-      "PLAYER 2: These paintings aren't telling a story. They're pointing toward one.",
-      "(Behind the final frame, she discovers an old reference to an Alchemist and the location of his preserved writings.)",
-      "PLAYER 2: An Alchemist's journal. Whatever happened here, he knew enough to write it down."
+      "She notices faint markings hidden beneath the frame and follows them across several paintings. The recurring lotus motifs remind her of the Kamala Yantra and the symbols she encountered in Vijayanagara.",
+      "PLAYER 2: These paintings aren't telling a story. They're pointing towards something, something connected to the Yantra.",
+      "PLAYER 2: Everything I've found leads back to Vijayanagara. If anyone could have unravelled the secrets of time, it was the Alchemist. And if he continued his work after I was gone, his research may hold the answers I seek. I must find his records. Whatever he discovered, whatever he left behind, it may be the only way to rebuild the Yantra in this timeline."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555762/hopeless_opus/assets/phase3/story/19B.png",
     "backgroundMusic": null,
@@ -423,7 +420,6 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -1113,7 +1109,17 @@
   {
     "storyID": "3_41B",
     "text": [
-      "PLACEHOLDER"
+      "The chamber burns around Player 1. The Librarian watches the destruction. A strange shadow briefly appears through the smoke.",
+      "LIBRARIAN: That shadow...",
+      "LIBRARIAN: No. I've seen that shape before.",
+      "LIBRARIAN: Her.",
+      "LIBRARIAN: But that is impossible. She was here. She was alive.",
+      "LIBRARIAN: Unless...",
+      "LIBRARIAN: Unless she was never only one person.",
+      "(Looking around the burning chamber.)",
+      "LIBRARIAN: The puzzles. The mechanisms. The path she left behind...",
+      "LIBRARIAN: They were all leading somewhere.",
+      "LIBRARIAN: No. They were leading to someone."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1123,13 +1129,29 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_42B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian walks past the ruined mechanisms as the fire spreads.)",
+      "LIBRARIAN: Every puzzle I failed to solve, every mechanism that refused to yield... I thought I had misunderstood the ancient instructions.",
+      "LIBRARIAN: But they were never made for me to understand. They were made for her.",
+      "LIBRARIAN: She built them herself in the 1980s, knowing that one day her future self would find them. That is why they were so precise. Every answer, every sequence, every choice was designed for one mind alone.",
+      "LIBRARIAN: Who could possibly think exactly as she did? Who could know every answer she had hidden?",
+      "LIBRARIAN: Only herself.",
+      "LIBRARIAN: She wasn't leaving clues for someone else. She was leaving clues for the person she knew she would become."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1139,13 +1161,25 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_43B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian slowly begins connecting the fragments.)",
+      "LIBRARIAN: Then the shadow... she lived on from the 1980s. And when she was born again in 2007, she became something else. Not quite a person, not quite a memory. A shadow of the life she had already lived.",
+      "LIBRARIAN: That's what I've been seeing. She was there every time the path opened, every time a puzzle was solved, every time the Yantra came one step closer to completion.",
+      "LIBRARIAN: She was helping you. Helping both of you.",
+      "LIBRARIAN: All this time, I thought I was controlling the path. But I never was.",
+      "LIBRARIAN: She had already walked it.",
+      "LIBRARIAN: She knew where every road would lead because she had been there before."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1155,13 +1189,24 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_44B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian stares at the burning Kamal Yantra, finally understanding.)",
+      "LIBRARIAN: She knew what I was trying to build. She knew what the Kamal Yantra would become, so she built every obstacle to stop me.",
+      "LIBRARIAN: All these years, I thought I was stopping her from reaching the Yantra.",
+      "LIBRARIAN: But it was the other way around.",
+      "LIBRARIAN: She had designed the entire path herself, decades before I even knew she existed.",
+      "LIBRARIAN: And I walked straight into it."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1171,13 +1216,25 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_45B",
     "text": [
-      "PLACEHOLDER"
+      "(The chamber begins collapsing. The Librarian looks between Player 1 and the fading shadow.)",
+      "LIBRARIAN: The 1980s... the shadow... the puzzles... and the Acharya.",
+      "LIBRARIAN: I was the Acharya.",
+      "LIBRARIAN: I went to the 1980s, lived there, grew old, and became the Librarian. And all these years, I was trying to build the very Yantra I once swore to destroy.",
+      "LIBRARIAN: She knew what I would become. So she became a shadow and spent her life making sure I could never finish it.",
+      "LIBRARIAN: The Yantra is destroyed. Your friend is dying. And she...",
+      "LIBRARIAN: She never made it home.",
+      "(The shadow disappears as the chamber collapses.)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1187,6 +1244,13 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
       null
     ]
   },
@@ -1341,9 +1405,12 @@
   {
     "storyID": "3_50B",
     "text": [
-      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it.)",
-      "PLAYER 2: Whoever built this expected people to fail eventually. They even left a way through for those who were willing to pay for it. (She activates the mechanism.)",
-      "PLAYER 2: I didn't come this far to turn around now."
+      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it, a small curved blade set into a stone basin shaped, unmistakably, for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They don't want courage. They want a piece of you, literally, left behind in this room.",
+      "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
+      "PLAYER 2: (low, steadying herself) A toe. For a door. I've given up more for less and called it reasonable.",
+      "(She doesn't let herself think further. The blade comes down.)",
+      "PLAYER 2: (a sharp cry through her teeth, breathing hard) I didn't cross a century to let a door decide where I stop."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1355,6 +1422,9 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2"
     ]
   },
@@ -1381,9 +1451,12 @@
   {
     "storyID": "3_50D",
     "text": [
-      "(The final tile refuses to fit. Player 2 stares at the door, then at the brutal mechanism beside it.)",
-      "PLAYER 2: Apparently, the temple wants something from everyone who enters. (She hesitates only briefly before activating it.)",
-      "PLAYER 2: Fine. Take your price. I'm still going in."
+      "(The final tile refuses to fit, once, twice, the pattern collapsing each time she's certain it's right. Player 2 stares at the door, then at the mechanism waiting beside it: the same small blade, the same basin shaped for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They don't want courage. They want a piece of you, literally, left behind in this room.",
+      "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
+      "PLAYER 2: Fine. Take it. I am not standing outside this door after everything it's already cost me to reach it.",
+      "(The blade falls. The sound that follows is small, and it is enough. She doesn't look down at what's left behind.)",
+      "PLAYER 2: (through clenched teeth, forcing the door open) I'm still going in."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1395,6 +1468,9 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2"
     ]
   },
@@ -1492,16 +1568,21 @@
   {
     "storyID": "3_53ACont1",
     "text": [
-      "The Acharya rushes toward Student Plaza, clutching the Lotus Key. The young woman already waits beside the finished machine.",
-      "YOUNG WOMAN: After all these years... we can finally finish it. The Acharya inserts the Lotus Key and begins setting the controls.",
-      "YOUNG WOMAN: What are you doing?",
-      "ACHARYA: Stand there.",
-      "YOUNG WOMAN: Why? The Yantra begins to power up.",
-      "YOUNG WOMAN: What-",
-      "ACHARYA: I need to know if it works. He activates the machine.",
-      "YOUNG WOMAN: Wait-what are you- The Yantra erupts with light. She disappears.",
-      "ACHARYA: ... He stares at the empty space before him.",
-      "ACHARYA: It works."
+      "The Acharya rushes into Kamath Circle, clutching the Lotus Key. The young woman stands beside the completed Kamal Yantra.",
+      "YOUNG WOMAN: After all these years… we can finally finish it.",
+      "The Acharya inserts the key and begins activating the mechanism.",
+      "YOUNG WOMAN: What are you doing?!",
+      "ACHARYA: Testing what we have created.",
+      "YOUNG WOMAN: We’re not ready! We don’t know what this could unleash. Your ambition must not overpower the pursuit of knowledge. If this fails, countless lives could be lost!",
+      "ACHARYA: Great discoveries demand sacrifices.",
+      "He moves toward the Yantra’s centre.",
+      "YOUNG WOMAN: No! You cannot enter it! We must understand its power first!",
+      "She blocks his path. He shoves her aside, and she stumbles into the Yantra.",
+      "YOUNG WOMAN: ACHARYA!",
+      "The machine erupts with light. She begins to fade and vanishes.",
+      "Player 2 rushes into the Student Plaza.",
+      "PLAYER 2: What have you done?!",
+      "ACHARYA: It worked."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1513,20 +1594,31 @@
     "characters": [
       null,
       "Young Woman",
-      "Young Woman",
-      "Acharya",
-      "Young Woman",
+      null,
       "Young Woman",
       "Acharya",
       "Young Woman",
       "Acharya",
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      null,
+      null,
+      "Player 2",
       "Acharya"
     ]
   },
   {
     "storyID": "3_53ACONT2",
     "text": [
-      "PLACEHOLDER"
+      "The Acharya immediately turns back to the Yantra and begins resetting the controls.",
+      "ACHARYA: 1565. If it worked once, I can follow her.",
+      "PLAYER 2: No.",
+      "She snatches the key from the Yantra.",
+      "ACHARYA: Hey!",
+      "ACHARYA: Stop!",
+      "He chases after her, but she disappears into the streets."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1536,13 +1628,25 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      null,
+      "Acharya",
+      "Acharya",
       null
     ]
   },
   {
     "storyID": "3_53ACONT3",
     "text": [
-      "PLACEHOLDER"
+      "The Acharya chases her through the streets, but Player 2 is already far ahead.",
+      "ACHARYA: Stop!",
+      "She disappears around a corner.",
+      "He slows to a stop, breathing heavily.",
+      "ACHARYA: The key...",
+      "He looks back toward the Kamath Circle.",
+      "ACHARYA: Without it, I can’t travel...."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1552,7 +1656,13 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Acharya",
+      null,
+      null,
+      "Acharya",
+      null,
+      "Acharya"
     ]
   },
   {
@@ -1774,39 +1884,21 @@
   {
     "storyID": "3_53BCONT1",
     "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_53BCONT2"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_53BCONT2",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_53BCONT3"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_53BCONT3",
-    "text": [
-      "PLACEHOLDER"
+      "The Acharya rushes into Kamath Circle, clutching the Lotus Key. The young woman stands beside the completed Kamal Yantra.",
+      "YOUNG WOMAN: After all these years… we can finally finish it.",
+      "The Acharya inserts the key and begins activating the mechanism.",
+      "YOUNG WOMAN: What are you doing?!",
+      "ACHARYA: Testing what we have created.",
+      "YOUNG WOMAN: We’re not ready! We don’t know what this could unleash. Your ambition must not overpower the pursuit of knowledge. If this fails, countless lives could be lost!",
+      "ACHARYA: Great discoveries demand sacrifices.",
+      "He moves toward the Yantra’s centre.",
+      "YOUNG WOMAN: No! You cannot enter it! We must understand its power first!",
+      "She blocks his path. He shoves her aside, and she stumbles into the Yantra.",
+      "YOUNG WOMAN: ACHARYA!",
+      "The machine erupts with light. She begins to fade and vanishes.",
+      "Player 2 rushes into the Student Plaza.",
+      "PLAYER 2: What have you done?!",
+      "ACHARYA: It worked."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1816,7 +1908,21 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      null,
+      null,
+      "Player 2",
+      "Acharya"
     ]
   },
   {
@@ -2506,7 +2612,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_90A"
+      "3_88A"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2516,6 +2622,40 @@
       "Player 1",
       "Player 1",
       "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_88A",
+    "text": [
+      "Far beyond him, concealed among the trees, a lone figure watches.",
+      "She sees Player 1 collapse beneath the weight of his own actions.",
+      "The figure takes a step forward.",
+      "Then stops.",
+      "There is nothing SHE can do.",
+      "They remain hidden, watching him cry alone in the distance. She is holding a polaroid - the same one with her dear friend.",
+      "She clutches the Polaroid against her chest.",
+      "She knows what he has been through. She knows what he has lost.",
+      "And she knows she cannot follow him.",
+      "The shadow turns away and disappears into the night."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {
