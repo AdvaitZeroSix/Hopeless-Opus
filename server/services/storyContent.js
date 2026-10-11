@@ -3,64 +3,20 @@ import GameControl from "../models/gameControl.js";
 import AppError from "../utils/AppError.js";
 
 const phaseFiles = ["storyreal.json", "storyphase2.json", "storyphase3.json"];
-let phaseStories = [];
-export const STORY = [];
-export const STORY_PHASE = new Map();
-export const STORY_BY_ID = new Map();
-
-export function reloadStories() {
-  try {
-    phaseStories = phaseFiles.map((file) =>
-      JSON.parse(fs.readFileSync(new URL(`../story/${file}`, import.meta.url), "utf8"))
-    );
-    STORY.length = 0;
-    STORY.push(...phaseStories.flat());
-
-    STORY_PHASE.clear();
-    phaseStories.forEach((nodes, index) => {
-      nodes.forEach((node) => STORY_PHASE.set(node.storyID, index + 1));
-    });
-
-    STORY_BY_ID.clear();
-    STORY.forEach((node) => STORY_BY_ID.set(node.storyID, node));
-    return true;
-  } catch (err) {
-    console.error("Failed to load story files:", err);
-    return false;
-  }
-}
-
-reloadStories();
-
-try {
-  const storyDir = new URL("../story", import.meta.url);
-  const watcher = fs.watch(storyDir, (_eventType, filename) => {
-    if (filename && filename.endsWith(".json")) {
-      reloadStories();
-    }
-  });
-  if (watcher && typeof watcher.unref === "function") {
-    watcher.unref();
-  }
-} catch {
-  // Watcher fallback
-}
-
+const phaseStories = phaseFiles.map((file) => JSON.parse(fs.readFileSync(new URL(`../story/${file}`, import.meta.url), "utf8")));
+export const STORY = phaseStories.flat();
+export const STORY_PHASE = new Map(phaseStories.flatMap((nodes, index) => nodes.map((node) => [node.storyID, index + 1])));
 export const PHASES = [
   { phase: 1, day: 1, startNode: "01a", endNode: "55", contentAvailable: true },
-  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_520a", contentAvailable: true },
+  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_519a", contentAvailable: true },
   // Keep release unavailable as requested, even though staging supplies its graph.
-  { phase: 3, day: 3, startNode: "3_1", endNode: "3_90A", contentAvailable: true },
+  { phase: 3, day: 3, startNode: null, endNode: null, contentAvailable: false },
 ];
+export const STORY_BY_ID = new Map(STORY.map((node) => [node.storyID, node]));
 export const isMinigame = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
 // Phase 2 now has several terminal outcomes after the completed Yantra.
 export function phaseEndingIds(phase) {
-  return [
-    PHASES[phase - 1]?.endNode,
-    ...((phase === 2 || phase === 3)
-      ? (phaseStories[phase - 1] || []).filter((node) => node.nextID.length === 0).map((node) => node.storyID)
-      : []),
-  ].filter(Boolean);
+  return [PHASES[phase - 1]?.endNode, ...(phase === 2 ? phaseStories[1].filter((node) => node.nextID.length === 0).map((node) => node.storyID) : [])].filter(Boolean);
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
 export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
@@ -80,11 +36,7 @@ export const loadControl = async () => {
 };
 
 export function getStory(id) {
-  let node = STORY_BY_ID.get(id);
-  if (!node) {
-    reloadStories();
-    node = STORY_BY_ID.get(id);
-  }
+  const node = STORY_BY_ID.get(id);
   if (!node) throw new AppError(404, `Story node '${id}' not found`);
   return node;
 }
