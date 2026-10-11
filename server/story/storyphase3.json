@@ -781,13 +781,15 @@
   {
     "storyID": "3_33",
     "text": [
-      "( Suspicious and determined, Player 2 follows the woman away from the crowded area and into a quiet side alley. The woman stops outside an old workshop, hurriedly dropping her heavy bag onto a crate as she searches her pockets for a key.)",
-      "(Hearing a sudden crash from inside, she quickly grabs her bag and disappears inside. Player 2 waits, but nothing happens.)",
-      "PLAYER 2: She's not coming back out...",
-      "(She looks toward the workshop, then down at the notes and objects she had gathered earlier.)",
-      "PLAYER 2: Wait. I've been looking in the wrong place. (She pulls one of the old manuscripts from her own bag and examines it.)",
-      "PLAYER 2: Maybe there's something here I missed. (She turns away from the workshop.)",
-      "PLAYER 2: I need to go through everything properly."
+      "Suspicious and determined, Player 2 follows the woman away from the crowded area and into a quiet side alley. The woman stops outside an old workshop, hurriedly dropping her heavy bag onto a crate as she searches her pockets for a key.",
+      "Hearing a sudden crash from inside, she quickly grabs her bag and disappears inside. Player 2 waits, but nothing happens.",
+      "PLAYER 2: She's not coming back out.",
+      "She thinks about the notes and objects she'd seen earlier.",
+      "PLAYER 2: Wait. Wait, wait, wait...",
+      "She tears one of the old manuscripts open, holding it up against the shape still burning in her memory.",
+      "PLAYER 2: That diagram. I've seen it before.",
+      "PLAYER 2: That's not a coincidence. Nothing about today has been a coincidence.",
+      "PLAYER 2: I need to go back. I need to see everything I'm carrying, all of it, properly, before I convince myself I imagined that."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -798,6 +800,8 @@
     "choice": [],
     "characters": [
       null,
+      null,
+      "Player 2",
       null,
       "Player 2",
       null,
