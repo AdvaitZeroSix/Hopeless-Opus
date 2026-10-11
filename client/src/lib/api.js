@@ -202,3 +202,13 @@ export async function resetPassword(token, newPassword) {
     throw new Error(errorMessage(error), { cause: error });
   }
 }
+
+// Get live leaderboard
+export async function getLeaderboard() {
+  try {
+    const { data } = await api.get("/users/leaderboard");
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error), { cause: error });
+  }
+}

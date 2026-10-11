@@ -14,6 +14,7 @@ import {
   forgotPassword,
   verifyResetToken,
   resetPassword,
+  getLeaderboard,
 } from "../controllers/userController.js";
 import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
 
@@ -38,6 +39,9 @@ router.post("/forgot-password", authLimiter, forgotPassword);
 router.get("/verify-reset-token/:token", verifyResetToken);
 router.post("/reset-password/:token", authLimiter, resetPassword);
 
+
+// Leaderboard route (public, placed before /:id)
+router.get("/leaderboard", getLeaderboard);
 
 // Protected routes
 router.get("/me", protect, getme);
