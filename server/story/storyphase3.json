@@ -2641,7 +2641,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_90A"
+      "3_89A"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2655,6 +2655,22 @@
       null,
       null,
       null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_89A",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
