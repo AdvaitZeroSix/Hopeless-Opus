@@ -11,7 +11,7 @@ export const MINIGAME_RULES = {
   MG4C: { baseScore: 100, timerSeconds: 240, maxLives: 3, maxHints: 2, allowSkip: true, trackResets: false },
   MG5:  { baseScore: 100, timerSeconds: 180, maxLives: 1, maxHints: 0, allowSkip: false, trackResets: true },
   MG6:  { baseScore: 100, timerSeconds: 240, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG7:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
+  MG7:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 10, allowSkip: false, trackResets: true },
 
   // Phase 2
   MG8:  { baseScore: 100, timerSeconds: 180, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
