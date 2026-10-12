@@ -18,6 +18,7 @@ top-level [`../../docs/`](../../docs/) planning folder, not here).
 | Folder | Contents |
 |---|---|
 | [`models/`](./models/) | One doc per Mongoose model — fields, types, defaults, constraints, indexes, and how each ties into the anti-cheat rules |
+| [`sim/`](./sim/) | One doc per stress-test / simulation script in `server/sim/` — what it does, how to run it, what the results mean |
 
 More folders get added as the server grows (`api/` for the endpoint contract —
 though the canonical API doc is [`../../docs/api.md`](../../docs/api.md) once it
