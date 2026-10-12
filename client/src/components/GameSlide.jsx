@@ -652,131 +652,59 @@ export default function GameSlide() {
               </div>
             )}
 
-            {/* Character Stage: Dynamic Scene Participants */}
-            <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
-              {/* LEFT CHARACTER */}
-              {sceneParticipants.left ? (
+            {/* Visual Novel Dialogue Box */}
+            <div
+              onClick={advanceDialogue}
+              className={`group relative mt-14 cursor-pointer rounded-2xl bg-gray-950/90 p-6 pt-16 backdrop-blur-xl border md:p-8 md:pt-20 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
+                activeSpeakerConfig
+                  ? activeSpeakerConfig.dialogueBorder
+                  : "border-white/15 hover:border-amber-500/30"
+              }`}
+            >
+              {/* Scene portraits overlap the dialogue card's upper corners. */}
+              {sceneParticipants.left && (
                 <div
-                  className={`flex items-center gap-3 transition-all duration-300 ${
+                  className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
                     activeSpeakerSide === "left"
-                      ? "scale-105 translate-x-0 opacity-100"
+                      ? "scale-105 opacity-100"
                       : activeSpeakerSide === "right"
                         ? "scale-95 opacity-70"
                         : "scale-100 opacity-90"
                   }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                    className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 bg-gray-950 shadow-xl transition-all ${
                       activeSpeakerSide === "left"
                         ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
                   >
-                    <img
-                      src={assetMap[sceneParticipants.left.avatarKey]}
-                      alt={sceneParticipants.left.name}
-                      className="w-full h-full object-cover block"
-                    />
-                    {activeSpeakerSide === "left" && (
-                      <span
-                        className={`absolute -top-1 -right-1 w-3 h-3 ${sceneParticipants.left.pulseColor} rounded-full animate-ping`}
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-col">
-                    <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "left"
-                          ? sceneParticipants.left.textColor
-                          : "text-gray-400"
-                      }`}
-                    >
-                      {sceneParticipants.left.name}
-                    </span>
+                    <img src={assetMap[sceneParticipants.left.avatarKey]} alt={sceneParticipants.left.name} className="block h-full w-full object-cover" />
+                    {activeSpeakerSide === "left" && <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.left.pulseColor} animate-ping`} />}
                   </div>
                 </div>
-              ) : (
-                <div />
               )}
 
-              {/* RIGHT CHARACTER */}
-              {sceneParticipants.right ? (
+              {sceneParticipants.right && (
                 <div
-                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
+                  className={`pointer-events-none absolute -top-12 -right-6 z-10 flex flex-row-reverse items-center gap-3 transition-all duration-300 sm:-right-10 ${
                     activeSpeakerSide === "right"
-                      ? "scale-105 translate-x-0 opacity-100"
+                      ? "scale-105 opacity-100"
                       : activeSpeakerSide === "left"
                         ? "scale-95 opacity-70"
                         : "scale-100 opacity-90"
                   }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                    className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 bg-gray-950 shadow-xl transition-all ${
                       activeSpeakerSide === "right"
                         ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
                   >
-                    <img
-                      src={assetMap[sceneParticipants.right.avatarKey]}
-                      alt={sceneParticipants.right.name}
-                      className="w-full h-full object-cover block"
-                    />
-                    {activeSpeakerSide === "right" && (
-                      <span
-                        className={`absolute -top-1 -left-1 w-3 h-3 ${sceneParticipants.right.pulseColor} rounded-full animate-ping`}
-                      />
-                    )}
+                    <img src={assetMap[sceneParticipants.right.avatarKey]} alt={sceneParticipants.right.name} className="block h-full w-full object-cover" />
+                    {activeSpeakerSide === "right" && <span className={`absolute -left-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.right.pulseColor} animate-ping`} />}
                   </div>
-                  <div className="flex flex-col items-end">
-                    <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "right"
-                          ? sceneParticipants.right.textColor
-                          : "text-gray-400"
-                      }`}
-                    >
-                      {sceneParticipants.right.name}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div />
-              )}
-            </div>
-
-            {/* Visual Novel Dialogue Box */}
-            <div
-              onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
-                activeSpeakerConfig
-                  ? activeSpeakerConfig.dialogueBorder
-                  : "border-white/15 hover:border-amber-500/30"
-              }`}
-            >
-              {/* Speaker Profile Badge with Photo */}
-              {activeSpeakerConfig && (
-                <div
-                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${
-                    activeSpeakerConfig.tagBg
-                  } ${
-                    activeSpeakerSide === "right"
-                      ? "right-6 sm:right-8"
-                      : "left-6 sm:left-8"
-                  }`}
-                >
-                  {activeSpeakerConfig.avatarKey && assetMap[activeSpeakerConfig.avatarKey] && (
-                    <div
-                      className={`relative w-7 h-7 rounded-lg overflow-hidden border ${activeSpeakerConfig.borderColor} bg-gray-950 flex-shrink-0 shadow-md`}
-                    >
-                      <img
-                        src={assetMap[activeSpeakerConfig.avatarKey]}
-                        alt={activeSpeakerConfig.name}
-                        className="w-full h-full object-cover block"
-                      />
-                    </div>
-                  )}
-                  <span>{currentLineData.speaker || activeSpeakerConfig.name}</span>
                 </div>
               )}
 
