@@ -1,431 +1,149 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import Story from "../models/storySchema.js";
 import User from "../models/user.js";
+import { STORY, STORY_BY_ID, STORY_PHASE, isPhaseEnding, loadControl, getStory, assertRunning, isMinigame, getDynamicStoryNode, updatePillarProgress } from "../services/storyContent.js";
+import { assertPhaseAccess, phaseStatus, phaseRevisionFilter } from "../services/phaseAccess.js";
+import { normalizeMinigameId } from "../config/minigameRules.js";
+import { scoreMinigameCompletion } from "../services/minigameScoring.js";
+import AppError from "../utils/AppError.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const state = (user) => ({ points: user.points ?? 0, inventory: user.inventory ?? {}, globalStartTime: user.globalStartTime ?? null });
 
-// storyreal.json (Phase 1), storyphase2.json (Phase 2), and storyphase3.json (Phase 3) are the source of truth.
-const phase1Path = path.join(__dirname, "../story/storyreal.json");
-const phase2Path = path.join(__dirname, "../story/storyphase2.json");
-const phase3Path = path.join(__dirname, "../story/storyphase3.json");
+async function runningControl() {
+  const control = await loadControl();
+  assertRunning(control);
+  return control;
+}
 
-const STORY_PHASE1 = fs.existsSync(phase1Path)
-  ? JSON.parse(fs.readFileSync(phase1Path, "utf-8"))
-  : [];
-const STORY_PHASE2 = fs.existsSync(phase2Path)
-  ? JSON.parse(fs.readFileSync(phase2Path, "utf-8"))
-  : [];
-const STORY_PHASE3 = fs.existsSync(phase3Path)
-  ? JSON.parse(fs.readFileSync(phase3Path, "utf-8"))
-  : [];
+// MG1BD is an alternate-branch alias of MG1B (same puzzle, see minigameRules.js);
+// treat the two as the same node when checking "is the team still here".
+function sameStoryNode(a, b) {
+  if (!a || !b) return false;
+  if (a.toUpperCase() === b.toUpperCase()) return true;
+  return isMinigame(a) && isMinigame(b) && normalizeMinigameId(a) === normalizeMinigameId(b);
+}
 
-const STORY = [...STORY_PHASE1, ...STORY_PHASE2, ...STORY_PHASE3];
-const STORY_BY_ID = new Map(STORY.map((s) => [s.storyID, s]));
-const getLocalStoryJson = () => STORY;
+function nextId(node, { choiceIndex = 0, success, skipped = false } = {}) {
+  if (isMinigame(node.storyID)) {
+    if (typeof success !== "boolean") throw new AppError(400, "A minigame outcome is required");
+    return success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
+  }
+  if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) throw new AppError(400, "Invalid choiceIndex");
+  return node.nextID[choiceIndex];
+}
 
-// Matches Phase 1 (MG1A, MG2), Phase 2 (2_MG8, 2_MG9A), and Phase 3 (3_MG14, 3_MG17A, etc.) minigame handoffs
-const isMinigameId = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
+export const getRuntimeStatus = asyncHandler(async (_req, res) => {
+  const { paused, notice, revision } = await loadControl();
+  res.json({ paused, notice, revision });
+});
 
-const findStoryNode = async (storyID) => STORY_BY_ID.get(storyID) || null;
+export const getCurrentStory = asyncHandler(async (req, res) => {
+  const control = await runningControl();
+  const user = await User.findById(req.user._id);
+  if (!user) throw new AppError(404, "User not found");
+  assertPhaseAccess(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
 
-/**
- * Helper to update user inventory/pillars state when reaching milestone nodes
- */
-export const updatePillarProgress = (user, currentNodeId) => {
-  if (!user) return;
-  if (!user.inventory) user.inventory = {};
-  if (!user.inventory.pillars) {
-    user.inventory.pillars = { materials: false, knowledge: false, power: false };
+  if (!user.globalStartTime) {
+    user.globalStartTime = Date.now();
+    await user.save();
   }
 
-  // Check if a milestone node was reached
-  if (currentNodeId === "2_2011a" || (typeof currentNodeId === "string" && currentNodeId.startsWith("2_20"))) {
-    if (currentNodeId === "2_2011a") user.inventory.pillars.materials = true;
+  let currentStoryId = user.currentStoryId || STORY[0].storyID;
+  if (!STORY_BY_ID.has(currentStoryId)) {
+    // Retain staging's missing-checkpoint recovery without overwriting an admin move.
+    assertPhaseAccess(user, control, 1);
+    const updated = await User.updateOne({ _id: user._id, currentStoryId: user.currentStoryId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: { currentStoryId: "01a" } });
+    if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
+    currentStoryId = "01a";
+    user.currentStoryId = currentStoryId;
   }
-  if (currentNodeId === "2_3H" || currentNodeId === "2_3G" || currentNodeId === "2_3G_2") {
-    user.inventory.pillars.knowledge = true;
+  const story = getDynamicStoryNode(getStory(currentStoryId), user);
+  res.json({ story, userState: state(user) });
+});
+
+export const getTeamPhaseAccess = asyncHandler(async (req, res) => {
+  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  if (!user) throw new AppError(404, "User not found");
+  const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
+  const status = current.allowed ? phaseStatus(user, control) : current;
+  res.set("Cache-Control", "no-store").json({ ...status, revision: control.revision, paused: control.paused });
+});
+
+async function advanceTeam(req, res, levelEnd = false) {
+  const control = await runningControl();
+  const user = await User.findById(req.user._id);
+  if (!user) throw new AppError(404, "User not found");
+  const { storyId, success, skipped = false, choiceIndex } = req.body || {};
+  if (!storyId) throw new AppError(400, "storyId is required");
+  if (!sameStoryNode(storyId, user.currentStoryId)) throw new AppError(409, "This is not the team's current section. Reload to continue.");
+
+  const originalStoryId = user.currentStoryId;
+  const currentPhase = STORY_PHASE.get(originalStoryId) || 1;
+  assertPhaseAccess(user, control, currentPhase);
+  const node = getDynamicStoryNode(getStory(originalStoryId), user);
+  if (isPhaseEnding(originalStoryId, currentPhase) && currentPhase < 3) assertPhaseAccess(user, control, currentPhase + 1);
+
+  // Score the minigame being left exactly once, from server-tracked session
+  // state only (never from client-supplied hints/retries/time).
+  const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
+
+  if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
+  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success, skipped });
+  if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
+
+  updatePillarProgress(user, destination);
+  const nextStory = getDynamicStoryNode(getStory(destination), user);
+  const nextPhase = STORY_PHASE.get(destination);
+  if (nextPhase !== currentPhase) assertPhaseAccess(user, control, nextPhase);
+
+  const fields = { currentStoryId: nextStory.storyID, inventory: user.inventory };
+  if (scoring) {
+    fields.points = user.points;
+    fields.minigames = user.minigames;
   }
-  if (currentNodeId === "2_4m" || currentNodeId === "2_4L") {
-    user.inventory.pillars.power = true;
+  if (!user.globalStartTime) {
+    user.globalStartTime = Date.now();
+    fields.globalStartTime = user.globalStartTime;
   }
+  if (isPhaseEnding(originalStoryId, currentPhase) && !user.phaseCompletion?.[currentPhase]) fields[`phaseCompletion.${currentPhase}`] = new Date();
+  if (isPhaseEnding(destination, nextPhase) && !user.phaseCompletion?.[nextPhase]) fields[`phaseCompletion.${nextPhase}`] = new Date();
 
-  if (typeof user.markModified === "function") {
-    user.markModified("inventory");
-  }
-};
+  // Conditional on the node we read from: a concurrent request that already
+  // moved the team is rejected here instead of silently double-advancing/scoring.
+  const updated = await User.updateOne({ _id: user._id, currentStoryId: originalStoryId, sessionId: req.user.sessionId, ...phaseRevisionFilter(user) }, { $set: fields });
+  if (!updated.matchedCount) throw new AppError(409, "Team progress or session changed. Reload to continue.");
 
-/**
- * Filter dynamic story choices based on which pillars are completed
- */
-export const getDynamicStoryNode = (story, user) => {
-  if (!story) return null;
-  const pillars = user?.inventory?.pillars || { materials: false, knowledge: false, power: false };
-
-  // Pillar ending choice nodes:
-  // Materials done: 2_2011a
-  // Knowledge done: 2_3G, 2_3G_2, 2_3H
-  // Power done: 2_4m
-  const isPillarChoiceNode =
-    story.storyID === "2_2011a" ||
-    story.storyID === "2_3G" ||
-    story.storyID === "2_3G_2" ||
-    story.storyID === "2_3H" ||
-    story.storyID === "2_4m";
-
-  if (!isPillarChoiceNode) {
-    return story;
-  }
-
-  // If all 3 pillars are completed, route straight to finale 2_4n
-  if (pillars.materials && pillars.knowledge && pillars.power) {
-    return {
-      ...story,
-      nextID: ["2_4n"],
-      choice: ["Complete the Kamal Yantra."],
-    };
-  }
-
-  // Filter nextID and choice to only offer remaining uncompleted pillars
-  const filteredNextID = [];
-  const filteredChoice = [];
-
-  story.nextID.forEach((nextId, index) => {
-    const isMaterials = nextId === "2_201";
-    const isKnowledge = nextId === "2_3A";
-    const isPower = nextId === "2_4a";
-
-    if (isMaterials && !pillars.materials) {
-      filteredNextID.push(nextId);
-      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
-    } else if (isKnowledge && !pillars.knowledge) {
-      filteredNextID.push(nextId);
-      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
-    } else if (isPower && !pillars.power) {
-      filteredNextID.push(nextId);
-      if (story.choice && story.choice[index]) filteredChoice.push(story.choice[index]);
-    }
+  res.json({
+    nextStory: isMinigame(nextStory.storyID) ? null : nextStory,
+    minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null,
+    userState: state(user),
+    score: scoring?.score,
   });
+}
 
-  return {
-    ...story,
-    nextID: filteredNextID.length > 0 ? filteredNextID : ["2_4n"],
-    choice: filteredChoice.length > 0 ? filteredChoice : (filteredNextID.length === 0 ? ["Complete the Kamal Yantra."] : []),
-  };
-};
+export const makeChoice = asyncHandler((req, res) => advanceTeam(req, res));
+export const updateUserStoryOnLevelEnd = asyncHandler((req, res) => advanceTeam(req, res, true));
 
-/**
- * GET /api/story/current/me
- * Look up user, return their current story node and userState
- */
-export const getCurrentStory = async (req, res) => {
-  try {
-    const userId = req.user?.id || req.user?._id;
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
+export const getAllStories = asyncHandler(async (_req, res) => {
+  await runningControl();
+  res.json({ count: STORY.length, stories: STORY });
+});
+export const getStartingStory = asyncHandler(async (_req, res) => { await runningControl(); res.json({ story: STORY[0] }); });
+export const getStoryNode = asyncHandler(async (req, res) => { await runningControl(); res.json({ story: getStory(req.params.storyID) }); });
 
-    const currentStoryId = user.currentStoryId || "01a";
-    let story = await findStoryNode(currentStoryId);
-    if (!story) {
-      console.warn(`Story node '${currentStoryId}' not found for user ${user._id}, falling back to 01a`);
-      story = await findStoryNode("01a");
-      user.currentStoryId = "01a";
-      await user.save().catch(() => {});
-    }
-    if (!story) {
-      return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
-    }
+// Public previews do not persist team progress or contribute analytics/rewards.
+export const advanceStoryNoAuth = asyncHandler(async (req, res) => {
+  await runningControl();
+  const { currentStoryId, choiceIndex, success } = req.body || {};
+  if (!currentStoryId) throw new AppError(400, "currentStoryId is required");
+  const node = getStory(currentStoryId);
+  const destination = node.nextID.length ? nextId(node, { choiceIndex, success }) : null;
+  if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true });
+  const nextStory = getStory(destination);
+  res.json({ nextStory: isMinigame(nextStory.storyID) ? null : nextStory, minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null });
+});
 
-    const dynamicStory = getDynamicStoryNode(story, user);
-
-    return res.status(200).json({
-      story: dynamicStory,
-      userState: {
-        points: user.points ?? 0,
-        inventory: user.inventory ?? {},
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * POST /api/story/current/choice
- * Receive { storyId, choiceIndex }, validate, advance user.currentStoryId, detect "M" prefix minigames
- */
-export const makeChoice = async (req, res) => {
-  try {
-    const userId = req.user?.id || req.user?._id;
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    const { storyId, choiceIndex } = req.body || {};
-    if (!storyId) {
-      return res.status(400).json({ message: "storyId is required" });
-    }
-
-    const story = await findStoryNode(storyId);
-    if (!story) {
-      return res.status(404).json({ message: `Story node '${storyId}' not found` });
-    }
-
-    const dynamicStory = getDynamicStoryNode(story, user);
-
-    const parsedIndex = Number(choiceIndex);
-    if (
-      isNaN(parsedIndex) ||
-      !Number.isInteger(parsedIndex) ||
-      parsedIndex < 0 ||
-      parsedIndex >= dynamicStory.nextID.length
-    ) {
-      return res.status(400).json({ message: "Invalid choiceIndex" });
-    }
-
-    const targetStoryId = dynamicStory.nextID[parsedIndex];
-    user.currentStoryId = targetStoryId;
-    updatePillarProgress(user, targetStoryId);
-    await user.save();
-
-    const userState = {
-      points: user.points ?? 0,
-      inventory: user.inventory ?? {},
-    };
-
-    // If target story is a minigame (starts with "M" or matches 2_MG*), flag minigame trigger
-    if (isMinigameId(targetStoryId)) {
-      return res.status(200).json({
-        minigame: { id: targetStoryId },
-        nextStory: null,
-        userState,
-      });
-    }
-
-    const nextStory = await findStoryNode(targetStoryId);
-    if (!nextStory) {
-      return res.status(404).json({ message: `Target story node '${targetStoryId}' not found` });
-    }
-
-    const nextDynamicStory = getDynamicStoryNode(nextStory, user);
-
-    return res.status(200).json({
-      nextStory: nextDynamicStory,
-      minigame: null,
-      userState,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * POST /api/story/level-end
- * Receive { storyId, success }, branch based on win/fail for minigames or regular advance
- */
-export const updateUserStoryOnLevelEnd = async (req, res) => {
-  try {
-    const userId = req.user?.id || req.user?._id;
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    const { storyId, success } = req.body || {};
-    if (!storyId) {
-      return res.status(400).json({ message: "storyId is required" });
-    }
-
-    if (user.currentStoryId && user.currentStoryId.toUpperCase() !== storyId.toUpperCase()) {
-      return res.status(403).json({ message: "Forbidden: Not currently at this story node" });
-    }
-
-    const story = await findStoryNode(storyId);
-    if (!story) {
-      return res.status(404).json({ message: `Story node '${storyId}' not found` });
-    }
-
-    let nextStoryId;
-    if (isMinigameId(storyId)) {
-      // Minigame branching: success -> nextID[0], fail -> nextID[1] || nextID[0]
-      if (success === true) {
-        nextStoryId = story.nextID[0];
-      } else {
-        nextStoryId = story.nextID[1] || story.nextID[0];
-      }
-    } else {
-      const dynamicStory = getDynamicStoryNode(story, user);
-      nextStoryId = dynamicStory.nextID[0];
-    }
-
-    if (!nextStoryId) {
-      return res.status(400).json({ message: "No nextID defined for this story node" });
-    }
-
-    user.currentStoryId = nextStoryId;
-    updatePillarProgress(user, nextStoryId);
-    await user.save();
-
-    const nextStory = await findStoryNode(nextStoryId);
-    if (!nextStory) {
-      return res.status(404).json({ message: `Next story node '${nextStoryId}' not found` });
-    }
-
-    const nextDynamicStory = getDynamicStoryNode(nextStory, user);
-
-    return res.status(200).json({
-      nextStory: nextDynamicStory,
-      userState: {
-        points: user.points ?? 0,
-        inventory: user.inventory ?? {},
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * GET /api/story/all
- * Returns all story nodes (public, unauthenticated)
- */
-export const getAllStories = async (req, res) => {
-  try {
-    const stories = getLocalStoryJson();
-    return res.status(200).json({
-      count: stories.length,
-      stories,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * GET /api/story/start
- * Returns the starting story node (public, unauthenticated)
- */
-export const getStartingStory = async (req, res) => {
-  try {
-    const story = getLocalStoryJson()[0];
-    if (!story) {
-      return res.status(404).json({ message: "Starting story node not found" });
-    }
-    return res.status(200).json({ story });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * GET /api/story/node/:storyID
- * Returns a specific story node by its ID (public, unauthenticated)
- */
-export const getStoryNode = async (req, res) => {
-  try {
-    const { storyID } = req.params;
-    const story = await findStoryNode(storyID);
-    if (!story) {
-      return res.status(404).json({ message: `Story node '${storyID}' not found` });
-    }
-    return res.status(200).json({ story });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * POST /api/story/advance
- * Advances to the next node without requiring an auth token (public, unauthenticated)
- * Body: { currentStoryId, choiceIndex, success }
- */
-export const advanceStoryNoAuth = async (req, res) => {
-  try {
-    const { currentStoryId, choiceIndex, success } = req.body || {};
-    if (!currentStoryId) {
-      return res.status(400).json({ message: "currentStoryId is required" });
-    }
-
-    const story = await findStoryNode(currentStoryId);
-    if (!story) {
-      return res.status(404).json({ message: `Story node '${currentStoryId}' not found` });
-    }
-
-    let nextStoryId;
-
-    if (isMinigameId(currentStoryId)) {
-      // Minigame branching: success === true -> nextID[0], fail -> nextID[1] || nextID[0]
-      if (success === true) {
-        nextStoryId = story.nextID?.[0];
-      } else {
-        nextStoryId = story.nextID?.[1] || story.nextID?.[0];
-      }
-    } else if (typeof choiceIndex === "number" && story.nextID && story.nextID[choiceIndex]) {
-      nextStoryId = story.nextID[choiceIndex];
-    } else {
-      nextStoryId = story.nextID?.[0];
-    }
-
-    if (!nextStoryId) {
-      return res.status(200).json({
-        nextStory: null,
-        isEnd: true,
-        message: "Reached the end of storyline branch",
-      });
-    }
-
-    // Check if target node is a minigame
-    if (isMinigameId(nextStoryId)) {
-      return res.status(200).json({
-        minigame: { id: nextStoryId },
-        nextStory: null,
-      });
-    }
-
-    const nextStory = await findStoryNode(nextStoryId);
-
-    return res.status(200).json({
-      nextStory,
-      minigame: null,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
-
-/**
- * POST /api/story/sync
- * Force sync from storyreal.json into MongoDB (public/dev endpoint)
- */
-export const syncStoriesDirect = async (req, res) => {
-  try {
-    const stories = getLocalStoryJson();
-    if (!stories || stories.length === 0) {
-      return res.status(400).json({ message: "No stories found in storyreal.json" });
-    }
-
-    await Story.deleteMany({});
-    await Story.insertMany(stories);
-    const count = await Story.countDocuments();
-
-    return res.status(200).json({
-      message: `Successfully synchronized ${count} stories into MongoDB!`,
-      count,
-    });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
+export const syncStoriesDirect = asyncHandler(async (_req, res) => {
+  await Story.bulkWrite(STORY.map((node) => ({ replaceOne: { filter: { storyID: node.storyID }, replacement: node, upsert: true } })));
+  res.json({ message: `Synchronized ${STORY.length} story sections`, count: STORY.length });
+});

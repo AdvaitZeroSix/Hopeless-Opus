@@ -1,19 +1,30 @@
 # M8 — The Cipher Wheel
 
 > **Author**: Codex
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
-> **Summary**: A three-ring decoding puzzle in which a player calibrates binary,
-> alphabet, and symbol rings, reveals four Sanskrit-inspired inscriptions, and
-> enters each recovered word. Ancient flat styling: sharp corners, no gradients
-> outside the brass dial, yellowed old-paper panel, wooden section frames.
+> **Summary**: A three-ring decoding puzzle. The player spins a binary ring, a
+> letter ring and a symbol ring to a calibration clue from a parchment, locks
+> them, then turns the joined wheel to each binary code in turn and presses
+> Reveal to recover a letter. Two inscriptions (SURYA and VARA) must be decoded
+> within 3 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
+> paper, wooden section frames, brass dial.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M8.jsx`](../../src/minigames/M8.jsx)
-> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js)
+> - Parchment clue: [`client/src/assets/M8/parchment-hint.png`](../../src/assets/M8/parchment-hint.png)
+> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG8`, `/m8`)
+> - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — instructions show the real limit (3 minutes, from the session timer); the sand
+>   timer no longer pauses for dialogs (the server times the session regardless); a wrong press shows a
+>   "Wrong — a life is lost (n left)" toast; dedicated win dialog; both end dialogs have Continue and
+>   auto-advance after 8s; reloading a finished game no longer reopens the instructions.
+> - 2026-10-10 AdvaitZeroSix — rewrote the body for the current game: two inscriptions, drag-to-spin rings,
+>   calibrate-then-reveal flow, 3 lives, 5-minute sand timer, parchment hint image. The old text described
+>   four words, −/+ buttons, typed answers and no lives or timer.
 > - 2026-10-05 — left header text and wheel legend removed (TARGET badge kept); wheel stage is lighter wood;
 >   ring labels above the −/+ controls removed; banned helper sentence replaced; bigger instructions button;
 >   crumpled paper (heavier grain + fold creases).
@@ -27,35 +38,108 @@
 
 ## 1. Overview
 
-`M8` is a responsive cipher-wheel game with four selectable inscriptions:
-`SURYA`, `VARA`, `STEP`, and `WELL`. Each word has an ordered list of binary
-codes. The initial letter is revealed by aligning all three rings to the
-calibration line; after that, the alphabet and symbol rings lock and only the
-binary ring needs moving.
+Default export `M8`. One screen with three wooden-framed sections:
+
+- **Wheel** — the cipher wheel with a fixed pointer at the top, a brass lock in
+  the centre and a **Reveal** button.
+- **Parchment** — hearts (lives), the recovered parchment image
+  (`parchment-hint.png`) showing both inscriptions' calibration clues and code
+  rows (the inactive one is dimmed), and two inscription tabs.
+- **Status** — the sand timer and the decoded letters so far.
+
+An instructions dialog opens on load. **Start** begins the game, and the
+**i** button reopens the dialog later.
 
 ## 2. Controls
 
-- Use the `−` and `+` buttons below each ring to rotate it one position.
-- Press **Lock & reveal** only when the target code reaches the top pointer.
-- Select an inscription tab to switch puzzles; use **Reset** to clear the
-  current inscription's revealed letters.
-- Type the fully revealed word and press **Check**. **Reveal hint** supplies a
-  semantic clue without changing puzzle state.
+- **Spin a ring:** press on a ring and drag around the centre. A quick drag
+  coasts with friction, and on release the ring snaps to the nearest entry.
+  Rings, outer → inner: **binary codes**, **letters**, **symbols**.
+- **Lock (centre hub):** checks the calibration for the active inscription.
+- **Reveal:** reads the letter at the pointer once calibrated.
+- **Inscription tabs:** switch between Inscription I and II. Switching resets
+  the wheel angles.
+- **Next inscription →:** shown after the first word is decoded. Decoding the second word opens the win dialog.
 
 ## 3. Working principle
 
-`CODES`, `LETTERS`, and `SYMBOLS` each contain 26 entries at corresponding
-indices. `rotations` stores an integer offset for every ring; the item at the
-pointer is calculated using a positive modulo of the negated offset.
+### 3.1 Data
 
-Each `WORDS` entry supplies its answer, code sequence, first-letter anchor, and
-hint. Before a letter has been revealed, the active binary, alphabet, and symbol
-indices must all equal the current target code's index. Once the first lock is
-successful, only the outer binary ring may move. Every successful lock appends
-the letter at the target index to `decoded[word.id]`.
+- `CODES` — 26 binary strings, one per letter A–Z (`A = 01`, `B = 10`, …).
+- `LETTERS` — A–Z. `SYMBOLS` — 26 glyphs. O and U are drawn as SVG pictograms
+  (`GLYPH_O`, `GLYPH_U`) to match the parchment.
+- `WORDS`:
 
-The word cannot be checked until all of its letters are revealed. Correct
-answers are recorded in `checked`; mistakes remain retryable. There is no timer,
-lives counter, or client-side score. When all four checks are correct,
-`useMinigameOutcome(true, onComplete)` reports success to the story host after
-the shared hook's normal delay.
+| Inscription | Answer | Codes | Calibration key (code / letter) | Hint |
+|---|---|---|---|---|
+| I | SURYA | `0101 0010 1001 1111 01` | `101` / U | "The name of the sun." |
+| II | VARA | `1011 01 1001 01` | `10` / O | "A word associated with a boon or blessing." |
+
+The calibration key deliberately pairs a code with a *different* letter (`101`
+is really E), so the clue has to be read off the parchment, not worked out.
+
+### 3.2 Ring positions
+
+`angles` holds a free rotation per ring. `ringIndex(ring, angle)` turns an
+angle into the entry under the pointer. `ringAtRadius` decides which ring a
+press grabbed (binary 33–45 %, letter 21–33 %, symbol 10–21 % of the wheel
+width).
+
+### 3.3 Calibrate
+
+Before calibration each ring turns on its own. Pressing the lock:
+
+- if binary = key code, letter = key letter and symbol = that letter's glyph →
+  the inscription is marked `calibrated`;
+- otherwise → `flashError`: the wheel shakes and **one life is lost**.
+
+Once calibrated, all three rings turn together. The letter ring animates into
+true order (`letterShift`) so each letter sits next to its own code.
+
+### 3.4 Reveal
+
+The target is the next code in the word. Pressing **Reveal**:
+
+- binary ring on the target code → its letter (`LETTERS[targetIndex]`) is
+  appended to `decoded[word.id]`;
+- otherwise → shake, a "Wrong — a life is lost (n left)" toast, and **one life lost**.
+
+When the last letter is revealed, the word is marked `correct` and the
+"Inscription decoded" dialog shows. **Next inscription →** switches to the
+first unsolved word.
+
+### 3.5 Timer, lives and outcome
+
+| Constant | Value |
+|---|---|
+| `MAX_LIVES` | 3 |
+| `TIME_LIMIT` | 180 s (the session's `timerSeconds` wins when present) |
+
+- The sand timer runs from Start until the game is over. Dialogs do not pause
+  it, matching the server, which times the session from its start.
+- **Win:** both inscriptions decoded ("The cipher yields" dialog). **Lose:** lives reach 0 or the timer
+  reaches 0 ("The sands have run out" / "The wheel has turned against you").
+- Both end dialogs have Continue; otherwise `useMinigameOutcome` reports the
+  result after 8s.
+
+### 3.6 State summary
+
+| State | Purpose |
+|---|---|
+| `angles` | rotation of the binary / letter / symbol rings |
+| `activeWord` | 0 or 1 |
+| `calibratedWords` | `{ wordId: true }` once locked |
+| `decoded` | revealed letters per word |
+| `checked` | `{ wordId: 'correct' }` for finished words |
+| `lives`, `timeLeft` | 3 lives, 180 s |
+| `lifeLost` | `{ left, key }` while the life-lost toast shows |
+| `shaking` | wrong-press animation |
+| `finishedWord` | word shown in the "decoded" dialog |
+| `gameStarted`, `instructionsOpen` | start flow / dialog |
+
+## 4. Notes / gotchas
+
+- Calibration is per inscription. Switching tabs resets the wheel, but a word
+  that is already calibrated stays calibrated.
+- The letter ring visibly rearranges after calibration. This is intentional
+  (`entryAngle` sends odd entries the long way round so the letters cross over).

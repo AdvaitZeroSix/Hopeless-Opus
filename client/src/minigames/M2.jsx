@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  FastForward,
   GripVertical,
   Info,
   KeyRound,
-  RotateCcw,
   Skull,
   Trophy,
   X,
@@ -52,9 +51,8 @@ const INSTRUCTIONS = [
   'Once all four answers are correct, you move automatically to the rearranging stage with all eight English poem lines.',
   'Arrange the poem according to its rhyme scheme. Lines 1 and 8 are fixed; drag and drop the six middle lines into their correct order.',
   'Press Check Order to submit your arrangement. If it is wrong, a message appears. Start dragging a line to clear the message, then rearrange and check again. A correct order wins the game.',
-  'During the final 30 seconds, the poem’s ink fades slightly but stays readable. If time runs out, the game ends and you can restart from the game-over screen.',
-  'Use the info button to open or close these instructions during either stage. Refreshing the page resets the timer and all progress.',
-  'Skip game lets you leave the puzzle. When playing in the story, it continues with an unfinished result. In the standalone preview, it returns you to story mode.',
+  'During the final 30 seconds, the poem’s ink fades slightly but stays readable. If time runs out, the verse is lost and the trial ends.',
+  'Use the info button to open or close these instructions during either stage. Your session and retries are recorded on the server.',
 ]
 
 const KNOWN_SYMBOLS = [
@@ -148,6 +146,47 @@ function emptySession() {
   }
 }
 
+const STORAGE_KEY = 'm2_buried_verse_session'
+
+function saveLocalSession(session) {
+  try {
+    if (ACTIVE_SCREENS.has(session.screen)) {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          screen: session.screen,
+          cipherOrder: session.cipherOrder,
+          currentCipherIndex: session.currentCipherIndex,
+          answers: session.answers,
+          unlockedLetters: session.unlockedLetters,
+          sentenceUnlocks: session.sentenceUnlocks,
+          middleOrder: session.middleOrder,
+        }),
+      )
+    }
+  } catch {
+    // Ignore storage errors in private browsing or constrained environments
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 function normalizedAnswer(answer) {
   return answer.toUpperCase().replace(/[^A-Z]/g, '')
 }
@@ -220,9 +259,37 @@ function InfoPanel({ onClose }) {
   )
 }
 
-function GameChrome({ remaining, infoOpen, onToggleInfo }) {
+function GameChrome({ remaining, infoOpen, onToggleInfo, onSkip }) {
+  const [confirmSkip, setConfirmSkip] = useState(false)
+
+  useEffect(() => {
+    if (!confirmSkip) return undefined
+    const timer = setTimeout(() => setConfirmSkip(false), 4000)
+    return () => clearTimeout(timer)
+  }, [confirmSkip])
+
   return (
     <>
+      {onSkip && (
+        <button
+          type="button"
+          onClick={() => {
+            if (!confirmSkip) {
+              setConfirmSkip(true)
+            } else {
+              onSkip()
+            }
+          }}
+          className={`fixed bottom-[1.15rem] right-[clamp(1rem,3vw,2rem)] z-62 flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-[0.72rem] font-bold tracking-[0.1em] uppercase backdrop-blur-xl transition-[color,background,transform,border-color] duration-200 hover:scale-105 max-[470px]:bottom-[0.8rem] max-[470px]:right-[0.75rem] max-[470px]:px-3 max-[470px]:text-[0.65rem] ${
+            confirmSkip
+              ? 'border-[#bd6963] bg-[rgba(139,47,37,0.85)] text-[#fce8e6] shadow-[0_0_15px_rgba(189,105,99,0.35)]'
+              : 'border-[rgba(217,186,130,0.28)] bg-[rgba(13,15,16,0.72)] text-[#d9cfbc] hover:border-[rgba(238,200,130,0.65)] hover:bg-[rgba(97,72,36,0.46)] hover:text-[#efc980]'
+          }`}
+          aria-label={confirmSkip ? 'Confirm skipping minigame' : 'Skip minigame challenge'}
+        >
+          <span>{confirmSkip ? 'Confirm Skip (-5)?' : 'Skip Challenge'}</span>
+        </button>
+      )}
       <button
         type="button"
         className={`fixed top-[1.15rem] right-[clamp(1rem,3vw,2rem)] z-62 grid h-[46px] w-[46px] cursor-pointer place-items-center rounded-full border border-[rgba(217,186,130,0.28)] bg-[rgba(13,15,16,0.72)] text-[#d9cfbc] backdrop-blur-xl transition-[color,background,transform] duration-200 hover:scale-105 hover:bg-[rgba(97,72,36,0.46)] hover:text-[#efc980] max-[470px]:top-[0.8rem] max-[470px]:right-[0.75rem] [&_svg]:w-[19px] ${infoOpen ? 'scale-105 bg-[rgba(97,72,36,0.46)] text-[#efc980]' : ''}`}
@@ -346,7 +413,7 @@ function AnswerSlots({ expected, value, caretIndex, caretVisible, onMoveCaret, w
   )
 }
 
-function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, onDecoded }) {
+function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, onDecoded, onSkip, retries }) {
   const answerRef = useRef(null)
   const [caretIndex, setCaretIndex] = useState(0)
   const [answerFocused, setAnswerFocused] = useState(false)
@@ -414,13 +481,15 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
     nextSentenceUnlocks[sentenceId] = [...currentSentenceUnlocks]
 
     const allCorrect = CIPHER_SENTENCE_IDS.every((id) => nextAnswers[id] === normalizedAnswer(SENTENCES[id].answer))
-    setSession((currentSession) => ({
-      ...currentSession,
+    const nextSession = {
+      ...session,
       answers: nextAnswers,
       unlockedLetters: [...nextUnlocked],
       sentenceUnlocks: nextSentenceUnlocks,
-      screen: allCorrect ? 'order' : currentSession.screen,
-    }))
+      screen: allCorrect ? 'order' : session.screen,
+    }
+    saveLocalSession(nextSession)
+    setSession(nextSession)
     if (allCorrect) onDecoded()
   }
 
@@ -435,7 +504,7 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
     <section className={`${styles.screen} h-auto! grid grid-cols-[minmax(230px,280px)_minmax(0,1fr)] max-[800px]:block`}>
       <SceneBackdrop src={ASSETS.background} overlayClass="bg-[rgba(31,15,5,0.12)]" />
       <div className={styles.grain} aria-hidden="true" />
-      <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
+      <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} onSkip={onSkip} />
 
       <aside
         className="relative flex min-h-svh flex-col border-r border-[rgba(92,56,28,0.35)] bg-[#e5c28b] bg-[length:auto_115%] bg-center bg-no-repeat px-[clamp(1.2rem,2.5vw,2.1rem)] py-[clamp(1.5rem,3vw,2.8rem)] text-[#3f291a] shadow-[16px_0_60px_rgba(0,0,0,0.38)] max-[800px]:min-h-0 max-[800px]:border-r-0 max-[800px]:border-b max-[800px]:bg-[length:auto_340%] max-[800px]:px-[1.2rem] max-[800px]:pt-20 max-[800px]:pb-4 max-[470px]:px-[0.7rem]"
@@ -461,6 +530,12 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
           <span>Symbols known</span>
           <strong className="font-['DM_Mono',monospace] text-[1.55rem] leading-none font-medium text-[#7a451d]">{new Set([...KNOWN_SYMBOLS.map(([letter]) => letter), ...session.unlockedLetters]).size}<small className="text-[0.75rem] text-[#806b58]">/26</small></strong>
         </div>
+        {retries > 0 && (
+          <div className="mt-2 flex items-end justify-between gap-4 text-[0.62rem] tracking-[0.12em] text-[#6a4b34] uppercase max-[800px]:hidden">
+            <span>Retries</span>
+            <strong className="font-['DM_Mono',monospace] text-[1.1rem] leading-none font-medium text-[#7a451d]">{retries}</strong>
+          </div>
+        )}
       </aside>
 
       <main className="m-auto w-[min(100%,1320px)] px-[clamp(1rem,2.5vw,3rem)] pt-20 pb-12 max-[800px]:px-3 max-[800px]:pt-6 max-[800px]:pb-24">
@@ -531,7 +606,7 @@ function CipherScreen({ session, setSession, remaining, infoOpen, onToggleInfo, 
   )
 }
 
-function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, onWin }) {
+function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, onWin, onSkip }) {
   const [draggingId, setDraggingId] = useState(null)
   const [previewOrder, setPreviewOrder] = useState(null)
   const [dragGhost, setDragGhost] = useState(null)
@@ -605,7 +680,11 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
   const finishDrag = (event, commit) => {
     if (commit && previewOrderRef.current) {
       const finalOrder = [...previewOrderRef.current]
-      setSession((currentSession) => ({ ...currentSession, middleOrder: finalOrder }))
+      setSession((currentSession) => {
+        const nextSession = { ...currentSession, middleOrder: finalOrder }
+        saveLocalSession(nextSession)
+        return nextSession
+      })
       setCheckState('idle')
     }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -632,7 +711,7 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
     <section className={`${styles.screen} bg-[#2b1a0d]`} style={{ '--ink-opacity': inkOpacity }}>
       <SceneBackdrop src={ASSETS.parchmentScene} overlayClass="bg-[rgba(38,18,6,0.07)]" />
       <div className={styles.grain} aria-hidden="true" />
-      <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} />
+      <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} onSkip={onSkip} />
 
       <main className="mx-auto w-[min(690px,calc(100%_-_2rem))] pt-[6.1rem] pb-12 max-[800px]:w-[min(calc(100%_-_1.2rem),690px)] max-[800px]:pt-24">
         <header className="mb-[1.65rem] text-center">
@@ -748,7 +827,7 @@ function CompletionScreen() {
   )
 }
 
-function GameOverScreen({ onRestart }) {
+function GameOverScreen() {
   return (
     <section className={`${styles.screen} grid place-items-center bg-[radial-gradient(circle_at_center,rgba(88,27,24,0.28),transparent_36%),#0d090a] p-8 text-center`}>
       <SceneBackdrop src={ASSETS.background} overlayClass="bg-[rgba(42,10,8,0.68)]" />
@@ -757,10 +836,7 @@ function GameOverScreen({ onRestart }) {
         <Skull className="w-9 text-[#b45d58]" aria-hidden="true" />
         <p className={`${styles.kicker} mt-[0.8rem] text-[#b96c65]`}>THE INK HAS DRIED</p>
         <h1 className="mt-[0.55rem] mb-[0.8rem] font-['Cinzel',serif] text-[clamp(2.4rem,7vw,6rem)] leading-none font-medium tracking-[-0.045em]">Time has taken the verse.</h1>
-        <p className="mx-auto mt-0 mb-[1.8rem] text-[0.82rem] text-[#9e8e88]">The fifteen minutes are over, but the poem can still be sought again.</p>
-        <button type="button" className={styles.primaryButton} onClick={onRestart}>
-          <RotateCcw aria-hidden="true" /> Restart game
-        </button>
+        <p className="mx-auto mt-0 mb-0 text-[0.82rem] text-[#9e8e88]">The time has expired, and the verse is lost to the ages.</p>
       </article>
     </section>
   )
@@ -770,9 +846,85 @@ function M2({ onComplete }) {
   const [session, setSession] = useState(emptySession)
   const [remaining, setRemaining] = useState(GAME_DURATION_MS)
   const [infoOpen, setInfoOpen] = useState(false)
-  const skipRequested = useRef(false)
+  const [timerDurationMs, setTimerDurationMs] = useState(GAME_DURATION_MS)
+  const [retries, setRetries] = useState(0)
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
 
-  useMinigameOutcome(session.screen === 'complete' ? true : session.screen === 'gameover' ? false : null, onComplete)
+  useMinigameOutcome(
+    session.screen === 'complete' ? true : session.screen === 'gameover' ? false : null,
+    onComplete,
+  )
+
+  // Call game lose API on gameover
+  useEffect(() => {
+    if (session.screen !== 'gameover' || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', {
+      minigameId: 'MG2',
+      won: false,
+    }).catch((err) => {
+      console.warn('Could not record loss on server:', err)
+    })
+  }, [session.screen])
+
+  // Sync state with backend on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get('/minigames/status/MG2')
+        if (data?.game) {
+          const game = data.game
+          const rules = data.rules
+          const duration = (game.timerSeconds || rules?.timerSeconds || 300) * 1000
+          setTimerDurationMs(duration)
+          if (game.retries !== undefined) setRetries(game.retries)
+
+          if (game.completed) {
+            clearLocalSession()
+            setSession((s) => ({ ...s, screen: game.won ? 'complete' : 'gameover', deadline: null }))
+            return
+          }
+
+          if (game.startedAt) {
+            const elapsedMs = Math.max(0, Date.now() - new Date(game.startedAt).getTime())
+            const remMs = Math.max(0, duration - elapsedMs)
+            setRemaining(remMs)
+
+            if (remMs <= 0) {
+              clearLocalSession()
+              setSession((s) => ({ ...s, screen: 'gameover', deadline: null }))
+            } else {
+              const saved = loadLocalSession()
+              const base = emptySession()
+              setSession({
+                ...base,
+                ...(saved || {}),
+                screen: saved?.screen === 'order' ? 'order' : 'cipher',
+                deadline: Date.now() + remMs,
+                cipherOrder:
+                  saved?.cipherOrder && saved.cipherOrder.length === CIPHER_SENTENCE_IDS.length
+                    ? saved.cipherOrder
+                    : shuffle(CIPHER_SENTENCE_IDS),
+                middleOrder:
+                  saved?.middleOrder && saved.middleOrder.length === 6
+                    ? saved.middleOrder
+                    : shuffle([1, 2, 3, 4, 5, 6]),
+              })
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [])
 
   useEffect(() => {
     if (!ACTIVE_SCREENS.has(session.screen) || !session.deadline) return undefined
@@ -781,9 +933,12 @@ function M2({ onComplete }) {
       const nextRemaining = Math.max(0, session.deadline - Date.now())
       setRemaining(nextRemaining)
       if (nextRemaining <= 0) {
-        setSession((currentSession) => ACTIVE_SCREENS.has(currentSession.screen)
-          ? { ...currentSession, screen: 'gameover', deadline: null }
-          : currentSession)
+        clearLocalSession()
+        setSession((currentSession) =>
+          ACTIVE_SCREENS.has(currentSession.screen)
+            ? { ...currentSession, screen: 'gameover', deadline: null }
+            : currentSession,
+        )
         setInfoOpen(false)
       }
     }
@@ -792,44 +947,64 @@ function M2({ onComplete }) {
     return () => window.clearInterval(timer)
   }, [session.deadline, session.screen])
 
-  const startGame = () => {
-    const deadline = Date.now() + GAME_DURATION_MS
-    setSession({
+  const startGame = async () => {
+    let duration = timerDurationMs
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId: 'MG2' })
+      if (data?.game) {
+        if (data.game.retries !== undefined) setRetries(data.game.retries)
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds * 1000
+          setTimerDurationMs(duration)
+        }
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+    }
+
+    const deadline = Date.now() + duration
+    const initial = {
       ...emptySession(),
       screen: 'cipher',
       deadline,
       cipherOrder: shuffle(CIPHER_SENTENCE_IDS),
       middleOrder: shuffle([1, 2, 3, 4, 5, 6]),
-    })
-    setRemaining(GAME_DURATION_MS)
+    }
+    setSession(initial)
+    saveLocalSession(initial)
+    setRemaining(duration)
     setInfoOpen(false)
   }
 
-  const restart = () => {
-    setSession(emptySession())
-    setRemaining(GAME_DURATION_MS)
-    setInfoOpen(false)
+  const handleSkip = async () => {
+    try {
+      await api.post('/minigames/skip', { minigameId: 'MG2' })
+    } catch (err) {
+      console.warn('Could not skip minigame on server:', err)
+    }
+    clearLocalSession()
+    if (onComplete) {
+      onComplete(false)
+    }
   }
 
-  const skipGame = () => {
-    if (skipRequested.current || typeof onComplete !== 'function') return
-    skipRequested.current = true
+  const handleWin = async () => {
     setInfoOpen(false)
-    setSession((currentSession) => ({ ...currentSession, screen: 'skipped', deadline: null }))
-    onComplete(false)
+    clearLocalSession()
+    try {
+      await api.post('/minigames/complete', {
+        minigameId: 'MG2',
+        won: true,
+      })
+    } catch (err) {
+      console.warn('Could not record win on server:', err)
+    }
   }
 
   let activeScreen
 
   if (session.screen === 'instructions') activeScreen = <InstructionsScreen onStart={startGame} />
-  else if (session.screen === 'skipped') {
-    activeScreen = (
-      <section className={`${styles.screen} grid place-items-center p-6 text-center`}>
-        <p className="text-lg font-semibold" role="status">Continuing the story…</p>
-      </section>
-    )
-  }
-  else if (session.screen === 'gameover') activeScreen = <GameOverScreen onRestart={restart} />
+  else if (session.screen === 'gameover') activeScreen = <GameOverScreen />
   else if (session.screen === 'complete') activeScreen = <CompletionScreen />
   if (session.screen === 'order') {
     activeScreen = (
@@ -839,7 +1014,8 @@ function M2({ onComplete }) {
         remaining={remaining}
         infoOpen={infoOpen}
         onToggleInfo={() => setInfoOpen((open) => !open)}
-        onWin={() => setInfoOpen(false)}
+        onWin={handleWin}
+        onSkip={handleSkip}
       />
     )
   }
@@ -852,6 +1028,8 @@ function M2({ onComplete }) {
         infoOpen={infoOpen}
         onToggleInfo={() => setInfoOpen((open) => !open)}
         onDecoded={() => setInfoOpen(false)}
+        onSkip={handleSkip}
+        retries={retries}
       />
     )
   }
@@ -863,24 +1041,6 @@ function M2({ onComplete }) {
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
       {activeScreen}
-      {session.screen !== 'complete' && session.screen !== 'skipped' && (
-        typeof onComplete === 'function' ? (
-          <button
-            type="button"
-            onClick={skipGame}
-            className="fixed right-5 bottom-5 z-70 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[rgba(231,194,125,0.48)] bg-[#241b12] px-4 py-3 text-sm font-bold text-[#f0e8d8] shadow-lg transition-colors hover:bg-[#48321e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efc980]"
-          >
-            <FastForward className="h-4 w-4" aria-hidden="true" /> Skip game
-          </button>
-        ) : (
-          <a
-            href="/play"
-            className="fixed right-5 bottom-5 z-70 inline-flex items-center gap-2 rounded-full border border-[rgba(231,194,125,0.48)] bg-[#241b12] px-4 py-3 text-sm font-bold text-[#f0e8d8] shadow-lg transition-colors hover:bg-[#48321e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efc980]"
-          >
-            <FastForward className="h-4 w-4" aria-hidden="true" /> Skip game
-          </a>
-        )
-      )}
     </>
   )
 }

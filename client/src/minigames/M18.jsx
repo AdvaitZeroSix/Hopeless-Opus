@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import bgImg from "../assets/M18/background.jpeg";
-import layer1Img from "../assets/M18/layer1.png";
-import layer2Img from "../assets/M18/layer2.png";
-import layer3Img from "../assets/M18/layer3.png";
-import layer4Img from "../assets/M18/layer4.png";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const bgImg = assetMap["assets/M18/background.jpeg"] || assetMap["M18/background.jpeg"];
+const layer1Img = assetMap["assets/M18/layer1.png"] || assetMap["M18/layer1.png"];
+const layer2Img = assetMap["assets/M18/layer2.png"] || assetMap["M18/layer2.png"];
+const layer3Img = assetMap["assets/M18/layer3.png"] || assetMap["M18/layer3.png"];
+const layer4Img = assetMap["assets/M18/layer4.png"] || assetMap["M18/layer4.png"];
 
 // Hardcoded valid configuration for a 3-layer puzzle.
 // Layer 0 is the outermost fixed ring. Layers 1 and 2 are the rotatable inner rings.
@@ -26,6 +30,35 @@ const DEBUG_CALIBRATION = false;
 
 // Aspect ratio of background.jpeg (1024 x 572)
 const STAGE_ASPECT = 1024 / 572;
+
+const DEFAULT_DURATION = 600; // MG18 rules.timerSeconds
+const STORAGE_KEY = "m18_wheel_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 // =============================================================================
 //  LAYER CONFIGURATION & CALIBRATION (Measured from image alpha channels)
@@ -92,29 +125,34 @@ const RADII_HUB = {
   textBackingRadius: 7.6,
 };
 
-export default function M18({ onComplete }) {
+export default function M18({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG18";
   const [offsets, setOffsets] = useState([...INITIAL_OFFSETS]);
   const [currentVisualAngles, setCurrentVisualAngles] = useState(
     INITIAL_OFFSETS.map((o) => o * ANGLE_PER_SECTOR),
   );
 
-  // Frontend 5-minute timer persisted to localStorage
-  const [timeLeft, setTimeLeft] = useState(() => {
-    const savedTime = localStorage.getItem("m18_timer");
-    return savedTime !== null ? parseInt(savedTime, 10) : 10;
-  });
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || DEFAULT_DURATION,
+  );
+  const [timeLeft, setTimeLeft] = useState(
+    session?.timerSeconds || DEFAULT_DURATION,
+  );
+  const [retries] = useState(session?.retries ?? 0);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [skipped, setSkipped] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [won, setWon] = useState(false);
 
   const timeUp = timeLeft <= 0;
-
-  // Persist timer to localStorage
-  useEffect(() => {
-    localStorage.setItem("m18_timer", timeLeft.toString());
-  }, [timeLeft]);
 
   // Instructions modal visible on initial load
   const [showInstructions, setShowInstructions] = useState(true);
   // Target sum is hidden by default and revealed via hint
   const [targetRevealed, setTargetRevealed] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const endPostedRef = useRef(false);
 
   // Image preloading state
   const [imagesLoaded, setImagesLoaded] = useState(false);
@@ -187,41 +225,125 @@ export default function M18({ onComplete }) {
     [sums],
   );
 
-  // Countdown interval (stops on win or time up)
+  // Countdown interval (server-authoritative duration, runs once started)
   useEffect(() => {
-    if (isSolved || timeUp) return;
+    if (!started || isSolved || skipped || timeUp) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isSolved, timeUp]);
+  }, [started, isSolved, skipped, timeUp]);
 
-  useEffect(() => {
-    if (isSolved) {
-      localStorage.removeItem("m18_timer");
-      const timer = setTimeout(() => {
-        if (onComplete) {
-          onComplete(true);
-        }
-      }, 2500);
-      return () => clearTimeout(timer);
+  const outcome = useMemo(() => {
+    if (skipped) {
+      return { won: false, skipped: true, retries, hintsUsed, timeTakenSeconds: timerDurationSeconds - timeLeft };
     }
-  }, [isSolved, onComplete]);
+    if (isSolved || won) {
+      return { won: true, retries, hintsUsed, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (started && timeUp) {
+      return { won: false, retries, hintsUsed, timeTakenSeconds: timerDurationSeconds };
+    }
+    return null;
+  }, [skipped, isSolved, started, timeUp, retries, hintsUsed, timerDurationSeconds, timeLeft]);
 
-  // Fail game when time runs out
+  useMinigameOutcome(outcome, onComplete);
+
+  // Authoritative sync once (StrictMode-safe): server timer via startedAt,
+  // board + hint from sessionStorage. Skips instructions on reload.
   useEffect(() => {
-    if (timeUp && !isSolved) {
-      localStorage.removeItem("m18_timer");
-      const timer = setTimeout(() => {
-        if (onComplete) {
-          onComplete(false);
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (!data?.game) return;
+        const game = data.game;
+        const total = game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION;
+        setTimerDurationSeconds(total);
+        if (game.hintsUsed !== undefined) {
+          setHintsUsed(game.hintsUsed);
+          if (game.hintsUsed > 0) setTargetRevealed(true);
         }
-      }, 2500);
-      return () => clearTimeout(timer);
+
+        if (game.completed) {
+          clearLocalSession();
+          endPostedRef.current = true;
+          setStarted(true);
+          setShowInstructions(false);
+          if (game.skipped) setSkipped(true);
+          else if (game.won) setWon(true);
+          else setTimeLeft(0);
+          return;
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+          );
+          const remaining = Math.max(0, total - elapsed);
+          setTimeLeft(remaining);
+          const saved = loadLocalSession();
+          if (remaining <= 0) {
+            clearLocalSession();
+          } else {
+            if (saved && Array.isArray(saved.offsets) && saved.offsets.length === 3) {
+              setOffsets(saved.offsets);
+              setCurrentVisualAngles(saved.offsets.map((o) => o * ANGLE_PER_SECTOR));
+            }
+            if (saved?.targetRevealed) setTargetRevealed(true);
+          }
+          // Backend says started -> skip instructions, resume timer
+          setShowInstructions(false);
+          setStarted(true);
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
     }
-  }, [timeUp, isSolved, onComplete]);
+
+    syncSession();
+  }, [minigameId]);
+
+  // Persist board locally (timer stays server-authoritative via startedAt)
+  useEffect(() => {
+    if (!started || isSolved || won || skipped || timeUp) return;
+    saveLocalSession({ offsets, targetRevealed });
+  }, [started, isSolved, won, skipped, timeUp, offsets, targetRevealed]);
+
+  // Win posts once
+  useEffect(() => {
+    if (!isSolved || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: true,
+        retries,
+        hintsUsed,
+        timeTakenSeconds: timerDurationSeconds - timeLeft,
+      })
+      .catch((err) => {
+        console.warn("Could not record win on server:", err);
+      });
+  }, [isSolved, minigameId, retries, hintsUsed, timerDurationSeconds, timeLeft]);
+
+  // Loss posts once
+  useEffect(() => {
+    if (!started || !timeUp || isSolved || skipped || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", { minigameId, won: false, retries, hintsUsed })
+      .catch((err) => {
+        console.warn("Could not record loss on server:", err);
+      });
+  }, [started, timeUp, isSolved, skipped, minigameId, retries, hintsUsed]);
 
   // Helper to prevent the "unwinding" spin glitch by finding the shortest path to target angle
   const getClosestTargetAngle = (currentVisualAngle, targetOffset) => {
@@ -237,7 +359,7 @@ export default function M18({ onComplete }) {
 
   // Step rotation helper for buttons - functional state updates prevent stale click drops
   const stepRing = (ringIdx, direction) => {
-    if (ringIdx === 0 || isSolved || timeUp) return;
+    if (ringIdx === 0 || isSolved || won || skipped || timeUp) return;
 
     setOffsets((prevOffsets) => {
       const currentOffset = prevOffsets[ringIdx];
@@ -256,8 +378,58 @@ export default function M18({ onComplete }) {
   };
 
   // Hint reveals the target without modifying or locking ring positions
-  const handleHint = () => {
+  const handleHint = async () => {
+    if (targetRevealed) return;
     setTargetRevealed(true);
+    try {
+      const { data } = await api.post("/minigames/hint", { minigameId });
+      if (data?.hintsUsed !== undefined) setHintsUsed(data.hintsUsed);
+      else setHintsUsed((h) => h + 1);
+      onSessionUpdate?.({ hintsUsed: data?.hintsUsed });
+    } catch (err) {
+      console.warn("Could not record hint on server:", err);
+    }
+  };
+
+  // First "Enter Chamber" starts the session on the server; later closes just hide the dialog.
+  const closeInstructions = async () => {
+    setShowInstructions(false);
+    if (started) return;
+    setStarted(true);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        const total = data.game.timerSeconds || timerDurationSeconds;
+        setTimerDurationSeconds(total);
+        if (data.game.hintsUsed !== undefined) {
+          setHintsUsed(data.game.hintsUsed);
+          if (data.game.hintsUsed > 0) setTargetRevealed(true);
+        }
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+          );
+          setTimeLeft(Math.max(0, total - elapsed));
+        } else {
+          setTimeLeft(total);
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    if (isSolved || won || skipped || timeUp) return;
+    setSkipped(true);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
   };
 
   // Pointer angle and radial distance calculation relative to square container center
@@ -292,7 +464,7 @@ export default function M18({ onComplete }) {
   };
 
   const handlePointerDown = (e) => {
-    if (isSolved || timeUp || (e.button !== undefined && e.button !== 0)) return;
+    if (isSolved || won || skipped || timeUp || (e.button !== undefined && e.button !== 0)) return;
 
     const { angle, radiusPct } = getAngleAndRadiusFromEvent(e);
 
@@ -768,7 +940,7 @@ export default function M18({ onComplete }) {
           </svg>
 
           {/* Solved celebration overlay */}
-          {isSolved && (
+          {(isSolved || won) && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 font-cinzel">
               <div className="bg-black/85 px-5 sm:px-7 py-2 sm:py-3 rounded-xl shadow-2xl">
                 <span className="text-emerald-400 font-extrabold text-2xl sm:text-3xl md:text-4xl tracking-widest uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -779,7 +951,7 @@ export default function M18({ onComplete }) {
           )}
 
           {/* Time's Up failure overlay */}
-          {timeUp && !isSolved && (
+          {timeUp && !isSolved && !won && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 font-cinzel">
               <div className="bg-black/85 px-5 sm:px-7 py-2 sm:py-3 rounded-xl shadow-2xl">
                 <span className="text-rose-500 font-extrabold text-2xl sm:text-3xl md:text-4xl tracking-widest uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -807,7 +979,7 @@ export default function M18({ onComplete }) {
               </div>
               <button
                 type="button"
-                onClick={() => setShowInstructions(false)}
+                onClick={closeInstructions}
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#2e1f13] hover:bg-[#3d2a1a] text-[#d6c4a9] hover:text-amber-300 border border-[#6b4e29]/70 flex items-center justify-center text-base sm:text-lg cursor-pointer transition shadow-md"
                 aria-label="Close instructions"
               >
@@ -855,7 +1027,7 @@ export default function M18({ onComplete }) {
             {/* Rustic Action Button */}
             <button
               type="button"
-              onClick={() => setShowInstructions(false)}
+              onClick={closeInstructions}
               className="mt-6 sm:mt-8 w-full py-3 sm:py-3.5 px-6 bg-gradient-to-r from-[#8a632f] via-[#b88c49] to-[#8a632f] hover:from-[#9c7036] hover:via-[#c99a53] hover:to-[#9c7036] text-[#140d07] font-black text-sm sm:text-base md:text-lg tracking-[0.2em] rounded-xl shadow-[0_6px_25px_rgba(0,0,0,0.85)] border border-[#e5c789] transition-all active:scale-[0.98] cursor-pointer uppercase font-cinzel"
             >
               Enter Chamber
@@ -968,8 +1140,15 @@ export default function M18({ onComplete }) {
           </div>
         </div>
 
-        {/* Action Buttons: Instructions & Hint */}
+        {/* Action Buttons: Skip, Instructions & Hint */}
         <div className="flex gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="px-5 sm:px-7 py-2 sm:py-2.5 bg-[#1e1610]/90 hover:bg-[#2c2018] backdrop-blur-md active:scale-95 text-[#e8dbcc] text-xs sm:text-sm md:text-base font-bold tracking-wider rounded-xl shadow-lg transition border border-stone-600/80 hover:border-amber-500/50 cursor-pointer"
+          >
+            Skip
+          </button>
           <button
             type="button"
             onClick={() => setShowInstructions(true)}

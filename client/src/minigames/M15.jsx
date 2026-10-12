@@ -1,29 +1,32 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMinigameOutcome } from "../useMinigameOutcome";
+import { api } from "../lib/api.js";
 
-import tile1 from "../assets/M15/1.png";
-import tile2 from "../assets/M15/2.png";
-import tile3 from "../assets/M15/3.png";
-import tile4 from "../assets/M15/4.png";
-import tile5 from "../assets/M15/5.png";
-import tile6 from "../assets/M15/6.png";
-import tile7 from "../assets/M15/7.png";
-import tile8 from "../assets/M15/8.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
-import overallSetting from "../assets/M15/overall setting.png";
-import drawerOpen from "../assets/M15/drawer open.png";
-import emptyTopSymbolsSheet from "../assets/M15/empty top w symbols sheet.png";
-import codeParchment from "../assets/M15/symbolsWcorrespondingNos.png";
+const tile1 = assetMap["assets/M15/1.png"] || assetMap["M15/1.png"];
+const tile2 = assetMap["assets/M15/2.png"] || assetMap["M15/2.png"];
+const tile3 = assetMap["assets/M15/3.png"] || assetMap["M15/3.png"];
+const tile4 = assetMap["assets/M15/4.png"] || assetMap["M15/4.png"];
+const tile5 = assetMap["assets/M15/5.png"] || assetMap["M15/5.png"];
+const tile6 = assetMap["assets/M15/6.png"] || assetMap["M15/6.png"];
+const tile7 = assetMap["assets/M15/7.png"] || assetMap["M15/7.png"];
+const tile8 = assetMap["assets/M15/8.png"] || assetMap["M15/8.png"];
 
-// ponytail: glob instead of 18 import lines; sorted numerically, not "1,10,11..."
-const LETTER_PAGES = Object.entries(
-  import.meta.glob("../assets/Old Woman Letter/*.png", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  })
-)
-  .sort(([a], [b]) => parseInt(a.match(/(\d+)\.png$/)[1], 10) - parseInt(b.match(/(\d+)\.png$/)[1], 10))
-  .map(([, url]) => url);
+const overallSetting = assetMap["assets/M15/overall setting.png"] || assetMap["M15/overall setting.png"];
+const drawerOpen = assetMap["assets/M15/drawer open.png"] || assetMap["M15/drawer open.png"];
+const emptyTopSymbolsSheet = assetMap["assets/M15/empty top w symbols sheet.png"] || assetMap["M15/empty top w symbols sheet.png"];
+const codeParchment = assetMap["assets/M15/symbolsWcorrespondingNos.png"] || assetMap["M15/symbolsWcorrespondingNos.png"];
+
+const LETTER_PAGES = Array.from({ length: 18 }, (_, i) => {
+  const pageNum = i + 1;
+  return (
+    assetMap[`assets/Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`assets/Old_Woman_Letter/${pageNum}.png`] ||
+    assetMap[`Old_Woman_Letter/${pageNum}.png`]
+  );
+});
 
 const TILES = {
   1: tile1,
@@ -37,7 +40,34 @@ const TILES = {
 };
 
 const SOLVED = [1, 2, 3, 4, 5, 6, 7, 8, 0];
-const FIVE_MINUTES = 300; // 5 minutes in seconds
+const FIVE_MINUTES = 300; // 5 minutes in seconds (must match MG15 rules.timerSeconds)
+const STORAGE_KEY = "m15_sliding_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 /* =========================================================
    SLIDING PUZZLE HELPERS
@@ -405,16 +435,137 @@ function LetterBook({ onClose, onFinish }) {
    MAIN COMPONENT
 ========================================================= */
 
-export default function M15({ onComplete }) {
-  const [scene, setScene] = useState("intro");
+export default function M15({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG15";
+  const [scene, setScene] = useState(() => loadLocalSession()?.scene || "intro");
   const [showParchment, setShowParchment] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-  const [board, setBoard] = useState(() => shuffleBoard());
-  const [timeLeft, setTimeLeft] = useState(FIVE_MINUTES);
+  const [board, setBoard] = useState(() => {
+    const saved = loadLocalSession()?.board;
+    return Array.isArray(saved) && saved.length === 9 ? saved : shuffleBoard();
+  });
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || FIVE_MINUTES
+  );
+  const [timeLeft, setTimeLeft] = useState(timerDurationSeconds);
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [showLetter, setShowLetter] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const startPostedRef = useRef(false);
+  const endPostedRef = useRef(false);
+
+  const outcome = useMemo(() => {
+    if (completed) {
+      return { won: true, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (gameOver) {
+      return { won: false, timeTakenSeconds: timerDurationSeconds };
+    }
+    return null;
+  }, [completed, gameOver, timeLeft, timerDurationSeconds]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  /* Server sync on mount: remaining time from startedAt, restore board/scene */
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration =
+            game.timerSeconds || data.rules?.timerSeconds || FIVE_MINUTES;
+          setTimerDurationSeconds(duration);
+
+          if (game.completed) {
+            clearLocalSession();
+            setStarted(true);
+            if (game.won) setCompleted(true);
+            else {
+              endPostedRef.current = true;
+              setGameOver(true);
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            startPostedRef.current = true;
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setTimeLeft(remaining);
+            if (remaining <= 0) {
+              clearLocalSession();
+              setStarted(true);
+              setScene("puzzle");
+              setGameOver(true);
+            } else {
+              // Returning player: skip intro/drawer/parchment, resume puzzle
+              const saved = loadLocalSession();
+              if (saved?.board) setBoard(saved.board);
+              setScene("puzzle");
+              setShowParchment(false);
+              setStarted(true);
+            }
+            onSessionUpdate?.(game);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId, onSessionUpdate]);
+
+  /* Persist board + scene across reloads (timer itself comes from server startedAt) */
+  useEffect(() => {
+    if (!started || completed || gameOver) return;
+    saveLocalSession({ board, scene });
+  }, [board, scene, started, completed, gameOver]);
+
+  /* Record win / loss once (minimal backend hits: status + start + complete) */
+  useEffect(() => {
+    if (!completed || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: true,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: timerDurationSeconds - timeLeft,
+      })
+      .catch((err) => {
+        console.warn("Could not record win on server:", err);
+      });
+  }, [completed, minigameId, timerDurationSeconds, timeLeft]);
+
+  useEffect(() => {
+    if (!gameOver || completed || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: timerDurationSeconds,
+      })
+      .catch((err) => {
+        console.warn("Could not record loss on server:", err);
+      });
+  }, [gameOver, completed, minigameId, timerDurationSeconds]);
 
   /*
    * =======================================================
@@ -433,9 +584,26 @@ export default function M15({ onComplete }) {
    * =======================================================
    */
 
-  const continueToPuzzle = () => {
+  const continueToPuzzle = async () => {
     setShowParchment(false);
     setScene("puzzle");
+    // Single backend hit: open the server session so the timer survives reloads
+    if (!startPostedRef.current) {
+      startPostedRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/start", { minigameId });
+        if (data?.game?.timerSeconds) {
+          setTimerDurationSeconds(data.game.timerSeconds);
+          setTimeLeft((prev) => (started ? prev : data.game.timerSeconds));
+        }
+        onSessionUpdate?.(data.game);
+      } catch (err) {
+        console.warn("Could not start minigame on server:", err);
+        startPostedRef.current = false;
+      }
+    }
+    setStarted(true);
+    saveLocalSession({ board, scene: "puzzle" });
   };
 
   /*
@@ -445,13 +613,14 @@ export default function M15({ onComplete }) {
    */
 
   const resetGame = useCallback(() => {
+    clearLocalSession();
     setBoard(shuffleBoard());
-    setTimeLeft(FIVE_MINUTES);
+    setTimeLeft(timerDurationSeconds);
     setStarted(false);
     setCompleted(false);
     setGameOver(false);
     setShowLetter(false);
-  }, []);
+  }, [timerDurationSeconds]);
 
   /*
    * =======================================================
@@ -476,6 +645,18 @@ export default function M15({ onComplete }) {
 
       if (!started) {
         setStarted(true);
+        saveLocalSession({ board, scene: "puzzle" });
+        // Fallback: puzzle entered without a server session (e.g. failed start)
+        if (!startPostedRef.current) {
+          startPostedRef.current = true;
+          api
+            .post("/minigames/start", { minigameId })
+            .then(({ data }) => onSessionUpdate?.(data.game))
+            .catch((err) => {
+              console.warn("Could not start minigame on server:", err);
+              startPostedRef.current = false;
+            });
+        }
       }
 
       setBoard((currentBoard) => {
@@ -493,7 +674,7 @@ export default function M15({ onComplete }) {
         return nextBoard;
       });
     },
-    [board, completed, gameOver, started]
+    [board, completed, gameOver, started, minigameId, onSessionUpdate]
   );
 
   /*
@@ -504,7 +685,7 @@ export default function M15({ onComplete }) {
 
   useEffect(() => {
     if (!started || completed || gameOver || scene !== "puzzle") {
-      return;
+      return undefined;
     }
 
     const timer = setInterval(() => {

@@ -1,7 +1,7 @@
 # Vishnu Sanctuary (M4A — as built)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-03
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype; diverged from the statue-temple
 > design plan — place-only rules, no mudras/score/lives, 2-minute timer)
 > **Classification**: minigame reference
@@ -49,6 +49,12 @@
 >   so the game layer goes `inert` behind any open modal.
 > - 2026-10-03 AdvaitZeroSix — timeout plays the `M4A_Lose.mp4` cinematic
 >   fullscreen, then shows "Time Ran Out — You Lose" with Restart.
+> - 2026-10-12 AdvaitZeroSix — Restart removed (the server records one attempt);
+>   both end screens have Continue and auto-advance after 8s. The loss is only
+>   reported once the cinematic ends (Click to skip hint shown), so the panel
+>   is always seen. The countdown anchors to when Start was pressed, saved with
+>   the board, so a reload resumes the same clock. Briefing now explains the
+>   controls and the Test the offering button.
 
 ---
 
@@ -121,8 +127,8 @@ Enabled only when all 4 relics are claimed and every palm holds a relic
 - **incorrect** → `Wrong offering` toast; the player may rearrange and retry
   freely until the timer ends.
 
-`reset()` (Restart button in the timeout modal) returns every piece of state
-to its initial value, including the timer and verse page.
+There is no restart: the server records one attempt per game. Both end
+screens offer Continue and move the story on by themselves after 8s.
 
 ### 2.5 Start screen and timer
 
@@ -136,8 +142,10 @@ decorative north compass (`m:ss`, turning red at ≤ 15s), and it is also
 shown live inside the reopened instructions — opening them never pauses it.
 It halts on any end state. On expiry `result = 'timeout'`: the `M4A_Lose.mp4`
 cinematic plays fullscreen (click skips it; a load failure skips straight
-ahead), then a "Time Ran Out — You Lose" panel offers Restart, which jumps
-straight back into the game.
+ahead), then a "Time Ran Out — You Lose" panel offers Continue. The loss is
+reported only after the cinematic, so the panel is never cut off. The
+countdown is anchored to the Start press (saved with the board), so a reload
+resumes the same clock rather than the server session's earlier start.
 Observe wall buttons render above the verse box (`z-20`); the verse box
 itself is pointer-through except its pager buttons, so wall clicks are never
 swallowed on narrow screens.

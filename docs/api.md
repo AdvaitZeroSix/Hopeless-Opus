@@ -1,0 +1,102 @@
+# Admin API and Account Extensions
+
+> **Author**: sashamakam
+> **Date modified**: 2026-10-10
+> **Status**: Implemented (first version; limitations below)
+> **Classification**: feature and API reference
+> **Summary**: Contract for the first admin workspace; this document covers additions rather than every existing endpoint.
+>
+> **References — files this doc documents or depends on:**
+> - Routes: `server/routes/adminRoutes.js`
+> - Services: `server/services/adminService.js`
+> - Auth: `server/middlewares/protect.js`
+> - [Runbook](../server/docs/admin.md)
+>
+> **Change log:**
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
+> - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
+> - 2026-10-07 sashamakam — add PATCH shared-password editing and actorEmail in audit responses.
+> - 2026-10-07 sashamakam — return a one-time generated admin-reset password for manual sharing.
+> - 2026-10-07 sashamakam — document the browser-only, sign-in-free admin testing preview.
+> - 2026-10-07 sashamakam — share registration data and retain Phase 2 checkpoint/pillar behavior.
+> - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
+> - 2026-10-06 sashamakam — first admin dashboard and protected operational controls.
+
+---
+
+## 1. Common contract
+
+/api/admin requires a current access token and database role admin. Missing/revoked auth: 401; wrong role: 403; invalid/unknown payload fields: 400; missing records: 404; concurrent/stale updates: 409; generic unexpected error: 500; rate limit: 429. Reads never include credentials. Competitor reads exclude admins. page defaults to 1, limit to 20 (maximum 100). Reasons are trimmed, 3–1000 characters.
+
+The localhost development UI can run with `VITE_ADMIN_PREVIEW=true` using browser-only sample data. In that mode the client admin adapter performs no HTTP requests or database changes; password reset generates a sample password for the copy interface without changing real accounts or sending email. Production builds always use this authenticated API contract. See [client testing mode](../client/docs/admin.md#7-testing-without-sign-in).
+
+## 2. Reads
+
+| GET path (under /api/admin) | Query/response |
+|---|---|
+| /teams | page, limit, search up to 100 chars, status all/flagged/blacklisted → teams,total,page,limit; all member registration fields, checkpoint, blacklist, forced-password-change and open-flag count |
+| /teams/export | Same filters → formula-safe CSV attachment, one row/member, maximum 50,000 teams |
+| /teams/:id | ObjectId → team, latest 100 flags, stored sessions |
+| /analytics | registration/progress/blacklist/flag counts, checkpoint snapshot, game session/completion/median-wall-time summaries, availability, generatedAt |
+| /flags | page,limit,status open/resolved/all → flags with team/member names,total,page,limit |
+| /audit | page,limit → entries(actorName,actorEmail,action,target,reason,status,createdAt),total,page,limit |
+| /nodes | nodes(storyId,label) from the bundled graph and control(paused,notice,revision) |
+
+The admin analytics adapter still marks verified score, hints, active time and independent attempts as unavailable. Phase completion is tracked separately through phase-access endpoints. Staging minigame scoring is retained, but its embedded records are not yet aggregated into the admin analytics or leaderboard. Missing completion/duration data is null, not zero.
+
+## 3. Writes
+
+Every body includes reason. Competitor actions cannot target an admin account.
+
+| Method/path (under /api/admin) | Body besides reason | Effect |
+|---|---|---|
+| POST /teams/:id/password | confirmedTeamId | Generate a shared random password, store its bcrypt hash, return temporaryPassword once for manual sharing, revoke sessions/recovery and require change |
+| PATCH /teams/:id/password | confirmedTeamId,currentPassword,newPassword | Replace a generated reset password with an admin-edited value; hash, revoke sessions/recovery, retain forced change; reject stale edits |
+| DELETE /teams/:id | confirmedTeamId | Permanently delete both-member account and related flags/sessions; retain audit |
+| PATCH /teams/:id/story | storyId,expectedStoryId,confirmedTeamId | Move selected team to a valid bundled node; preserve points/inventory; revoke sessions; reject stale checkpoint/session |
+| POST /teams/:id/flags | target team/teamLeader/player2 | Create open incident; 201; no penalty/access restriction |
+| PATCH /flags/:id/resolve | — | Resolve open flag; reason becomes resolution; repeated resolve 409 |
+| PATCH /teams/:id/blacklist | target,active boolean,confirmedTeamId | Apply/lift access restriction; revoke shared session; retain account/progress |
+| PATCH /event | paused boolean,notice up to 240 chars,revision integer | Global availability; optimistic concurrency |
+
+Confirmations must exactly match the Team ID. Checkpoint IDs are 1–50 characters and must exist in the bundled story graph. All writes are audited. Responses return message and updated flag/control where relevant. Only a successful generated-password reset response includes the new plaintext temporaryPassword; hashes are never returned. Component/content edit and restore endpoints have been removed.
+
+POST password reset generates a password and requires no email configuration. PATCH /teams/:id/password edits a pending reset using currentPassword and newPassword (at least 8 characters, at most 72 UTF-8 bytes) plus confirmedTeamId and reason. It accepts edits only while mustChangePassword is true and currentPassword matches the stored hash; stale edits return 409. The edited password is hashed, sessions/recovery tokens are revoked, and forced change remains. PATCH returns message/passwordChanged with Cache-Control: no-store and no plaintext password. The client updates its copyable value only after success. Neither input password is included in the response or audit. A completed database reset returns `{message,passwordChanged:true,temporaryPassword}` with `Cache-Control: no-store`. The server generates the password; only its bcrypt hash is stored. The administrator copies the one-time value from the confirmation dialog and sends it manually to both players. No email is sent automatically. Subsequent reads never return the generated password, and audits omit both the secret and its hash. Repeating the reset rotates the password again. Deletion cleanup failure returns warning=true after access has already been revoked.
+
+## 4. Account/runtime extensions and schemas
+
+User.mustChangePassword defaults false. While true, protected gameplay/admin calls return 403 PASSWORD_CHANGE_REQUIRED; /users/me and /users/change-password remain accessible. Change-password verifies the old password, changes it for both emails, clears forced-change and sessions/recovery tokens; sign in again. Tokens include member identity and preserve one active session/team. Individual blacklists block that email plus Team ID login; the other email remains usable. Protected calls check the current blacklist; ACCOUNT_BLACKLISTED marks restrictions, although revoked sessions can instead return 401.
+
+GET /api/story/status returns paused,notice,revision without player data and is readable while paused. Story lookup and /admin/nodes include all three bundled phase graphs; authenticated gameplay still gates Phase 3 release. Phase 2 2_MG* branches and inventory-based remaining-pillar choices are preserved. Pause returns 423 EVENT_PAUSED. Authenticated transitions require the exact saved checkpoint/current session and write milestone inventory with the checkpoint. Public previews do not save progress or award scores.
+
+Schemas: [User](../server/docs/models/user.md), [GameControl](../server/docs/models/game-control.md), [ModerationFlag](../server/docs/models/moderation-flag.md), [AdminAudit](../server/docs/models/admin-audit.md).
+
+AdminAudit.actorEmail is a required email snapshot for new writes, derived from the authenticated member (leader email for Team ID sign-in). The client cannot supply it. GET /admin/audit returns actorEmail; historical records created before this field have no email and the UI displays Not recorded. Emails are not reconstructed from current profiles.
+
+## Phase access (2026-10-08)
+
+User schema adds server-only `phaseAccess.2`/`.3` booleans (false), `phaseAccessRevision` (number, min 0, default 0), and `phaseCompletion.1`/`.2` dates (unset until completion). GameControl adds fixed `phases.1.open` (true), `.2.open`/`.3.open` (false); the shared revision protects both pause and phase release edits.
+
+All `/api/admin` routes require admin authentication. Unknown fields are rejected. Mutations require a trimmed reason of 3–1000 characters.
+
+| Route | Request / response |
+|---|---|
+| GET `/api/admin/phases` | `{revision,paused,phases:[{phase,day,startNode,endNode,contentAvailable,open,teamsHere,finished,selected,eligible,waiting}]}` |
+| GET `/api/admin/phases/teams` | `phase` 2/3; `search` max100; `filter` all/ready/selected; page/limit. Returns safe team fields plus `access:{currentPhase,phase,atBoundary,selected,eligible,open,contentAvailable,allowed,reason,message,currentStoryId}` |
+| PATCH `/api/admin/phases` | `{phase:1..3,open:boolean,revision,reason}`; manual release; 409 on stale global revision, 400 if opening unavailable content |
+| PATCH `/api/admin/teams/:id/phase` | `{phase:2..3,selected:boolean,revision,confirmedTeamId,reason}`; 400 if selecting an unfinished team or unavailable phase, 409 on stale team revision/checkpoint |
+| GET `/api/story/phase-access` | Authenticated team only; `access` status above plus global revision/paused; no-store; may be read while event paused |
+
+At Phase 1 ending 55, story progression requires Phase 2 selection and opening. At Phase 2 endings 2_519a, 2_519b, 2_519d and 2_520c, Phase 3 release is unavailable and progress stays saved. Reading/advancing a current Phase 2 node also requires its team selection and opening, so manual checkpoint edits cannot bypass the phase gate. Rejected authenticated story requests return 423 with code PHASE_LOCKED. Existing public story previews never persist progress or change qualification. Completion timestamps are saved atomically with authenticated checkpoint advancement; exact ending checkpoints also qualify for admin selection. Closing gates preserves checkpoint, points and inventory. The Phase 3 graph is retained, but UI/API admission is reserved and blocked until leaderboard qualification and release controls are integrated. No automatic daily cutoff or scheduled release is implemented.
+
+### Phase shifts
+
+POST `/api/admin/phases/shift` (admin only) accepts `{transition:"1_to_2"|"2_to_3",revision,reason}`. No team list or checkpoint is accepted; unknown fields return 400. `1_to_2` selects all user teams saved at Phase 1's final node 55, opens Phase 2 and moves their shared checkpoint to 2_1001. Unfinished teams and teams already inside another phase are unchanged. Points, inventory and sessions are preserved; Phase 1 completion is recorded if absent. Paused events return 423, stale revisions return 409, and no qualifying teams return 400 without opening the phase. `2_to_3` is a top-30 leaderboard placeholder and returns 400 without mutation until real leaderboard qualification and Phase 3 release controls are integrated.
+
+Response: `{message,changed:number,skipped:number,interrupted:boolean}`. The cohort is evaluated across all searches/pages in bounded 200-team batches, with no total-count cap; team IDs beyond the highest existing ID captured at shift start are excluded. Atomic per-team updates compare the checkpoint and selection revision. Concurrently changed teams are skipped. Global changes between batches interrupt further movement and are reported. This is not a transaction across all teams; partial writes may remain after failures. Audit `phase.shift` records totals/direction; `phase.shift-batch` records affected team IDs and checkpoints; both include authenticated actorEmail. The former generic `/phases/teams/actions` endpoint is removed.
+
+### Staging minigame scoring integration
+
+The shared Express app retains `/api/minigames` routes: POST `/start`, `/hint`, `/retry-reset`, `/skip`, `/complete` and GET `/status/:minigameId`. All require current authentication and apply blacklist, forced-password-change, event-pause and current-phase admission checks. Pause returns EVENT_PAUSED (423); disallowed phases return PHASE_LOCKED (423). Staging scoring behavior and embedded User.minigames records are retained; their aggregation into admin analytics and top-30 qualification remains pending.
+
+Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.

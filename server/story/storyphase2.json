@@ -3925,14 +3925,11 @@
   {
     "storyID": "2_517a",
     "text": [
-      "(The Kamala Yantra activates. But instead of casting a reflection onto the chamber wall, the light gathers into a depth that should not exist. The darkness inside it has distance. Shape. Movement.)",
-      "PLAYER 2: That's not showing us the future.",
-      "ACHARYA: No.",
-      "PLAYER 2: Then what is it?",
-      "ACHARYA: A mistake.",
-      "(The opening widens.)",
-      "ACHARYA: I spent years trying to build a mirror that could look beyond its own time. Somewhere along the way, I gave it enough power to become a door.",
-      "PLAYER 2: Then I suppose we're about to find out where the door leads."
+      "The Kamal Yantra glows gold as Player 2 adjusts the five petals and studies the markings around the central mechanism. She lays the manuscripts beside her, searching for the coordinates that will take her to 2026. The book rests among them.",
+      "PLAYER 2: 2026. That's all I need.",
+      "PLAYER 2: I've spent years trying to get home. I'm not stopping now.",
+      "Footsteps and the clatter of armour echo from outside.",
+      "PLAYER 2: No. Not now...NO..NO..NO"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -3942,26 +3939,23 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Narrator",
+      null,
       "Player 2",
-      "Acharya",
       "Player 2",
-      "Acharya",
-      "Narrator",
-      "Acharya",
+      null,
       "Player 2"
     ]
   },
   {
     "storyID": "2_518a",
     "text": [
-      "(The world returns all at once. Concrete. Electric light. The distant sound of a vehicle. A radio playing somewhere behind a wall. Nothing resembles the Vijayanagara they knew, yet nothing resembles the present they were trying to reach either.)",
-      "PLAYER 2: (slowly looking around) This isn't home.",
-      "ACHARYA: No.",
-      "PLAYER 2: It's not the present either.",
-      "ACHARYA: (taking in the unfamiliar world) No. But I have seen pieces of this place before.",
-      "PLAYER 2: In the visions.",
-      "ACHARYA: Perhaps. Or perhaps we have finally arrived somewhere the visions were trying to warn us about."
+      "The Acharya storms in with several guards behind him. He spots Player 2 with the glowing Yantra and stops dead.",
+      "ACHARYA: You!",
+      "ACHARYA: A year. I've spent an entire year chasing you through this city!",
+      "ACHARYA: Every time I got close, you vanished. Every lead went cold. And now I find you here, with this machine you were never supposed to know of!",
+      "PLAYER 2: Stay back!",
+      "ACHARYA: You have no idea what you've interfered with. Step away from the Kamala Yantra!",
+      "PLAYER 2: I'm done running from people who think they can decide where I belong."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -3971,22 +3965,50 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Narrator",
-      "Player 2",
+      null,
+      "Acharya",
+      "Acharya",
       "Acharya",
       "Player 2",
       "Acharya",
-      "Player 2",
-      "Acharya"
+      "Player 2"
     ]
   },
   {
     "storyID": "2_519a",
     "text": [
-      "(When the roar finally fades, there is no grand reveal, no answer waiting conveniently on the other side — only silence, and the two of them, still standing, still together, in a dark neither can yet name.)",
-      "ACHARYA: (quiet, catching his breath) I don't know where this is. I don't know when. But I built it — and it worked, and I built it with you standing beside me.",
-      "PLAYER 2: (a small, exhausted, genuine smile) Then that's enough for tonight. We did the impossible. Wherever this is — we'll face it together, the same way we got here.",
-      "(Whatever waits beyond the dark, for tonight, for this one unsteady, triumphant moment, it is enough simply to have succeeded.)"
+      "Player 2 turns back to the Yantra and forces the final dial into position. The golden light intensifies, spreading through the brass petals as the mechanism begins to roar.",
+      "ACHARYA: Stop her! NOW!",
+      "Player 2 gathers the manuscripts and snatches up the book, holding them tightly against herself as the space between the petals begins to distort.",
+      "PLAYER 2: 2026. Take me home!",
+      "The Yantra surges to life."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_520a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "2_520a",
+    "text": [
+      "The chamber fills with blinding golden light. The guards stumble backwards. The Acharya pushes through them, reaching for Player 2 as she stands at the centre of the distortion, clutching the book and manuscripts.",
+      "ACHARYA: YOU'RE NOT LEAVING!",
+      "He lunges at player 2.",
+      "PLAYER 2: NO!",
+      "A deafening boom shakes the chamber.",
+      "Everything disappears beneath a flash of white.",
+      "Silence.",
+      "PHASE 2 ENDS."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -3996,20 +4018,24 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Narrator",
+      null,
       "Acharya",
+      null,
       "Player 2",
-      "Narrator"
+      null,
+      null,
+      null,
+      null
     ]
   },
   {
     "storyID": "2_517b",
     "text": [
-      "(The Yantra begins drawing energy back into itself. The brass petals rotate faster.)",
-      "PLAYER 2: It is taking the energy back. It is not stopping.",
-      "ACHARYA: It has become self-sustaining. The mechanism is no longer obeying the laws we built it around.",
-      "PLAYER 2: Then shut it down.",
-      "ACHARYA: I cannot. It is no longer opening a path through time. It is consuming the one we are standing in."
+      "Player 2 makes the final adjustments to the Kamal Yantra and sets the coordinates for 2026. She takes a deep breath and activates the mechanism. The five brass petals begin rotating as a faint golden light spreads through the machine.",
+      "PLAYER 2: 2026. Take me home.",
+      "The mechanism suddenly accelerates. The golden light turns blinding white, flooding the chamber.",
+      "PLAYER 2: Wait... that's not right.",
+      "An enormous burst of white light engulfs everything."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4019,23 +4045,19 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Narrator",
+      null,
       "Player 2",
-      "Acharya",
+      null,
       "Player 2",
-      "Acharya"
+      null
     ]
   },
   {
     "storyID": "2_518b",
     "text": [
-      "(The walls begin flickering between existence and nothingness. Acharya's hands start fading.)",
-      "PLAYER 2: Your hands are disappearing.",
-      "ACHARYA: It has already begun removing me from the sequence.",
-      "PLAYER 2: Then we leave. There has to be another way.",
-      "ACHARYA: There was another way. We simply found it too late.",
-      "(He looks at Player 2.)",
-      "ACHARYA: Whatever remains of this world, remember that we were here."
+      "The white light bursts outward from the Kamal Yantra. Player 2, the machine, and everything within the surroundings disintegrate in an instant. Stone, metal, and living matter dissolve into particles of light, leaving nothing behind. The blast spreads through the surrounding structures before abruptly stopping.",
+      "For a brief moment, everything is silent.",
+      "Then the sky begins to fracture."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4045,25 +4067,64 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Acharya",
-      "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya"
+      null,
+      null,
+      null
     ]
   },
   {
     "storyID": "2_519b",
     "text": [
-      "(Acharya disappears completely. The chamber continues dissolving.)",
-      "PLAYER 2: I am still here.",
-      "(Silence.)",
-      "PLAYER 2: If time can erase everything else, then let this be the one thing it cannot erase.",
-      "(She looks toward the fading manuscript.)",
-      "PLAYER 2: Someone has to remember that we existed.",
-      "(The final page disappears.)"
+      "The sky splits open with a deafening crack. Through the fractures, fragments of different eras bleed into one another. Ancient cities flicker into modern skylines, oceans hang suspended above the earth, and stars appear where the sun should be. The boundaries between past, present, and future begin to dissolve.",
+      "Across the horizon, the fractures spread, joining into a vast web of blinding light.",
+      "Then the ground begins to unravel, breaking into countless strands that rise toward the fractured sky.",
+      "Time itself is coming apart."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_520b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "2_520b",
+    "text": [
+      "The fractures spread across the sky, widening until the horizon itself begins to fold inward. Mountains stretch into impossibly thin strands before snapping apart. Oceans rise from their beds, spiralling into the sky as entire continents break into fragments of light.",
+      "The sun flickers. Stars tear free from their constellations and streak into the growing void.",
+      "Past, present, and future collapse into one another. Moments repeat, overlap, and erase themselves.",
+      "The universe is coming undone, piece by piece, with nothing left to hold it together."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_521b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "2_521b",
+    "text": [
+      "The last remnants of the universe begin collapsing toward a single point. Galaxies stretch into threads of light, stars extinguish one by one, and space folds in upon itself.",
+      "The fractures converge. The final light grows brighter, consuming everything that remains.",
+      "Then, in an instant, the entire universe collapses into nothing.",
+      "No light. No darkness. No past, present, or future.",
+      "Time has ceased to exist.",
+      "END: UNIVERSAL COLLAPSE"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4071,23 +4132,22 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Acharya",
-      "Player 2",
-      "Narrator",
-      "Player 2",
-      "Narrator",
-      "Player 2",
-      "Narrator"
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {
     "storyID": "2_517c",
     "text": [
-      "(The Yantra's light shoots into the night sky. Bells begin ringing in the distance. Footsteps approach.)",
-      "PLAYER 2: Someone saw the activation.",
-      "ACHARYA: Everyone saw it. We have just announced the existence of something powerful enough to change the balance of this entire kingdom.",
-      "PLAYER 2: Then we destroy it before they reach us.",
-      "ACHARYA: We tried destroying knowledge once. It only taught us how quickly other people will fight to possess it."
+      "Player 2 stands before the Kamal Yantra, making the final adjustments to its intricate mechanisms. The five lotus petals begin rotating, their golden engravings illuminating the chamber.",
+      "A bell rings beyond the city walls. Then another. Soon, bells thunder across Vijayanagara, accompanied by the frantic beating of war drums. The ground trembles beneath Player 2's feet. Dust rains from the ceiling.",
+      "PLAYER 2: What in the world is happening?",
+      "She rushes to the entrance. Beyond the city walls, an endless sea of banners rises above the horizon. Cavalry advances beneath the standards of the Deccan Sultanates, their armies stretching across the plains.",
+      "The Battle of Talikota has begun."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4097,22 +4157,24 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Narrator",
+      null,
+      null,
       "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya"
+      null,
+      null
     ]
   },
   {
     "storyID": "2_518c",
     "text": [
-      "(Soldiers enter the chamber. Acharya pushes the manuscripts toward Player 2.)",
-      "ACHARYA: Take the manuscripts and leave through the eastern passage.",
-      "PLAYER 2: I am not leaving you here.",
-      "ACHARYA: You must. They came for the instrument, not for you.",
-      "PLAYER 2: And what happens when they learn what it can do?",
-      "ACHARYA: Then this city will learn what happens when knowledge becomes a weapon."
+      "The first arrows blot out the sun.",
+      "They descend upon Vijayanagara in a merciless storm, piercing rooftops, tearing through banners, and striking down those fleeing through the streets. The thunder of cavalry swells into a deafening roar. War elephants bellow as soldiers pour through the outer defences.",
+      "Player 2 rushes into the streets. The city has descended into chaos. Merchants abandon their stalls, families flee through narrow alleyways, and royal guards struggle to hold back the advancing army.",
+      "PLAYER 2: What the hell is happening?!",
+      "Through the smoke, she catches fragments of soldiers' orders.",
+      "SOLDIER: Search every building! The Sultanates want the machine's designs! Find them before the city falls!",
+      "Player 2 freezes. Someone has exposed the secrets of the Kamal Yantra. The invading armies have come not merely to conquer Vijayanagara, but to seize the power to control time itself.",
+      "Another volley of arrows darkens the sky. Player 2 turns and runs."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4122,24 +4184,26 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
+      null,
+      null,
       "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya"
+      null,
+      "Soldier",
+      null,
+      null
     ]
   },
   {
     "storyID": "2_519c",
     "text": [
-      "(The Yantra is carried away. Its light flashes across the city. Distant fires begin appearing.)",
-      "PLAYER 2: They are using it.",
-      "ACHARYA: Yes.",
-      "PLAYER 2: Can we stop them?",
-      "ACHARYA: Not anymore.",
-      "(Another flash illuminates the city.)",
-      "ACHARYA: All we can do now is survive long enough to remember what we started."
+      "Player 2 sprints through the narrow streets as the city crumbles around her. Buildings collapse beneath the relentless bombardment, sending clouds of dust and debris into the air. Behind her, the thunder of hooves grows louder.",
+      "She turns a corner straight into a panicked crowd fleeing the advancing cavalry. Before she can change direction, a wave of people crashes into her. She loses her footing and falls hard against the stone road.",
+      "Horses thunder past. A hoof catches her side, sending a searing bolt of pain through her body. She gasps, clutching her ribs, unable to draw a full breath.",
+      "PLAYER 2: No... get up. Come on, get up!",
+      "She struggles to her feet, but her injured leg buckles beneath her. Through the dust, she sees soldiers advancing with spears raised, while artillery crews position their cannons at the far end of the street.",
+      "Blood trickles down her side. The way back to the Kamal Yantra lies beyond the advancing army.",
+      "And she can barely stand."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4149,19 +4213,30 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Narrator",
+      null,
+      null,
+      null,
       "Player 2",
-      "Acharya",
-      "Player 2",
-      "Acharya",
-      "Narrator",
-      "Acharya"
+      null,
+      null,
+      null
     ]
   },
   {
     "storyID": "2_520c",
     "text": [
-      "(She will spend the rest of her life in this century, however much of it is left to her knowing, with absolute certainty, the exact moment the war that unmakes an empire first began. Not in some distant battlefield. Not in a king's miscalculation. In a room she stood inside, the night someone handed the world its first spark and called it hope.)"
+      "Player 2 drags herself across the blood-soaked ground, desperately trying to escape the advancing soldiers. Her vision blurs. Every breath tears through her injured ribs, and her trembling hands struggle to pull her forward.",
+      "Then, a deafening command cuts through the chaos.",
+      "SOLDIER: LOAD THE CANNON! AIM FOR THE STREET!",
+      "Player 2 looks up.",
+      "A massive cannon stands a short distance away, its barrel aimed directly toward the shattered buildings surrounding her. Soldiers scramble aside as the fuse is lit. A spark races toward the charge.",
+      "PLAYER 2: No... NO! PLEASE!",
+      "The cannon erupts.",
+      "A blinding explosion tears through the street. The shockwave pulverises stone, shatters buildings, and hurls burning debris across the battlefield. Player 2 disappears into the heart of the blast, her body consumed in an instant.",
+      "When the smoke begins to settle, nothing remains of her but the destruction left in the cannon's wake.",
+      "Far beyond the ruined street, the Kamal Yantra lies unfinished. The machine that could have carried her home will never be activated.",
+      "Above Vijayanagara, the sky burns red as the Deccan armies continue their relentless advance. The bells still ring. The cannons still roar. And a city that once stood among the greatest in the world begins its descent into ruin.",
+      "END: THE FALL OF VIJAYANAGARA"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4169,15 +4244,31 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Narrator"
+      null,
+      null,
+      "Soldier",
+      null,
+      null,
+      "Player 2",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {
     "storyID": "2_517d",
     "text": [
-      "(The light holds for a moment — stable, almost obedient — before something deeper than the room gives way instead. Not the walls. Not the sky. The seam connecting this entire night to the one Player 1 is still standing inside of, centuries ahead, a closed book in his hands.)",
-      "ACHARYA: (reading the strain in the instrument, alarmed) Something is pulling against this from the other side — it isn't open enough yet to hold both ends!",
-      "PLAYER 2: (desperate) Then we push through. We don't stop now."
+      "The Kamal Yantra erupts in golden light. When it fades, Player 2 stands in the middle of Student Plaza, MIT Manipal, in 2026. The familiar buildings, trees, and pathways surround her. For a moment, she can only stare.",
+      "PLAYER 2: No way...",
+      "She looks down at her hands, then around at the campus she thought she would never see again. A disbelieving smile spreads across her face.",
+      "PLAYER 2: I'm home. I'm actually home!",
+      "After everything she endured, every year she spent trapped in the past, she has finally made it back.",
+      "She looks up at the familiar campus skyline, overwhelmed with relief.",
+      "PLAYER 2: I made it back...",
+      "High above Student Plaza, a thin crack appears across the sky."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4187,16 +4278,27 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Player 1",
-      "Acharya",
-      "Player 2"
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
+      null,
+      "Player 2",
+      null
     ]
   },
   {
     "storyID": "2_518d",
     "text": [
-      "(They don't stop. The Yantra answers, blazing brighter — and somewhere entirely outside this room, a thread that has held since the night Player 1 first opened that manuscript simply snaps.)",
-      "(Player 2 is thrown backward, alive, the light fading into an unfamiliar, undetermined elsewhere — not 1980, not home, not anywhere the story has a name for yet. The Acharya remains, shaken but present. The room, the night, the empire's fate: unresolved, uncertain, waiting.)"
+      "Above Student Plaza, the thin crack branches across the sky, splitting into jagged fractures that stretch from horizon to horizon. The air vibrates with a deep, unnatural rumble. Through the widening fissures, glimpses of impossible places flicker into view: unfamiliar stars, ancient stone towers, and landscapes that do not belong to this century.",
+      "Students stop in their tracks. Conversations die. One by one, faces turn skyward as the fractures multiply, glowing with blinding white light.",
+      "Player 2's smile fades.",
+      "PLAYER 2: What... what is that?",
+      "A section of the sky shifts out of alignment, revealing a second horizon behind it. For an instant, the two worlds overlap, modern buildings merging with the silhouettes of an ancient city.",
+      "The ground shudders beneath Student Plaza.",
+      "PLAYER 2: No. No, this can't be happening...",
+      "The cracks spread further, and something on the other side begins pushing through."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4206,15 +4308,58 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Player 1",
-      "Player 2"
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null,
+      "Player 2",
+      null
     ]
   },
   {
     "storyID": "2_519d",
     "text": [
-      "(But centuries away, Player 1 will never know any of that. The book on the desk in front of him simply stops being a book that matters. The ink does not return. The fragments do not rise again. Whatever thread once ran between them has nothing left, on either end, to hold.)",
-      "(Somewhere, she is still fighting to find her way home. He will spend the rest of his life not knowing there was ever anything left to fight for.)"
+      "1565. Vijayanagara.",
+      "The old woman stands outside her modest home when a thunderous crack tears across the heavens. She looks up. The sky fractures into enormous, glowing seams, revealing glimpses of a world that should not exist alongside her own. Strange towers shimmer behind the clouds. Stars burn in broad daylight. The outlines of unfamiliar buildings flicker above the city.",
+      "She watches as a distant section of the sky peels apart, exposing a second reality beyond it. For an instant, she sees a modern skyline where the heavens should be.",
+      "Her expression changes. She knows what this means.",
+      "OLD WOMAN: No... she went back.",
+      "The earth trembles. Stone walls split, and the air fills with the sound of something vast tearing apart.",
+      "OLD WOMAN: The journey was never meant to happen twice...",
+      "She stares at the fractured heavens, horror settling across her face.",
+      "OLD WOMAN: She has broken the circle. Time itself is collapsing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_520d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      "Old Woman",
+      null,
+      "Old Woman",
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "2_520d",
+    "text": [
+      "The fractures tear open completely.",
+      "Above Student Plaza, the sky splits into enormous shards, each revealing a different age of existence. Ancient Vijayanagara rises through the ruins of modern buildings. Oceans surge across the heavens, swallowing mountain ranges. Stars burn through daylight as entire constellations spill into the atmosphere. Across the horizon, realities collide, their boundaries shredding into torrents of blinding light.",
+      "The past, present, and future crash into one another. Cities appear and vanish in the same instant. Civilisations rise, age, and crumble within seconds. The laws of nature unravel as time loses its order, every moment in history happening at once.",
+      "The fractures converge. The sky, the earth, the oceans, and the stars are dragged toward a single, blinding point. The universe folds inward upon itself, swallowing every trace of existence.",
+      "For one final instant, everything becomes pure white.",
+      "Then... nothing.",
+      "END: THE COLLAPSE OF TIME"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4222,8 +4367,13 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Player 1",
-      "Narrator"
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   }
 ]

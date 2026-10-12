@@ -1,7 +1,7 @@
 # M11 — Little Alchemy: The Celestial Compass
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A Little-Alchemy-style discovery game set in a vintage alchemist's workshop — a wooden specimen box
@@ -24,6 +24,12 @@
 > - Workbench backdrop: [`WorkbenchBG.png`](../../../src/assets/M11/WorkbenchBG.png) (painted desk scene)
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m11`, `MG11`)
 >
+> - 2026-10-12 AdvaitZeroSix — start overlay now shows on first load (it was skipped because the loader always
+>   opens the backend session first; only a saved board skips it); Play Again removed (one attempt per game);
+>   the end card waits for the Compass discovery reveal to close, then auto-advances after 8s or on Continue;
+>   a timeout reads "Out of time"; a lost heart shows a visible "Wrong mixture — a heart is lost (n left)"
+>   toast; start card and instructions state the 10-minute limit; Instructions button is reachable by screen
+>   readers.
 > - 2026-10-07 — recipe chain cut to 6 discoveries (Light+Energy→Firefly, Stone+Star→Lantern, Light+Star→Telescope,
 >   Lantern+Star→Navigation, Star+Telescope→Constellation, Telescope+Energy→Compass); Crystal, Spark, Lighthouse,
 >   Stargazer removed from code (PNG files left on disk, unreferenced).
@@ -130,14 +136,18 @@ even a true recipe attempted out of order. There is no discovery-chain checklist
 ### 2.3 Lives and outcomes
 
 - New game starts with **3 hearts** (`MAX_LIVES`), rendered with the local `HeartIcon`.
-- Combining a pair with **no recipe** removes exactly one heart and clears the slots. At 0 hearts the game is
-  `lost` and Continue calls `onComplete(false)`.
+- Combining a pair with **no recipe** (or a true recipe out of order) removes exactly one heart, clears the
+  slots and shows a "Wrong mixture — a heart is lost (n left)" toast. At 0 hearts the game is `lost`
+  ("Out of hearts").
+- The session timer (10 minutes, top right) running out also loses the game ("Out of time").
 - Combining a pair whose result is **already discovered** announces a message (screen-reader live region) but
   costs no heart.
 - Discovering the **Celestial Compass** sets `won`; Continue calls `onComplete(true)`.
 - On the standalone `/m11` route (no `onComplete`), Continue shows a temporary integration message instead.
-- **Play Again** (end overlay) resets to the 4 starters with 3 hearts. There is no timer and no mid-game
-  restart button.
+- There is no Play Again or restart: the server records one attempt. The end card offers Continue and
+  auto-advances after 8s; after the final discovery that countdown starts only once the Compass reveal closes.
+- The start overlay shows on first load. It is skipped only when a saved board exists (Start already pressed
+  in this tab), since the loader always opens the backend session before the game mounts.
 - Input is locked while the discovery popup is open (`Enter`/`Space`/`Esc`/click dismisses it first), so a
   fast second Combine can never overwrite an unseen discovery.
 

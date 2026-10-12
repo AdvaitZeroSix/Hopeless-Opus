@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import { logout } from '../lib/api'
-import loginBtn from '../assets/loginbutton.png'
+import SiteMusic from './SiteMusic.jsx'
 
+const loginBtn = assetMap['assets/loginbutton.png'] || assetMap['loginbutton.png']
 const logoImage = assetMap['assets/HO logo Background Removed.png']
 
 function readStoredUser() {
@@ -35,6 +36,7 @@ function Navbar() {
 
 
   return (
+    <>
     <nav
       className="relative z-0 flex min-h-[63px] items-center gap-5 box-border px-[22px] pt-[10px] uppercase max-[780px]:gap-[10px] max-[780px]:px-[13px] max-[780px]:pt-2"
       aria-label="Primary navigation"
@@ -155,6 +157,9 @@ function Navbar() {
         </a>
       )}
     </nav>
+    {/* Background music lives with the navbar so every page that has one plays it */}
+    <SiteMusic />
+    </>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M6_ASSETS } from "./minigameAssets.js";
 
 const backgroundImage = M6_ASSETS.backgroundImage;
@@ -9,6 +10,7 @@ const MAIN_SRC = M6_ASSETS.mainImage;
 const loadImg = (src) =>
   new Promise((resolve) => {
     const i = new Image();
+    i.crossOrigin = "anonymous";
     i.onload = () => resolve(i);
     i.onerror = () => resolve(null);
     i.src = src;
@@ -17,123 +19,147 @@ const loadImg = (src) =>
 const processImage = (src, MAX = 1400) =>
   new Promise((resolve) => {
     const img = new Image();
+    img.crossOrigin = "anonymous";
 
     img.onload = () => {
-      const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.round(img.naturalWidth * scale);
-      const h = Math.round(img.naturalHeight * scale);
+      try {
+        const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * scale);
+        const h = Math.round(img.naturalHeight * scale);
 
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, w, h);
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
 
-      const data = ctx.getImageData(0, 0, w, h);
-      const px = data.data;
+        const data = ctx.getImageData(0, 0, w, h);
+        const px = data.data;
 
-      const isBg = (p) => {
-        const i = p * 4;
-        if (px[i + 3] < 10) return true;
-        return px[i] > 228 && px[i + 1] > 228 && px[i + 2] > 228;
-      };
+        const isBg = (p) => {
+          const i = p * 4;
+          if (px[i + 3] < 10) return true;
+          return px[i] > 228 && px[i + 1] > 228 && px[i + 2] > 228;
+        };
 
-      const visited = new Uint8Array(w * h);
-      const stack = [];
-      const push = (x, y) => {
-        const p = y * w + x;
-        if (!visited[p] && isBg(p)) {
-          visited[p] = 1;
-          stack.push(p);
-        }
-      };
-      for (let x = 0; x < w; x++) {
-        push(x, 0);
-        push(x, h - 1);
-      }
-      for (let y = 0; y < h; y++) {
-        push(0, y);
-        push(w - 1, y);
-      }
-      while (stack.length) {
-        const p = stack.pop();
-        px[p * 4 + 3] = 0;
-        const x = p % w;
-        const y = (p / w) | 0;
-        if (x > 0) push(x - 1, y);
-        if (x < w - 1) push(x + 1, y);
-        if (y > 0) push(x, y - 1);
-        if (y < h - 1) push(x, y + 1);
-      }
-
-      for (let pass = 0; pass < 2; pass++) {
-        const kill = [];
-        for (let y = 1; y < h - 1; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const p = y * w + x;
-            const i = p * 4;
-            if (px[i + 3] === 0) continue;
-            const touches =
-              px[(p - 1) * 4 + 3] === 0 ||
-              px[(p + 1) * 4 + 3] === 0 ||
-              px[(p - w) * 4 + 3] === 0 ||
-              px[(p + w) * 4 + 3] === 0;
-            if (touches && px[i] + px[i + 1] + px[i + 2] > 510) kill.push(i + 3);
+        const visited = new Uint8Array(w * h);
+        const stack = [];
+        const push = (x, y) => {
+          const p = y * w + x;
+          if (!visited[p] && isBg(p)) {
+            visited[p] = 1;
+            stack.push(p);
           }
-        }
-        kill.forEach((i) => (px[i] = 0));
-      }
-
-      let minX = w, minY = h, maxX = -1, maxY = -1, area = 0;
-      for (let y = 0; y < h; y++) {
+        };
         for (let x = 0; x < w; x++) {
-          if (px[(y * w + x) * 4 + 3] > 10) {
-            area++;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
+          push(x, 0);
+          push(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+          push(0, y);
+          push(w - 1, y);
+        }
+        while (stack.length) {
+          const p = stack.pop();
+          px[p * 4 + 3] = 0;
+          const x = p % w;
+          const y = (p / w) | 0;
+          if (x > 0) push(x - 1, y);
+          if (x < w - 1) push(x + 1, y);
+          if (y > 0) push(x, y - 1);
+          if (y < h - 1) push(x, y + 1);
+        }
+
+        for (let pass = 0; pass < 2; pass++) {
+          const kill = [];
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              const i = p * 4;
+              if (px[i + 3] === 0) continue;
+              const touches =
+                px[(p - 1) * 4 + 3] === 0 ||
+                px[(p + 1) * 4 + 3] === 0 ||
+                px[(p - w) * 4 + 3] === 0 ||
+                px[(p + w) * 4 + 3] === 0;
+              if (touches && px[i] + px[i + 1] + px[i + 2] > 510) kill.push(i + 3);
+            }
+          }
+          kill.forEach((i) => (px[i] = 0));
+        }
+
+        let minX = w, minY = h, maxX = -1, maxY = -1, area = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (px[(y * w + x) * 4 + 3] > 10) {
+              area++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
           }
         }
+
+        if (maxX < 0) {
+          console.warn("processImage: no content found, fallback for:", src);
+          resolve({
+            src,
+            nw: img.naturalWidth || 500,
+            nh: img.naturalHeight || 500,
+            area: (img.naturalWidth || 500) * (img.naturalHeight || 500),
+          });
+          return;
+        }
+
+        ctx.putImageData(data, 0, 0);
+
+        const cw = maxX - minX + 1;
+        const ch = maxY - minY + 1;
+        const out = document.createElement("canvas");
+        out.width = cw;
+        out.height = ch;
+        out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+
+        resolve({ src: out.toDataURL("image/png"), nw: cw, nh: ch, area });
+      } catch (err) {
+        console.warn("processImage canvas error for:", src, err);
+        resolve({
+          src,
+          nw: img.naturalWidth || 500,
+          nh: img.naturalHeight || 500,
+          area: (img.naturalWidth || 500) * (img.naturalHeight || 500),
+        });
       }
-
-      if (maxX < 0) {
-        resolve(null);
-        return;
-      }
-
-      ctx.putImageData(data, 0, 0);
-
-      const cw = maxX - minX + 1;
-      const ch = maxY - minY + 1;
-      const out = document.createElement("canvas");
-      out.width = cw;
-      out.height = ch;
-      out.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
-
-      resolve({ src: out.toDataURL("image/png"), nw: cw, nh: ch, area });
     };
 
-    img.onerror = () => resolve(null);
+    img.onerror = (e) => {
+      console.warn("processImage failed to load image:", src, e);
+      resolve(null);
+    };
     img.src = src;
   });
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 const getMainData = (img, w, h) => {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, w, h);
-  const d = ctx.getImageData(0, 0, w, h).data;
   const n = w * h;
   const r = new Uint8Array(n), g = new Uint8Array(n), b = new Uint8Array(n), a = new Uint8Array(n);
-  for (let i = 0; i < n; i++) {
-    r[i] = d[i * 4];
-    g[i] = d[i * 4 + 1];
-    b[i] = d[i * 4 + 2];
-    a[i] = d[i * 4 + 3];
+  try {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < n; i++) {
+      r[i] = d[i * 4];
+      g[i] = d[i * 4 + 1];
+      b[i] = d[i * 4 + 2];
+      a[i] = d[i * 4 + 3];
+    }
+  } catch (err) {
+    console.warn("getMainData canvas error:", err);
   }
   return { w, h, r, g, b, a };
 };
@@ -154,7 +180,13 @@ const makeSamples = (img, nw, nh, k, angle, maxS) => {
   ctx.translate(Wr / 2, Hr / 2);
   ctx.rotate(rad);
   ctx.drawImage(img, -fw / 2, -fh / 2, fw, fh);
-  const d = ctx.getImageData(0, 0, Wr, Hr).data;
+  let d;
+  try {
+    d = ctx.getImageData(0, 0, Wr, Hr).data;
+  } catch (err) {
+    console.warn("makeSamples canvas error:", err);
+    return { n: 0, sx: new Int32Array(0), sy: new Int32Array(0), sr: new Uint8Array(0), sg: new Uint8Array(0), sb: new Uint8Array(0), Wr, Hr };
+  }
 
   const E = 2;
   const idx = [];
@@ -592,6 +624,34 @@ const SNAP_TOLERANCE = 0.32;
 
 const SEAM_DILATE_RADIUS = 1.5;
 
+const STORAGE_KEY = "m6_lotus_session";
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 const loadLotusPos = () => {
   try {
     const s = JSON.parse(localStorage.getItem(LOTUS_KEY));
@@ -628,9 +688,89 @@ const Background = ({ overlay = "rgba(20,12,7,0.35)" }) => {
 };
 
 
-function App({ onComplete }) {
+function App({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG6";
   const [screen, setScreen] = useState(CALIBRATE ? "game" : "landing");
-  useMinigameOutcome(screen === "win" ? true : null, onComplete);
+  const [timerSeconds, setTimerSeconds] = useState(240);
+  const [seconds, setSeconds] = useState(240);
+  const [retries, setRetries] = useState(0);
+  const [timeUp, setTimeUp] = useState(false);
+
+  const [placed, setPlaced] = useState([]);
+  const [dragging, setDragging] = useState(null);
+  const [moves, setMoves] = useState(0);
+  const [complete, setComplete] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+
+  const isLoss = screen === "game" && !complete && timeUp;
+
+  useMinigameOutcome(complete ? true : isLoss ? false : null, onComplete);
+
+  useEffect(() => {
+    if (CALIBRATE || sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function sync() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds || data.rules?.timerSeconds || 240;
+          setTimerSeconds(duration);
+          if (game.retries !== undefined) setRetries(game.retries);
+
+          if (game.completed) {
+            clearLocalSession();
+            setScreen(game.won ? "win" : "game");
+            if (game.won) {
+              setComplete(true);
+            } else {
+              handleLoseRef.current = true;
+              setTimeUp(true);
+            }
+            return;
+          }
+
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+            );
+            const rem = Math.max(0, duration - elapsed);
+            setSeconds(rem);
+
+            if (rem <= 0) {
+              clearLocalSession();
+              setScreen("game");
+              setTimeUp(true);
+            } else {
+              const saved = loadLocalSession();
+              if (saved) {
+                if (saved.placed) setPlaced(saved.placed);
+                if (saved.moves) setMoves(saved.moves);
+              }
+              setScreen("game");
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Status sync failed:", err);
+      }
+    }
+    sync();
+  }, [minigameId]);
+
+  useEffect(() => {
+    if (!isLoss || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    api.post("/minigames/complete", { minigameId, won: false, retries, timeTakenSeconds: timerSeconds }).catch((err) => {
+      console.warn("Loss record failed:", err);
+    });
+  }, [isLoss, minigameId, retries, timerSeconds]);
 
   const handleContinue = () => {
     if (onComplete) {
@@ -639,13 +779,6 @@ function App({ onComplete }) {
       window.location.href = "/m7";
     }
   };
-
-  const [placed, setPlaced] = useState([]);
-  const [dragging, setDragging] = useState(null);
-  const [moves, setMoves] = useState(0);
-  const [seconds, setSeconds] = useState(0);
-  const [complete, setComplete] = useState(false);
-  const [message, setMessage] = useState("");
 
   const [pieces, setPieces] = useState({}); /* ref, 1..5 */
   const [solved, setSolved] = useState(null);
@@ -885,10 +1018,19 @@ function App({ onComplete }) {
 
 
   useEffect(() => {
-    if (screen !== "game" || complete || CALIBRATE) return;
-    const timer = setInterval(() => setSeconds((p) => p + 1), 1000);
-    return () => clearInterval(timer);
-  }, [screen, complete]);
+    if (screen !== "game" || complete || CALIBRATE || timeUp) return;
+    const interval = window.setInterval(() => {
+      setSeconds((rem) => {
+        if (rem <= 1) {
+          window.clearInterval(interval);
+          setTimeUp(true);
+          return 0;
+        }
+        return rem - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [screen, complete, timeUp]);
 
   const formatTime = (value = seconds) => {
     const minutes = Math.floor(value / 60);
@@ -911,23 +1053,41 @@ function App({ onComplete }) {
     setPlaced([]);
     setDragging(null);
     setMoves(0);
-    setSeconds(0);
     setComplete(false);
     setMessage("");
+    saveLocalSession({ placed: [], moves: 0 });
   };
 
-  const startGame = () => {
+  const startGame = async () => {
     resetGame();
+    let duration = timerSeconds;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.timerSeconds) duration = data.game.timerSeconds;
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Start failed:", err);
+    }
+    setTimerSeconds(duration);
+    setSeconds(duration);
+    setTimeUp(false);
     setScreen("game");
   };
 
-  const playAgain = () => {
+  const playAgain = async () => {
     resetGame();
+    setSeconds(timerSeconds);
+    setTimeUp(false);
     setScreen("game");
   };
 
   const backToLanding = () => {
     resetGame();
+    setSeconds(timerSeconds);
+    setTimeUp(false);
     setScreen("landing");
   };
 
@@ -936,27 +1096,47 @@ function App({ onComplete }) {
     setTimeout(() => setMessage(""), 1400);
   };
 
-  const tryPlace = (id, point) => {
-    if (!id || placed.includes(id) || !point) return;
+  const tryPlace = async (id, point) => {
+    if (timeUp || !id || placed.includes(id) || !point) return;
     const pl = place(id);
     if (!pl) return;
 
     const size = Math.max(pl.w, pl.h);
     const distance = Math.hypot(point.x - pl.cx, point.y - pl.cy);
 
-    setMoves((m) => m + 1);
+    const newMoves = moves + 1;
+    setMoves(newMoves);
     setDragging(null);
 
     if (distance > size * SNAP_TOLERANCE) {
       flash("Not quite — that fragment belongs elsewhere.");
+      const nextRetries = retries + 1;
+      setRetries(nextRetries);
+      saveLocalSession({ placed, moves: newMoves });
+      try {
+        const { data } = await api.post("/minigames/retry-reset", { minigameId });
+        if (data?.retries !== undefined) {
+          setRetries(data.retries);
+          onSessionUpdate?.({ retries: data.retries });
+        }
+      } catch (err) {
+        console.warn("Retry record failed:", err);
+      }
       return;
     }
 
     const next = [...placed, id];
     setPlaced(next);
+    saveLocalSession({ placed: next, moves: newMoves });
 
     if (next.length === FRAGMENT_IDS.length) {
       setComplete(true);
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", { minigameId, won: true, retries, timeTakenSeconds: timerSeconds - seconds });
+      } catch (err) {
+        console.warn("Win record failed:", err);
+      }
       setTimeout(() => setScreen("win"), 2600);
     }
   };
@@ -1571,7 +1751,18 @@ function App({ onComplete }) {
 
             <button
               type="button"
-              onClick={resetGame}
+              onClick={async () => {
+                const nextRetries = retries + 1;
+                setRetries(nextRetries);
+                resetGame();
+                try {
+                  const { data } = await api.post("/minigames/retry-reset", { minigameId });
+                  if (data?.retries !== undefined) setRetries(data.retries);
+                  onSessionUpdate?.({ retries: data?.retries });
+                } catch (err) {
+                  console.warn("Retry record failed:", err);
+                }
+              }}
               className="mt-3 flex items-center gap-3 text-[9px] uppercase tracking-[3px] text-[#c4a66f] transition-colors hover:text-[#f4ead8]"
             >
               <span className="text-lg">↻</span>

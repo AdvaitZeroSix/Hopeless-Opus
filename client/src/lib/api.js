@@ -1,5 +1,6 @@
 // API client for authentication and protected routes
 import axios from "axios";
+const notifyAuth = () => window.dispatchEvent(new Event("auth-change"));
 
 // The one axios instance — every request in the client goes through it.
 // Empty VITE_API_URL = same origin (the Vite dev proxy forwards /api to the
@@ -29,6 +30,7 @@ function refreshAccessToken() {
     .then(({ data }) => {
       localStorage.setItem("token", data.accessToken);
       if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+      notifyAuth();
       return data.accessToken;
     })
     .finally(() => {
@@ -41,6 +43,7 @@ function refreshAccessToken() {
 // If the refresh cookie is gone too, send the team to log in again rather than
 // letting the story quietly fall back to unsaved, browser-only progress.
 api.interceptors.response.use(null, async (error) => {
+  if (error.response?.data?.code === "PASSWORD_CHANGE_REQUIRED" && window.location.pathname !== "/change-password") window.location.replace("/change-password");
   const request = error.config;
   const isAuthCall = /^\/users\/(login|register|refresh|logout)/.test(
     request?.url || ""
@@ -60,6 +63,7 @@ api.interceptors.response.use(null, async (error) => {
   } catch {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    notifyAuth();
     window.location.href = "/login";
     throw error;
   }
@@ -113,6 +117,7 @@ export async function register(formData) {
 
     if (data.accessToken) localStorage.setItem("token", data.accessToken);
     if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+    notifyAuth();
 
     return data;
   } catch (error) {
@@ -127,6 +132,7 @@ export async function login(email, password) {
 
     if (data.accessToken) localStorage.setItem("token", data.accessToken);
     if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+    notifyAuth();
 
     return data;
   } catch (error) {
@@ -161,6 +167,7 @@ export async function logout() {
     // Always clear local storage even if API call fails
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    notifyAuth();
   }
 }
 
@@ -190,6 +197,16 @@ export async function resetPassword(token, newPassword) {
     const { data } = await api.post(`/users/reset-password/${token}`, {
       newPassword,
     });
+    return data;
+  } catch (error) {
+    throw new Error(errorMessage(error), { cause: error });
+  }
+}
+
+// Get live leaderboard
+export async function getLeaderboard() {
+  try {
+    const { data } = await api.get("/users/leaderboard");
     return data;
   } catch (error) {
     throw new Error(errorMessage(error), { cause: error });

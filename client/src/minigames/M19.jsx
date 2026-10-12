@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import useMinigameOutcome from '../useMinigameOutcome.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMinigameOutcome } from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 
 import { M19_ASSETS } from './minigameAssets.js'
 
@@ -14,7 +15,36 @@ const {
   symbols: SYMBOL_IMAGES,
 } = M19_ASSETS
 
-const GAME_SECONDS = 10 * 60
+const MINIGAME_ID = 'MG19'
+const GAME_SECONDS = 5 * 60
+const STORAGE_KEY = 'm19_study_session'
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 
 // The clock face replaces 1-12 with these symbols, in clock-position order.
 // Frequency 7139 (from the radio) picks out positions 7, 1, 3, 9 -- the
@@ -43,10 +73,10 @@ const BOX_SOLUTION = FREQUENCY.map(
 // Keep the artwork and controls in one container so letterboxing never
 // shifts the dials away from the engraved circles.
 const CHEST_CIRCLES = [
-  { left: 39.7, top: 67.1 },
-  { left: 50.8, top: 64.8 },
-  { left: 61.5, top: 63 },
-  { left: 72.1, top: 60.8 },
+  { left: 39.83, top: 67.06 },
+  { left: 50.75, top: 65.43 },
+  { left: 61.54, top: 63.75 },
+  { left: 72.32, top: 62.12 },
 ]
 
 const ANSWER_WORD = 'TIME'
@@ -104,71 +134,34 @@ function SymbolDial({ value, index, onChange, disabled }) {
     onChange((value + direction + CLOCK_SYMBOLS.length) % CLOCK_SYMBOLS.length)
 
   return (
-    <div
-      className="absolute h-[15.3%] w-[10%] -translate-x-1/2 -translate-y-1/2"
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={`Chest symbol ${index + 1}: ${entry.name}`}
+      title={entry.name}
+      onClick={() => changeSymbol(1)}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          event.preventDefault()
+          changeSymbol(event.key === 'ArrowUp' ? 1 : -1)
+        }
+      }}
+      className="absolute h-[14.6%] w-[8.6%] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m19-brass disabled:cursor-not-allowed"
       style={{ left: `${circle.left}%`, top: `${circle.top}%` }}
     >
-      <div
-        role="spinbutton"
-        aria-label={`Chest symbol ${index + 1}`}
-        aria-valuemin={1}
-        aria-valuemax={CLOCK_SYMBOLS.length}
-        aria-valuenow={value + 1}
-        aria-valuetext={entry.name}
-        aria-disabled={disabled}
-        tabIndex={disabled ? -1 : 0}
-        title={entry.name}
-        onKeyDown={(event) => {
-          if (disabled) return
-          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            event.preventDefault()
-            changeSymbol(event.key === 'ArrowUp' ? 1 : -1)
-          }
-        }}
-        className="absolute inset-0 overflow-hidden rounded-full shadow-[inset_0_0_10px_4px_rgb(0_0_0/0.4)] focus-visible:outline-m19-brass"
+      <svg
+        viewBox={entry.crop.join(' ')}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[7%] h-[86%] w-[86%]"
       >
-        <svg
-          viewBox={entry.crop.join(' ')}
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden="true"
-          className="absolute inset-[7%] h-[86%] w-[86%]"
-        >
-          <image
-            href={SYMBOL_IMAGES[entry.id]}
-            width={entry.size[0]}
-            height={entry.size[1]}
-          />
-        </svg>
-      </div>
-
-      <div className="absolute left-1/2 top-[105%] z-10 flex -translate-x-1/2 flex-col gap-1">
-        {[1, -1].map((direction) => (
-          <button
-            key={direction}
-            type="button"
-            disabled={disabled}
-            onClick={() => changeSymbol(direction)}
-            aria-label={`${direction === 1 ? 'Next' : 'Previous'} chest symbol ${index + 1}`}
-            className="grid h-[clamp(24px,3vw,32px)] w-[clamp(28px,4vw,40px)] place-items-center rounded border border-m19-bronze bg-linear-to-br from-m19-brass to-m19-wood text-m19-ink shadow-sm transition hover:brightness-125 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <svg
-              viewBox="0 0 20 12"
-              aria-hidden="true"
-              className={`h-2.5 w-4 ${direction === -1 ? 'rotate-180' : ''}`}
-            >
-              <path
-                d="M3 9 10 3 17 9"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        ))}
-      </div>
-    </div>
+        <image
+          href={SYMBOL_IMAGES[entry.id]}
+          width={entry.size[0]}
+          height={entry.size[1]}
+        />
+      </svg>
+    </button>
   )
 }
 
@@ -257,48 +250,178 @@ function LetterDial({
   )
 }
 
-function M19({ globalTimer = null, onSolved, onComplete }) {
-  const [hasStarted, setHasStarted] = useState(false)
-  const [secondsRemaining, setSecondsRemaining] = useState(GAME_SECONDS)
+function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolved }) {
+  const minigameId = session?.minigameId || MINIGAME_ID
+  const initialDuration = session?.timerSeconds || GAME_SECONDS
+
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(initialDuration)
+  const [secondsRemaining, setSecondsRemaining] = useState(() => {
+    if (session?.startedAt) {
+      const elapsed = Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
+      return Math.max(0, initialDuration - elapsed)
+    }
+    return initialDuration
+  })
+  const [hasStarted, setHasStarted] = useState(() => Boolean(session?.startedAt))
   const [view, setView] = useState('room')
-  const [dials, setDials] = useState([0, 0, 0, 0])
-  const [boxSolved, setBoxSolved] = useState(false)
+  const [dials, setDials] = useState(() => {
+    const saved = loadLocalSession()
+    return Array.isArray(saved?.dials) && saved.dials.length === 4 ? saved.dials : [0, 0, 0, 0]
+  })
+  const [boxSolved, setBoxSolved] = useState(() => {
+    const saved = loadLocalSession()
+    return Boolean(saved?.boxSolved)
+  })
   const [panelOpen, setPanelOpen] = useState(false)
-  const [letters, setLetters] = useState(['A', 'A', 'A', 'A'])
+  const [letters, setLetters] = useState(() => {
+    const saved = loadLocalSession()
+    return Array.isArray(saved?.letters) && saved.letters.length === 4 ? saved.letters : ['A', 'A', 'A', 'A']
+  })
   const letterInputRefs = useRef([])
-  const [won, setWon] = useState(false)
+  const [won, setWon] = useState(() => Boolean(session?.won))
   const [bgMuted, setBgMuted] = useState(false)
   const bgAudioRef = useRef(null)
+
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
+  const handleWinRef = useRef(false)
+  const startedAtRef = useRef(session?.startedAt ? new Date(session.startedAt).getTime() : null)
 
   const timeUp = hasStarted && secondsRemaining === 0 && !won
   const locked = !hasStarted || won || timeUp
 
-  useMinigameOutcome(won ? true : timeUp ? false : null, onComplete)
+  const outcome = useMemo(() => {
+    if (won) {
+      return {
+        won: true,
+        timeTakenSeconds: Math.max(1, timerDurationSeconds - secondsRemaining),
+        retries: 0,
+        hintsUsed: 0,
+      }
+    }
+    if (timeUp) {
+      return {
+        won: false,
+        timeTakenSeconds: timerDurationSeconds,
+        retries: 0,
+        hintsUsed: 0,
+      }
+    }
+    return null
+  }, [won, timeUp, timerDurationSeconds, secondsRemaining])
 
+  useMinigameOutcome(outcome, onComplete)
+
+  // Sync session and server timer directly on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        if (data?.game) {
+          const game = data.game
+          const rules = data.rules
+          const duration = game.timerSeconds || rules?.timerSeconds || session?.timerSeconds || GAME_SECONDS
+          setTimerDurationSeconds(duration)
+
+          if (game.completed) {
+            clearLocalSession()
+            setHasStarted(true)
+            if (game.won) {
+              setWon(true)
+            } else {
+              handleLoseRef.current = true
+              setSecondsRemaining(0)
+            }
+            return
+          }
+
+          if (game.startedAt) {
+            startedAtRef.current = new Date(game.startedAt).getTime()
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - startedAtRef.current) / 1000),
+            )
+            const remaining = Math.max(0, duration - elapsed)
+            setSecondsRemaining(remaining)
+            setHasStarted(true)
+
+            if (remaining <= 0) {
+              clearLocalSession()
+              handleLoseRef.current = true
+            } else {
+              const saved = loadLocalSession()
+              if (saved) {
+                if (Array.isArray(saved.dials) && saved.dials.length === 4) setDials(saved.dials)
+                if (typeof saved.boxSolved === 'boolean') setBoxSolved(saved.boxSolved)
+                if (Array.isArray(saved.letters) && saved.letters.length === 4) setLetters(saved.letters)
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [minigameId, session?.timerSeconds])
+
+  // Timer interval with wall-clock delta against startedAt
   useEffect(() => {
     if (!hasStarted || secondsRemaining === 0 || won) {
       return undefined
     }
 
     const timer = window.setInterval(() => {
-      setSecondsRemaining((current) => Math.max(0, current - 1))
+      if (startedAtRef.current) {
+        const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
+        setSecondsRemaining(Math.max(0, timerDurationSeconds - elapsed))
+      } else {
+        setSecondsRemaining((current) => Math.max(0, current - 1))
+      }
     }, 1000)
 
     return () => window.clearInterval(timer)
-  }, [hasStarted, secondsRemaining, won])
+  }, [hasStarted, secondsRemaining, won, timerDurationSeconds])
+
+  // Record loss on server when time expires
+  useEffect(() => {
+    if (!timeUp || won || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+
+    api
+      .post('/minigames/complete', {
+        minigameId,
+        won: false,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: timerDurationSeconds,
+      })
+      .then(({ data }) => {
+        if (data?.game) {
+          onSessionUpdate?.(data.game)
+        }
+      })
+      .catch((err) => {
+        console.warn('Could not record loss on server:', err)
+      })
+  }, [timeUp, won, minigameId, timerDurationSeconds, onSessionUpdate])
 
   useEffect(() => {
-    if (won) {
-      onSolved?.()
+    const backgroundAudio = bgAudioRef.current
+    if (!backgroundAudio) return
+
+    if (!hasStarted || view === 'radio' || won || timeUp) {
+      backgroundAudio.pause()
+      return
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [won])
 
-  useEffect(() => {
-    if (!hasStarted) return
-
-    bgAudioRef.current?.play().catch(() => {})
-  }, [hasStarted])
+    backgroundAudio.play().catch(() => {})
+  }, [hasStarted, view, won, timeUp])
 
   const openView = (id) => {
     if (locked) return
@@ -325,7 +448,37 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
 
     if (solved) {
       setBoxSolved(true)
+      saveLocalSession({ dials: next, boxSolved: true, letters })
+    } else {
+      saveLocalSession({ dials: next, boxSolved: false, letters })
     }
+  }
+
+  const handleWin = async () => {
+    if (handleWinRef.current || won) return
+    handleWinRef.current = true
+    setWon(true)
+    setPanelOpen(false)
+    clearLocalSession()
+
+    const timeTaken = Math.max(1, timerDurationSeconds - secondsRemaining)
+
+    try {
+      const { data } = await api.post('/minigames/complete', {
+        minigameId,
+        won: true,
+        retries: 0,
+        hintsUsed: 0,
+        timeTakenSeconds: timeTaken,
+      })
+      if (data?.game) {
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not record win on server:', err)
+    }
+
+    onSolved?.()
   }
 
   const setLetter = (index, value) => {
@@ -342,8 +495,9 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
     setLetters(next)
 
     if (next.join('') === ANSWER_WORD) {
-      setWon(true)
-      setPanelOpen(false)
+      handleWin()
+    } else {
+      saveLocalSession({ dials, boxSolved, letters: next })
     }
   }
 
@@ -362,7 +516,31 @@ function M19({ globalTimer = null, onSolved, onComplete }) {
     }
   }
 
-  const startGame = () => setHasStarted(true)
+  const startGame = async () => {
+    setHasStarted(true)
+    startedAtRef.current = Date.now()
+    let duration = timerDurationSeconds
+
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds
+          setTimerDurationSeconds(duration)
+        }
+        if (data.game.startedAt) {
+          startedAtRef.current = new Date(data.game.startedAt).getTime()
+          const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
+          setSecondsRemaining(Math.max(0, duration - elapsed))
+        }
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+    }
+
+    saveLocalSession({ dials, boxSolved, letters, hasStarted: true })
+  }
 
   return (
     <main

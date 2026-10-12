@@ -4,6 +4,19 @@
 @theme {
   --font-cinzel: 'Cinzel', serif;
   --font-vintage: 'Bodoni Moda', 'Playfair Display', 'Prata', serif;
+  --font-admin-display: 'Georgia', 'Times New Roman', serif;
+  --color-admin-bg: #f6f2eb;
+  --color-admin-paper: #fffdf8;
+  --color-admin-sidebar: #33251f;
+  --color-admin-ink: #3b2a21;
+  --color-admin-muted: #796653;
+  --color-admin-line: #e5ddd0;
+  --color-admin-accent: #80512f;
+  --color-admin-soft: #eee5d8;
+  --color-admin-gold: #e4c69b;
+  --color-admin-sidebar-muted: #c6b298;
+  --color-admin-danger: #a03e31;
+  --color-admin-warn: #885d23;
   --color-m19-brass: #d6b46d;
   --color-m19-bronze: #4b321d;
   --color-m19-wood: #987039;
@@ -87,4 +100,23 @@ button:focus-visible {
   .ink-line {
     animation: none;
   }
+}
+
+
+@layer components {
+  .admin-workspace {
+    background-image: radial-gradient(ellipse at top right, var(--color-admin-soft), transparent 65%);
+  }
+  .admin-workspace h1, .admin-workspace h2, .admin-workspace h3, .admin-dialog h2 {
+    font-family: var(--font-admin-display);
+  }
+  .admin-workspace h1 { letter-spacing: -0.025em; }
+  .admin-panel {
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--color-admin-sidebar) 4%, transparent);
+  }
+  .admin-workspace th { white-space: nowrap; }
+  .admin-workspace td { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .admin-workspace tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-admin-soft) 22%, transparent); }
+  .admin-workspace button, .admin-dialog button { min-height: 2.5rem; }
+  .admin-workspace input, .admin-workspace select, .admin-dialog input, .admin-dialog textarea, .admin-dialog select { background-color: var(--color-admin-paper); }
 }

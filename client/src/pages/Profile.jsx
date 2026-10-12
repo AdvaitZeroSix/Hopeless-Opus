@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
-import { logout } from "../lib/api";
+import { logout, getMe, getLeaderboard } from "../lib/api";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
 const hoLogo = assetMap["assets/ho_logo.png"] || assetMap["ho_logo.png"];
@@ -63,7 +63,7 @@ function StatCard({ label, value }) {
 }
 
 export default function Profile() {
-  const [profileData] = useState(() => {
+  const [profileData, setProfileData] = useState(() => {
     try {
       const storedUser = localStorage.getItem("user");
       return storedUser ? JSON.parse(storedUser) : null;
@@ -73,13 +73,47 @@ export default function Profile() {
     }
   });
 
-  const rank = 10;
+  const [rank, setRank] = useState(null);
 
   useEffect(() => {
     if (!profileData) {
       window.location.href = "/login";
+      return;
     }
-  }, [profileData]);
+
+    let isMounted = true;
+
+    // Refresh user profile to fetch updated points from database
+    getMe()
+      .then((data) => {
+        if (isMounted && data?.user) {
+          setProfileData(data.user);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to refresh user:", err);
+      });
+
+    // Fetch live leaderboard to calculate team rank
+    getLeaderboard()
+      .then((data) => {
+        if (isMounted && data?.leaderboard) {
+          const myEntry = data.leaderboard.find(
+            (item) => item.teamId === profileData.teamId
+          );
+          if (myEntry) {
+            setRank(myEntry.rank);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch rank:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   async function handleLogout() {
     await logout();

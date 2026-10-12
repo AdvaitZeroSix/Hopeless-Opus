@@ -1,23 +1,61 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
+import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import { M11_ASSETS } from './minigameAssets.js'
-import lightImg from '../assets/M11/MG_11_light.png'
-import energyImg from '../assets/M11/MG_11_energy.png'
-import lanternImg from '../assets/M11/MG_11_lantern.png'
-import telescopeImg from '../assets/M11/MG_11_telescope.png'
-import compassImg from '../assets/M11/MG_11_compass.png'
-import workbenchBg from '../assets/M11/WorkbenchBG.png'
 
-/* Staging moved the original five element PNGs to Cloudinary — load those
-   through the shared asset map. The newer painted PNGs above are still local. */
 const {
   fireflyImg,
   stoneImg,
   starImg,
   navigationImg,
+  lightImg,
+  energyImg,
+  lanternImg,
+  telescopeImg,
+  compassImg,
+  workbenchBg,
 } = M11_ASSETS
 
 const MAX_LIVES = 3
+const TIMER_SECONDS = 600
+const STORAGE_KEY = 'm11_alchemy_session'
+// How long the end card stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000
+const HEART_TOAST_MS = 1800
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60)
+  const s = totalSeconds % 60
+  return `${m}:${s < 10 ? '0' : ''}${s}`
+}
 
 const STARTERS = ['stone', 'light', 'energy', 'star']
 
@@ -46,14 +84,6 @@ function PlayIcon({ className = 'h-5 w-5' }) {
   return (
     <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
       <path d="M7 4l13 8-13 8V4z" />
-    </svg>
-  )
-}
-
-function RetryIcon({ className = 'h-4 w-4' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true" fill="currentColor">
-      <path d="M12 5V1.8L5.8 7 12 12.2V9.2a5.8 5.8 0 1 1-5.8 5.8H3.9a8.1 8.1 0 1 0 8.1-9.8z" />
     </svg>
   )
 }
@@ -299,9 +329,12 @@ function ElementTile({ id, selected, draggable, dragging, onSelect, onDragStart,
   )
 }
 
-export default function M11({ onComplete }) {
+export default function M11({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || 'MG11'
   const [status, setStatus] = useState('ready')
   const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(TIMER_SECONDS)
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS)
   const [discovered, setDiscovered] = useState(STARTERS)
   const [slots, setSlots] = useState([null, null])
   const [message, setMessage] = useState('Press Start Alchemy when you are ready.')
@@ -312,10 +345,16 @@ export default function M11({ onComplete }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [dragOverSlot, setDragOverSlot] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
+  // 'hearts' or 'time' once lost; null when unknown (reload of a finished game)
+  const [lostReason, setLostReason] = useState(null)
+  // { left, key } while the "heart lost" toast is showing
+  const [heartLost, setHeartLost] = useState(null)
 
   const rootRef = useRef(null)
   const workbenchRef = useRef(null)
   const flashTimer = useRef(0)
+  const sessionInitRef = useRef(false)
+  const losePostedRef = useRef(false)
 
   const reducedMotion = useMemo(
     () =>
@@ -338,18 +377,122 @@ export default function M11({ onComplete }) {
   /* Flash-timer cleanup on unmount. */
   useEffect(() => () => window.clearTimeout(flashTimer.current), [])
 
-  const startGame = useCallback(() => {
+  /* StrictMode-safe mount sync: server is authoritative for timer/lives,
+     sessionStorage only restores frontend puzzle state (discovered/attempts). */
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        const game = data?.game
+        if (!game) return
+        const duration = game.timerSeconds || data?.rules?.timerSeconds || TIMER_SECONDS
+        setTimerDurationSeconds(duration)
+        if (game.livesLeft !== undefined) setLivesRemaining(game.livesLeft)
+        if (game.completed) {
+          clearLocalSession()
+          losePostedRef.current = true
+          setSecondsLeft(0)
+          setStatus(game.won ? 'won' : 'lost')
+          setMessage(game.won ? 'The Celestial Compass spins — and points true. You did it!' : 'The crucible goes cold.')
+          return
+        }
+        if (game.startedAt) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+          const remaining = Math.max(0, duration - elapsed)
+          setSecondsLeft(remaining)
+          if (remaining <= 0) {
+            setLostReason('time')
+            setStatus('lost')
+            setMessage('Time has run out! The crucible cools.')
+            return
+          }
+          // The loader always opens the backend session before this mounts, so
+          // only a saved board (Start already pressed in this tab) skips the
+          // start overlay; otherwise the player still sees the briefing.
+          const saved = loadLocalSession()
+          if (!saved) return
+          if (Array.isArray(saved.discovered) && saved.discovered.length) setDiscovered(saved.discovered)
+          if (typeof saved.attempts === 'number') setAttempts(saved.attempts)
+          // Never resurrect lives: the lower of the server and local counts wins.
+          if (typeof saved.livesRemaining === 'number') setLivesRemaining((prev) => Math.min(prev, saved.livesRemaining))
+          setMessage('Combine two elements on the workbench. Follow the whisper below.')
+          setStatus('playing')
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+    syncSession()
+  }, [minigameId])
+
+  /* Persist frontend puzzle state locally while playing (minimal backend hits). */
+  useEffect(() => {
+    if (status !== 'playing') return
+    saveLocalSession({ discovered, attempts, livesRemaining })
+  }, [status, discovered, attempts, livesRemaining])
+
+  const startGame = useCallback(async () => {
+    // One attempt per game: a finished run is already recorded on the server.
+    if (losePostedRef.current) return
+    let duration = timerDurationSeconds
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds
+          setTimerDurationSeconds(duration)
+        }
+        if (data.game.livesLeft !== undefined) setLivesRemaining(data.game.livesLeft)
+        // Resumed session (reload): restore local progress, keep server timer.
+        if (data.game.startedAt && !data.game.completed) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000))
+          duration = Math.max(0, duration - elapsed)
+          const saved = loadLocalSession()
+          if (saved) {
+            if (Array.isArray(saved.discovered) && saved.discovered.length) setDiscovered(saved.discovered)
+            else setDiscovered(STARTERS)
+            if (typeof saved.attempts === 'number') setAttempts(saved.attempts)
+          } else {
+            setDiscovered(STARTERS)
+          }
+        } else {
+          setDiscovered(STARTERS)
+        }
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+      setDiscovered(STARTERS)
+    }
     window.clearTimeout(flashTimer.current)
     setWrongFlash(false)
-    setDiscovered(STARTERS)
     setSlots([null, null])
-    setLivesRemaining(MAX_LIVES)
-    setAttempts(0)
+    setSecondsLeft(duration)
     setContinueMessage('')
     setPopup(null)
     setMessage('Combine two elements on the workbench. Follow the whisper below.')
     setStatus('playing')
-  }, [])
+  }, [minigameId, timerDurationSeconds, onSessionUpdate])
+
+  /* Countdown timer while playing */
+  useEffect(() => {
+    if (status !== 'playing') return undefined
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer)
+          setLostReason('time')
+          setStatus('lost')
+          setMessage('Time has run out! The crucible cools.')
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [status])
 
   /* Cinematic discovery overlay auto-vanishes after a short time. */
   useEffect(() => {
@@ -549,7 +692,20 @@ export default function M11({ onComplete }) {
     if (id) setSlots((current) => current.map((s) => (s === id ? null : s)))
   }
 
-  const combine = useCallback(() => {
+  const recordMistake = useCallback(async () => {
+    try {
+      const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+      // Never resurrect lives: a late/stale response must not overwrite a newer optimistic 0.
+      if (data?.livesLeft !== undefined) setLivesRemaining((prev) => Math.min(prev, data.livesLeft))
+      onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
+      return data
+    } catch (err) {
+      console.warn('Could not record retry on server:', err)
+      return null
+    }
+  }, [minigameId, onSessionUpdate])
+
+  const combine = useCallback(async () => {
     if (status !== 'playing' || popup) return
     const [a, b] = slots
     if (!a || !b) {
@@ -559,21 +715,28 @@ export default function M11({ onComplete }) {
     /* Every Combine press with two slots counts as one combination. */
     setAttempts((n) => n + 1)
     const recipe = RECIPES[pairKey(a, b)]
-    if (!recipe) {
+    const loseHeart = async (msg) => {
       const nextLives = livesRemaining - 1
       setLivesRemaining(nextLives)
+      setHeartLost({ left: nextLives, key: Date.now() })
       setWrongFlash(true)
       window.clearTimeout(flashTimer.current)
       flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
       if (nextLives <= 0) {
+        // Killing blow: persist the final life loss BEFORE flipping to 'lost',
+        // so the loss effect's /complete can't save over it and leave 1 life stuck.
+        await recordMistake()
+        setLostReason('hearts')
         setStatus('lost')
         setMessage('The crucible goes cold. No hearts remain.')
       } else {
-        setMessage(
-          `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${nextLives} left).`,
-        )
+        void recordMistake()
+        setMessage(msg(nextLives))
       }
       setSlots([null, null])
+    }
+    if (!recipe) {
+      await loseHeart((n) => `Nothing stirs from ${ELEMENTS[a].name} + ${ELEMENTS[b].name}. You lose a heart (${n} left).`)
       return
     }
     if (discoveredSet.has(recipe.result)) {
@@ -584,20 +747,7 @@ export default function M11({ onComplete }) {
     /* Only the whispered element can be born — a real recipe attempted out of
        order still disturbs the crucible and costs a heart. */
     if (!nextHint || recipe.result !== nextHint.result) {
-      const nextLives = livesRemaining - 1
-      setLivesRemaining(nextLives)
-      setWrongFlash(true)
-      window.clearTimeout(flashTimer.current)
-      flashTimer.current = window.setTimeout(() => setWrongFlash(false), 450)
-      if (nextLives <= 0) {
-        setStatus('lost')
-        setMessage('The crucible goes cold. No hearts remain.')
-      } else {
-        setMessage(
-          `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${nextLives} left).`,
-        )
-      }
-      setSlots([null, null])
+      await loseHeart((n) => `The whisper seeks something else — ${ELEMENTS[a].name} + ${ELEMENTS[b].name} will not answer yet. You lose a heart (${n} left).`)
       return
     }
     const nextDiscovered = [...discovered, recipe.result]
@@ -605,12 +755,23 @@ export default function M11({ onComplete }) {
     setSlots([null, null])
     setPopup({ id: recipe.result, hint: recipe.hint, key: `${recipe.result}-${Date.now()}` })
     if (recipe.result === 'compass') {
+      // Await /complete before flipping status so story advance never 403s.
+      clearLocalSession()
+      const retries = MAX_LIVES - livesRemaining
+      const timeTakenSeconds = Math.max(0, timerDurationSeconds - secondsLeft)
+      try {
+        const { data } = await api.post('/minigames/complete', { minigameId, won: true, retries, hintsUsed: 0, timeTakenSeconds })
+        onSessionUpdate?.(data?.game)
+      } catch (err) {
+        console.warn('Could not record win on server:', err)
+      }
+      losePostedRef.current = true
       setStatus('won')
       setMessage('The Celestial Compass spins — and points true. You did it!')
     } else {
       setMessage('Something new stirs on the workbench. Choose your next pairing.')
     }
-  }, [discovered, discoveredSet, livesRemaining, nextHint, slots, status, popup])
+  }, [discovered, discoveredSet, livesRemaining, nextHint, slots, status, popup, minigameId, timerDurationSeconds, secondsLeft, onSessionUpdate, recordMistake])
 
   useEffect(() => {
     if (status !== 'playing') return undefined
@@ -640,9 +801,49 @@ export default function M11({ onComplete }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [combine, clearSlots, status, popup, instructionsOpen])
 
+  const lost = status === 'lost'
+  const finished = won || lost
+
+  const retries = MAX_LIVES - livesRemaining
+  const timeTakenSeconds = Math.max(0, timerDurationSeconds - secondsLeft)
+  // The Compass discovery reveal plays over the end card; the countdown to
+  // auto-advance only starts once it is gone, so the end card is seen.
+  const outcome = useMemo(() => {
+    if (popup) return null
+    if (status === 'won') return { won: true, retries, hintsUsed: 0, timeTakenSeconds }
+    if (status === 'lost') return { won: false, retries, hintsUsed: 0, timeTakenSeconds }
+    return null
+  }, [status, retries, timeTakenSeconds, popup])
+
+  useMinigameOutcome(outcome, onComplete, END_SCREEN_MS)
+
+  useEffect(() => {
+    if (!heartLost) return undefined
+    const timer = window.setTimeout(() => setHeartLost(null), HEART_TOAST_MS)
+    return () => window.clearTimeout(timer)
+  }, [heartLost])
+
+  const minutes = Math.round(timerDurationSeconds / 60)
+
+  /* Loss posts once: lives out or timer expired (incl. reload with 0 left). */
+  useEffect(() => {
+    if (status !== 'lost' || losePostedRef.current) return
+    losePostedRef.current = true
+    clearLocalSession()
+    api.post('/minigames/complete', {
+      minigameId,
+      won: false,
+      retries: MAX_LIVES - livesRemaining,
+      hintsUsed: 0,
+      timeTakenSeconds: Math.max(0, timerDurationSeconds - secondsLeft),
+    }).catch((err) => {
+      console.warn('Could not record loss on server:', err)
+    })
+  }, [status, minigameId, livesRemaining, timerDurationSeconds, secondsLeft])
+
   const continueGame = () => {
-    if (onComplete) {
-      onComplete(status === 'won')
+    if (onComplete && outcome) {
+      onComplete(outcome)
       return
     }
     setContinueMessage(
@@ -651,9 +852,6 @@ export default function M11({ onComplete }) {
         : 'Failure callback ready. The alternate story scene will connect here.',
     )
   }
-
-  const lost = status === 'lost'
-  const finished = won || lost
 
   return (
     <main ref={rootRef} className="relative flex h-svh w-full flex-col overflow-hidden bg-[#160d05] p-4 text-amber-50 sm:p-6">
@@ -787,7 +985,7 @@ export default function M11({ onComplete }) {
           <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-70" aria-hidden="true" preserveAspectRatio="none">
             <rect width="100%" height="100%" fill="#3a2412" filter="url(#m11-wood)" />
           </svg>
-          <span className="relative justify-self-start" aria-hidden="true">
+          <span className="relative justify-self-start">
             <button
               type="button"
               onClick={() => setInstructionsOpen(true)}
@@ -804,8 +1002,10 @@ export default function M11({ onComplete }) {
               />
             ))}
           </div>
-          <span className="relative justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
-            {discovered.length}/{DISCOVERY_ORDER.length} elements found
+          <span className="relative flex items-center gap-3 justify-self-end font-serif text-sm font-bold italic text-[#e8cf9a]" aria-label="Discovery progress">
+            <span>{formatTime(secondsLeft)}</span>
+            <span>•</span>
+            <span>{discovered.length}/{DISCOVERY_ORDER.length} elements found</span>
           </span>
         </div>
 
@@ -873,6 +1073,15 @@ export default function M11({ onComplete }) {
               className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
             <div className={`pointer-events-none absolute inset-0 ${wrongFlash ? 'shadow-[inset_0_0_70px_rgba(153,27,27,0.65)]' : 'shadow-[inset_0_0_70px_rgba(80,40,10,0.45)]'}`} aria-hidden="true" />
+            {heartLost && status === 'playing' && (
+              <p
+                key={heartLost.key}
+                role="status"
+                className="pointer-events-none absolute left-1/2 top-20 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg border-2 border-[#450a0a] bg-[#7f1d1d] px-5 py-2 font-serif text-base font-black text-[#f7ead0] shadow-[0_6px_16px_rgba(0,0,0,0.6)]"
+              >
+                Wrong mixture — a heart is lost ({heartLost.left} left)
+              </p>
+            )}
             <div className="relative z-10 mx-auto flex min-h-full w-full max-w-3xl flex-col">
             <div className="-mt-2 flex justify-center">
               <div className="flex items-center gap-4 rounded-lg border-2 border-[#1d0f04] bg-[#dcc493] px-6 py-1.5 shadow-[0_4px_0_#1d0f04]">
@@ -1012,7 +1221,7 @@ export default function M11({ onComplete }) {
                 <ol className="mt-4 list-decimal space-y-2 pl-5 font-serif text-sm leading-6 text-[#4a2c12]">
                   <li>Pick <strong>two discovered elements</strong> from the specimen box — click to place, or drag them onto the bench slots.</li>
                   <li>Press <strong>Combine</strong> (<strong>Enter</strong>). A true pairing discovers a new element; a false one costs <strong>one heart</strong>.</li>
-                  <li>You hold <strong>three hearts</strong>. Spend them all and the crucible cools.</li>
+                  <li>You hold <strong>three hearts</strong> and <strong>{minutes} minutes</strong> (top right). Spend every heart or let the time run out and the crucible cools.</li>
                   <li>The <strong>whisper across time</strong> beneath the bench always hints at the next undiscovered step — never the recipe itself.</li>
                   <li>Only the <strong>whispered element</strong> can be born — any other pairing costs a heart, even a true recipe tried too soon.</li>
                   <li>Follow the chain of 6 discoveries to forge the <strong>Celestial Compass</strong>.</li>
@@ -1051,7 +1260,9 @@ export default function M11({ onComplete }) {
               <h2 className="mt-4 font-serif text-2xl font-black text-[#2e1c10]">The Alchemist&apos;s Workbench</h2>
               <p className="mx-auto mt-3 max-w-md font-serif text-sm leading-6 text-[#4a2c12]">
                 Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 6 new
-                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have three.
+                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have three —
+                and you have {minutes} minutes. The whisper beneath the bench hints at each next step, and
+                Instructions at the top left reopens these rules at any time.
               </p>
               <button
                 type="button"
@@ -1095,7 +1306,7 @@ export default function M11({ onComplete }) {
                 {won ? 'The stars align' : 'The crucible cools'}
               </p>
               <h2 className="mt-2 font-serif text-3xl font-black text-[#2e1c10]">
-                {won ? 'Compass complete!' : 'Out of hearts'}
+                {won ? 'Compass complete!' : lostReason === 'time' ? 'Out of time' : lostReason === 'hearts' ? 'Out of hearts' : 'The compass is lost'}
               </h2>
               <p className="mt-3 font-serif text-sm leading-6 text-[#4a2c12]">
                 {won
@@ -1103,14 +1314,6 @@ export default function M11({ onComplete }) {
                   : `You discovered ${discovered.length} of ${DISCOVERY_ORDER.length} elements. The story continues on the failure path.`}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={startGame}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#7a4a1e] bg-[#2e1c10]/10 px-5 py-2.5 font-serif text-sm font-bold text-[#4a2c12] transition hover:bg-[#2e1c10]/20"
-                >
-                  <RetryIcon className="h-4 w-4" />
-                  Play Again
-                </button>
                 <button
                   type="button"
                   onClick={continueGame}

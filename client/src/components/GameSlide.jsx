@@ -10,53 +10,78 @@ import MinigameLoader from "./MinigameLoader";
 import TimeJumpScreen from "./TimeJumpScreen";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
+import { useQuery } from "@tanstack/react-query";
+import { runtimeStatus } from "../features/admin/api.js";
 
-// Narrative resolution map for minigames between dialogues
-const MINIGAME_RESOLUTION_MAP = {
-  MG1A: { win: "1101a", fail: "1101b" },
-  M1A: { win: "1101a", fail: "1101b" },
-  MG1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
+// Character visual definitions and themes
+const CHARACTER_CONFIGS = {
+  PLAYER1: {
+    id: "PLAYER1",
+    name: "Player 1",
+    avatarKey: "characters/player1.jpeg",
+    borderColor: "border-amber-400",
+    activeRing: "ring-2 ring-amber-400/40 shadow-[0_0_20px_rgba(245,158,11,0.5)]",
+    tagBg: "bg-amber-950/95 border-amber-500 text-amber-300",
+    textColor: "text-amber-300",
+    dialogueTextColor: "text-amber-50",
+    dialogueBorder: "border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]",
+    pulseColor: "bg-amber-400",
+    cursorColor: "bg-amber-400",
   },
-  M1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
+  PLAYER2: {
+    id: "PLAYER2",
+    name: "Player 2",
+    avatarKey: "characters/player2.png",
+    borderColor: "border-cyan-400",
+    activeRing: "ring-2 ring-cyan-400/40 shadow-[0_0_20px_rgba(6,182,212,0.5)]",
+    tagBg: "bg-cyan-950/95 border-cyan-500 text-cyan-300",
+    textColor: "text-cyan-300",
+    dialogueTextColor: "text-cyan-50",
+    dialogueBorder: "border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.15)]",
+    pulseColor: "bg-cyan-400",
+    cursorColor: "bg-cyan-400",
   },
-  M1b: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
+  LIBRARIAN: {
+    id: "LIBRARIAN",
+    name: "Librarian",
+    avatarKey: "characters/librarian.png",
+    borderColor: "border-rose-500",
+    activeRing: "ring-2 ring-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.5)]",
+    tagBg: "bg-rose-950/95 border-rose-500 text-rose-300",
+    textColor: "text-rose-300",
+    dialogueTextColor: "text-rose-100",
+    dialogueBorder: "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)]",
+    pulseColor: "bg-rose-400",
+    cursorColor: "bg-rose-400",
   },
-  MG1C: { direct: "1101b" },
-  MG2: { win: "2401a", fail: "2401b" },
-  M2: { win: "2401a", fail: "2401b" },
-  MG3: { win: "3701a", fail: "3701c" },
-  M3: { win: "3701a", fail: "3701c" },
-  MG4A: { win: "4001a", fail: "4001b" },
-  M4A: { win: "4001a", fail: "4001b" },
-  MG4B: { win: "3901c", fail: "3901c" },
-  M4B: { win: "3901c", fail: "3901c" },
-  MG4C: { win: "4001c", fail: "4001c" },
-  M4C: { win: "4001c", fail: "4001c" },
-  M4c: { win: "4001c", fail: "4001c" },
-  MG5: { win: "4301a", fail: "4301b" },
-  M5: { win: "4301a", fail: "4301b" },
-  MG6: { win: "5201", fail: "5201" },
-  M6: { win: "5201", fail: "5201" },
-  MG7: { win: "5301", fail: "5301" },
-  M7: { win: "5301", fail: "5301" },
-  WHIRLPOOL: { win: "3901c", fail: "3901c" },
-  Whirlpool: { win: "3901c", fail: "3901c" },
+  SHOPKEEPER: {
+    id: "SHOPKEEPER",
+    name: "Shopkeeper",
+    avatarKey: "characters/shopkeeper.png",
+    borderColor: "border-emerald-500",
+    activeRing: "ring-2 ring-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.5)]",
+    tagBg: "bg-emerald-950/95 border-emerald-500 text-emerald-300",
+    textColor: "text-emerald-300",
+    dialogueTextColor: "text-emerald-100",
+    dialogueBorder: "border-emerald-500/60 shadow-[0_0_30px_rgba(16,185,129,0.15)]",
+    pulseColor: "bg-emerald-400",
+    cursorColor: "bg-emerald-400",
+  },
+};
+
+const getCharacterKey = (name) => {
+  if (!name || typeof name !== "string") return null;
+  const upper = name.trim().toUpperCase();
+  if (upper.includes("PLAYER 1") || upper === "P1") return "PLAYER1";
+  if (upper.includes("PLAYER 2") || upper === "P2") return "PLAYER2";
+  if (upper.includes("LIBRARIAN")) return "LIBRARIAN";
+  if (upper.includes("SHOPKEEPER")) return "SHOPKEEPER";
+  return null;
 };
 
 import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
+import { preloadUpcoming } from "../story/preloadUpcoming.js";
 
 /**
  * The /play visual novel.
@@ -95,6 +120,9 @@ function normalizeStoryNode(node) {
 }
 
 export default function GameSlide() {
+  const controls = useQuery({ queryKey: ["runtime-status"], queryFn: runtimeStatus, refetchInterval: 5000 });
+  const paused = Boolean(controls.data?.paused);
+  const revision = controls.data?.revision ?? 0;
   const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
@@ -104,10 +132,19 @@ export default function GameSlide() {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
+  const teamAccess = useQuery({ queryKey: ["team-phase-access"], queryFn: loadPhaseAccess, refetchInterval: 5000 });
+  const refreshPhaseAccess = teamAccess.refetch;
+  const phaseAvailable = teamAccess.data?.allowed;
+  const phaseLocked = phaseAvailable === false;
+  const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
   // Opening poem (01a): 0 = left half shown, 1 = both halves shown
   const [poemStage, setPoemStage] = useState(0);
 
   const audioRef = useRef(null);
+  const loadedNodeRef = useRef(null);
+  const loadedRevisionRef = useRef(-1);
+  const loadedAllowedRef = useRef(undefined);
+  const savedStoryId = teamAccess.data?.currentStoryId;
 
   // Show a node the server returned. An MG* node is a hand-off: mount its game
   // instead. One with no game built yet (MG7) is walked straight through.
@@ -115,6 +152,7 @@ export default function GameSlide() {
     let current = next;
     while (current && isMinigame(current.storyID)) {
       if (minigameFor(current.storyID)?.Component) {
+        loadedNodeRef.current = current.storyID;
         setActiveMinigame(current.storyID);
         return;
       }
@@ -122,8 +160,10 @@ export default function GameSlide() {
       current = result.minigameId ? { storyID: result.minigameId } : result.story;
     }
 
+    loadedNodeRef.current = current?.storyID || null;
     setActiveMinigame(null);
     setStory(normalizeStoryNode(current) || null);
+    if (current?.storyID) preloadUpcoming(current.storyID);
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
@@ -136,29 +176,50 @@ export default function GameSlide() {
 
   // Resume where the team left off.
   useEffect(() => {
+    if (phaseAvailable === undefined && !teamAccess.isError) return;
+    if (phaseAvailable && savedStoryId === loadedNodeRef.current && revision === loadedRevisionRef.current && phaseAvailable === loadedAllowedRef.current) return;
+    loadedRevisionRef.current = revision;
+    loadedAllowedRef.current = phaseAvailable;
     loadCurrentStory()
-      .then(show)
-      .catch((err) => setError(err.message))
+      .then((next) => { setError(""); return show(next); })
+      .catch((err) => setError(err.response?.data?.message || err.message))
       .finally(() => setBusy(false));
-  }, [show]);
+  }, [show, revision, phaseAvailable, teamAccess.isError, savedStoryId]);
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
-  // minigame node. The server decides where that leads.
+  // minigame node. The server decides where that leads and persists it; we
+  // also predict the answer from the already-cached story graph (see
+  // predictNext) and render it immediately so the player isn't staring at a
+  // blank wait on every click. If the server ever disagrees, or the request
+  // fails, we correct the screen once the real response lands.
   const advance = useCallback(
     async (fromId, options) => {
-      if (busy) return;
+      if (busy || paused || phaseLocked) return;
       setBusy(true);
       setError("");
+
+      const previousStory = story;
+      const previousMinigame = activeMinigame;
+      const predicted = predictNext(fromId, options);
+      if (predicted) await show(predicted.minigameId ? { storyID: predicted.minigameId } : predicted.story);
+
       try {
         const result = await advanceStory(fromId, options);
-        await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        const actualId = result.minigameId || result.story?.storyID;
+        const predictedId = predicted?.minigameId || predicted?.story?.storyID;
+        if (!predicted || actualId !== predictedId) {
+          await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        }
+        void refreshPhaseAccess();
       } catch (err) {
-        setError(err.message);
+        setError(err.response?.data?.message || err.message);
+        if (predicted) await show(previousMinigame ? { storyID: previousMinigame } : previousStory);
+        void refreshPhaseAccess();
       } finally {
         setBusy(false);
       }
     },
-    [busy, show]
+    [busy, show, paused, phaseLocked, refreshPhaseAccess, story, activeMinigame]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
@@ -166,10 +227,12 @@ export default function GameSlide() {
     if (!story || !story.text || story.text.length === 0) {
       return {
         speaker: null,
+        characterKey: null,
         dialogue: "",
         isPlayer1: false,
         isPlayer2: false,
         isLibrarian: false,
+        isShopkeeper: false,
         isAction: false,
       };
     }
@@ -186,58 +249,164 @@ export default function GameSlide() {
     if (speakerMatch) {
       speakerName = speakerMatch[1].trim();
       dialogueText = speakerMatch[2].trim();
-    } else if (characterFromSchema) {
+    } else if (characterFromSchema && characterFromSchema.toLowerCase() !== "narrator") {
       speakerName = characterFromSchema;
     }
 
-    const upperSpeaker = (speakerName || "").toUpperCase();
-    const isPlayer1 = upperSpeaker.includes("PLAYER 1");
-    const isPlayer2 = upperSpeaker.includes("PLAYER 2");
-    const isLibrarian = upperSpeaker.includes("LIBRARIAN");
-    const isShopkeeper = upperSpeaker.includes("SHOPKEEPER");
+    const characterKey = getCharacterKey(speakerName);
     const isAction = dialogueText.startsWith("(") && dialogueText.endsWith(")");
 
     return {
-      speaker: speakerName,
+      speaker: isAction ? null : speakerName,
+      characterKey: isAction ? null : characterKey,
       dialogue: dialogueText,
-      isPlayer1,
-      isPlayer2,
-      isLibrarian,
-      isShopkeeper,
+      isPlayer1: !isAction && characterKey === "PLAYER1",
+      isPlayer2: !isAction && characterKey === "PLAYER2",
+      isLibrarian: !isAction && characterKey === "LIBRARIAN",
+      isShopkeeper: !isAction && characterKey === "SHOPKEEPER",
       isAction,
     };
   }, [story, currentLineIndex]);
 
-  // Typewriter effect driven by currentLineIndex
-  useEffect(() => {
-    if (!story || !story.text || activeMinigame) return;
+  // Determine stage participants for the current slide (who is in the scene)
+  const sceneParticipants = useMemo(() => {
+    if (!story) return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
 
-    const targetText = currentLineData.dialogue;
-    setDisplayedText("");
-    setIsLineComplete(false);
+    const speakerKeys = new Set();
+    const mentionedKeys = new Set();
 
-    // The opening poem (01a) fades each line in whole instead of typing it out
-    if (story.storyID === "01a") {
-      setDisplayedText(targetText);
-      setIsLineComplete(true);
-      return;
+    if (Array.isArray(story.characters)) {
+      story.characters.forEach((c) => {
+        const k = getCharacterKey(c);
+        if (k) speakerKeys.add(k);
+      });
     }
 
-    let charIndex = 0;
-    const speed = targetText.length > 100 ? 12 : 18;
+    if (Array.isArray(story.text)) {
+      story.text.forEach((line) => {
+        if (typeof line === "string") {
+          const match = line.match(/^([A-Za-z0-9\s_]+):\s*(.*)$/s);
+          if (match) {
+            const k = getCharacterKey(match[1]);
+            if (k) speakerKeys.add(k);
+          } else {
+            const lower = line.toLowerCase();
+            if (lower.includes("librarian")) mentionedKeys.add("LIBRARIAN");
+            if (lower.includes("shopkeeper")) mentionedKeys.add("SHOPKEEPER");
+            if (lower.includes("player 1")) mentionedKeys.add("PLAYER1");
+            if (lower.includes("player 2")) mentionedKeys.add("PLAYER2");
+          }
+        }
+      });
+    }
 
-    const typingInterval = setInterval(() => {
-      charIndex++;
-      setDisplayedText(targetText.substring(0, charIndex));
+    const hasP1 = speakerKeys.has("PLAYER1");
+    const hasP2 = speakerKeys.has("PLAYER2");
+    const hasLibrarian = speakerKeys.has("LIBRARIAN") || mentionedKeys.has("LIBRARIAN");
+    const hasShopkeeper = speakerKeys.has("SHOPKEEPER") || mentionedKeys.has("SHOPKEEPER");
 
-      if (charIndex >= targetText.length) {
-        clearInterval(typingInterval);
+    // Both players speaking -> standard P1 & P2 stage
+    if (hasP1 && hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Librarian + Player 2 (e.g. nodes 0502, 0504, 0602, 0603) - Never show Player 1 here
+    if (hasLibrarian && hasP2 && !hasP1) {
+      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Librarian + Player 1 (e.g. nodes 0501, 0503, 2_502, 2_503)
+    if (hasLibrarian && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.LIBRARIAN };
+    }
+
+    // Shopkeeper + Player 1
+    if (hasShopkeeper && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.SHOPKEEPER };
+    }
+
+    // Shopkeeper + Player 2
+    if (hasShopkeeper && hasP2 && !hasP1) {
+      return { left: CHARACTER_CONFIGS.SHOPKEEPER, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Only Librarian is present
+    if (hasLibrarian && !hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: null };
+    }
+
+    // Only Player 1
+    if (hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: null };
+    }
+
+    // Only Player 2
+    if (hasP2 && !hasP1) {
+      return { left: null, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+  }, [story]);
+
+  // Active speaker positioning on stage
+  const activeSpeakerSide = useMemo(() => {
+    if (!currentLineData.characterKey) return null;
+    if (sceneParticipants.left && sceneParticipants.left.id === currentLineData.characterKey) {
+      return "left";
+    }
+    if (sceneParticipants.right && sceneParticipants.right.id === currentLineData.characterKey) {
+      return "right";
+    }
+    return currentLineData.isPlayer2 ? "right" : "left";
+  }, [currentLineData.characterKey, currentLineData.isPlayer2, sceneParticipants]);
+
+  const activeSpeakerConfig = useMemo(() => {
+    if (!currentLineData.speaker) return null;
+    if (currentLineData.characterKey && CHARACTER_CONFIGS[currentLineData.characterKey]) {
+      return CHARACTER_CONFIGS[currentLineData.characterKey];
+    }
+    return {
+      id: "OTHER",
+      name: currentLineData.speaker,
+      avatarKey: null,
+      borderColor: "border-amber-400/60",
+      activeRing: "ring-2 ring-amber-400/30 shadow-md",
+      tagBg: "bg-gray-900/95 border-white/20 text-gray-200",
+      textColor: "text-gray-300",
+      dialogueTextColor: "text-gray-200",
+      dialogueBorder: "border-white/20",
+      pulseColor: "bg-amber-400",
+      cursorColor: "bg-white",
+    };
+  }, [currentLineData.speaker, currentLineData.characterKey]);
+
+  // Typewriter effect driven by currentLineIndex
+  useEffect(() => {
+    if (!story || !story.text || activeMinigame || paused) return;
+
+    const targetText = currentLineData.dialogue;
+    let typingInterval;
+    const frame = requestAnimationFrame(() => {
+      setDisplayedText("");
+      setIsLineComplete(false);
+      if (story.storyID === "01a") {
+        setDisplayedText(targetText);
         setIsLineComplete(true);
+        return;
       }
-    }, speed);
-
-    return () => clearInterval(typingInterval);
-  }, [story, currentLineIndex, currentLineData, activeMinigame]);
+      let charIndex = 0;
+      const speed = targetText.length > 100 ? 12 : 18;
+      typingInterval = setInterval(() => {
+        charIndex++;
+        setDisplayedText(targetText.substring(0, charIndex));
+        if (charIndex >= targetText.length) {
+          clearInterval(typingInterval);
+          setIsLineComplete(true);
+        }
+      }, speed);
+    });
+    return () => { cancelAnimationFrame(frame); clearInterval(typingInterval); };
+  }, [story, currentLineIndex, currentLineData, activeMinigame, paused]);
 
   // Complete current line instantly (Skip typewriter)
   const skipCurrentLine = useCallback(() => {
@@ -248,7 +417,7 @@ export default function GameSlide() {
 
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame) return;
+    if (!story || !story.text || activeMinigame || paused || phaseGate) return;
 
     // The opening poem reveals its left half, then its right half, then moves on
     if (story.storyID === "01a") {
@@ -279,7 +448,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, poemStage]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -304,9 +473,20 @@ export default function GameSlide() {
 
   // Minigame finished: the server picks the win or lose branch of the MG* node
   const handleMinigameComplete = useCallback(
-    (success) => {
-      const isWin = typeof success === "boolean" ? success : Boolean(success?.solved ?? success?.success ?? success);
-      advance(activeMinigame, { success: isWin });
+    (outcome) => {
+      if (typeof outcome === "object" && outcome !== null) {
+        const isWin = Boolean(outcome.solved ?? outcome.success ?? outcome.won);
+        advance(activeMinigame, {
+          success: isWin,
+          skipped: Boolean(outcome.skipped),
+          hintsUsed: outcome.hintsUsed ?? outcome.hints ?? 0,
+          retries: outcome.retries ?? 0,
+          timeTakenSeconds: outcome.timeTakenSeconds ?? outcome.timeTaken,
+        });
+      } else {
+        const isWin = typeof outcome === "boolean" ? outcome : Boolean(outcome);
+        advance(activeMinigame, { success: isWin });
+      }
     },
     [advance, activeMinigame]
   );
@@ -374,6 +554,16 @@ export default function GameSlide() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
+      {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
+      {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
+        <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
+        <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">{teamAccess.data.atBoundary ? `Phase ${teamAccess.data.currentPhase} complete` : `Phase ${teamAccess.data.phase} is locked`}</h2>
+        <p role="status" className="text-sm leading-6 text-amber-100/80">{teamAccess.data.message}</p>
+        <p className="mt-4 text-xs leading-5 text-amber-100/60">Your team's checkpoint is saved. This page checks for admin access changes automatically.</p>
+        {teamAccess.data.allowed && <button type="button" className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50" disabled={busy || !story} onClick={() => advance(teamAccess.data.currentStoryId, { choiceIndex: 0 })}>Continue to Phase {teamAccess.data.phase}</button>}
+        {error && teamAccess.data.allowed && <p role="alert" className="mt-4 text-sm text-rose-200">{error}</p>}
+        <a className="mt-6 block text-sm text-amber-200 underline" href="/">Back to home</a>
+      </section></div>}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video
@@ -463,9 +653,8 @@ export default function GameSlide() {
               {[0, Math.ceil(story.text.length / 2)].map((start, half) => (
                 <div
                   key={half === 1 ? `${start}-${poemStage}` : start}
-                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${
-                    half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
-                  }`}
+                  className={`text-left text-xl sm:text-2xl md:text-3xl lg:text-5xl ${half === 1 && poemStage < 1 ? "hidden sm:block sm:invisible" : ""
+                    }`}
                 >
                   {story.text
                     .slice(start, start + Math.ceil(story.text.length / 2))
@@ -520,143 +709,150 @@ export default function GameSlide() {
               </div>
             )}
 
-            {/* Character Stage: Left (Player 1 / Librarian / Shopkeeper) vs Right (Player 2) */}
+            {/* Character Stage: Dynamic Scene Participants */}
             <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
-              {/* LEFT CHARACTER: Player 1 / Librarian / Shopkeeper */}
-              <div
-                className={`flex items-center gap-3 transition-all duration-300 ${currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper
-                  ? "scale-105 translate-x-0"
-                  : "scale-100"
-                  }`}
-              >
+              {/* LEFT CHARACTER */}
+              {sceneParticipants.left ? (
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer1
-                    ? "border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] ring-2 ring-amber-400/40"
-                    : currentLineData.isLibrarian
-                      ? "border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.5)] ring-2 ring-rose-500/40"
-                      : currentLineData.isShopkeeper
-                        ? "border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.5)] ring-2 ring-emerald-500/40"
+                  className={`flex items-center gap-3 transition-all duration-300 ${
+                    activeSpeakerSide === "left"
+                      ? "scale-105 translate-x-0 opacity-100"
+                      : activeSpeakerSide === "right"
+                        ? "scale-95 opacity-70"
+                        : "scale-100 opacity-90"
+                  }`}
+                >
+                  <div
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                      activeSpeakerSide === "left"
+                        ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
-                >
-                  <img
-                    src={
-                      currentLineData.isLibrarian
-                        ? assetMap["characters/librarian.png"]
-                        : currentLineData.isShopkeeper
-                          ? assetMap["characters/shopkeeper.png"]
-                          : assetMap["characters/player1.jpeg"]
-                    }
-                    alt={currentLineData.speaker || "Player 1"}
-                    className="w-full h-full object-cover block"
-                  />
-                  {(currentLineData.isPlayer1 || currentLineData.isLibrarian || currentLineData.isShopkeeper) && (
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-amber-400 rounded-full animate-ping" />
-                  )}
-                </div>
-                <div className="flex flex-col">
-                  <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isLibrarian
-                      ? "text-rose-300"
-                      : currentLineData.isShopkeeper
-                        ? "text-emerald-300"
-                        : currentLineData.isPlayer1
-                          ? "text-amber-300"
-                          : "text-gray-300"
-                      }`}
                   >
-                    {currentLineData.isLibrarian
-                      ? "Librarian"
-                      : currentLineData.isShopkeeper
-                        ? "Shopkeeper"
-                        : "Player 1"}
-                  </span>
+                    <img
+                      src={assetMap[sceneParticipants.left.avatarKey]}
+                      alt={sceneParticipants.left.name}
+                      className="w-full h-full object-cover block"
+                    />
+                    {activeSpeakerSide === "left" && (
+                      <span
+                        className={`absolute -top-1 -right-1 w-3 h-3 ${sceneParticipants.left.pulseColor} rounded-full animate-ping`}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col">
+                    <span
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
+                        activeSpeakerSide === "left"
+                          ? sceneParticipants.left.textColor
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {sceneParticipants.left.name}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div />
+              )}
 
-              {/* RIGHT CHARACTER: Player 2 */}
-              <div
-                className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${currentLineData.isPlayer2
-                  ? "scale-105 translate-x-0"
-                  : "scale-100"
-                  }`}
-              >
+              {/* RIGHT CHARACTER */}
+              {sceneParticipants.right ? (
                 <div
-                  className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${currentLineData.isPlayer2
-                    ? "border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.5)] ring-2 ring-cyan-400/40"
-                    : "border-white/30 shadow-md"
-                    }`}
+                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
+                    activeSpeakerSide === "right"
+                      ? "scale-105 translate-x-0 opacity-100"
+                      : activeSpeakerSide === "left"
+                        ? "scale-95 opacity-70"
+                        : "scale-100 opacity-90"
+                  }`}
                 >
-                  <img
-                    src={assetMap["characters/player2.png"]}
-                    alt="Player 2"
-                    className="w-full h-full object-cover block"
-                  />
-                  {currentLineData.isPlayer2 && (
-                    <span className="absolute -top-1 -left-1 w-3 h-3 bg-cyan-400 rounded-full animate-ping" />
-                  )}
-                </div>
-                <div className="flex flex-col items-end">
-                  <span
-                    className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${currentLineData.isPlayer2 ? "text-cyan-300" : "text-gray-300"
-                      }`}
+                  <div
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                      activeSpeakerSide === "right"
+                        ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
+                        : "border-white/30 shadow-md"
+                    }`}
                   >
-                    Player 2
-                  </span>
+                    <img
+                      src={assetMap[sceneParticipants.right.avatarKey]}
+                      alt={sceneParticipants.right.name}
+                      className="w-full h-full object-cover block"
+                    />
+                    {activeSpeakerSide === "right" && (
+                      <span
+                        className={`absolute -top-1 -left-1 w-3 h-3 ${sceneParticipants.right.pulseColor} rounded-full animate-ping`}
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <span
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
+                        activeSpeakerSide === "right"
+                          ? sceneParticipants.right.textColor
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {sceneParticipants.right.name}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div />
+              )}
             </div>
 
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${currentLineData.isPlayer1
-                ? "border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]"
-                : currentLineData.isPlayer2
-                  ? "border-cyan-500/60 shadow-[0_0_30px_rgba(6,182,212,0.15)]"
-                  : currentLineData.isLibrarian
-                    ? "border-rose-500/60 shadow-[0_0_30px_rgba(244,63,94,0.15)]"
-                    : "border-white/15 hover:border-amber-500/30"
-                }`}
+              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
+                activeSpeakerConfig
+                  ? activeSpeakerConfig.dialogueBorder
+                  : "border-white/15 hover:border-amber-500/30"
+              }`}
             >
-              {/* Speaker Tag */}
-              {currentLineData.speaker && (
+              {/* Speaker Profile Badge with Photo */}
+              {activeSpeakerConfig && (
                 <div
-                  className={`absolute -top-4 px-4 py-1 rounded-lg text-xs font-mono font-bold tracking-wider uppercase shadow-md border ${currentLineData.isPlayer1
-                    ? "left-8 bg-amber-950/95 border-amber-500 text-amber-300"
-                    : currentLineData.isPlayer2
-                      ? "right-8 bg-cyan-950/95 border-cyan-500 text-cyan-300"
-                      : currentLineData.isLibrarian
-                        ? "left-8 bg-rose-950/95 border-rose-500 text-rose-300"
-                        : "left-8 bg-gray-900 border-white/20 text-gray-200"
-                    }`}
+                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${
+                    activeSpeakerConfig.tagBg
+                  } ${
+                    activeSpeakerSide === "right"
+                      ? "right-6 sm:right-8"
+                      : "left-6 sm:left-8"
+                  }`}
                 >
-                  {currentLineData.speaker}
+                  {activeSpeakerConfig.avatarKey && assetMap[activeSpeakerConfig.avatarKey] && (
+                    <div
+                      className={`relative w-7 h-7 rounded-lg overflow-hidden border ${activeSpeakerConfig.borderColor} bg-gray-950 flex-shrink-0 shadow-md`}
+                    >
+                      <img
+                        src={assetMap[activeSpeakerConfig.avatarKey]}
+                        alt={activeSpeakerConfig.name}
+                        className="w-full h-full object-cover block"
+                      />
+                    </div>
+                  )}
+                  <span>{currentLineData.speaker || activeSpeakerConfig.name}</span>
                 </div>
               )}
 
               {/* Dialogue Text with Typewriter */}
               <div
-                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${currentLineData.isAction
-                  ? "italic text-amber-200/80"
-                  : currentLineData.isPlayer1
-                    ? "text-amber-50"
-                    : currentLineData.isPlayer2
-                      ? "text-cyan-50"
-                      : currentLineData.isLibrarian
-                        ? "text-rose-100"
-                        : "text-gray-200"
-                  }`}
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
+                  currentLineData.isAction
+                    ? "italic text-amber-200/80"
+                    : activeSpeakerConfig
+                      ? activeSpeakerConfig.dialogueTextColor
+                      : "text-gray-200"
+                }`}
               >
                 {displayedText}
                 {!isLineComplete && (
                   <span
-                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${currentLineData.isPlayer1
-                      ? "bg-amber-400"
-                      : currentLineData.isPlayer2
-                        ? "bg-cyan-400"
-                        : "bg-white"
-                      }`}
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
+                      activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
+                    }`}
                   />
                 )}
               </div>

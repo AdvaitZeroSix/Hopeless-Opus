@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
 const RINGS = 6;
@@ -429,6 +430,35 @@ function makeInitialActivated() {
   return new Set();
 }
 
+const DEFAULT_DURATION = 120; // MG4A rule: timerSeconds 120
+const STORAGE_KEY = "mg4a_labyrinth_session";
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
 function traceRay(
   colorId,
   mirrorState,
@@ -662,7 +692,8 @@ function traceRay(
   };
 }
 
-export default function M7({ onComplete }) {
+export default function M7({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG4A";
   const [
     mirrorState,
     setMirrorState,
@@ -681,6 +712,118 @@ export default function M7({ onComplete }) {
     moves,
     setMoves,
   ] = useState(0);
+
+  const [resets, setResets] = useState(0);
+  const [timerDuration, setTimerDuration] = useState(DEFAULT_DURATION);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_DURATION);
+  const [started, setStarted] = useState(false);
+  const [timeUp, setTimeUp] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
+  // Frontend mirrors of backend counters: persisted locally, reconciled on sync.
+  // (MG4A: maxLives null → unlimited, maxHints 0 → hint stays a free local nudge.)
+  const [lives, setLives] = useState(3);
+  const [hints, setHints] = useState(0);
+  const [showInstructions, setShowInstructions] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const recordedRef = useRef(false);
+
+  // Sync with server once: restore remaining time from startedAt so reload keeps timer.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function sync() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        const game = data?.game;
+        const duration =
+          game?.timerSeconds || data?.rules?.timerSeconds || DEFAULT_DURATION;
+        setTimerDuration(duration);
+        if (game?.retries !== undefined) setResets(game.retries);
+        if (game?.livesLeft !== undefined) setLives(game.livesLeft);
+        if (game?.hintsUsed !== undefined) setHints(game.hintsUsed);
+
+        if (game?.completed) {
+          clearLocalSession();
+          setStarted(true);
+          setShowInstructions(false);
+          recordedRef.current = true;
+          if (!game.won) {
+            setTimeUp(true);
+            setGameOver(true);
+          } else {
+            setSecondsLeft((prev) => prev);
+          }
+          return;
+        }
+
+        if (game?.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor(
+              (Date.now() - new Date(game.startedAt).getTime()) / 1000
+            )
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          setSecondsLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setStarted(true);
+            setShowInstructions(false);
+            setTimeUp(true);
+            setGameOver(true);
+          } else {
+            // Backend says a run is in progress: popup only on true first view
+            // (no local progress yet). Plain reloads restore silently.
+            const saved = loadLocalSession();
+            if (saved?.mirrorState) setMirrorState(saved.mirrorState);
+            if (saved?.activated)
+              setActivatedMirrors(new Set(saved.activated));
+            if (typeof saved?.moves === "number") setMoves(saved.moves);
+            if (typeof saved?.lives === "number") setLives(saved.lives);
+            if (typeof saved?.hints === "number") setHints(saved.hints);
+            if (!saved) setShowInstructions(true);
+            setStarted(true);
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+
+      // No server session yet: create it (single POST per playthrough).
+      try {
+        const { data } = await api.post("/minigames/start", { minigameId });
+        const duration = data?.game?.timerSeconds || DEFAULT_DURATION;
+        setTimerDuration(duration);
+        setSecondsLeft(duration);
+        if (data?.game?.retries !== undefined) setResets(data.game.retries);
+        if (data?.game?.livesLeft !== undefined) setLives(data.game.livesLeft);
+        if (data?.game?.hintsUsed !== undefined) setHints(data.game.hintsUsed);
+        onSessionUpdate?.(data?.game);
+      } catch (err) {
+        console.warn("Could not start minigame on server:", err);
+      }
+      setShowInstructions(true);
+      setStarted(true);
+    }
+
+    sync();
+  }, [minigameId, onSessionUpdate]);
+
+  // Persist board locally so reload restores puzzle (timer stays server-authoritative).
+  useEffect(() => {
+    if (!started || recordedRef.current) return;
+    saveLocalSession({
+      mirrorState,
+      activated: [...activatedMirrors],
+      moves,
+      resets,
+      lives,
+      hints,
+    });
+  }, [mirrorState, activatedMirrors, moves, resets, lives, hints, started]);
 
   const [
     message,
@@ -711,12 +854,64 @@ export default function M7({ onComplete }) {
         rays[color.id].connected
     );
 
-  const complete =
+  const solved =
     connectedChannels.length ===
     COLORS.length;
 
-  // No fail state: the apparatus stays playable until every ray connects.
-  useMinigameOutcome(complete ? true : null, onComplete);
+  const isLoss = started && !solved && (timeUp || gameOver);
+
+  // Clock freezes on win so the win outcome stays referentially stable and
+  // useMinigameOutcome's delayed onComplete can actually fire (MG7 -> 5301).
+  useEffect(() => {
+    if (!started || timeUp || gameOver || solved) return undefined;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setTimeUp(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [started, timeUp, gameOver, solved]);
+
+  // Single POST per playthrough: retries bundled here (MG4A trackResets false → no per-reset hits).
+  useEffect(() => {
+    if ((!solved && !isLoss) || recordedRef.current) return;
+    recordedRef.current = true;
+    clearLocalSession();
+    const timeTaken = solved
+      ? Math.max(0, timerDuration - secondsLeft)
+      : timerDuration;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: solved,
+        retries: resets,
+        hintsUsed: hints,
+        timeTakenSeconds: timeTaken,
+      })
+      .then(({ data }) => onSessionUpdate?.(data?.game))
+      .catch((err) => {
+        console.warn("Could not record minigame result on server:", err);
+      });
+  }, [solved, isLoss, minigameId, resets, hints, timerDuration, secondsLeft, onSessionUpdate]);
+
+  // Memoized so its reference only changes on a real result transition.
+  // secondsLeft is intentionally excluded: it is captured at the moment
+  // solved flips true, then frozen so the delayed onComplete isn't reset
+  // by every clock tick.
+  const outcome = useMemo(() => (
+    solved
+      ? { won: true, retries: resets, hintsUsed: hints, timeTakenSeconds: Math.max(0, timerDuration - secondsLeft) }
+      : isLoss
+      ? { won: false, retries: resets, hintsUsed: hints, timeTakenSeconds: timerDuration }
+      : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [solved, isLoss, resets, hints, timerDuration]);
+  useMinigameOutcome(outcome, onComplete);
 
   const progress = Math.round(
     (connectedChannels.length /
@@ -725,7 +920,7 @@ export default function M7({ onComplete }) {
   );
 
   function rotateMirror(id) {
-    if (complete) return;
+    if (!started || solved || isLoss) return;
 
     const currentState =
       mirrorState[id] ?? 0;
@@ -759,6 +954,8 @@ export default function M7({ onComplete }) {
   }
 
   function reset() {
+    if (!started || timeUp) return;
+    setResets((r) => r + 1);
     setMirrorState(
       makeInitialMirrorState()
     );
@@ -772,7 +969,7 @@ export default function M7({ onComplete }) {
   }
 
   function useHint() {
-    if (complete) {
+    if (solved || isLoss) {
       setMessage(
         "ALL CHANNELS ARE ALIGNED"
       );
@@ -1502,7 +1699,7 @@ export default function M7({ onComplete }) {
 
               </svg>
 
-              {complete && (
+              {solved && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
 
                   <div className="rounded-full border border-[#d6bc7a]/30 bg-[#d6bc7a]/10 px-5 py-2 text-[10px] font-black tracking-[0.2em] text-[#f0dfb4] backdrop-blur-md">
@@ -1637,21 +1834,31 @@ export default function M7({ onComplete }) {
             </div>
           </div>
 
-          {/* ADJUSTMENTS ONLY — MATRIX REMOVED */}
+          {/* TIME & ADJUSTMENTS */}
 
-          <div className="rounded-2xl border border-[#d6bc7a]/15 bg-[#120e08]/55 p-4">
+          <div className="flex items-center justify-between rounded-2xl border border-[#d6bc7a]/15 bg-[#120e08]/55 p-4">
 
-            <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
-              ADJUSTMENTS
+            <div>
+              <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
+                TIME REMAINING
+              </div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
+                {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+              </div>
             </div>
 
-            <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
-              {String(
-                moves
-              ).padStart(
-                3,
-                "0"
-              )}
+            <div className="text-right">
+              <div className="text-[9px] font-bold tracking-[0.2em] text-[#d6bc7a]/35">
+                ADJUSTMENTS
+              </div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#eee3c7]">
+                {String(
+                  moves
+                ).padStart(
+                  3,
+                  "0"
+                )}
+              </div>
             </div>
 
           </div>
@@ -1682,6 +1889,14 @@ export default function M7({ onComplete }) {
                 RESTORE ORIGINAL SETTING
               </button>
 
+              <button
+                type="button"
+                onClick={() => setShowInstructions(true)}
+                className="w-full rounded-xl border border-[#d6bc7a]/10 bg-transparent px-3 py-2.5 text-left text-[10px] font-bold tracking-[0.15em] text-[#eadfca]/45 transition hover:bg-[#eee3c7]/[0.05]"
+              >
+                REVIEW INSTRUCTIONS
+              </button>
+
             </div>
 
           </div>
@@ -1691,7 +1906,7 @@ export default function M7({ onComplete }) {
           {message && (
             <div
               className={`rounded-2xl border p-4 text-[10px] font-bold tracking-[0.10em] leading-5 ${
-                complete
+                solved
                   ? "border-[#b8d59a]/25 bg-[#b8d59a]/[0.06] text-[#c8dfad]"
                   : "border-[#d6bc7a]/15 bg-[#d6bc7a]/[0.04] text-[#dfc98e]/75"
               }`}
@@ -1703,6 +1918,34 @@ export default function M7({ onComplete }) {
         </aside>
 
       </main>
+
+      {/* FIRST-VIEW INSTRUCTIONS: shown once, suppressed on reload via backend status + local progress */}
+      {showInstructions && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-[#d6bc7a]/25 bg-[#120e08] p-6 shadow-2xl">
+            <div className="text-[8px] font-bold tracking-[0.32em] text-[#d6bc7a]/65">
+              ARCHIVE RECORD / SP
+            </div>
+            <h2 className="mt-2 text-xl font-black tracking-tight text-[#f0e4c8]">
+              LABYRINTH OF LIGHTS
+            </h2>
+            <div className="mt-3 h-px w-20 bg-[#c9a957]/40" />
+            <ul className="mt-4 space-y-2 text-[11px] leading-5 tracking-[0.04em] text-[#eadcbd]/75">
+              <li>Rotate the optical mirrors to guide each of the 8 coloured rays to its matching receiver.</li>
+              <li>Click a mirror to rotate it 90°. Markers showing NEXT indicate where a ray is waiting.</li>
+              <li>Align all 8 channels before the light fades (02:00).</li>
+              <li>Restoring the original setting counts as a retry on your record.</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowInstructions(false)}
+              className="mt-5 w-full rounded-xl border border-[#d6bc7a]/30 bg-[#d6bc7a]/[0.10] px-3 py-3 text-[11px] font-bold tracking-[0.2em] text-[#f0dfb4] transition hover:bg-[#d6bc7a]/[0.18]"
+            >
+              BEGIN ALIGNMENT
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

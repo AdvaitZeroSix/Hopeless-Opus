@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
 import { M4A_ASSETS } from './minigameAssets.js'
 
@@ -62,6 +63,38 @@ const poemStanzas = [
 const expectedHands = { 'palm-1': 'weapon-bow', 'palm-2': 'weapon-sword', 'palm-3': 'weapon-spear', 'palm-4': 'weapon-shield' }
 const getWeapon = (id) => weapons.find((weapon) => weapon.id === id)
 
+const MINIGAME_ID = 'MG4A'
+const STORAGE_KEY = 'm4a_sanctuary_session'
+// How long an end screen stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors in private browsing or quota limits
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
 export default function M4A({ onComplete }) {
   const [inspectedId, setInspectedId] = useState(null)
   const [acquiredIds, setAcquiredIds] = useState([])
@@ -75,7 +108,84 @@ export default function M4A({ onComplete }) {
   const [started, setStarted] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [loseShown, setLoseShown] = useState(false)
-  useMinigameOutcome(result ? result === 'success' : null, onComplete)
+
+  // Guards against double-firing in React 18 StrictMode
+  const sessionInitRef = useRef(false)
+  const handleLoseRef = useRef(false)
+  // When Start was pressed; saved with the board so a reload resumes the same clock.
+  const [startedAt, setStartedAt] = useState(null)
+
+  const outcome = useMemo(() => {
+    if (result === 'success') return { won: true, timeTakenSeconds: TIME_LIMIT - timeLeft }
+    // Held back until the lose cinematic ends, so the result panel is actually seen
+    if (result === 'timeout' && loseShown) return { won: false, timeTakenSeconds: TIME_LIMIT }
+    return null
+  }, [result, timeLeft, loseShown])
+
+  useMinigameOutcome(outcome, onComplete, END_SCREEN_MS)
+
+  const persist = (state) => saveLocalSession({ startedAt, ...state })
+
+  // On mount: read the server session so the timer survives page reload.
+  // sessionInitRef prevents the double-fire from React 18 StrictMode.
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${MINIGAME_ID}`)
+        if (!data?.game) return
+
+        const game = data.game
+        const duration = game.timerSeconds || data.rules?.timerSeconds || TIME_LIMIT
+
+        if (game.completed) {
+          // Session already finished — jump straight to outcome screen
+          clearLocalSession()
+          setStarted(true)
+          if (game.won) {
+            setResult('success')
+          } else {
+            handleLoseRef.current = true
+            setResult('timeout')
+          }
+          return
+        }
+
+        // A saved board means Start was already pressed in this tab; without
+        // one the briefing stays up and Start gives the full countdown.
+        const saved = loadLocalSession()
+        if (game.startedAt && saved) {
+          // The countdown began at Start, not when the loader opened the
+          // session, so prefer the saved Start time when there is one.
+          const anchor = saved.startedAt || game.startedAt
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(anchor).getTime()) / 1000),
+          )
+          const remaining = Math.max(0, duration - elapsed)
+          setStartedAt(anchor)
+          setTimeLeft(remaining)
+          setStarted(true)
+
+          if (remaining <= 0) {
+            // Time expired while the user was away
+            clearLocalSession()
+            setResult('timeout')
+          } else {
+            if (Array.isArray(saved.acquiredIds)) setAcquiredIds(saved.acquiredIds)
+            if (saved.placements && typeof saved.placements === 'object') setPlacements(saved.placements)
+            if (Array.isArray(saved.placementOrder)) setPlacementOrder(saved.placementOrder)
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync M4A session from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [])
 
   // 2-minute countdown: runs only after Start, time out ends the game.
   // Opening the instructions never pauses it.
@@ -88,6 +198,19 @@ export default function M4A({ onComplete }) {
     const timer = setTimeout(() => setTimeLeft((value) => value - 1), 1000)
     return () => clearTimeout(timer)
   }, [timeLeft, result, started])
+
+  // Record a loss on the server when time runs out.
+  // handleLoseRef prevents duplicate calls under StrictMode and on reloads.
+  useEffect(() => {
+    if (result !== 'timeout' || handleLoseRef.current) return
+    handleLoseRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', { minigameId: MINIGAME_ID, won: false })
+      .catch((err) => {
+        console.warn('Could not record M4A timeout on server:', err)
+      })
+  }, [result])
 
   // Auto-dismiss toasts: start fading after 2s, remove after 2.5s
   useEffect(() => {
@@ -135,9 +258,12 @@ export default function M4A({ onComplete }) {
 
     const old = placements[palmId]
     const next = placementOrder.filter((id) => id !== weaponId && id !== old)
-    setPlacements({ ...placements, [palmId]: weaponId })
-    setPlacementOrder([...next, weaponId])
+    const nextPlacements = { ...placements, [palmId]: weaponId }
+    const nextOrder = [...next, weaponId]
+    setPlacements(nextPlacements)
+    setPlacementOrder(nextOrder)
     setSelected(null)
+    persist({ acquiredIds, placements: nextPlacements, placementOrder: nextOrder })
   }
 
   function allowDrop(event) {
@@ -153,22 +279,24 @@ export default function M4A({ onComplete }) {
   function remove(palmId) {
     const removed = placements[palmId]
     if (!removed) return
-    setPlacements((value) => {
-      const next = { ...value }
-      delete next[palmId]
-      return next
-    })
-    setPlacementOrder((value) => value.filter((id) => id !== removed))
+    const nextPlacements = { ...placements }
+    delete nextPlacements[palmId]
+    const nextOrder = placementOrder.filter((id) => id !== removed)
+    setPlacements(nextPlacements)
+    setPlacementOrder(nextOrder)
+    persist({ acquiredIds, placements: nextPlacements, placementOrder: nextOrder })
   }
 
   function acquire(id) {
     if (!id || acquiredIds.includes(id)) return
-    setAcquiredIds((value) => [...value, id])
+    const nextAcquired = [...acquiredIds, id]
+    setAcquiredIds(nextAcquired)
     say('Relic acquired', 'gain')
     setInspectedId(null)
+    persist({ acquiredIds: nextAcquired, placements, placementOrder })
   }
 
-  function submit() {
+  async function submit() {
     if (!canSubmit) return
 
     const correct =
@@ -176,26 +304,23 @@ export default function M4A({ onComplete }) {
       order.every((id, index) => placementOrder[index] === id)
 
     if (correct) {
+      clearLocalSession()
+      try {
+        await api.post('/minigames/complete', { minigameId: MINIGAME_ID, won: true })
+      } catch (err) {
+        console.warn('Could not record M4A win on server:', err)
+      }
       setResult('success')
       return
     }
 
+    // Wrong arrangement — record a retry (MG4A has no lives, so deductLife: false)
     say('Wrong offering', 'loss')
-  }
-
-  function reset() {
-    setInspectedId(null)
-    setAcquiredIds([])
-    setSelected(null)
-    setPlacements({})
-    setPlacementOrder([])
-    setFeedback(null)
-    setResult(null)
-    setPoemPage(0)
-    setTimeLeft(TIME_LIMIT)
-    setStarted(true)
-    setShowHelp(false)
-    setLoseShown(false)
+    api
+      .post('/minigames/retry-reset', { minigameId: MINIGAME_ID, deductLife: false })
+      .catch((err) => {
+        console.warn('Could not record M4A retry on server:', err)
+      })
   }
 
   return (
@@ -457,7 +582,7 @@ export default function M4A({ onComplete }) {
                 // after a short delay; clearing result first would cancel that
                 // callback, so complete immediately instead. Direct-play has
                 // no onComplete, so just dismiss the screen there.
-                if (onComplete) onComplete(true)
+                if (onComplete) onComplete(outcome)
                 else setResult(null)
               }}
             >
@@ -480,19 +605,24 @@ export default function M4A({ onComplete }) {
             aria-label="Sanctum seals itself cinematic. Activate to skip."
             className="absolute inset-0 h-full w-full cursor-pointer object-cover"
           />
+          {!loseShown && (
+            <p className="pointer-events-none absolute bottom-6 right-6 text-xs uppercase tracking-widest text-[#e8dcc4]/70">
+              Click to skip
+            </p>
+          )}
           {loseShown && (
             <div className="absolute inset-0 grid place-items-center bg-black/70 p-5 backdrop-blur-sm">
               <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
                 <>
                   <span className="text-xl text-[#c87b66]">×</span>
                   <h2 className="mt-2 font-serif text-2xl">Time Ran Out — You Lose</h2>
-                  <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself. Restart the puzzle to try again.</p>
+                  <p className="mt-3 text-[#aa9a7d]">The sanctum seals itself, and its secrets with it.</p>
                   <button
                     type="button"
                     className="mt-6 border border-[#d6ae67] px-5 py-2 text-sm text-[#f2d38b]"
-                    onClick={reset}
+                    onClick={() => onComplete?.(outcome)}
                   >
-                    Restart
+                    Continue
                   </button>
                 </>
               </section>
@@ -524,8 +654,8 @@ export default function M4A({ onComplete }) {
             <div className="mt-4 space-y-3 text-left text-sm leading-relaxed text-[#c9b895]">
               <p><b className="text-[#f2d38b]">Observe the carvings.</b><br />The walls bear the memory of the God and the relics he once carried.</p>
               <p><b className="text-[#f2d38b]">Read the verses.</b><br />The words beneath the statue conceal the order of the rite and the resting place of each relic.</p>
-              <p><b className="text-[#f2d38b]">Restore what was lost.</b><br />Place each relic upon the hand ordained by the ancient verses.</p>
-              <p><b className="text-[#f2d38b]">Complete the offering.</b><br />When the rite is restored, awaken the sanctuary.</p>
+              <p><b className="text-[#f2d38b]">Restore what was lost.</b><br />Place each relic upon the hand ordained by the ancient verses, in the order they are sung. Drag a relic onto a palm, or click a relic and then a palm. Click a placed relic to take it back.</p>
+              <p><b className="text-[#f2d38b]">Complete the offering.</b><br />When the rite is restored, press <i>Test the offering</i>. A wrong offering can be rearranged and tested again.</p>
             </div>
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-[#e99a82]">Beware.</p>
             <p className="mt-1 text-sm leading-relaxed text-[#c9b895]">
@@ -535,9 +665,26 @@ export default function M4A({ onComplete }) {
             <button
               type="button"
               className="mt-6 border border-[#d6ae67] bg-[#d6ae67]/15 px-6 py-2 font-serif text-sm uppercase tracking-widest text-[#f2d38b] hover:bg-[#d6ae67]/25"
-              onClick={() => {
+              onClick={async () => {
+                if (started) {
+                  // Resuming from the help overlay — timer never paused
+                  setShowHelp(false)
+                  return
+                }
+                // First start — register session on the server
+                let duration = TIME_LIMIT
+                try {
+                  const { data } = await api.post('/minigames/start', { minigameId: MINIGAME_ID })
+                  if (data?.game?.timerSeconds) duration = data.game.timerSeconds
+                } catch (err) {
+                  console.warn('Could not start M4A session on server:', err)
+                }
+                const startTime = new Date().toISOString()
+                setStartedAt(startTime)
+                setTimeLeft(duration)
                 setStarted(true)
                 setShowHelp(false)
+                persist({ acquiredIds: [], placements: {}, placementOrder: [], startedAt: startTime })
               }}
             >
               {started ? 'Resume' : 'Start'}

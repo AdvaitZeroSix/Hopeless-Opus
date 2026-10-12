@@ -18,6 +18,9 @@ apply to it.
 | `Story` | `stories` | [`models/storySchema.js`](../../models/storySchema.js) | [story.md](./story.md) | One node of the branching visual-novel graph |
 | `Minigame` | `minigames` | [`models/minigameSchema.js`](../../models/minigameSchema.js) | [minigame.md](./minigame.md) | Per-minigame config (timer, tries) |
 | `MinigameSession` | `minigamesessions` | [`models/minigameSession.js`](../../models/minigameSession.js) | [minigame-session.md](./minigame-session.md) | One team's attempt at one minigame + its score |
+| `AdminAudit` | `adminaudits` | [`adminAudit.js`](../../models/adminAudit.js) | [admin-audit.md](./admin-audit.md) | Admin operational state |
+| `ModerationFlag` | `moderationflags` | [`moderationFlag.js`](../../models/moderationFlag.js) | [moderation-flag.md](./moderation-flag.md) | Admin operational state |
+| `GameControl` | `gamecontrols` | [`gameControl.js`](../../models/gameControl.js) | [game-control.md](./game-control.md) | Admin operational state |
 
 ## Conventions across all models
 

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
+import { api } from "../lib/api.js";
 
 import { M1A_ASSETS } from "./minigameAssets.js";
 
@@ -56,6 +57,38 @@ const answerSequence = riddles.map(({ answerSymbol }) => answerSymbol);
 const initialSlots = ["", "", ""];
 const GAME_DURATION_SECONDS = 600;
 const MAX_LIVES = 3;
+
+const HINT_STORAGE_KEY = "m1a-hints-unlocked";
+const INSTRUCTIONS_STORAGE_KEY = "m1a-instructions-dismissed";
+
+function instructionStorageKey(startedAt) {
+  return `${INSTRUCTIONS_STORAGE_KEY}:${startedAt || "pending"}`;
+}
+
+function hasDismissedInstructions(startedAt) {
+  try {
+    return localStorage.getItem(instructionStorageKey(startedAt)) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function rememberInstructionsDismissed(startedAt) {
+  try {
+    localStorage.setItem(instructionStorageKey(startedAt), "true");
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+function readUnlockedHints() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HINT_STORAGE_KEY) || "null");
+    return Object.fromEntries(riddles.map(({ id }) => [id, raw?.[id] === true]));
+  } catch {
+    return Object.fromEntries(riddles.map(({ id }) => [id, false]));
+  }
+}
 
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
   useEffect(() => {
@@ -162,7 +195,7 @@ function BookScene({
             alt="The Locked Volume Spine"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[90vh] w-auto select-none pointer-events-none drop-shadow-2xl"
+            className="block max-h-[96vh] w-auto select-none pointer-events-none drop-shadow-2xl"
           />
 
           <svg
@@ -259,7 +292,7 @@ function BookScene({
             alt="The Locked Volume Cover"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[90vh] w-auto pointer-events-none select-none drop-shadow-2xl"
+            className="block max-h-[96vh] w-auto pointer-events-none select-none drop-shadow-2xl"
           />
 
           {riddles.map((riddle, index) => (
@@ -291,23 +324,51 @@ function BookScene({
   );
 }
 
-export default function M1A({ onComplete }) {
+export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
-  const [timeRemaining, setTimeRemaining] = useState(
-    GAME_DURATION_SECONDS,
+  const initialLives = session?.livesLeft ?? MAX_LIVES;
+  const initialTimeRemaining = session?.startedAt
+    ? Math.max(
+        0,
+        (session.timerSeconds ?? GAME_DURATION_SECONDS) -
+          Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
+      )
+    : GAME_DURATION_SECONDS;
+  const [timeRemaining, setTimeRemaining] = useState(initialTimeRemaining);
+  const [gameStatus, setGameStatus] = useState(
+    initialTimeRemaining === 0
+      ? "timed-out"
+      : initialLives === 0
+        ? "lost"
+        : "playing",
   );
-  const [gameStatus, setGameStatus] = useState("playing");
-  const [lives, setLives] = useState(MAX_LIVES);
+  const [lives, setLives] = useState(initialLives);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
+  const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
+  const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
+  const [lifeLossNotice, setLifeLossNotice] = useState(null);
+  const [confirmPulse, setConfirmPulse] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(
+    () => !hasDismissedInstructions(session?.startedAt),
+  );
+  const [timerStarted, setTimerStarted] = useState(
+    () => hasDismissedInstructions(session?.startedAt),
+  );
+  const [isStarting, setIsStarting] = useState(false);
+  const startRequestedRef = useRef(Boolean(session?.startedAt));
 
-  useMinigameOutcome(
-    gameStatus === "playing" ? null : gameStatus === "won",
-    onComplete,
-  );
+  const outcome =
+    gameStatus === "playing"
+      ? null
+      : {
+          won: gameStatus === "won",
+          hintsUsed: hintsUsedCount,
+          retries: retryCount,
+        };
 
-  const [hintsUnlocked, setHintsUnlocked] = useState(() =>
-    Object.fromEntries(riddles.map(({ id }) => [id, false])),
-  );
+  useMinigameOutcome(outcome, onComplete);
 
   const flipOrientation = useCallback(
     () =>
@@ -318,10 +379,7 @@ export default function M1A({ onComplete }) {
   );
 
   useEffect(() => {
-    if (
-      gameStatus === "won" ||
-      gameStatus === "timed-out"
-    ) {
+    if (gameStatus !== "playing" || !timerStarted) {
       return undefined;
     }
 
@@ -340,7 +398,7 @@ export default function M1A({ onComplete }) {
     );
 
     return () => window.clearInterval(intervalId);
-  }, [gameStatus]);
+  }, [gameStatus, timerStarted]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -366,13 +424,92 @@ export default function M1A({ onComplete }) {
       window.removeEventListener("keydown", handleKeyDown);
   }, [flipOrientation, gameStatus]);
 
-  const unlockHint = (riddleId) =>
-    setHintsUnlocked((current) => ({
-      ...current,
-      [riddleId]: true,
-    }));
+  useEffect(() => {
+    if (gameStatus !== "playing") {
+      try {
+        localStorage.removeItem(HINT_STORAGE_KEY);
+      } catch {
+        /* ignore storage errors */
+      }
+    }
+  }, [gameStatus]);
 
-  const handleConfirm = () => {
+  useEffect(() => {
+    if (!lifeLossNotice) return undefined;
+
+    const timeoutId = window.setTimeout(() => setLifeLossNotice(null), 3200);
+    return () => window.clearTimeout(timeoutId);
+  }, [lifeLossNotice]);
+
+  useEffect(() => {
+    if (!confirmPulse) return undefined;
+
+    const timeoutId = window.setTimeout(() => setConfirmPulse(false), 700);
+    return () => window.clearTimeout(timeoutId);
+  }, [confirmPulse]);
+
+  const unlockHint = (riddleId) => {
+    if (
+      hintsUnlocked[riddleId] ||
+      hintsUsedCount >= 3
+    ) return;
+    const nextUnlocked = { ...hintsUnlocked, [riddleId]: true };
+    setHintsUnlocked(nextUnlocked);
+    try {
+      localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(nextUnlocked));
+    } catch {
+      /* ignore storage errors */
+    }
+    const nextHintsUsed = hintsUsedCount + 1;
+    setHintsUsedCount(nextHintsUsed);
+    onSessionUpdate?.({ hintsUsed: nextHintsUsed });
+    api.post("/minigames/hint", { minigameId: "MG1A" })
+      .then(({ data }) => {
+        setHintsUsedCount((current) =>
+          Math.max(current, data.hintsUsed ?? nextHintsUsed),
+        );
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed ?? nextHintsUsed });
+      })
+      .catch((error) => console.error("Failed to record MG1A hint:", error));
+  };
+
+  const closeInstructions = async () => {
+    if (isStarting) return;
+
+    if (startRequestedRef.current) {
+      rememberInstructionsDismissed(session?.startedAt);
+      setInstructionsOpen(false);
+      setTimerStarted(true);
+      return;
+    }
+
+    setIsStarting(true);
+    try {
+      const { data } = await api.post("/minigames/start", {
+        minigameId: "MG1A",
+      });
+      const duration =
+        data?.game?.timerSeconds ??
+        data?.rules?.timerSeconds ??
+        session?.timerSeconds ??
+        GAME_DURATION_SECONDS;
+
+      startRequestedRef.current = true;
+      setTimeRemaining(duration);
+      onSessionUpdate?.(data?.game);
+      rememberInstructionsDismissed(data?.game?.startedAt);
+      setInstructionsOpen(false);
+      setTimerStarted(true);
+    } catch (error) {
+      console.error("Failed to start MG1A:", error);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (isSubmitting || gameStatus !== "playing") return;
+    setConfirmPulse(true);
     const correct = slotSymbols.every(
       (symbol, index) => symbol === answerSequence[index],
     );
@@ -382,18 +519,36 @@ export default function M1A({ onComplete }) {
       return;
     }
 
-    setLives((currentLives) => {
-      const remainingLives = currentLives - 1;
-
-      if (remainingLives <= 0) {
-        setGameStatus("lost");
-      }
-
-      return remainingLives;
-    });
+    const remainingLives = Math.max(0, lives - 1);
+    const nextRetryCount = retryCount + 1;
+    setRetryCount(nextRetryCount);
+    setLives(remainingLives);
+    setLifeLossNotice(remainingLives);
+    onSessionUpdate?.({ retries: nextRetryCount, livesLeft: remainingLives });
+    setIsSubmitting(true);
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId: "MG1A",
+        deductLife: true,
+      });
+      setRetryCount(data.retries ?? nextRetryCount);
+      setLives(data.livesLeft ?? remainingLives);
+      onSessionUpdate?.({
+        retries: data.retries ?? nextRetryCount,
+        livesLeft: data.livesLeft ?? remainingLives,
+      });
+    } catch (error) {
+      console.error("Failed to record MG1A retry:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+    if (remainingLives === 0) setGameStatus("lost");
   };
 
-  const active = gameStatus === "playing";
+  const active =
+    gameStatus === "playing" &&
+    timerStarted &&
+    !instructionsOpen;
 
   const minutes = String(
     Math.floor(timeRemaining / 60),
@@ -450,6 +605,53 @@ export default function M1A({ onComplete }) {
         </div>
       </div>
 
+      {lifeLossNotice !== null && (
+        <div
+          role="status"
+          aria-live="assertive"
+          className="fixed left-1/2 top-6 z-30 -translate-x-1/2 border border-[#e08a77] bg-[#421d1b]/95 px-6 py-3 text-center text-[#ffe0d6] shadow-[0_0_28px_rgba(215,115,97,0.75)] motion-safe:animate-[pulse_0.7s_ease-out]"
+        >
+          <strong className="block text-[1.1rem] tracking-[0.08em]">Life lost</strong>
+          <span className="text-[0.72rem] uppercase tracking-[0.14em]">
+            {lifeLossNotice} {lifeLossNotice === 1 ? "life remains" : "lives remain"}
+          </span>
+        </div>
+      )}
+
+      {instructionsOpen && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-[#07090ae6] p-4 backdrop-blur-[5px]">
+          <section
+            className="w-full max-w-[560px] border border-[#c49853] bg-[radial-gradient(ellipse_at_top,#4a3321,#1c1112_72%)] p-8 text-center shadow-[0_20px_70px_#000,inset_0_0_30px_#5d3b1e]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="m1a-instructions-title"
+          >
+            <p className="text-[0.65rem] uppercase tracking-[0.18em] text-[#d0b67e]">
+              The Locked Volume
+            </p>
+            <h2 id="m1a-instructions-title" className="mt-2 text-[1.9rem] font-normal text-[#f1dfb5]">
+              Unlock the sequence
+            </h2>
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-left leading-relaxed text-[#e4d0a1]">
+              <li>Use the arrows to turn between the book cover and spine.</li>
+              <li>Open the cover’s marked passages to reveal up to three hints.</li>
+              <li>On the spine, click each symbol slot to form the correct sequence, then confirm it.</li>
+            </ol>
+            <p className="mt-5 text-[0.8rem] uppercase tracking-[0.12em] text-[#d0b67e]">
+              The 10-minute timer starts when you begin.
+            </p>
+            <button
+              className="mt-6 border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] px-7 py-3 font-bold text-[#28150f] shadow-[0_0_24px_rgba(227,189,109,0.45)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              onClick={closeInstructions}
+              disabled={isStarting}
+            >
+              {isStarting ? "Beginning…" : "Begin puzzle"}
+            </button>
+          </section>
+        </div>
+      )}
+
       <section
         className="relative flex w-full justify-center text-center"
         aria-label="The Locked Volume puzzle"
@@ -460,7 +662,7 @@ export default function M1A({ onComplete }) {
           setSlotSymbols={setSlotSymbols}
           hintsUnlocked={hintsUnlocked}
           onUnlockHint={unlockHint}
-          disabled={!active}
+          disabled={!active || isSubmitting}
         />
 
         <div className="pointer-events-none absolute left-1/2 top-[50%] flex w-[calc(100%+80px)] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 items-center justify-between max-[850px]:w-[calc(100%-1rem)]">
@@ -488,10 +690,14 @@ export default function M1A({ onComplete }) {
 
       <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
-          className="border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${
+            confirmPulse
+              ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,222,135,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
+              : ""
+          }`}
           type="button"
           onClick={handleConfirm}
-          disabled={!active}
+          disabled={!active || isSubmitting}
         >
           Confirm sequence{" "}
           <span className="text-[1.1rem]">→</span>
@@ -538,7 +744,7 @@ export default function M1A({ onComplete }) {
                 <button
                   className="w-full cursor-pointer border border-[#c99b50] bg-[#e3c684] px-6 py-[0.72rem] font-semibold text-[#2b1710] shadow-lg transition-colors hover:bg-[#f1dfae] sm:w-auto"
                   type="button"
-                  onClick={() => onComplete?.(true)}
+                  onClick={() => onComplete?.(outcome)}
                 >
                   Continue Story →
                 </button>
@@ -546,7 +752,7 @@ export default function M1A({ onComplete }) {
                 <button
                   className="w-full cursor-pointer border border-[#a75042] bg-[#d77361] px-6 py-[0.72rem] font-semibold text-[#1c1112] shadow-lg transition-colors hover:bg-[#e48b7b] sm:w-auto"
                   type="button"
-                  onClick={() => onComplete?.(false)}
+                  onClick={() => onComplete?.(outcome)}
                 >
                   Continue Story →
                 </button>
