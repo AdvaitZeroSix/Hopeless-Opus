@@ -15,11 +15,16 @@
 > - Shared helpers: [`server/sim/utils/randomTeam.js`](../../sim/utils/randomTeam.js), [`server/sim/utils/stats.js`](../../sim/utils/stats.js)
 > - Route: `server/routes/userRoutes.js` → `POST /register`
 > - Controller: `server/controllers/userController.js` → `registerUser`
+> - Entry point: `server/server.js` (`UV_THREADPOOL_SIZE` set here)
 > - Model: [`server/docs/models/user.md`](../models/user.md)
 > - Related docs: [`server/docs/sim/README.md`](./README.md)
 >
 > **Change log:**
 > - 2026-10-11 Prasang Motwani — initial script and doc.
+> - 2026-10-12 Prasang Motwani — raised `UV_THREADPOOL_SIZE` in `server.js`
+>   (bcrypt hashing was serializing behind libuv's default 4-thread pool
+>   under concurrent load); added `--timeout-ms` flag and hardened `--base-url`
+>   parsing to fail with a clear message instead of an unhandled exception.
 
 ---
 
@@ -57,7 +62,10 @@ Options (flags or env vars, flags win):
 | Flag | Env var | Default | Meaning |
 |---|---|---|---|
 | `--users=<n>` | `LOAD_TEST_USERS` | `500` | Number of simultaneous registrations to send |
-| `--base-url=<url>` | `LOAD_TEST_BASE_URL` | `http://localhost:${PORT\|\|8000}` | Server base URL (no trailing `/api/...`) |
+| `--base-url=<url>` | `LOAD_TEST_BASE_URL` | `http://localhost:${PORT\|\|8000}` | Server base URL, must include a scheme (`http://`/`https://`) |
+| `--timeout-ms=<n>` | `LOAD_TEST_TIMEOUT_MS` | `30000` | Per-request client timeout; raise this if requests are timing out rather than being rejected (check latency stats first — a timeout counted as a failure may really be a slow success) |
+| `--netdata-url=<url>` | `NETDATA_URL` | target host, port `19999` | See [netdata-monitoring.md](./netdata-monitoring.md) |
+| `--insecure-tls=<true\|false>` | — | auto (on for bare-IP targets) | Disable/force TLS certificate hostname validation |
 | `--out=<path>` | — | `sim/phase1/results/register-load-test.json` | Where to append the run's JSON report |
 
 Example against a non-default port:
@@ -117,3 +125,15 @@ run) — the file is never overwritten, each run is appended.
   check server logs when that count is non-trivial.
 - Results write to `sim/phase1/results/`, which is gitignored — treat them
   as local run artifacts, not something to commit.
+- `bcrypt.hash()` runs on libuv's threadpool (default size 4), not the main
+  event loop — under concurrent registration load this means only 4 hashes
+  compute at once and the rest queue, producing multi-second latency that
+  looks like a server-capacity problem but isn't. `server.js` raises
+  `UV_THREADPOOL_SIZE` to 128 before anything else runs (see its top-of-file
+  comment) specifically to fix this; if latency is still high after
+  confirming that's deployed, the bottleneck is likely actual CPU/core count
+  on the host rather than thread-pool starvation.
+- Targeting a bare IP over HTTPS always needs `--insecure-tls` (applied
+  automatically): a TLS certificate can only validate against a hostname,
+  never a raw IP, so `ERR_TLS_CERT_ALTNAME_INVALID` on every request is a
+  cert/target mismatch, not a sign the server is down.

@@ -5,10 +5,10 @@
 // hold up?" Reports latency percentiles and a status-code breakdown.
 //
 // Usage:
-//   node server/sim/phase1/register-load-test.js [--users=500] [--base-url=http://localhost:8000]
+//   node server/sim/phase1/register-load-test.js [--users=500] [--base-url=http://localhost:8000] [--timeout-ms=30000]
 //
 // Env vars (CLI flags take precedence):
-//   LOAD_TEST_USERS, LOAD_TEST_BASE_URL, NETDATA_URL
+//   LOAD_TEST_USERS, LOAD_TEST_BASE_URL, LOAD_TEST_TIMEOUT_MS, NETDATA_URL
 //
 // If you have Netdata running on the target host (see
 // server/docs/sim/netdata-monitoring.md), pass --netdata-url (or set
@@ -42,11 +42,24 @@ function parseArgs(argv) {
 const cliArgs = parseArgs(process.argv.slice(2));
 
 const USER_COUNT = Number(cliArgs.users || process.env.LOAD_TEST_USERS || 500);
-const BASE_URL = (
+const TIMEOUT_MS = Number(cliArgs["timeout-ms"] || process.env.LOAD_TEST_TIMEOUT_MS || 30_000);
+const RAW_BASE_URL = (
   cliArgs["base-url"] ||
   process.env.LOAD_TEST_BASE_URL ||
   `http://localhost:${process.env.PORT || 8000}`
 ).replace(/\/$/, "");
+
+let BASE_URL_PARSED;
+try {
+  BASE_URL_PARSED = new URL(RAW_BASE_URL);
+} catch {
+  console.error(
+    `Invalid --base-url "${RAW_BASE_URL}" — it needs a scheme, e.g. ` +
+      `--base-url=https://13.55.30.233 or --base-url=http://localhost:8000`
+  );
+  process.exit(1);
+}
+const BASE_URL = RAW_BASE_URL;
 const REGISTER_URL = `${BASE_URL}/api/users/register`;
 
 // A TLS cert can only ever validate against a domain name, never a bare IP
@@ -56,23 +69,18 @@ const REGISTER_URL = `${BASE_URL}/api/users/register`;
 // overloaded. Auto-relax cert validation when the target is a literal IP;
 // --insecure-tls=false forces strict validation back on, --insecure-tls=true
 // forces it off even against a domain (e.g. a self-signed staging cert).
-const IS_IP_LITERAL = /^\d{1,3}(\.\d{1,3}){3}$/.test(new URL(BASE_URL).hostname);
+const IS_IP_LITERAL = /^\d{1,3}(\.\d{1,3}){3}$/.test(BASE_URL_PARSED.hostname);
 const INSECURE_TLS =
   cliArgs["insecure-tls"] !== undefined
     ? cliArgs["insecure-tls"] !== "false"
     : IS_IP_LITERAL;
 const httpsAgent = INSECURE_TLS ? new https.Agent({ rejectUnauthorized: false }) : undefined;
 
-const NETDATA_URL = (() => {
-  if (cliArgs["netdata-url"]) return cliArgs["netdata-url"].replace(/\/$/, "");
-  if (process.env.NETDATA_URL) return process.env.NETDATA_URL.replace(/\/$/, "");
-  try {
-    const { hostname } = new URL(BASE_URL);
-    return `http://${hostname}:19999`;
-  } catch {
-    return null;
-  }
-})();
+const NETDATA_URL = cliArgs["netdata-url"]
+  ? cliArgs["netdata-url"].replace(/\/$/, "")
+  : process.env.NETDATA_URL
+  ? process.env.NETDATA_URL.replace(/\/$/, "")
+  : `http://${BASE_URL_PARSED.hostname}:19999`;
 
 const runId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -82,18 +90,19 @@ async function registerOne(index) {
 
   try {
     const res = await axios.post(REGISTER_URL, payload, {
-      timeout: 30_000,
+      timeout: TIMEOUT_MS,
       validateStatus: () => true, // never throw on 4xx/5xx — we want to count them
       httpsAgent,
     });
     const latencyMs = performance.now() - start;
+    const ok = res.status === 201;
     return {
       index,
       teamId: payload.teamId,
       status: res.status,
       latencyMs,
-      message: res.data?.message,
-      ok: res.status === 201,
+      message: res.data?.message || (ok ? undefined : `HTTP ${res.status} (no message body)`),
+      ok,
     };
   } catch (err) {
     const latencyMs = performance.now() - start;
