@@ -11,6 +11,16 @@ import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
 import { useQuery } from "@tanstack/react-query";
 import { runtimeStatus } from "../features/admin/api.js";
+import { getMe } from "../lib/api.js";
+
+function readStoredPoints() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("user") || "null");
+    return stored?.points ?? 0;
+  } catch {
+    return 0;
+  }
+}
 
 // Character visual definitions and themes
 const CHARACTER_CONFIGS = {
@@ -133,6 +143,8 @@ export default function GameSlide() {
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
   const teamAccess = useQuery({ queryKey: ["team-phase-access"], queryFn: loadPhaseAccess, refetchInterval: 5000 });
+  const userQuery = useQuery({ queryKey: ["user-me"], queryFn: getMe, refetchInterval: 10000 });
+  const points = userQuery.data?.user?.points ?? readStoredPoints();
   const refreshPhaseAccess = teamAccess.refetch;
   const phaseAvailable = teamAccess.data?.allowed;
   const phaseLocked = phaseAvailable === false;
@@ -508,6 +520,14 @@ export default function GameSlide() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
+      {/* Points badge: always visible on /play, styled like the HOME/login buttons */}
+      <div
+        className="fixed top-4 right-4 z-60 flex items-center gap-2 border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-4 py-2 rounded-full font-serif text-sm font-bold leading-none tracking-wide text-[#e8b65c] [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901]"
+        title="Your team's points"
+      >
+        <span aria-hidden="true">✦</span>
+        <span>{points} pts</span>
+      </div>
       {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
       {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
         <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
