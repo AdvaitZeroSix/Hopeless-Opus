@@ -149,6 +149,21 @@ export async function phaseTeams({ phase, search, filter, page, limit }) {
   return { teams: teams.map((team) => ({ ...team, phaseAccessRevision: team.phaseAccessRevision || 0, access: phaseStatus(team, control, phase) })), total, page, limit };
 }
 
+// Moves one batch of teams concurrently and audits it. Shared by the
+// Phase 1->2 (paged) and Phase 2->3 (single, pre-fetched) cohort shifts.
+async function moveTeamsBatch(actor, body, auditTarget, destinationNode, teams, { fieldsFor, matchFor, entryFor, skipReason }) {
+  return audited(actor, "phase.shift-batch", auditTarget, body.reason,
+    { teams: teams.map((team) => ({ id: String(team._id), teamId: team.teamId, currentStoryId: team.currentStoryId })) }, async () => {
+      const results = await Promise.all(teams.map(async (team) => {
+        const updated = await User.updateOne(matchFor(team), { $set: fieldsFor(team), $inc: { phaseAccessRevision: 1 } });
+        return { entry: entryFor(team), matched: Boolean(updated.matchedCount) };
+      }));
+      const moved = results.filter((result) => result.matched).map((result) => result.entry);
+      const unchanged = results.filter((result) => !result.matched).map((result) => ({ ...result.entry, reason: skipReason }));
+      return { value: { moved, unchanged }, audit: { changed: moved, skipped: unchanged, destination: destinationNode } };
+    });
+}
+
 // The cohort is computed on the server; clients cannot supply team IDs or nodes.
 // Opening a phase closes the other two (only one phase is ever open at a
 // time) and, for Phase 2/3, shifts the qualifying cohort into it.
@@ -177,21 +192,17 @@ async function shiftIntoPhase2(actor, body, control) {
           .select("teamId currentStoryId phaseAccessRevision phaseCompletion").sort({ _id: 1 }).limit(200).lean();
         if (!teams.length) break;
         cursor = teams.at(-1)._id;
-        await audited(actor, "phase.shift-batch", `phase-1-to-2/batch-${++batch}`, body.reason,
-          { teams: teams.map((team) => ({ id: String(team._id), teamId: team.teamId, currentStoryId: team.currentStoryId })) }, async () => {
-            // Independent per-team writes; run the batch concurrently instead of one round trip at a time.
-            const results = await Promise.all(teams.map(async (team) => {
-              const fields = { "phaseAccess.2": true, currentStoryId: destination.startNode };
-              if (!team.phaseCompletion?.[1]) fields["phaseCompletion.1"] = startedAt;
-              const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) },
-                { $set: fields, $inc: { phaseAccessRevision: 1 } });
-              return { entry: { id: String(team._id), teamId: team.teamId }, matched: Boolean(updated.matchedCount) };
-            }));
-            const moved = results.filter((result) => result.matched).map((result) => result.entry);
-            const unchanged = results.filter((result) => !result.matched).map((result) => ({ ...result.entry, reason: "Team progress or selection changed" }));
-            changed += moved.length; skipped += unchanged.length;
-            return { value: null, audit: { changed: moved, skipped: unchanged, destination: destination.startNode } };
-          });
+        const { moved, unchanged } = await moveTeamsBatch(actor, body, `phase-1-to-2/batch-${++batch}`, destination.startNode, teams, {
+          fieldsFor: (team) => {
+            const fields = { "phaseAccess.2": true, currentStoryId: destination.startNode };
+            if (!team.phaseCompletion?.[1]) fields["phaseCompletion.1"] = startedAt;
+            return fields;
+          },
+          matchFor: (team) => ({ _id: team._id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) }),
+          entryFor: (team) => ({ id: String(team._id), teamId: team.teamId }),
+          skipReason: "Team progress or selection changed",
+        });
+        changed += moved.length; skipped += unchanged.length;
       }
       const message = `Phase 2 opened.${changed ? ` ${changed} team${changed === 1 ? "" : "s"} moved from Phase 1.` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
       return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
@@ -213,19 +224,26 @@ async function shiftIntoPhase3(actor, body, control) {
       const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false, testingAllPhasesOpen: { $ne: true } },
         { $set: { "phases.1.open": false, "phases.2.open": false, "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
-      const moved = [], skippedTeams = [];
-      let interrupted = false;
-      for (const team of candidates) {
+      let moved = [], skippedTeams = [], interrupted = false;
+      // Top-30 cohort is already fully loaded; one control check covers the whole batch.
+      if (candidates.length) {
         const current = await loadControl();
-        if (current.paused || current.revision !== opened.revision) { interrupted = true; break; }
-        const fields = { "phaseAccess.3": true, currentStoryId: destination.startNode };
-        if (!team.phaseCompletion?.[2]) fields["phaseCompletion.2"] = new Date();
-        const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: team.currentStoryId,
-          points: team.points ?? { $in: [0, null] }, registeredAt: team.registeredAt, ...phaseRevisionFilter(team) },
-          { $set: fields, $inc: { phaseAccessRevision: 1 } });
-        const entry = { id: String(team._id), teamId: team.teamId, rank: team.rank };
-        if (updated.matchedCount) moved.push(entry);
-        else skippedTeams.push({ ...entry, reason: "Team checkpoint, score, registration or selection changed" });
+        if (current.paused || current.revision !== opened.revision) {
+          interrupted = true;
+        } else {
+          const completedAt = new Date();
+          ({ moved, unchanged: skippedTeams } = await moveTeamsBatch(actor, body, "phase-2-to-3/batch-1", destination.startNode, candidates, {
+            fieldsFor: (team) => {
+              const fields = { "phaseAccess.3": true, currentStoryId: destination.startNode };
+              if (!team.phaseCompletion?.[2]) fields["phaseCompletion.2"] = completedAt;
+              return fields;
+            },
+            matchFor: (team) => ({ _id: team._id, role: "user", currentStoryId: team.currentStoryId,
+              points: team.points ?? { $in: [0, null] }, registeredAt: team.registeredAt, ...phaseRevisionFilter(team) }),
+            entryFor: (team) => ({ id: String(team._id), teamId: team.teamId, rank: team.rank }),
+            skipReason: "Team checkpoint, score, registration or selection changed",
+          }));
+        }
       }
       const changed = moved.length, skipped = skippedTeams.length;
       const message = `Phase 3 opened.${changed ? ` ${changed} top-30 team${changed === 1 ? "" : "s"} moved from Phase 2.` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
