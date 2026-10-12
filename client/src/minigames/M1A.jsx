@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
 import { api } from "../lib/api.js";
@@ -59,6 +59,27 @@ const GAME_DURATION_SECONDS = 600;
 const MAX_LIVES = 3;
 
 const HINT_STORAGE_KEY = "m1a-hints-unlocked";
+const INSTRUCTIONS_STORAGE_KEY = "m1a-instructions-dismissed";
+
+function instructionStorageKey(startedAt) {
+  return `${INSTRUCTIONS_STORAGE_KEY}:${startedAt || "pending"}`;
+}
+
+function hasDismissedInstructions(startedAt) {
+  try {
+    return localStorage.getItem(instructionStorageKey(startedAt)) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function rememberInstructionsDismissed(startedAt) {
+  try {
+    localStorage.setItem(instructionStorageKey(startedAt), "true");
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 function readUnlockedHints() {
   try {
@@ -329,6 +350,14 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
   const [lifeLossNotice, setLifeLossNotice] = useState(null);
   const [confirmPulse, setConfirmPulse] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(
+    () => !hasDismissedInstructions(session?.startedAt),
+  );
+  const [timerStarted, setTimerStarted] = useState(
+    () => hasDismissedInstructions(session?.startedAt),
+  );
+  const [isStarting, setIsStarting] = useState(false);
+  const startRequestedRef = useRef(Boolean(session?.startedAt));
 
   const outcome =
     gameStatus === "playing"
@@ -350,10 +379,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   );
 
   useEffect(() => {
-    if (
-      gameStatus === "won" ||
-      gameStatus === "timed-out"
-    ) {
+    if (gameStatus !== "playing" || !timerStarted) {
       return undefined;
     }
 
@@ -372,7 +398,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     );
 
     return () => window.clearInterval(intervalId);
-  }, [gameStatus]);
+  }, [gameStatus, timerStarted]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -447,6 +473,40 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
       .catch((error) => console.error("Failed to record MG1A hint:", error));
   };
 
+  const closeInstructions = async () => {
+    if (isStarting) return;
+
+    if (startRequestedRef.current) {
+      rememberInstructionsDismissed(session?.startedAt);
+      setInstructionsOpen(false);
+      setTimerStarted(true);
+      return;
+    }
+
+    setIsStarting(true);
+    try {
+      const { data } = await api.post("/minigames/start", {
+        minigameId: "MG1A",
+      });
+      const duration =
+        data?.game?.timerSeconds ??
+        data?.rules?.timerSeconds ??
+        session?.timerSeconds ??
+        GAME_DURATION_SECONDS;
+
+      startRequestedRef.current = true;
+      setTimeRemaining(duration);
+      onSessionUpdate?.(data?.game);
+      rememberInstructionsDismissed(data?.game?.startedAt);
+      setInstructionsOpen(false);
+      setTimerStarted(true);
+    } catch (error) {
+      console.error("Failed to start MG1A:", error);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   const handleConfirm = async () => {
     if (isSubmitting || gameStatus !== "playing") return;
     setConfirmPulse(true);
@@ -485,7 +545,10 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     if (remainingLives === 0) setGameStatus("lost");
   };
 
-  const active = gameStatus === "playing";
+  const active =
+    gameStatus === "playing" &&
+    timerStarted &&
+    !instructionsOpen;
 
   const minutes = String(
     Math.floor(timeRemaining / 60),
@@ -552,6 +615,40 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
           <span className="text-[0.72rem] uppercase tracking-[0.14em]">
             {lifeLossNotice} {lifeLossNotice === 1 ? "life remains" : "lives remain"}
           </span>
+        </div>
+      )}
+
+      {instructionsOpen && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-[#07090ae6] p-4 backdrop-blur-[5px]">
+          <section
+            className="w-full max-w-[560px] border border-[#c49853] bg-[radial-gradient(ellipse_at_top,#4a3321,#1c1112_72%)] p-8 text-center shadow-[0_20px_70px_#000,inset_0_0_30px_#5d3b1e]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="m1a-instructions-title"
+          >
+            <p className="text-[0.65rem] uppercase tracking-[0.18em] text-[#d0b67e]">
+              The Locked Volume
+            </p>
+            <h2 id="m1a-instructions-title" className="mt-2 text-[1.9rem] font-normal text-[#f1dfb5]">
+              Unlock the sequence
+            </h2>
+            <ol className="mt-5 list-decimal space-y-3 pl-5 text-left leading-relaxed text-[#e4d0a1]">
+              <li>Use the arrows to turn between the book cover and spine.</li>
+              <li>Open the cover’s marked passages to reveal up to three hints.</li>
+              <li>On the spine, click each symbol slot to form the correct sequence, then confirm it.</li>
+            </ol>
+            <p className="mt-5 text-[0.8rem] uppercase tracking-[0.12em] text-[#d0b67e]">
+              The 10-minute timer starts when you begin.
+            </p>
+            <button
+              className="mt-6 border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] px-7 py-3 font-bold text-[#28150f] shadow-[0_0_24px_rgba(227,189,109,0.45)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              onClick={closeInstructions}
+              disabled={isStarting}
+            >
+              {isStarting ? "Beginning…" : "Begin puzzle"}
+            </button>
+          </section>
         </div>
       )}
 
