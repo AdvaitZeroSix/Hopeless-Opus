@@ -3424,15 +3424,12 @@
   {
     "storyID": "2_501",
     "text": [
-      "Player 2 follows the diminishing stream up the mountainside. The river is now little more than a narrow trail of water between the rocks.",
-      "PLAYER 2: How does a river just... disappear?",
-      "She notices faint stone markings beside the stream.",
-      "PLAYER 2: Wait.",
-      "She pulls out the manuscripts.",
-      "PLAYER 2: These again.",
-      "PLAYER 2: So someone knew exactly where this water was coming from.",
-      "She follows the markings upward.",
-      "PLAYER 2: Just a little further."
+      "She lays everything she has gathered before her and studies the incomplete design of the Kamal Yantra.",
+      "PLAYER 2: I've come too far to turn back now.",
+      "PLAYER 2: Everything I need is finally within reach.",
+      "PLAYER 2: All that's left... is to make it real.",
+      "PLAYER 2: I've been away from home too long....",
+      "PLAYER 2: Now I only have to build it."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -3442,14 +3439,11 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
       "Player 2",
       "Player 2",
-      "Narrator",
-      "Player 2",
-      "Narrator",
       "Player 2",
       "Player 2",
-      "Narrator",
       "Player 2"
     ]
   },
