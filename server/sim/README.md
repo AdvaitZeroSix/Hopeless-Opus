@@ -1,0 +1,51 @@
+# Simulation / Stress-Test Scripts
+
+Stand-alone Node.js scripts that stress-test the running server. These are
+**not** part of the app or the test suite — they're load-testing tools you run
+manually against a live (usually local) instance while it's up.
+
+> Full docs for each script → [`server/docs/sim/`](../docs/sim/README.md).
+
+## Layout
+
+Scripts are organized by game phase, matching the event structure:
+
+| Phase | Behaviour | Folder |
+|---|---|---|
+| Phase 1 | No elimination, everybody proceeds | [`phase1/`](./phase1/) |
+| Phase 2 | Elimination — only 15% advance | `phase2/` (not yet built) |
+| Phase 3 | Finale | `phase3/` (not yet built) |
+
+`utils/` holds helpers shared across scripts (random test-data generation,
+latency stats).
+
+## Running a script
+
+1. Start the server normally (`npm run dev` from `server/`).
+2. From the repo root or `server/`, run the script with Node directly, e.g.:
+   ```
+   node server/sim/phase1/register-load-test.js --users=500 --base-url=http://localhost:8000
+   ```
+3. Scripts that hit the DB directly (cleanup scripts) read `MONGO_URI` from
+   `server/.env`, same as the app.
+
+## Test data convention
+
+Every record a sim script creates is tagged with a unique, recognizable
+prefix (e.g. `teamId: "LOADTEST-<runId>-<index>"`) so it can never collide
+with real registrations and can always be found and deleted afterward. Each
+load-test script that writes data ships with a matching `cleanup-*.js`
+script — run it once you're done inspecting results.
+
+## Output
+
+Scripts print a console summary and also write a full JSON report to a
+`results/` folder next to the script (gitignored — these are local run
+artifacts, not something to commit).
+
+## Watching live server metrics (Netdata)
+
+If Netdata is installed on the target host, scripts print its dashboard URL
+at the start of the run (default: target host, port `19999`; override with
+`--netdata-url`) so you can watch CPU/RAM/network live while requests fire.
+Setup instructions → [`server/docs/sim/netdata-monitoring.md`](../docs/sim/netdata-monitoring.md).
