@@ -17,6 +17,8 @@
 | [`api-documentation.md`](./api-documentation.md) | Minigame Backend API & Score Tracking Integration Guide — session sync, blackboard formula, anti-wipe persistence, retries, and MongoDB `user.minigames[]` array tracking |
 | [`api-implementation.md`](./api-implementation.md) | Alias / standard reference for minigame API implementation patterns |
 | [`auth.md`](./auth.md) | Login, signup, and three-step password recovery UI |
+| [`pages/home-page.md`](./pages/home-page.md) | The landing page — fixed background video, decrypting hero copy, PLAY button, FAQ carousel |
+| [`site-music.md`](./site-music.md) | Site-wide background music mounted by the Navbar — off by default, resume across pages, on/off memory |
 | [`pages/play-page.md`](./pages/play-page.md) | The `/play` visual novel — Play button, checkpoint resume, branch choices, and the `MG*` minigame hand-off |
 | [`minigames/`](./minigames/) | One doc per minigame: brief description, controls, full working principle, and a reference to the source file |
 
