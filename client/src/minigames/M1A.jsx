@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
 import { api } from "../lib/api.js";
+import LifeHearts from "../components/LifeHearts.jsx";
 
 import { M1A_ASSETS } from "./minigameAssets.js";
 
@@ -116,40 +117,6 @@ function readUnlockedHints(startedAt) {
   } catch {
     return Object.fromEntries(riddles.map(({ id }) => [id, false]));
   }
-}
-
-const HEART_PATH =
-  "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
-
-// Fill gradient lives in the HUD (see #m1a-heart-fill) so the three hearts share one id.
-function HeartIcon({ filled, warn }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={`size-[1.6rem] ${
-        filled ? "drop-shadow-[0_0_6px_rgba(214,58,47,0.6)]" : ""
-      } ${warn ? "motion-safe:animate-pulse" : ""}`}
-    >
-      <path
-        d={HEART_PATH}
-        fill={filled ? "url(#m1a-heart-fill)" : "#2a1c18"}
-        stroke={filled ? "#5a110e" : "#8d7262"}
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      {filled && (
-        <path
-          d="M6.6 6.2C5.2 6.5 4.3 7.6 4.2 9"
-          fill="none"
-          stroke="#ffe0d8"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          opacity="0.8"
-        />
-      )}
-    </svg>
-  );
 }
 
 function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
@@ -654,29 +621,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         <div className="flex flex-col items-end">
           <span>Lives</span>
 
-          <svg width="0" height="0" className="absolute" aria-hidden="true">
-            <defs>
-              <radialGradient id="m1a-heart-fill" cx="35%" cy="30%" r="80%">
-                <stop offset="0%" stopColor="#ff8f7f" />
-                <stop offset="45%" stopColor="#d8342b" />
-                <stop offset="100%" stopColor="#7c1311" />
-              </radialGradient>
-            </defs>
-          </svg>
-
-          <div
-            role="img"
-            aria-label={`${lives} of ${MAX_LIVES} lives left`}
-            className="mt-1 flex items-center gap-1"
-          >
-            {Array.from({ length: MAX_LIVES }, (_, index) => (
-              <HeartIcon
-                key={index}
-                filled={index < lives}
-                warn={lives === 1 && index === 0}
-              />
-            ))}
-          </div>
+          <LifeHearts lives={lives} max={MAX_LIVES} className="mt-1" />
         </div>
 
         <div className="h-8 w-px bg-[#b38953]/50" />
