@@ -132,7 +132,7 @@ export const beginMinigame = async (req, res) => {
         minigames: { $elemMatch: { minigameId, completed: false, begunAt: null } },
       },
       { $set: { "minigames.$.startedAt": now, "minigames.$.begunAt": now } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     const user = updatedUser || await User.findById(userId);

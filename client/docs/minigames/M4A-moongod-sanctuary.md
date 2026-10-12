@@ -1,4 +1,4 @@
-# Vishnu Sanctuary (M4A — as built)
+# Moongod Sanctuary (M4A — as built)
 
 > **Author**: sparrow7559
 > **Date modified**: 2026-10-12
@@ -16,7 +16,7 @@
 > - Rendered via: `client/src/App.jsx` (`/m4a`)
 >
 > **Change log:**
-> - 2026-10-09 AdvaitZeroSix — renamed from `vishnu-sanctuary.md` to follow the `M<number>-<slug>` doc naming rule.
+> - 2026-10-09 AdvaitZeroSix — renamed to follow the `M<number>-<slug>` doc naming rule.
 > - 2026-09-09 sparrow7559 — first version. Documented the chakra/lotus/conch/mace
 >   prototype with mudras, score, and lives.
 > - 2026-09-17 Hopeless Opus team — rewrote to match M4A as built:
@@ -55,6 +55,11 @@
 >   is always seen. The countdown anchors to when Start was pressed, saved with
 >   the board, so a reload resumes the same clock. Briefing now explains the
 >   controls and the Test the offering button.
+> - 2026-10-12 AdvaitZeroSix — removed the in-verse direction legend line
+>   (north above · dawn=east/right · dusk=west/left) from the pedestal verse
+>   panel; players infer dawn/dusk directions from the verses and the compass.
+> - 2026-10-12 AdvaitZeroSix — game renamed to Moongod Sanctuary everywhere
+>   (title, loader, labels, drag MIME type, docs); this doc renamed to match.
 
 ---
 
@@ -160,12 +165,13 @@ swallowed on narrow screens.
   → sword, matching the win `order`, and each stanza's north/south +
   dawn-dusk/east-west anchors match its palm (bow upper-left, spear
   lower-left, shield lower-right, sword upper-right), so players can solve
-  the puzzle from the verse alone with the legend (north above ·
-  dawn=east/right side · dusk=west/left side).
+  the puzzle from the verse alone. There is no on-screen legend: dawn means
+  east (right side), dusk means west (left side), and the compass beside the
+  timer shows north.
 - Inspection, result, and help overlays render at `<main>` level (outside
   the game layer), and the game layer goes `inert` whenever one is open, so
   keyboard focus cannot slip behind a modal.
-- Drag-and-drop uses a custom MIME type `application/x-vishnu-weapon`; touch
+- Drag-and-drop uses a custom MIME type `application/x-moongod-weapon`; touch
   users get select-then-tap via the `selected` state. The dashed overlay on a
   palm is the keyboard/touch place target.
 - When embedded in the `/play` story flow, `M4A` reports its outcome through

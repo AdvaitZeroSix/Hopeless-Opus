@@ -18,10 +18,12 @@ const id = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i, "Invalid record ID"
 const revision = z.number().int().min(0);
 const confirmation = z.string().min(1).max(100);
 
+router.get("/leaderboard", validate(z.object({ ...pagination, search: z.string().trim().max(100).default("") }).strict(), "query"), asyncHandler(admin.leaderboard));
 router.get("/analytics", asyncHandler(admin.analytics));
+router.get("/analytics/games/:gameId", validate(z.object({ gameId: z.string().regex(/^[a-z\d_]{1,50}$/i, "Invalid game ID") }).strict(), "params"), validate(z.object({ ...pagination, search: z.string().trim().max(100).default("") }).strict(), "query"), asyncHandler(admin.gameAnalytics));
 router.get("/phases", asyncHandler(admin.phases));
-router.post("/phases/shift", validate(z.object({ transition: z.enum(["1_to_2", "2_to_3"]), revision, reason }).strict()), asyncHandler(admin.shiftPhase));
 router.get("/phases/teams", validate(z.object({ ...pagination, phase: z.coerce.number().int().min(2).max(3), search: z.string().trim().max(100).default(""), filter: z.enum(["all", "ready", "selected"]).default("all") }).strict(), "query"), asyncHandler(admin.phaseTeams));
+router.patch("/phases/testing", validate(z.object({ enabled: z.boolean(), revision, reason }).strict()), asyncHandler(admin.phaseTestingMode));
 router.patch("/phases", validate(z.object({ phase: z.number().int().min(1).max(3), open: z.boolean(), revision, reason }).strict()), asyncHandler(admin.releasePhase));
 router.patch("/teams/:id/phase", validate(id, "params"), validate(z.object({ phase: z.number().int().min(2).max(3), selected: z.boolean(), revision, confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.selectPhase));
 router.get("/teams", validate(teamQuery, "query"), asyncHandler(admin.listTeams));

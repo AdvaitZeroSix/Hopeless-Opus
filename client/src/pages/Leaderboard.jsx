@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Navbar from "../components/Navbar"
+import useAuth from "../context/useAuth.jsx"
 import { getLeaderboard } from "../lib/api"
 import assetMap from "../story/cloudinaryAssetMap.json"
 
@@ -76,6 +77,7 @@ function Medallion({ rank, avatar }) {
 }
 
 export default function Leaderboard({ teams: propTeams }) {
+  const { token, user } = useAuth()
   const [teams, setTeams] = useState(propTeams || [])
   const [loading, setLoading] = useState(!propTeams)
 
@@ -106,6 +108,18 @@ export default function Leaderboard({ teams: propTeams }) {
 
   const top3 = teams.slice(0, 3)
   const restOfTeams = teams.slice(3)
+
+  const myEntry = token && user
+    ? teams.find((t) => t.teamId === user.teamId)
+    : null
+  const ownRow = myEntry
+    || (token && user
+      ? {
+          rank: "—",
+          name: user.teamLeader?.name || user.teamId,
+          points: user.points ?? 0,
+        }
+      : null)
 
   const podiumSlots = [
     top3[1] ? { ...top3[1], rank: 2 } : null,
@@ -289,6 +303,21 @@ export default function Leaderboard({ teams: propTeams }) {
                   })}
 
                 </div>
+
+                {/* OWN SCORE — fixed footer, only when logged in */}
+                {ownRow && !loading && (
+                  <div className="mx-1 mt-2 flex h-11 shrink-0 items-center rounded-lg border border-[#3f2b1b] bg-[#3f2b1b] px-3 text-[#f3ebdc] md:mx-2 md:h-12 md:px-4">
+                    <span className="w-16 text-left font-serif text-[16px] md:w-32 md:text-xl">
+                      {ownRow.rank}.
+                    </span>
+                    <span className="flex-1 truncate px-2 text-center font-sans text-[13px] font-bold uppercase tracking-wide md:px-4 md:text-lg" title={ownRow.name}>
+                      {ownRow.name} ★
+                    </span>
+                    <span className="w-20 text-right font-serif text-[16px] md:w-32 md:text-xl">
+                      {(ownRow.points ?? ownRow.score ?? 0).toLocaleString()}
+                    </span>
+                  </div>
+                )}
 
               </div>
             </div>

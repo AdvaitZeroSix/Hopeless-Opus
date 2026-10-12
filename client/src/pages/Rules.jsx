@@ -47,26 +47,6 @@ export default function RulesAndRegulations() {
 
       <div className="relative w-full max-w-[590px] bg-[#e5d3a9] rounded-md px-16 pb-[245px] pt-24 text-[#17120d] font-serif shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
 
-        {/* Home Button */}
-        <a
-          href="/"
-          className="
-            absolute top-4 left-4 z-10
-            border border-[#795b35]
-            bg-[#d8c394]
-            px-3 py-1
-            text-sm font-bold
-            text-[#332515]
-            no-underline
-            shadow-[0_2px_5px_rgba(0,0,0,0.25)]
-            transition-all duration-200
-            hover:bg-[#eee0b8]
-            hover:-translate-y-px
-          "
-        >
-          HOME
-        </a>
-
         {/* Framed parchment border */}
         <div className="pointer-events-none absolute inset-6 border border-[#4b3b27]" />
         <div className="pointer-events-none absolute inset-7 border border-[#4b3b27]" />

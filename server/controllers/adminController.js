@@ -1,8 +1,11 @@
+import { adminLeaderboard } from "../services/leaderboardService.js";
+import { gameTeamAnalytics } from "../services/adminAnalytics.js";
 import * as service from "../services/adminService.js";
 const actor = (req) => ({ _id: req.user._id, name: req.user[req.member]?.name || req.user.teamLeader.name, email: req.user[req.member]?.email || req.user.teamLeader.email });
 
 export const listTeams = async (req, res) => res.json(await service.listTeams(req.validatedQuery));
 export const teamDetail = async (req, res) => res.json(await service.teamDetail(req.params.id));
+export const gameAnalytics = async (req, res) => res.set("Cache-Control", "no-store").json(await gameTeamAnalytics(req.params.gameId, req.validatedQuery));
 export const analytics = async (_req, res) => res.json(await service.analytics());
 export const listFlags = async (req, res) => res.json(await service.listFlags(req.validatedQuery));
 export const listAudit = async (req, res) => res.json(await service.listAudit(req.validatedQuery));
@@ -27,4 +30,7 @@ export const phases = async (_req, res) => res.json(await service.phaseOverview(
 export const phaseTeams = async (req, res) => res.json(await service.phaseTeams(req.validatedQuery));
 export const selectPhase = async (req, res) => res.json(await service.selectTeamPhase(actor(req), req.params.id, req.body));
 export const releasePhase = async (req, res) => res.json(await service.releasePhase(actor(req), req.body));
-export const shiftPhase = async (req, res) => res.json(await service.shiftPhase(actor(req), req.body));
+
+export const phaseTestingMode = async (req, res) => res.json(await service.setPhaseTestingMode(actor(req), req.body));
+
+export const leaderboard = async (req, res) => res.set("Cache-Control", "no-store").json(await adminLeaderboard(req.validatedQuery));

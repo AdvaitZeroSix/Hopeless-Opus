@@ -1,7 +1,7 @@
 # User Model
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (auth, progress and moderation)
 > **Classification**: backend data model reference
 > **Summary**: One document per competing **team** (one or two players). Holds
@@ -15,6 +15,7 @@
 > - Related model: [Story](./story.md) (`currentStoryId` → `Story.storyID`)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — align Phase 2 ending references with the latest staging graph.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
 > - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
@@ -128,4 +129,4 @@ blacklist.team, .teamLeader and .player2 each have no subdocument _id and contai
 
 ## Phase admission
 
-Both members share phase selection on the team document. Admission requires a selected team, an opened phase and installed story content. Selection requires a saved preceding-phase completion timestamp or the exact final checkpoint. Reaching or leaving Phase 1 node 55 records phaseCompletion.1; reaching Phase 2 endings 2_519a, 2_519b, 2_519d or 2_520c records phaseCompletion.2. Node 2_4n is intermediate and does not record completion. Admin node edits preserve the completion history and do not grant access to a closed/unselected phase. Clients cannot supply phase selection, completion or revision through profile/registration endpoints. No new index is added; phase lists are paginated and filtered on the existing team records.
+Both members share phase selection on the team document. Admission requires a selected team, an opened phase and installed story content. Selection requires a saved preceding-phase completion timestamp or the exact final checkpoint. Reaching or leaving Phase 1 node 55 records phaseCompletion.1; reaching Phase 2 endings 2_519a, 2_520c, 2_520d or 2_521b records phaseCompletion.2. Node 2_4n is intermediate and does not record completion. Admin node edits preserve the completion history and do not grant access to a closed/unselected phase. Clients cannot supply phase selection, completion or revision through profile/registration endpoints. No new index is added; phase lists are paginated and filtered on the existing team records.
