@@ -25,6 +25,10 @@
 >   (bcrypt hashing was serializing behind libuv's default 4-thread pool
 >   under concurrent load); added `--timeout-ms` flag and hardened `--base-url`
 >   parsing to fail with a clear message instead of an unhandled exception.
+> - 2026-10-12 Prasang Motwani — disabled redirect-following (`maxRedirects: 0`)
+>   so an `http://` target that gets redirected to `https://` (e.g. by Nginx)
+>   reports the real `301`, instead of axios silently re-sending as `GET`
+>   (redirects downgrade POST to GET) and landing on an unrelated route.
 
 ---
 
@@ -137,3 +141,15 @@ run) — the file is never overwritten, each run is appended.
   automatically): a TLS certificate can only validate against a hostname,
   never a raw IP, so `ERR_TLS_CERT_ALTNAME_INVALID` on every request is a
   cert/target mismatch, not a sign the server is down.
+- If `--base-url` points at plain `http://` and the deployment redirects to
+  `https://` (e.g. an Nginx front door — confirm with `curl -i -X POST
+  http://<host>/api/users/register`, look for a `301`/`302` with a
+  `Location` header), the script reports it as a `301` with the redirect
+  target in the message, not a pass-through success. It deliberately does
+  **not** follow the redirect: redirect-following libraries turn a `POST`
+  into a `GET` on a 301/302 (only 307/308 preserve the method), which would
+  silently re-send the request as `GET /api/users/register` — a URL that
+  doesn't match the register route at all, it matches
+  `GET /:id` (`server/routes/userRoutes.js`) with `id="register"`, which
+  requires auth and returns a confusing, unrelated `401`. If you see a 301
+  here, just point `--base-url` at the `https://` origin directly.
