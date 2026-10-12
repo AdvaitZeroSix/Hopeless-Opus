@@ -5,6 +5,7 @@ import { assertPhaseAccess } from "../services/phaseAccess.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
   startMinigame,
+  beginMinigame,
   unlockHint,
   recordRetryOrReset,
   skipMinigame,
@@ -24,6 +25,7 @@ router.use(asyncHandler(async (req, _res, next) => {
 }));
 
 router.post("/start", startMinigame);
+router.post("/begin", beginMinigame);
 router.post("/hint", unlockHint);
 router.post("/retry-reset", recordRetryOrReset);
 router.post("/skip", skipMinigame);
