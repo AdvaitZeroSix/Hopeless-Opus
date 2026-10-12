@@ -1,7 +1,7 @@
 # M4B — The Drowned Bloom (Whirlpool)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-06
+> **Date modified**: 2026-10-12
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A dive-into-the-whirlpool ring puzzle. On the ocean surface the
@@ -11,11 +11,16 @@
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M4B.jsx`](../../src/minigames/M4B.jsx)
-> - Images: `client/src/assets/m4b/` — `pregame.png`, `gamebg.png`, `gamecircle.png`, `foundclue.png`
+> - Images: M4B entries in `client/src/story/cloudinaryAssetMap.json` — `pregame.png`, `gamebg.png`, `gamecircle.png`, `foundclue.png`
 > - Preloading: [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js)
-> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) — `MG4B`, route `/whirlpool`
+> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) — `MG4B`, route `/m4b`
+> - Loader: [`client/src/components/MinigameLoader.jsx`](../../src/components/MinigameLoader.jsx)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — show a pre-start instruction panel, defer M4B's
+>   server timer until Start game, restore Out/In ring retention with a reset
+>   after life loss, accept 8° alignment, remove replay from every end screen,
+>   constrain the game to the viewport, and refresh the shared instructions.
 > - 2026-10-06 sashamakam — preserve ring progress across voluntary exits,
 >   reset it after a lost life, add a narrow solved tolerance, remove replay
 >   after all lives are lost, store the four images locally under `assets/m4b/`,
@@ -42,10 +47,10 @@ a `transition` overlay (`dive` / `surface`) animating between `ocean` and `game`
 
 | Screen | What it is |
 |---|---|
-| `instructions` | Numbered how-to card + **Start game** |
+| `instructions` | Modal instructions over the surface artwork; **Start game** is pinned at the bottom. A new game/timer starts only when clicked. |
 | `ocean` | Surface scene, HUD, an **IN** button to descend |
 | `game` | Underwater; the canvas ring puzzle + round timer + **OUT** button |
-| `win` / `gameover` | End card. **Play again** remains available after a win or global timeout, but is removed after all three lives are lost. |
+| `win` / `gameover` | End card with **Continue** only; no **Play again** after a win, global timeout, or exhausted lives. |
 
 ### 2.2 Timers
 
@@ -56,7 +61,15 @@ a `transition` overlay (`dive` / `surface`) animating between `ocean` and `game`
 
 Both timers are deadline-based (`Date.now()` compared against a stored
 `globalDeadline` / `localDeadline` ref) and ticked by `setInterval` (200 ms
-global, 100 ms local) so they stay accurate if the tab stutters.
+global, 200 ms local) so they stay accurate if the tab stutters.
+
+- The shared loader only reads M4B status while loading. **Start game** creates
+  the server session; its `startedAt` sets the global deadline. A failed start
+  stays on the panel with an error and cannot start local play.
+- Already-started server sessions resume at the surface with their remaining
+  time/lives. Reopening cannot pause or restart that global timer.
+- Global time continues during transitions and the info popup. Voluntary
+  Out/In preserves ring angles and renews only the 15-second dive timer.
 
 - Global timer reaches 0 → `gameover`.
 - Local timer reaches 0 → lose one life, surface back to `ocean`; if that was the
@@ -91,11 +104,11 @@ green → yellow → red at 10 s and 5 s.
 | State / ref | Purpose |
 |---|---|
 | `screen` | which screen is showing |
-| `transition` | `null` \| `'dive'` \| `'surface'` overlay |
+| `transition` | `null` or `dive-cover`, `dive-reveal`, `surface-cover`, `surface-reveal` |
 | `infoOpen` | instructions panel toggle in the HUD |
 | `globalSeconds` / `localSeconds` | displayed time, recomputed each tick |
 | `lives` | starts at 3 |
-| `gameOverReason` | distinguishes global-time loss from exhausting all lives |
+| `starting` / `startPendingRef` / `startError` | duplicate-start guard and failed-start feedback |
 | `ringAnglesRef` | keeps current ring rotations across voluntary Out/In navigation |
 | `globalDeadline` / `localDeadline` / `transitionTimer` / `localExpired` | refs for timing bookkeeping |
 
@@ -108,8 +121,10 @@ green → yellow → red at 10 s and 5 s.
   re-entering keeps the ring positions and restarts the local timer.
 - Losing a life clears the ring positions, so the next dive starts with a new
   scramble.
-- **Play again** is not shown when all three lives are gone. It remains available
-  after a win or a global-timer loss.
+- **Play again** is never shown on an end screen. **Continue** retains the
+  existing story/navigation flow after a win or any loss.
+- Ring retention applies within the mounted game across Out/In, not browser
+  reloads. A new game or a lost life clears the angles.
 
 ### 2.7 Scoring
 
@@ -121,5 +136,9 @@ loader through `onComplete`; this game does not calculate a points score.
 - The puzzle is canvas-drawn; screen readers get only the canvas `aria-label`.
   Alignment is mouse/touch drag only — no keyboard path.
 - `enterWater` / `returnToSurface` use `setTimeout` for the transition; all
-  timers are cleared on unmount via `clearTransitionTimer`.
-- Direct play is available at `/whirlpool` through the minigame registry.
+  transition timeouts are cleared on unmount via `clearTransitionTimer`, and
+  countdown intervals clean themselves up in their effects.
+- The game is fixed to the viewport with page scrolling locked only while
+  mounted. Long instructions scroll inside their panel, leaving **Start game**
+  visible. The translucent info popup uses the same concise instructions.
+- Direct play is available at `/m4b`; `/play` uses the same component in-story.

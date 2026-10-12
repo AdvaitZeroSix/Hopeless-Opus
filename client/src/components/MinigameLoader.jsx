@@ -295,6 +295,19 @@ export default function MinigameLoader({ id, onComplete }) {
     setSession(null)
     setSessionError('')
     completionReported.current = false
+    // M4B starts its session from the instructions panel, not during loading.
+    if (key === 'MG4B') {
+      api.get(`/minigames/status/${key}`)
+        .then(({ data }) => {
+          if (cancelled) return
+          setSession(data.game || { minigameId: key, timerSeconds: data.rules?.timerSeconds })
+          if (data.game?.startedAt) writeCachedSession(key, data.game)
+        })
+        .catch((error) => {
+          if (!cancelled) setSessionError(error.response?.data?.message || 'Could not load this minigame session.')
+        })
+      return () => { cancelled = true }
+    }
     const cachedSession = readCachedSession(key)
     if (cachedSession) {
       setSession(cachedSession)
