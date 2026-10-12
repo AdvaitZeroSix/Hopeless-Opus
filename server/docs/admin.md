@@ -1,7 +1,7 @@
 # Admin Operations
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Protected admin services, recovery, moderation and runtime story controls.
@@ -14,6 +14,11 @@
 > - [API](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — require a current Phase 2 final checkpoint as well as top-30 rank/completion for Phase 3 shifting.
+> - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
+> - 2026-10-12 sashamakam — integrate the live game leaderboard into Teams scoring with global ranks and top-30 previews.
+> - 2026-10-12 sashamakam — add a persisted all-phase testing override and read global controls fresh for Atlas/admin changes.
+> - 2026-10-12 sashamakam — expose per-team minigame array records, completion time, hints and all saved game fields in Analytics.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
@@ -81,4 +86,26 @@ Verify `/api/health`, sign in as the dedicated staff account, and check the exis
 
 ## Phase admission controls
 
-See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 is a top-30 leaderboard placeholder and rejects writes until real leaderboard qualification and Phase 3 release controls are integrated. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
+See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 uses the current global leaderboard top 30, ordered by points descending, registration ascending, then account ID ascending for ties. The server takes the top 30 first, then qualifies only teams that completed Phase 2 and are currently at a terminal Phase 2 checkpoint. Unfinished teams and teams already in Phase 3 are not moved; ranks below 30 do not backfill. A confirmed shift opens Phase 3, grants phaseAccess.3 and moves qualified shared checkpoints to 3_1, recording missing Phase 2 completion timestamps. Scores, inventory, minigame records and sessions are preserved. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
+
+## Per-game team analytics
+
+GET `/api/admin/analytics/games/:gameId` requires current admin authentication. The game ID is 1–50 letters/digits/underscores; query fields are search (max 100 characters, literal matching of Team ID, player name or delegate ID), page (default 1) and limit (default 20, maximum 100). Unknown query fields are rejected. Response: `{gameId,teams:[{userId,teamId,teamLeader:{name,delegateId},player2:{name,delegateId},recordIndex,record,completionSeconds}],total,page,limit}` with no-store. The full game subdocument is returned as record; no account passwords, session/recovery tokens or unrelated registration fields are returned. Records come from User.minigames and staff accounts are excluded. Duplicate game entries remain separate rows, ordered by Team ID, account ID and array position.
+
+Summary `/analytics` groups story/scoring ID aliases under canonical game IDs and retains storyIds for checkpoint mapping. Games with saved records outside the story/rule catalog also appear. Each summary includes currentlyHere, recordedSessions (saved array entries), teamsRecorded (unique teams), completed, medianWallSeconds, totalHints and totalScore. Completion time/median use saved timeTakenSeconds for completed non-skipped records only, rejecting missing/negative/non-numeric values. No timestamps are substituted for missing stored durations. Stored scores/hints/retries are reports of saved data, not independently verified gameplay claims. Old MinigameSession documents are no longer an analytics data source. Per-game aggregates and totals describe saved records, not a per-attempt timeline. No schema or scoring rule changes are made.
+
+## All-phase testing mode and Atlas
+
+PATCH `/api/admin/phases/testing` is admin-only and accepts `{enabled:boolean,revision:integer,reason:string}`. Validation rejects unknown fields, stale revisions return 409, and successful changes atomically set GameControl.testingAllPhasesOpen and increment the shared revision. The `phase.testing-mode` audit entry stores before/after state and actorEmail. GET `/api/admin/phases` includes testingAllPhasesOpen; phase/team status reflects effective opening and selection.
+
+When the persisted Boolean is true, every player team and new registration can access Phases 1, 2 and 3 without per-team selection or prior completion. Bundled content must still exist. Phase 3 uses its installed graph and starts at 3_1; normal entry uses selection and the opened gate, with leaderboard qualification in the cohort shift. Original `phases.*.open`, User.phaseAccess, completion timestamps, inventory, scores, sessions and checkpoints are preserved. False/missing restores normal rules. Opening phases does not teleport players. Pause, blacklist, forced password change and normal authentication remain enforced.
+
+For a direct Atlas change, edit collection `gamecontrols`, document `_id: "global"`, and set `testingAllPhasesOpen` to the Boolean true (not the string "true"). Set it false to restore normal access. If the singleton does not exist, insert `{_id:"global",testingAllPhasesOpen:true,revision:0}`; missing normal gate fields use their defaults. The updated game backend must connect to this same database. Global controls are read fresh per backend request, so no restart is required; browser phase polling sees the change on its next poll (players every five seconds, admins every ten). Direct database edits are not application-audited; use the admin UI when an audit trail is required. Increment revision as part of a direct edit when coordinating with pending admin confirmations.
+
+`node --test tests/phase-testing.test.js` covers admin-only writes, validation, stale revisions, email audits, all phase reads, Phase 2 → Phase 3 advancement, Phase 3 scoring, new registrations, unchanged team records, normal restoration, direct database changes and retained pause/blacklist restrictions.
+
+## Live leaderboard
+
+GET `/api/admin/leaderboard` is admin-only, no-store, with validated `search`, `page`, and `limit` (maximum 100). Shared sorting with the public leaderboard is points descending, registration ascending, then account ID ascending. Ranks are calculated before search/pagination; Top 30 is `rank <= 30`. Staff are excluded; moderation does not change leaderboard eligibility. Responses expose only names/delegate IDs, team ID, account ID, rank, stored points, summed hints and completed-record count. No credential/session/contact fields are returned. Phase 3 admission uses the separate confirmed top-30 shift. Tests: `server/tests/admin-leaderboard.test.js`.
+
+A previous Phase 2 completion timestamp alone never qualifies a team for the Phase 3 shift: its current checkpoint must be one of Phase 2’s valid terminal nodes. Reaching a terminal checkpoint establishes completion; missing legacy timestamps are recorded during the shift. Only two team-eligibility conditions are evaluated on the server: current Phase 2 ending and global scoreboard rank 1–30. No separate completion timestamp, minimum score, minigame-win count or prior phase-selection flag is required.
