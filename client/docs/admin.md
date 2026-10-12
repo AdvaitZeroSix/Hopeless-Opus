@@ -15,6 +15,7 @@
 > - [Admin contract](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — redirect authenticated player accounts visiting /admin to the home page.
 > - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
 > - 2026-10-12 sashamakam — integrate the live game leaderboard into Teams scoring with global ranks and top-30 previews.
 > - 2026-10-12 sashamakam — add a persisted all-phase testing override and read global controls fresh for Atlas/admin changes.
@@ -38,7 +39,7 @@
 
 ## 1. Overview
 
-Sign in at `/login` as a database account with role `admin`; administrators land at `/admin`. The route verifies `/users/me`, and every backend admin endpoint independently enforces the role. There is no admin bypass. The page uses Tailwind theme tokens, Lucide, and a lazy route. TanStack Query is added for the repository's required cancellation, caching, refetch and mutation invalidation pattern through the existing single axios instance. AuthContext observes login, refresh, logout and cross-tab storage events.
+Sign in at `/login` as a database account with role `admin`; administrators land at `/admin`. The route verifies `/users/me`, then redirects signed-in player accounts (`role: user`) visiting `/admin` to `/` with history replacement. It waits for identity loading and never shows the admin sign-in prompt for a verified player. Admins retain dashboard access; signed-out or invalid sessions retain the sign-in/restricted screen. Every backend admin endpoint independently enforces the role. There is no admin bypass. The page uses Tailwind theme tokens, Lucide, and a lazy route. TanStack Query is added for the repository's required cancellation, caching, refetch and mutation invalidation pattern through the existing single axios instance. AuthContext observes login, refresh, logout and cross-tab storage events.
 
 ## 2. Sections and interactions
 
