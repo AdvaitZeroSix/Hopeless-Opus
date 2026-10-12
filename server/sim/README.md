@@ -13,7 +13,7 @@ Scripts are organized by game phase, matching the event structure:
 | Phase | Behaviour | Folder |
 |---|---|---|
 | Phase 1 | No elimination, everybody proceeds | [`phase1/`](./phase1/) |
-| Phase 2 | Elimination — only 15% advance | `phase2/` (not yet built) |
+| Phase 2 | Elimination — only 15% advance | [`phase2/`](./phase2/) |
 | Phase 3 | Finale | `phase3/` (not yet built) |
 
 `utils/` holds helpers shared across scripts: `randomTeam.js` (test-data
@@ -33,6 +33,12 @@ authenticated calls per simulated team).
 Each has a matching `cleanup-*.js` script and its own doc under
 [`server/docs/sim/`](../docs/sim/README.md).
 
+## Phase 2 scripts
+
+| Script | What it tests |
+|---|---|
+| `phase2/login-load-test.js` | N teams registering (setup), then logging in simultaneously — Phase 2 has no registration step of its own, so login is its equivalent "everyone hits auth at once" moment |
+
 ## Running a script
 
 1. Start the server normally (`npm run dev` from `server/`).
@@ -40,6 +46,7 @@ Each has a matching `cleanup-*.js` script and its own doc under
    ```
    node server/sim/phase1/register-load-test.js --users=500 --base-url=http://localhost:8000
    node server/sim/phase1/minigames-load-test.js --users=500 --base-url=http://localhost:8000
+   node server/sim/phase2/login-load-test.js --users=500 --base-url=http://localhost:8000
    ```
 3. Scripts that hit the DB directly (cleanup scripts) read `MONGO_URI` from
    `server/.env`, same as the app.

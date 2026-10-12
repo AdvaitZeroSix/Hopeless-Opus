@@ -16,6 +16,17 @@ load and a full concurrent playthrough of minigames 1-7**, not game-logic
 correctness under contention (that's covered by the scripts verifying every
 team's branching matched the actual win/lose rules).
 
+## Phase 2
+
+| Doc | Script |
+|---|---|
+| [login-load-test.md](./phase2-login-load-test.md) | `sim/phase2/login-load-test.js` |
+
+Phase 2 has elimination — only 15% of Phase 1 teams advance — and no
+registration step of its own, so its load-test concern mirrors Phase 1's
+but for **login** instead of registration: can the server absorb every
+surviving team logging back in at once when Phase 2 opens.
+
 ## Cross-cutting
 
 | Doc | Covers |
