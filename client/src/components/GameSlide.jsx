@@ -451,6 +451,7 @@ export default function GameSlide() {
     const handleKeyDown = (e) => {
       if (activeMinigame) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.repeat) return;
       if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
         e.preventDefault();
         advanceDialogue();
