@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const EMAIL_FROM = process.env.EMAIL_FROM || "joblessopus@istemanipal.com";
 const CORS_ORIGINS = process.env.CORS_ORIGINS || "http://localhost:5173";
 // Use the first origin from the comma-separated list as the frontend URL
 const FRONTEND_URL = CORS_ORIGINS.split(",")[0].trim();
@@ -25,7 +26,7 @@ export async function sendPasswordResetEmail(email, resetToken) {
   // Production mode - send via Resend
   try {
     const { data, error } = await resend.emails.send({
-      from: 'onboarding@resend.dev', // Change this to your verified domain
+      from: EMAIL_FROM,
       to: [email],
       subject: "Reset Your Password",
       html: `

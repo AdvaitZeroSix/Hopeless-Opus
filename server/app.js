@@ -26,7 +26,6 @@ app.use(
       },
     },
     crossOriginResourcePolicy: { policy: "cross-origin" },
-    hsts: false,
   })
 );
 app.use(cors({ origin: corsOrigins, credentials: true }));

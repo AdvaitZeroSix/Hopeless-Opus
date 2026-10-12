@@ -1,31 +1,11 @@
 // Leaderboard.jsx
 
+import { useState, useEffect } from "react"
 import Navbar from "../components/Navbar"
+import { getLeaderboard } from "../lib/api"
 import assetMap from "../story/cloudinaryAssetMap.json"
 
 const bgVideo = assetMap['assets/home-page-bg.mp4']
-
-const STATS = [
-  { label: "Total Players", value: "1,248" },
-  { label: "Active Players", value: "317" },
-]
-
-const MOCK_TEAMS = [
-  { id: "t1", name: "Phantom Troupe", score: 15420, avatar: null },
-  { id: "t2", name: "Crimson Vow", score: 14200, avatar: null },
-  { id: "t3", name: "Azure Dragons", score: 13850, avatar: null },
-]
-
-for (let i = 4; i <= 50; i++) {
-  MOCK_TEAMS.push({
-    id: `t${i}`,
-    name: `Team ${String.fromCharCode(
-      64 + (i % 26 === 0 ? 26 : i % 26)
-    )}-${i}`,
-    score: 13000 - i * 150,
-    avatar: null,
-  })
-}
 
 function Medallion({ rank, avatar }) {
   const isGold = rank === 1
@@ -39,15 +19,21 @@ function Medallion({ rank, avatar }) {
       ? {
           outer: "from-[#f3cd78] via-[#c2933d] to-[#73501a]",
           inner: "border-[#d1a34d]",
+          text: "text-[#f3cd78]",
+          glow: "drop-shadow-[0_0_8px_rgba(243,205,120,0.4)]",
         }
       : rank === 2
         ? {
             outer: "from-[#e2e8f0] via-[#94a3b8] to-[#475569]",
             inner: "border-[#a0b0c4]",
+            text: "text-[#e2e8f0]",
+            glow: "drop-shadow-[0_0_8px_rgba(226,232,240,0.3)]",
           }
         : {
             outer: "from-[#e0a677] via-[#ab6832] to-[#5c3312]",
             inner: "border-[#bd753c]",
+            text: "text-[#e0a677]",
+            glow: "drop-shadow-[0_0_8px_rgba(224,166,119,0.3)]",
           }
 
   return (
@@ -60,7 +46,7 @@ function Medallion({ rank, avatar }) {
         <div className="h-full w-full rounded-full bg-[#1c100b] p-[3px] md:p-[4px]">
 
           <div
-            className={`h-full w-full rounded-full border-[2px] border-dashed ${tone.inner} bg-[#140b07] p-[3px] md:p-[4px]`}
+            className={`flex h-full w-full items-center justify-center rounded-full border-[2px] border-dashed ${tone.inner} bg-[#140b07] p-[3px] md:p-[4px]`}
           >
 
             {avatar ? (
@@ -70,7 +56,15 @@ function Medallion({ rank, avatar }) {
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <div className="h-full w-full rounded-full bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_1px,transparent_1px,transparent_6px)] md:bg-[repeating-linear-gradient(-45deg,rgba(255,255,255,0.025)_0,rgba(255,255,255,0.025)_2px,transparent_2px,transparent_8px)]" />
+              <div className="flex h-full w-full select-none flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.04)_0%,transparent_70%)]">
+                <span
+                  className={`font-serif font-bold leading-none tracking-wider ${
+                    isGold ? "text-2xl md:text-3xl" : "text-xl md:text-2xl"
+                  } ${tone.text} ${tone.glow}`}
+                >
+                  {rank === 1 ? "1st" : rank === 2 ? "2nd" : "3rd"}
+                </span>
+              </div>
             )}
 
           </div>
@@ -81,14 +75,42 @@ function Medallion({ rank, avatar }) {
   )
 }
 
-export default function Leaderboard({ teams = MOCK_TEAMS }) {
+export default function Leaderboard({ teams: propTeams }) {
+  const [teams, setTeams] = useState(propTeams || [])
+  const [loading, setLoading] = useState(!propTeams)
+
+  useEffect(() => {
+    if (propTeams) {
+      setTeams(propTeams)
+      return
+    }
+
+    let isMounted = true
+    getLeaderboard()
+      .then((data) => {
+        if (isMounted && data?.leaderboard) {
+          setTeams(data.leaderboard)
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load leaderboard:", err)
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [propTeams])
+
   const top3 = teams.slice(0, 3)
   const restOfTeams = teams.slice(3)
 
-  const displayTop3 = [
-    { ...top3[1], rank: 2 },
-    { ...top3[0], rank: 1 },
-    { ...top3[2], rank: 3 },
+  const podiumSlots = [
+    top3[1] ? { ...top3[1], rank: 2 } : null,
+    top3[0] ? { ...top3[0], rank: 1 } : null,
+    top3[2] ? { ...top3[2], rank: 3 } : null,
   ]
 
   return (
@@ -125,113 +147,54 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
 
         <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col">
 
-
           {/* =================================================
-              STATS
-          ================================================= */}
-          <div className="shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]">
-
-            {/* OUTER BORDER */}
-            <div
-              className="bg-[#8c704b] p-[1.5px] md:p-[2px]"
-              style={{
-                clipPath:
-                  "polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)",
-              }}
-            >
-
-              {/* INNER PANEL */}
-              <div
-                className="flex w-full bg-[#b29a76] py-4 md:py-5"
-                style={{
-                  clipPath:
-                    "polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px)",
-                }}
-              >
-
-                {/* TOTAL PLAYERS */}
-                <div className="flex flex-1 flex-col items-center justify-center">
-
-                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#4b3825] md:mb-2 md:gap-2 md:text-xs">
-
-                    <span className="text-sm leading-none text-[#d99a3d] md:text-base">
-                      ⚜
-                    </span>
-
-                    <span>{STATS[0].label}</span>
-
-                  </div>
-
-                  <p className="font-serif text-xl text-[#2d1c0f] md:text-3xl">
-                    {STATS[0].value}
-                  </p>
-
-                </div>
-
-
-                {/* DIVIDER */}
-                <div className="relative w-[1px] bg-[#8c704b]">
-
-                  <div className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-[#8c704b]" />
-
-                  <div className="absolute bottom-0 left-1/2 h-1.5 w-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#8c704b]" />
-
-                </div>
-
-
-                {/* ACTIVE PLAYERS */}
-                <div className="flex flex-1 flex-col items-center justify-center">
-
-                  <div className="mb-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[#4b3825] md:mb-2 md:gap-2 md:text-xs">
-
-                    <span className="text-sm leading-none text-[#d99a3d] md:text-base">
-                      ⚜
-                    </span>
-
-                    <span>{STATS[1].label}</span>
-
-                  </div>
-
-                  <p className="font-serif text-xl text-[#2d1c0f] md:text-3xl">
-                    {STATS[1].value}
-                  </p>
-
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-
-          {/* =================================================
-              TOP 3 MEDALLIONS
+              TOP 3 MEDALLIONS (PODIUM)
           ================================================== */}
-          <div className="flex shrink-0 items-start justify-center gap-8 py-6 md:gap-20 md:py-8">
+          <div className="mx-auto grid w-full max-w-md shrink-0 grid-cols-3 items-end py-6 md:max-w-xl md:py-8">
 
-            {displayTop3.map((team) => (
-              <div
-                key={team.id}
-                className="flex flex-col items-center"
-              >
+            {podiumSlots.map((team, idx) => {
+              if (!team) return <div key={`empty-podium-${idx}`} />
 
-                <Medallion
-                  rank={team.rank}
-                  avatar={team.avatar}
-                />
-
-                {/* TEAM NAME */}
+              return (
                 <div
-                  className={`mt-2 text-center font-serif font-semibold uppercase tracking-wide text-[#e5d3ad] ${
-                    team.rank === 1
-                      ? "text-sm md:text-base"
-                      : "text-xs md:text-sm"
-                  }`}
+                  key={team.teamId || team.id || team.rank}
+                  className="flex min-w-0 flex-col items-center"
                 >
-                  {team.name}
-                </div>
 
-              </div>
-            ))}
+                  {/* MEDALLION WRAPPER: aligns baselines so 1st rises higher while bottoms align */}
+                  <div className="flex h-[105px] items-end justify-center md:h-[135px]">
+                    <Medallion
+                      rank={team.rank}
+                      avatar={team.avatar}
+                    />
+                  </div>
+
+                  {/* TEAM NAME */}
+                  <div
+                    className={`mt-2 w-full truncate px-1 text-center font-serif font-semibold uppercase tracking-wide text-[#e5d3ad] ${
+                      team.rank === 1
+                        ? "text-sm md:text-base"
+                        : "text-xs md:text-sm"
+                    }`}
+                    title={team.name}
+                  >
+                    {team.name}
+                  </div>
+
+                  {/* POINTS */}
+                  <div
+                    className={`mt-0.5 w-full truncate px-1 text-center font-serif tracking-wider ${
+                      team.rank === 1
+                        ? "text-xs font-bold text-[#f3cd78] md:text-sm"
+                        : "text-[11px] font-semibold text-[#d1a34d] md:text-xs"
+                    }`}
+                  >
+                    {(team.points ?? team.score ?? 0).toLocaleString()} PTS
+                  </div>
+
+                </div>
+              )
+            })}
 
           </div>
 
@@ -282,13 +245,25 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
                 ================================================== */}
                 <div className="min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-color:#8c704b_transparent] [scrollbar-width:thin] hover:[scrollbar-color:#60482e_transparent] md:pr-5">
 
+                  {loading && (
+                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#3f2b1b]">
+                      LOADING RANKINGS...
+                    </div>
+                  )}
+
+                  {!loading && teams.length === 0 && (
+                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#3f2b1b]">
+                      NO TEAMS REGISTERED YET
+                    </div>
+                  )}
+
                   {restOfTeams.map((team, index) => {
 
-                    const rank = index + 4
+                    const rank = team.rank || index + 4
 
                     return (
                       <div
-                        key={team.id}
+                        key={team.teamId || team.id || rank}
                         className="flex h-14 shrink-0 items-center border-b border-[#9d835f] text-[#2d1c0f] md:h-16"
                       >
 
@@ -306,7 +281,7 @@ export default function Leaderboard({ teams = MOCK_TEAMS }) {
 
                         {/* SCORE */}
                         <span className="w-20 text-right font-serif text-[16px] md:w-32 md:text-xl">
-                          {team.score.toLocaleString()}
+                          {(team.points ?? team.score ?? 0).toLocaleString()}
                         </span>
 
                       </div>

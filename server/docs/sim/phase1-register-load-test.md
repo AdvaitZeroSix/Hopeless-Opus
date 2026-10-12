@@ -1,0 +1,119 @@
+# Phase 1 Registration Load Test — Runbook
+
+> **Author**: Prasang Motwani
+> **Date modified**: 2026-10-11
+> **Status**: Implemented
+> **Classification**: stress-test runbook
+> **Summary**: Fires N (default 500) simultaneous team registrations at the
+> running server and reports latency percentiles and a status-code
+> breakdown, to answer whether the server can absorb a simultaneous
+> registration spike at Phase 1 scale.
+>
+> **References — files this doc documents or depends on:**
+> - Script: [`server/sim/phase1/register-load-test.js`](../../sim/phase1/register-load-test.js)
+> - Cleanup script: [`server/sim/phase1/cleanup-load-test-data.js`](../../sim/phase1/cleanup-load-test-data.js)
+> - Shared helpers: [`server/sim/utils/randomTeam.js`](../../sim/utils/randomTeam.js), [`server/sim/utils/stats.js`](../../sim/utils/stats.js)
+> - Route: `server/routes/userRoutes.js` → `POST /register`
+> - Controller: `server/controllers/userController.js` → `registerUser`
+> - Model: [`server/docs/models/user.md`](../models/user.md)
+> - Related docs: [`server/docs/sim/README.md`](./README.md)
+>
+> **Change log:**
+> - 2026-10-11 Prasang Motwani — initial script and doc.
+
+---
+
+## 1. Overview
+
+Hopeless Opus 2026 runs in three phases: Phase 1 has no elimination (every
+registered team moves on), Phase 2 eliminates down to 15% of teams, and
+Phase 3 is the finale. Phase 1's only stress-test concern is registration
+itself — many teams are expected to register in a short window, and the
+server needs to stay correct and responsive under that load.
+
+This script simulates that by sending `--users` (default 500) team
+registration requests to `POST /api/users/register` **at the same time**
+(fired together via `Promise.all`, not queued one after another) and
+measuring how the server responds.
+
+`POST /register` previously sat behind `authLimiter`
+(20 requests / 15 min / IP), which would have throttled this exact scenario
+in production — a single event registration page means many real teams
+share the server's perceived "source," not 20 attackers. The limiter was
+removed from `/register` (kept on `/login`, `/forgot-password`, and
+`/reset-password`, where brute-forcing a specific account is the actual
+threat). See `server/routes/userRoutes.js`.
+
+## 2. Running it
+
+Start the server (`npm run dev` from `server/`), then from the repo root:
+
+```
+node server/sim/phase1/register-load-test.js
+```
+
+Options (flags or env vars, flags win):
+
+| Flag | Env var | Default | Meaning |
+|---|---|---|---|
+| `--users=<n>` | `LOAD_TEST_USERS` | `500` | Number of simultaneous registrations to send |
+| `--base-url=<url>` | `LOAD_TEST_BASE_URL` | `http://localhost:${PORT\|\|8000}` | Server base URL (no trailing `/api/...`) |
+| `--out=<path>` | — | `sim/phase1/results/register-load-test.json` | Where to append the run's JSON report |
+
+Example against a non-default port:
+
+```
+node server/sim/phase1/register-load-test.js --users=500 --base-url=http://localhost:8000
+```
+
+### Cleanup
+
+Every simulated team has `teamId` of the form `LOADTEST-<runId>-<index>`.
+Once you're done inspecting a run's results in the DB, remove the test data:
+
+```
+node server/sim/phase1/cleanup-load-test-data.js
+```
+
+This connects to `MONGO_URI` from `server/.env` (same as the app) and
+deletes every user whose `teamId` starts with `LOADTEST-`. It is not scoped
+to a single run — it clears all accumulated load-test data at once.
+
+## 3. What gets reported
+
+Console output + a saved JSON report contain:
+
+- **Status code breakdown** — count of `201` (success) vs `4xx` (validation
+  / duplicate-key rejections) vs `0` (request never got a response — refused
+  connection, timeout).
+- **Failure reasons** — the distinct error/response messages seen and how
+  many requests hit each one.
+- **Latency** — min / avg / p50 / p95 / p99 / max, computed both over *all*
+  requests and over *successful registrations only* (a 400 returns fast and
+  would otherwise make latency look artificially good).
+- **Throughput** — `requests / total wall-clock seconds` for the whole
+  batch.
+- **Per-request detail** — every request's status, latency, and message, in
+  the saved JSON report (`results` array) for deeper inspection.
+
+All runs accumulate as separate objects in a single file,
+`sim/phase1/results/register-load-test.json` (a JSON array, one entry per
+run) — the file is never overwritten, each run is appended.
+
+## 4. Notes / Gotchas
+
+- Registration has no synchronous email/Cloudinary/OTP calls (verified by
+  reading `registerUser`), so the measured latency is purely bcrypt hashing
+  + MongoDB round-trips — this is representative of real registration cost,
+  not an artifact of mocked dependencies.
+- Registration is **not atomic**: there's a `findOne` duplicate check
+  followed by a separate `User.create`, with no transaction between them.
+  This script uses globally-unique generated IDs per request so it won't
+  trigger that race itself, but a `201`-heavy run does not prove the race
+  is safe under real concurrent *duplicate* submissions — that would need a
+  separate, deliberately-colliding test.
+- A high rate of `0` (no-response) results generally means connection/socket
+  exhaustion or the server process falling over, not a rejected request —
+  check server logs when that count is non-trivial.
+- Results write to `sim/phase1/results/`, which is gitignored — treat them
+  as local run artifacts, not something to commit.

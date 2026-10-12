@@ -1,7 +1,7 @@
 # M14 — Flask Flex: The Alchemist's Duel
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-06
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A player-vs-computer speed-duel set in an ancient alchemist's study. Both alchemists hold the same 5
@@ -26,6 +26,12 @@
 > - Related docs: [Minigames index](./README.md)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — one attempt per game: Duel Again removed; the end overlay offers Continue for
+>   win and loss and auto-advances after 8s. Worked example fixed (the old Cinnabar Retort + Verdigris Flask
+>   left two survivors; now Cinnabar Flask + Verdigris Alembic → Lapis Mortar). Five hearts in the top bar
+>   mirror the server's MG14 lives (5 − rival score) and lost-round messages say a life is lost. The Rules
+>   overlay is opaque and closing it mid-round deals a fresh puzzle, so pausing can't be used to solve a
+>   round. Round advance no longer runs side effects inside a `setRound` updater.
 > - 2026-10-10 — win locks replay everywhere: end overlay shows Duel Again on loss only (no rematch after a win, story or standalone); Enter key, `startMatch` guard, and briefing Start all match.
 > - 2026-10-10 — win locks replay in story flow: end overlay shows Duel Again on loss only (standalone practice still replays); Enter key and `startMatch` guard match.
 > - 2026-10-09 AdvaitZeroSix — added `Amethyst_Crucible`, `Cinnabar_Flask`, `Verdigris_Alembic` to the centre art: 8 valid puzzles
@@ -171,7 +177,7 @@ Round sequence:
      (`alchemisthand.png`, sleeved arm with brass cuff) drops from the top of the screen onto
      the answer on the rival shelf (measured from the card's live position, accelerating descent, gold press-flash), then the round concedes as `rival-first` / `timeout`.
 4. `reveal` pause, then next round deals fresh (new permutation + new solution). Scores persist across rounds.
-5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`; end overlay offers Duel Again on loss only. On win no replay is offered anywhere — the overlay shows "Continuing your story…" in story flow (`onComplete` present) and "Victory is final — no rematch." in standalone practice (`!onComplete`) while `useMinigameOutcome` advances the story. `startMatch` also guards on `matchWon` and the loader session (`session.completed && session.won`), and the briefing Start button disables while that lock holds, closing the mount-sync race.
+5. After 9 rounds (or early clinch at 5 wins): `won` if player rounds ≥ 5 else `lost`. The end overlay shows the result with Continue; `useMinigameOutcome` advances the story after 8s otherwise. There is no rematch after a win or a loss (the server records one attempt): `startMatch` guards on `matchWon` and the loader session (`session.completed`), and the briefing Start button disables while that lock holds, closing the mount-sync race.
 
 Difficulty knob (optional, post-prototype): shrink computer delay range as rounds progress (e.g. rounds 4–5 use
 3.0–5.0 s). Not in the first build.
@@ -201,8 +207,9 @@ pattern as other minigames. Server remains authoritative for any persistent scor
 - **Round win:** player selects `solutionIndex` before the computer deadline and before the hidden clock runs out.
 - **Round loss:** wrong selection, rival beats the player to it, or timeout.
 - **Match win:** first to 5 round wins (max 9 rounds) → `onComplete(true)`. Otherwise `onComplete(false)`.
-- Standalone `/m14` route (no `onComplete`): end overlay shows the result plus a placeholder integration note; Play
-  Again resets scores and deals round 1 on loss only — a won match never offers a rematch.
+- Lives: the server tracks 5 lives for MG14 and takes one per lost round, so the top bar shows 5 − rival score
+  hearts, and wrong / rival-first / timeout messages say a life is lost.
+- Rules overlay mid-round: the hidden timer pauses, the overlay is opaque, and closing it deals a fresh puzzle.
 
 ## 4. Notes / gotchas
 

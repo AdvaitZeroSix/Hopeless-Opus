@@ -104,6 +104,14 @@ async function registerUser(req, res) {
                 (key) => normalizedP2[key] === undefined && delete normalizedP2[key]
             );
 
+            // A partial player 2 without an email could never log in and is
+            // hidden from the admin directory, which lists members by email.
+            if (!normalizedP2.name || !normalizedP2.email || !normalizedP2.registrationNumber) {
+                return res.status(400).json({
+                    message: "Player 2 name, email, and registration number are required when adding a second player",
+                });
+            }
+
             // Disallow player 2 duplicating team leader credentials
             if (
                 (normalizedP2.email && normalizedP2.email === normalizedLeader.email) ||
@@ -660,6 +668,29 @@ async function resetPassword(req, res) {
 }
 
 
+// ---------------- Get Leaderboard ----------------
+async function getLeaderboard(req, res) {
+    try {
+        const teams = await User.find({ role: "user" })
+            .select("teamId teamLeader.name player2.name points registeredAt")
+            .sort({ points: -1, registeredAt: 1 })
+            .lean();
+
+        const leaderboard = teams.map((team, index) => ({
+            rank: index + 1,
+            teamId: team.teamId,
+            name: team.teamLeader?.name || team.teamId,
+            points: team.points ?? 0,
+        }));
+
+        return res.status(200).json({ leaderboard });
+    } catch (err) {
+        console.error("Leaderboard error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
 export {
     registerUser,
     loginUser,
@@ -674,5 +705,6 @@ export {
     forgotPassword,
     verifyResetToken,
     resetPassword,
+    getLeaderboard,
 };
 

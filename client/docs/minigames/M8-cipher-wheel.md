@@ -1,14 +1,14 @@
 # M8 — The Cipher Wheel
 
 > **Author**: Codex
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-ring decoding puzzle. The player spins a binary ring, a
 > letter ring and a symbol ring to a calibration clue from a parchment, locks
 > them, then turns the joined wheel to each binary code in turn and presses
 > Reveal to recover a letter. Two inscriptions (SURYA and VARA) must be decoded
-> within 5 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
+> within 3 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
 > paper, wooden section frames, brass dial.
 >
 > **References — files this doc documents or depends on:**
@@ -18,6 +18,10 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — instructions show the real limit (3 minutes, from the session timer); the sand
+>   timer no longer pauses for dialogs (the server times the session regardless); a wrong press shows a
+>   "Wrong — a life is lost (n left)" toast; dedicated win dialog; both end dialogs have Continue and
+>   auto-advance after 8s; reloading a finished game no longer reopens the instructions.
 > - 2026-10-10 AdvaitZeroSix — rewrote the body for the current game: two inscriptions, drag-to-spin rings,
 >   calibrate-then-reveal flow, 3 lives, 5-minute sand timer, parchment hint image. The old text described
 >   four words, −/+ buttons, typed answers and no lives or timer.
@@ -55,7 +59,7 @@ An instructions dialog opens on load. **Start** begins the game, and the
 - **Reveal:** reads the letter at the pointer once calibrated.
 - **Inscription tabs:** switch between Inscription I and II. Switching resets
   the wheel angles.
-- **Next inscription → / Close:** shown after a word is decoded.
+- **Next inscription →:** shown after the first word is decoded. Decoding the second word opens the win dialog.
 
 ## 3. Working principle
 
@@ -98,7 +102,7 @@ The target is the next code in the word. Pressing **Reveal**:
 
 - binary ring on the target code → its letter (`LETTERS[targetIndex]`) is
   appended to `decoded[word.id]`;
-- otherwise → shake and **one life lost**.
+- otherwise → shake, a "Wrong — a life is lost (n left)" toast, and **one life lost**.
 
 When the last letter is revealed, the word is marked `correct` and the
 "Inscription decoded" dialog shows. **Next inscription →** switches to the
@@ -109,14 +113,14 @@ first unsolved word.
 | Constant | Value |
 |---|---|
 | `MAX_LIVES` | 3 |
-| `TIME_LIMIT` | 300 s |
+| `TIME_LIMIT` | 180 s (the session's `timerSeconds` wins when present) |
 
-- The sand timer runs only while the game is started, the instructions dialog
-  is closed, no "decoded" dialog is open, and the game isn't over.
-- **Win:** both inscriptions decoded. **Lose:** lives reach 0 or the timer
+- The sand timer runs from Start until the game is over. Dialogs do not pause
+  it, matching the server, which times the session from its start.
+- **Win:** both inscriptions decoded ("The cipher yields" dialog). **Lose:** lives reach 0 or the timer
   reaches 0 ("The sands have run out" / "The wheel has turned against you").
-- `useMinigameOutcome(allSolved ? true : lost ? false : null, onComplete)`
-  reports the result.
+- Both end dialogs have Continue; otherwise `useMinigameOutcome` reports the
+  result after 8s.
 
 ### 3.6 State summary
 
@@ -127,7 +131,8 @@ first unsolved word.
 | `calibratedWords` | `{ wordId: true }` once locked |
 | `decoded` | revealed letters per word |
 | `checked` | `{ wordId: 'correct' }` for finished words |
-| `lives`, `timeLeft` | 3 lives, 300 s |
+| `lives`, `timeLeft` | 3 lives, 180 s |
+| `lifeLost` | `{ left, key }` while the life-lost toast shows |
 | `shaking` | wrong-press animation |
 | `finishedWord` | word shown in the "decoded" dialog |
 | `gameStarted`, `instructionsOpen` | start flow / dialog |
