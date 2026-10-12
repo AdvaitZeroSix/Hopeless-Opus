@@ -158,5 +158,7 @@ const UserSchema = new Schema({
 });
 
 
+UserSchema.index({ role: 1, points: -1, registeredAt: 1 });
+
 const User = mongoose.model("User", UserSchema);
 export default User;
