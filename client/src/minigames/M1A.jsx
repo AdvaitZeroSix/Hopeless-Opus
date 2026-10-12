@@ -370,6 +370,11 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
   useMinigameOutcome(outcome, onComplete);
 
+  const active =
+    gameStatus === "playing" &&
+    timerStarted &&
+    !instructionsOpen;
+
   const flipOrientation = useCallback(
     () =>
       setOrientation((current) =>
@@ -408,7 +413,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       if (
         !isArrowKey ||
-        gameStatus !== "playing" ||
+        !active ||
         document.querySelector("[data-hint-modal]")
       ) {
         return;
@@ -422,7 +427,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
     return () =>
       window.removeEventListener("keydown", handleKeyDown);
-  }, [flipOrientation, gameStatus]);
+  }, [flipOrientation, active]);
 
   useEffect(() => {
     if (gameStatus !== "playing") {
@@ -544,11 +549,6 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     }
     if (remainingLives === 0) setGameStatus("lost");
   };
-
-  const active =
-    gameStatus === "playing" &&
-    timerStarted &&
-    !instructionsOpen;
 
   const minutes = String(
     Math.floor(timeRemaining / 60),
