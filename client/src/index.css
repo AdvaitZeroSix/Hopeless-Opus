@@ -1,8 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Cinzel:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;0,6..96,900;1,6..96,700&family=Prata&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-cinzel: 'Cinzel', serif;
+  --font-vintage: 'Bodoni Moda', 'Playfair Display', 'Prata', serif;
   --color-m19-brass: #d6b46d;
   --color-m19-bronze: #4b321d;
   --color-m19-wood: #987039;

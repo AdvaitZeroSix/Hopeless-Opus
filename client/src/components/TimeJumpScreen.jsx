@@ -1,30 +1,22 @@
 import { useEffect, useMemo, useRef } from "react";
+import defaultTimeJumpBg from "../assets/timejump_bg.jpg";
 
 /**
  * =========================================================================
- * ⏳ TIME JUMP ANIMATION SOURCE (ONE-MINUTE SETUP)
+ * ⏳ TIME JUMP ANIMATION & TRANSITION COMPONENT
  * =========================================================================
- * When you upload your animation, set it here and all 9 nodes will play it!
- * 
- * Examples:
- * 1. Local Video file (MP4/WebM):
- *      import animVideo from "../assets/timejump.mp4";
- *      export const TIME_JUMP_MEDIA = animVideo;
- * 
- * 2. Cloudinary / Remote URL:
- *      export const TIME_JUMP_MEDIA = "https://res.cloudinary.com/.../timejump.mp4";
- * 
- * 3. Animated GIF or Image:
- *      import animGif from "../assets/timejump.gif";
- *      export const TIME_JUMP_MEDIA = animGif;
+ * - If a custom video/media is provided, it plays with auto-advance.
+ * - By default, renders the antique 16th-century navigational parchment map
+ *   with the transition years inscribed directly inside the central cartouche
+ *   in high-contrast vintage Didone typography.
  * =========================================================================
  */
 export const TIME_JUMP_MEDIA = null;
 
 export default function TimeJumpScreen({
-  fromYear = "YEAR 1",
-  toYear = "YEAR 2",
-  text = "Jump in time",
+  fromYear = "1564",
+  toYear = "2026",
+  text = "Jump in time from 1564 to 2026",
   customMedia = null,
   onComplete,
 }) {
@@ -33,12 +25,14 @@ export default function TimeJumpScreen({
 
   const isVideo = useMemo(() => {
     if (!activeMedia || typeof activeMedia !== "string") return false;
-    return activeMedia.toLowerCase().endsWith(".mp4") ||
-           activeMedia.toLowerCase().endsWith(".webm") ||
-           activeMedia.includes("/video/upload/");
+    return (
+      activeMedia.toLowerCase().endsWith(".mp4") ||
+      activeMedia.toLowerCase().endsWith(".webm") ||
+      activeMedia.includes("/video/upload/")
+    );
   }, [activeMedia]);
 
-  // Robust video autoplay handling (handles browser audio-policy autoplay restrictions)
+  // Robust video autoplay handling
   useEffect(() => {
     if (isVideo && videoRef.current) {
       const playPromise = videoRef.current.play();
@@ -53,7 +47,7 @@ export default function TimeJumpScreen({
     }
   }, [isVideo, activeMedia]);
 
-  // Handle keyboard advance (Space or Enter)
+  // Handle keyboard advance (Space, Enter, or ArrowRight)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
@@ -68,53 +62,83 @@ export default function TimeJumpScreen({
   return (
     <div
       onClick={onComplete}
-      className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black cursor-pointer select-none overflow-hidden"
+      className="absolute inset-0 z-30 flex items-center justify-center bg-[#070503] cursor-pointer select-none overflow-hidden"
     >
-      {/* 1. If an animation file/video is uploaded, render it */}
-      {activeMedia ? (
-        isVideo ? (
-          <video
-            ref={videoRef}
-            src={activeMedia}
-            autoPlay
-            playsInline
-            onEnded={onComplete}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <img
-            src={activeMedia}
-            alt="Time Jump Animation"
-            className="w-full h-full object-cover"
-          />
-        )
+      {/* 1. If a video animation file is uploaded, render video playback */}
+      {activeMedia && isVideo ? (
+        <video
+          ref={videoRef}
+          src={activeMedia}
+          autoPlay
+          playsInline
+          onEnded={onComplete}
+          className="w-full h-full object-cover"
+        />
       ) : (
-        /* 2. Pending animation placeholder: Clean centered cinematic presentation */
-        <div className="relative flex flex-col items-center justify-center p-8 text-center max-w-2xl animate-fade-in">
-          {/* Subtle gold radial glow backdrop */}
-          <div className="absolute w-96 h-96 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+        /* 2. Vintage Parchment Screen with Inscribed Typography */
+        <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#0c0906]">
+          {/* 16:9 Aspect container locked to map proportions */}
+          <div className="relative w-full h-full max-w-[1920px] max-h-[1080px] aspect-[16/9] flex items-center justify-center overflow-hidden">
+            {/* Background Parchment Map Image */}
+            <img
+              src={activeMedia || defaultTimeJumpBg}
+              alt="Temporal Transition Map"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-transform duration-1000 ease-out hover:scale-[1.01]"
+            />
 
-          {/* Subtitle era leap */}
-          <div className="font-mono text-sm tracking-[0.3em] uppercase text-amber-400/80 mb-3">
-            TEMPORAL TRANSITION
+            {/* Vintage Vignette Overlay for rich contrast & depth */}
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(18,12,7,0.45)_75%,rgba(8,5,2,0.8)_100%)]" />
+
+            {/* Top Era Tag: Subtle Celestial Label */}
+            <div className="absolute top-[28%] md:top-[30%] left-1/2 -translate-x-1/2 flex items-center gap-3 pointer-events-none">
+              <span className="w-8 md:w-16 h-[1px] bg-gradient-to-r from-transparent to-[#4a3520]/60" />
+              <span className="font-['Cinzel',serif] text-[10px] md:text-xs lg:text-sm tracking-[0.35em] uppercase text-[#342314] font-bold drop-shadow-[0_1px_0_rgba(255,245,225,0.4)]">
+                TEMPORAL TRANSITION
+              </span>
+              <span className="w-8 md:w-16 h-[1px] bg-gradient-to-l from-transparent to-[#4a3520]/60" />
+            </div>
+
+            {/* ========================================================================= */}
+            {/* 🎯 INSCRIBED TEXT IN THE CENTRAL CARTOUCHE BOX                            */}
+            {/* ========================================================================= */}
+            <div
+              className="absolute top-[49.8%] left-[50.0%] -translate-x-1/2 -translate-y-1/2 w-[27%] h-[10.5%] flex items-center justify-center pointer-events-none"
+              style={{
+                fontFamily: "'Bodoni Moda', 'Playfair Display', serif",
+              }}
+            >
+              <div className="flex items-center justify-center gap-2 md:gap-3 lg:gap-4 w-full h-full px-2 text-[#1c1208]">
+                {/* From Year */}
+                <span className="text-sm sm:text-lg md:text-2xl lg:text-3xl xl:text-4xl font-extrabold tracking-wider leading-none drop-shadow-[0_1px_1px_rgba(255,248,230,0.6)]">
+                  {fromYear}
+                </span>
+
+                {/* Ornate Arrow / Separator */}
+                <span className="text-xs sm:text-base md:text-xl lg:text-2xl font-serif text-[#3f2b1a] opacity-80 leading-none">
+                  ➔
+                </span>
+
+                {/* To Year */}
+                <span className="text-sm sm:text-lg md:text-2xl lg:text-3xl xl:text-4xl font-extrabold tracking-wider leading-none drop-shadow-[0_1px_1px_rgba(255,248,230,0.6)]">
+                  {toYear}
+                </span>
+              </div>
+            </div>
+
+            {/* Bottom Descriptive Narrative Text */}
+            <div className="absolute top-[66%] md:top-[68%] left-1/2 -translate-x-1/2 text-center max-w-xl px-4 pointer-events-none">
+              <p className="font-serif italic text-xs sm:text-sm md:text-base lg:text-lg text-[#2a1d13] font-medium leading-relaxed drop-shadow-[0_1px_0_rgba(255,248,230,0.5)]">
+                {text}
+              </p>
+            </div>
+
+            {/* Advance Prompt */}
+            <div className="absolute bottom-[4%] md:bottom-[6%] left-1/2 -translate-x-1/2 flex items-center gap-2 pointer-events-none animate-pulse">
+              <span className="font-mono text-[9px] sm:text-[11px] md:text-xs text-[#46311d] tracking-[0.25em] uppercase font-semibold drop-shadow-[0_1px_0_rgba(255,248,230,0.4)]">
+                Click or Press Space to advance ▼
+              </span>
+            </div>
           </div>
-
-          {/* Years Display */}
-          <div className="flex items-center gap-4 text-3xl sm:text-5xl md:text-6xl font-serif font-bold text-amber-200 tracking-wider drop-shadow-[0_4px_20px_rgba(245,158,11,0.3)]">
-            <span>{fromYear}</span>
-            <span className="text-amber-500 text-2xl sm:text-4xl">➔</span>
-            <span>{toYear}</span>
-          </div>
-
-          {/* Descriptive text */}
-          <p className="mt-4 text-base sm:text-lg font-serif italic text-amber-100/70 max-w-lg">
-            {text}
-          </p>
-
-          {/* Advance Prompt */}
-          <p className="mt-8 font-mono text-xs text-amber-400/60 tracking-widest animate-pulse">
-            Click or Press Space to continue ▼
-          </p>
         </div>
       )}
     </div>
