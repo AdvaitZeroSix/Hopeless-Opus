@@ -1,24 +1,25 @@
 # M13 — The Astral Mechanism
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-13
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A three-stage restoration puzzle. Stage 1 shines a blue light to
 > reveal a hidden blueprint. Stage 2 places magnetic rings of strength 2/3/5/7
 > on the five petals of a lotus box. Stage 3 fits 11 gears onto their nodes in a
-> gear box. Short videos play between stages. There is no timer and no lose
-> state.
+> gear box. Short videos play between stages. A 15-minute server-backed timer
+> runs across all stages; running out is a loss.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M13.jsx`](../../src/minigames/M13.jsx)
-> - Assets: `M13_ASSETS` in [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js);
->   local [`client/src/assets/M13/assets/`](../../src/assets/M13/assets/) (`gear7.png`, the two transition videos)
+> - Assets: `M13_ASSETS` in [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js) (all Cloudinary, videos included)
+> - Public instructions page: `M13Instructions` named export in [`client/src/minigames/M13.jsx`](../../src/minigames/M13.jsx) (`/m13-instructions`, wired in [`client/src/App.jsx`](../../src/App.jsx))
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG13`, `/m13`)
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
 > - 2026-10-10 AdvaitZeroSix — first version of this doc.
+> - 2026-10-13 s4rah-101 — full-screen instructions screen + `/m13-instructions` route, new 6 + 5 gear tray, Reset Gears replaces Reset game, gears lock once solved; timer, outcome and assets sections brought in line with the code.
 
 ---
 
@@ -29,8 +30,16 @@ Default export `M13`. `stage` moves through:
 `1` (blueprint) → `2` (magnets) → `"video"` (transition clip) → `3` (gears)
 → `"finalVideo"` → back to `3` with the win card shown.
 
-Every stage has an **i** button (top right) that opens a "How to Play" card for
-that stage (`STAGE_INSTRUCTIONS`).
+Until this browser has saved progress (`m13_astral_session` in
+`sessionStorage`) a full-screen instructions screen (`M13Instructions`)
+appears before stage 1; **Start Game** dismisses it. Progress isn't saved while
+it is open, so a reload shows it again. It can't key on `session.startedAt`:
+the loader always POSTs `/start` first, so that is set even on a first visit. The same component is served publicly at
+`/m13-instructions`, whose button opens `/m13` (sign-in still required). The
+timer is server-authoritative, so it keeps running while the intro is open.
+
+Every stage also has an **i** button (top right) that opens a "How to Play"
+card for that stage (`STAGE_INSTRUCTIONS`).
 
 ## 2. Controls
 
@@ -46,8 +55,8 @@ that stage (`STAGE_INSTRUCTIONS`).
 ### 3.1 Stage 1 — the blueprint
 
 Clicking the blue light cross-fades `stage1Background` into `stage1Revealed`
-(the blueprint) over 950 ms. The blueprint shown later by **View Blueprint**
-is `assets/M13/assets/blueprint.png` if it exists, otherwise `stage1Revealed`.
+(the blueprint) over 950 ms. **View Blueprint** in stage 2 shows
+`stage1Revealed`.
 
 ### 3.2 Stage 2 — the five-point lotus
 
@@ -74,15 +83,24 @@ is `assets/M13/assets/blueprint.png` if it exists, otherwise `stage1Revealed`.
   either order.
 - `placeGearOnNode` moves or swaps gears and checks `isWinningGearArrangement`
   straight away. A second `useEffect` repeats the check as a safety net.
-- On a full match, `gearComplete` is set, input locks, and after 1.5 s the
-  final video plays. When it ends (or is skipped) the **YOU WON** card appears.
+- The timer sits top left; **↻ Reset Gears** (top right) clears the board only,
+  not the timer.
+- On a full match, `gearComplete` is set, the tray and nodes lock, and after
+  1.5 s the final video plays. When it ends (or is skipped) the animated
+  **Restored** victory screen (`M13Victory`, GSAP) appears.
 
 ### 3.4 Outcome
 
-- There are no lives, timers or wrong-answer penalties in any stage.
-- The win card's **Continue →** button calls `onComplete(true)`. M13 does
-  **not** use `useMinigameOutcome`, so nothing is reported until the player
-  presses Continue.
+- 15-minute timer (`DEFAULT_DURATION`, or the server's `timerSeconds`),
+  derived from the session's `startedAt` so reloads can't reset it. No lives,
+  hints or wrong-answer penalties.
+- Timer expiry sets `lost`, POSTs `/minigames/complete` with `won: false`, and
+  shows **Time Expired** with **Try Again**.
+- **Continue →** on the victory screen sets `won`, which POSTs
+  `/minigames/complete` with `won: true`; `useMinigameOutcome` then hands the
+  outcome to `onComplete`.
+- Progress (stage, placements) is saved to `sessionStorage`
+  (`m13_astral_session`) and restored on reload.
 
 ### 3.5 State summary
 
@@ -96,9 +114,7 @@ is `assets/M13/assets/blueprint.png` if it exists, otherwise `stage1Revealed`.
 
 ## 4. Notes / gotchas
 
-- `gear7.png` is imported locally because the branch flips it (orange half on
-  top) and the Cloudinary copy is still the old orientation. Re-upload it, then
-  switch back to `M13_ASSETS.gearImage7`.
-- The transition video filenames contain spaces and brackets; keep the import
-  paths exact.
-- `resetGame` exists but no button calls it.
+- The transition video keys in `minigameAssets.js` contain spaces and
+  brackets; keep them exact.
+- `resetGame` (from **Try Again**) resets the local clock display, but the
+  server's `startedAt` is unchanged, so the real deadline does not move.
