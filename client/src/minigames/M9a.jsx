@@ -281,7 +281,7 @@ function InstructionsScreen({ onStart }) {
   );
 }
 
-function EndScreen({ result, onRestart, onContinue }) {
+function EndScreen({ result, onContinue }) {
   const solved = result === "solved";
 
   return (
@@ -296,18 +296,11 @@ function EndScreen({ result, onRestart, onContinue }) {
         <p className="mx-auto max-w-lg font-serif leading-7 text-[#b9ab8c]">
           {solved
             ? "Knowledge, Power, and Material endure. The hidden passage answers your wisdom."
-            : "All three hearts have faded. Return to the teachings and try the trial anew."}
+            : "The trial has ended. Continue your journey."}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button className={PRIMARY_BUTTON_CLASS} type="button" onClick={onContinue}>
             Continue
-          </button>
-          <button
-            className="inline-flex min-w-[170px] cursor-pointer items-center justify-center rounded-full border border-[#d7b96866] bg-[#090704d9] px-6 py-3 font-bold text-xs uppercase tracking-wider text-[#d7b968] hover:bg-[#d7b96822]"
-            type="button"
-            onClick={onRestart}
-          >
-            {solved ? "Read Again" : "Try Again"}
           </button>
         </div>
       </section>
@@ -463,15 +456,6 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     setScreen("game");
   };
 
-  const restartFromInstructions = () => {
-    setLives(session?.livesLeft ?? MAX_LIVES);
-    setRetries(session?.retries ?? 0);
-    setSecondsLeft(computeRemaining());
-    resetRound(true);
-    setShowInstructions(false);
-    setScreen("instructions");
-  };
-
   const addCard = (cardId) => {
     if (!cardId || selected.includes(cardId) || selectionFull || attemptLocked) return;
     setSelected((current) => [...current, cardId]);
@@ -584,7 +568,6 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     return (
       <EndScreen
         result={screen}
-        onRestart={restartFromInstructions}
         onContinue={() => handleContinue(screen === "solved")}
       />
     );

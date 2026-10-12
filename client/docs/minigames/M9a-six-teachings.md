@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-12
+> **Date modified**: 2026-10-13
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,7 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-13 Sasha Makam (`sashamakam`) — removed Read Again/Try Again from all ending screens; Continue retains the existing story flow after a win or loss.
 > - 2026-10-12 Sasha Makam (`sashamakam`) — made Check clickable without opening teachings; incomplete selections show a reminder without losing a life, and repeated submissions remain guarded until Redo or the current request finishes.
 > - 2026-10-11 Sasha Makam (`sashamakam`) — added three fixed card-pair nodes with exclusive two-teaching reveals, GSAP sequenced 3D flips and pointer tilt, persistent reading progress, and artwork-only chosen cards.
 > - 2026-10-11 Sasha Makam (`sashamakam`) — removed the visible minigame label and game title from the opening instructions panel, retaining a screen-reader heading.
@@ -97,8 +98,8 @@ winning card set.
 
 The Check control compares the three selected IDs with `WINNING_PRINCIPLES`.
 Order does not matter. A correct set opens the solved screen. A wrong set removes
-one life and locks further submissions until Redo; Check stays clickable and explains the lock. The third wrong answer opens Game Over;
-restarting there returns to the instructions panel with three restored lives.
+one life and locks further submissions until Redo; Check stays clickable and explains the lock. The third wrong answer opens Game Over.
+Winning and Game Over screens offer Continue only, with no replay or restart option.
 
 ### 2.4 Timer, scoring, and persistence
 
