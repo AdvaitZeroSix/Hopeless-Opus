@@ -214,7 +214,7 @@ puzzle has exactly one solution, so any complete valid grid is this one.
 
 ## M5 — The Lighthouse Signal
 
-Source: [`M5.jsx`](../../src/minigames/M5.jsx) · **one guess only**
+Source: [`M5.jsx`](../../src/minigames/M5.jsx) · 3 min (from Start) · **one guess only**
 
 1. **Start Game** → telescope.
 2. Bring the blur from **29 to exactly 0**. Knob I changes it by 7 per detent
