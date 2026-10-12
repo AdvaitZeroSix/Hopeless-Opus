@@ -79,7 +79,7 @@ client/
 |---|---|---|
 | `M1A` | `M1A` | [`minigames/M1A.jsx`](../src/minigames/M1A.jsx) |
 | `M5` | `M5` | [`minigames/M5.jsx`](../src/minigames/M5.jsx) |
-| `sanctuary` | `VishnuSanctuaryPage` | [`minigames/VishnuSanctuaryPage.jsx`](../src/minigames/VishnuSanctuaryPage.jsx) |
+| `sanctuary` | `M4A` (Moongod Sanctuary) | [`minigames/M4A.jsx`](../src/minigames/M4A.jsx) |
 | anything else / none | `M4B` (default) | [`minigames/M4B.jsx`](../src/minigames/M4B.jsx) |
 
 `M1b.jsx` and `M4c.jsx` are implemented but **not wired into `App.jsx`** — they
@@ -97,7 +97,7 @@ shared chrome lands:
 - **Self-contained.** Each file owns its markup, state, and styles. Styles are
   either an inline `<style>{css}</style>` block scoped by a game-specific class
   prefix (`M1A`, `oneb-`, `m4c-`, `m5-`), or a co-located `.css` file
-  (`M4B.css`), or Tailwind utility classes (`VishnuSanctuaryPage`).
+  (`M4B.css`), or Tailwind utility classes (`M4A`).
 - **Local state only.** Timers, lives, score, and puzzle state live in
   `useState`/`useRef` inside the component. Nothing is persisted, nothing is sent
   to a server.

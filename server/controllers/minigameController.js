@@ -105,6 +105,58 @@ export const startMinigame = async (req, res) => {
 };
 
 /**
+ * POST /api/minigames/begin
+ * Body: { minigameId }
+ *
+ * Marks the moment the player actually starts playing (e.g. presses Start after
+ * reading the instructions). The first call moves startedAt to now, so the
+ * elapsed-time score no longer counts time spent on the instructions; later
+ * calls change nothing, so the clock can't be pushed back repeatedly.
+ */
+export const beginMinigame = async (req, res) => {
+  try {
+    const userId = req.user?._id || req.user?.id;
+    const { minigameId: rawId } = req.body || {};
+    if (!rawId) {
+      return res.status(400).json({ message: "minigameId is required" });
+    }
+
+    const minigameId = normalizeMinigameId(rawId);
+    const now = new Date();
+
+    // Conditional single-document update: only an unfinished session that hasn't
+    // begun yet is touched, so repeated or concurrent calls are no-ops.
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: userId,
+        minigames: { $elemMatch: { minigameId, completed: false, begunAt: null } },
+      },
+      { $set: { "minigames.$.startedAt": now, "minigames.$.begunAt": now } },
+      { returnDocument: "after" },
+    );
+
+    const user = updatedUser || await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const game = user.minigames.find((g) => g.minigameId === minigameId);
+    if (!game) {
+      return res.status(400).json({ message: "Minigame has not been started yet" });
+    }
+
+    return res.status(200).json({
+      message: updatedUser ? "Minigame begun" : "Minigame already begun",
+      game,
+      rules: MINIGAME_RULES[minigameId] || null,
+    });
+  } catch (err) {
+    console.error("Error in beginMinigame:", err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/**
  * POST /api/minigames/hint
  * Body: { minigameId }
  */

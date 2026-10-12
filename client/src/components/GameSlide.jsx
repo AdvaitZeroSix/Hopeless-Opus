@@ -81,6 +81,7 @@ const getCharacterKey = (name) => {
 import { minigameFor } from "../minigames/registry.js";
 import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
 import { preloadUpcoming } from "../story/preloadUpcoming.js";
+import { advanceStoryView } from "../story/advanceStoryView.js";
 
 /**
  * The /play visual novel.
@@ -187,10 +188,8 @@ export default function GameSlide() {
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
   // minigame node. The server decides where that leads and persists it; we
-  // also predict the answer from the already-cached story graph (see
-  // predictNext) and render it immediately so the player isn't staring at a
-  // blank wait on every click. If the server ever disagrees, or the request
-  // fails, we correct the screen once the real response lands.
+  // preview ordinary scenes from the cached graph. Minigame entry waits for
+  // the saved checkpoint before mounting a game that starts a server session.
   const advance = useCallback(
     async (fromId, options) => {
       if (busy || paused || phaseLocked) return;
@@ -200,19 +199,16 @@ export default function GameSlide() {
       const previousStory = story;
       const previousMinigame = activeMinigame;
       const predicted = predictNext(fromId, options);
-      if (predicted) await show(predicted.minigameId ? { storyID: predicted.minigameId } : predicted.story);
-
       try {
-        const result = await advanceStory(fromId, options);
-        const actualId = result.minigameId || result.story?.storyID;
-        const predictedId = predicted?.minigameId || predicted?.story?.storyID;
-        if (!predicted || actualId !== predictedId) {
-          await show(result.minigameId ? { storyID: result.minigameId } : result.story);
-        }
+        await advanceStoryView({
+          predicted,
+          previous: previousMinigame ? { storyID: previousMinigame } : previousStory,
+          advance: () => advanceStory(fromId, options),
+          show,
+        });
         void refreshPhaseAccess();
       } catch (err) {
         setError(err.response?.data?.message || err.message);
-        if (predicted) await show(previousMinigame ? { storyID: previousMinigame } : previousStory);
         void refreshPhaseAccess();
       } finally {
         setBusy(false);
@@ -557,6 +553,14 @@ export default function GameSlide() {
       {/* Hidden during minigames: it sat above them and swallowed clicks on their top bar */}
       <header hidden={!!activeMinigame} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
+          <a
+            href="/"
+            aria-label="Return to home"
+            title="Home"
+            className="border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-[14px] pb-[7px] pt-[6px] font-serif text-sm font-bold leading-none tracking-[0.16em] text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:-translate-y-px hover:brightness-[1.18] focus-visible:-translate-y-px focus-visible:brightness-[1.18] focus-visible:[outline:1px_solid_#e5ad4c]"
+          >
+            HOME
+          </a>
           <BookOpen className="w-5 h-5 text-amber-400" />
           <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
             Hopeless Opus — Visual Novel

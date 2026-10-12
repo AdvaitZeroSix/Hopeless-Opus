@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,10 +24,10 @@ const styles = {
   kicker: 'm-0 block text-[0.61rem] font-bold tracking-[0.22em] text-[#c59b5b] uppercase',
   primaryButton: 'inline-flex min-w-[180px] cursor-pointer items-center justify-center gap-[0.65rem] rounded-full border border-[rgba(231,194,125,0.48)] bg-[linear-gradient(135deg,rgba(157,112,51,0.32),rgba(49,39,25,0.72))] px-5 py-[0.9rem] text-[0.73rem] font-bold tracking-[0.11em] text-[#f0e8d8] uppercase shadow-[0_15px_38px_rgba(0,0,0,0.27),inset_0_0_20px_rgba(237,196,119,0.05)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#efc980] hover:shadow-[0_19px_43px_rgba(0,0,0,0.34),0_0_22px_rgba(230,184,99,0.11)] [&_svg]:w-[17px]',
   instructionList: 'm-0 list-none border-t border-[rgba(88,55,29,0.3)] p-0',
-  instructionItem: 'grid grid-cols-[2.25rem_1fr] gap-[0.85rem] border-b border-[rgba(88,55,29,0.18)] py-[0.76rem]',
+  instructionItem: 'grid grid-cols-[2.25rem_1fr] gap-[0.85rem] border-b border-[rgba(88,55,29,0.18)] py-[0.6rem]',
   instructionNumber: "font-['DM_Mono',monospace] text-[0.67rem] leading-[1.65] font-medium text-[#7a451d]",
   instructionText: 'm-0 text-[0.75rem] leading-[1.6] text-[#4b3423]',
-  poemLine: 'grid min-h-[58px] items-center border border-[rgba(104,67,36,0.3)] bg-[rgba(239,208,158,0.9)] px-4 py-[0.8rem] shadow-[0_8px_24px_rgba(43,22,8,0.2)] backdrop-blur-sm transition-[opacity,transform,border-color,background] duration-200 max-[800px]:px-3 max-[800px]:py-[0.7rem]',
+  poemLine: 'grid min-h-[clamp(40px,5.6vh,58px)] items-center border border-[rgba(104,67,36,0.3)] bg-[rgba(239,208,158,0.9)] px-4 py-[clamp(0.4rem,1vh,0.8rem)] shadow-[0_8px_24px_rgba(43,22,8,0.2)] backdrop-blur-sm transition-[opacity,transform,border-color,background] duration-200 max-[800px]:px-3 max-[800px]:py-[0.7rem]',
   poemLineText: "m-0 font-['DM_Mono',monospace] text-[clamp(0.72rem,1.3vw,0.9rem)] leading-[1.5] font-medium text-[#4a3526] opacity-[var(--ink-opacity,1)] transition-opacity duration-200",
 }
 
@@ -34,6 +35,17 @@ const GAME_DURATION_MS = 15 * 60 * 1000
 const INK_FADE_START_MS = 30 * 1000
 const ACTIVE_SCREENS = new Set(['cipher', 'order'])
 const CIPHER_SENTENCE_IDS = [0, 2, 4, 6]
+// Ordering stage: poem lines 1, 3 and 8 (ids 0, 2, 7) are given; the player
+// orders the other five, whose correct order is ascending.
+const GIVEN_LINE_IDS = [0, 2, 7]
+const MOVABLE_LINE_IDS = [1, 3, 4, 5, 6]
+
+/** The full eight-line poem: the player's order with the given lines slotted back in. */
+function composePoem(movableOrder) {
+  const lines = [...movableOrder]
+  GIVEN_LINE_IDS.forEach((id) => lines.splice(id, 0, id))
+  return lines
+}
 const CIPHER_WORD_ROWS = {
   0: [3, 3, 2],
   2: [4, 3, 2],
@@ -42,17 +54,12 @@ const CIPHER_WORD_ROWS = {
 }
 
 const INSTRUCTIONS = [
-  'Press Start Game to begin a single 15-minute countdown. It keeps running while you decode, rearrange, or read the instructions.',
-  'First, decode four encrypted lines shown in random order. Use Known Symbols to match each symbol to its English letter; A–N are provided, and the remaining mappings must be discovered.',
-  'Type your answer into the dashes. Only letters are checked: spaces, commas, full stops, and other non-letter characters are ignored. Punctuation is shown automatically.',
-  'Correct letters turn green and reveal every matching symbol in the current line. Mistakes turn red. Each discovered mapping is added to Known Symbols for use on every line.',
-  'Use the on-screen arrows or progress markers to switch lines and revisit your answers. Navigation loops. Each line keeps its own revealed letters, even if you delete your answer.',
-  'Click a dash to move the cursor and edit a letter. Keyboard arrows move the cursor while typing; when the answer is not focused, left and right arrows switch lines.',
-  'Once all four answers are correct, you move automatically to the rearranging stage with all eight English poem lines.',
-  'Arrange the poem according to its rhyme scheme. Lines 1 and 8 are fixed; drag and drop the six middle lines into their correct order.',
-  'Press Check Order to submit your arrangement. If it is wrong, a message appears. Start dragging a line to clear the message, then rearrange and check again. A correct order wins the game.',
-  'During the final 30 seconds, the poem’s ink fades slightly but stays readable. If time runs out, the verse is lost and the trial ends.',
-  'Use the info button to open or close these instructions during either stage. Your session and retries are recorded on the server.',
+  'Your 15-minute countdown starts when you press Start game.',
+  'Decode four encrypted lines. Known Symbols gives A–N; work out the remaining letters as you go.',
+  'Type letters into the dashes; spaces and punctuation are filled in for you. Correct letters turn green and add their symbol to Known Symbols, mistakes turn red.',
+  'Switch lines with the arrows or progress markers. Each line keeps the letters you have revealed.',
+  'Then put all eight poem lines in order by rhyme scheme. Lines 1, 3 and 8 are given; drag the other five into place and press Check order.',
+  'If time runs out, the verse is lost. The info button reopens these instructions.',
 ]
 
 const KNOWN_SYMBOLS = [
@@ -216,12 +223,12 @@ function InstructionsScreen({ onStart }) {
     <section className={`${styles.screen} grid place-items-center p-[clamp(1rem,3vw,2.5rem)]`}>
       <SceneBackdrop src={ASSETS.parchmentScene} overlayClass="bg-[rgba(38,18,6,0.08)]" />
       <div className={styles.grain} aria-hidden="true" />
-      <article className="max-h-[calc(100svh_-_2rem)] w-[min(610px,100%)] overflow-y-auto border border-[rgba(113,70,34,0.28)] bg-[rgba(238,205,151,0.78)] p-[clamp(1.4rem,3vw,2.5rem)] text-[#3f291a] shadow-[0_28px_70px_rgba(35,17,5,0.35),inset_0_0_45px_rgba(112,67,29,0.08)] backdrop-blur-[2px] [scrollbar-width:thin] max-[470px]:max-h-[calc(100svh_-_1.2rem)] max-[470px]:px-[1.1rem] max-[470px]:py-[1.35rem]">
+      <article className={`max-h-[calc(100svh_-_2rem)] w-[min(540px,100%)] -translate-x-4 overflow-y-auto border border-[rgba(113,70,34,0.28)] bg-[rgba(238,205,151,0.78)] p-[clamp(1.2rem,2.4vw,2rem)] text-[#3f291a] shadow-[0_28px_70px_rgba(35,17,5,0.35),inset_0_0_45px_rgba(112,67,29,0.08)] backdrop-blur-[2px] [scrollbar-width:thin] max-[470px]:max-h-[calc(100svh_-_1.2rem)] max-[470px]:px-[1.1rem] max-[470px]:py-[1.35rem]`}>
         <p className={`${styles.kicker} text-[#7a451d]`}>HOPELESS OPUS · THE BURIED VERSE</p>
-        <h1 className="mt-[0.52rem] mb-0 max-w-[540px] font-['Cinzel',serif] text-[clamp(1.8rem,4vw,3.25rem)] leading-[1.04] font-medium tracking-[-0.035em] text-[#3b2719]">Read before the ink wakes.</h1>
-        <p className="mt-[0.75rem] mb-[1.2rem] max-w-[540px] text-[0.78rem] leading-[1.6] text-[#6b4b32]">Restore an encrypted poem, then return its scattered lines to their rightful order.</p>
+        <h1 className="mt-[0.45rem] mb-0 max-w-[540px] font-['Cinzel',serif] text-[clamp(1.5rem,2.8vw,2.25rem)] leading-[1.08] font-medium tracking-[-0.03em] text-[#3b2719]">Read before the ink wakes.</h1>
+        <p className="mt-[0.55rem] mb-[1rem] max-w-[540px] text-[0.78rem] leading-[1.6] text-[#6b4b32]">Restore an encrypted poem, then return its scattered lines to their rightful order.</p>
         <InstructionsList />
-        <button type="button" className={`${styles.primaryButton} mt-[1.55rem]`} onClick={onStart}>
+        <button type="button" className={`${styles.primaryButton} mt-[1.2rem]`} onClick={onStart}>
           Start game <ChevronRight aria-hidden="true" />
         </button>
       </article>
@@ -698,7 +705,7 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
   }
 
   const checkOrder = () => {
-    const correct = session.middleOrder.every((id, index) => id === index + 1)
+    const correct = session.middleOrder.every((id, index) => id === MOVABLE_LINE_IDS[index])
     if (correct) {
       setSession((currentSession) => ({ ...currentSession, screen: 'complete', deadline: null }))
       onWin()
@@ -713,21 +720,22 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
       <div className={styles.grain} aria-hidden="true" />
       <GameChrome remaining={remaining} infoOpen={infoOpen} onToggleInfo={onToggleInfo} onSkip={onSkip} />
 
-      <main className="mx-auto w-[min(690px,calc(100%_-_2rem))] pt-[6.1rem] pb-12 max-[800px]:w-[min(calc(100%_-_1.2rem),690px)] max-[800px]:pt-24">
-        <header className="mb-[1.65rem] text-center">
+      {/* Sized from the window height so the whole poem fits without scrolling. */}
+      <main className="mx-auto w-[min(690px,calc(100%_-_2rem))] pt-[clamp(4.6rem,9vh,5.5rem)] pb-[clamp(1rem,3vh,2rem)] max-[800px]:w-[min(calc(100%_-_1.2rem),690px)]">
+        <header className="mb-[clamp(0.6rem,1.8vh,1.2rem)] text-center">
           <p className={`${styles.kicker} text-[#7a451d]`}>TRIAL II · REASSEMBLE</p>
-          <h1 className="mt-[0.45rem] mb-[0.55rem] font-['Cinzel',serif] text-[clamp(1.8rem,4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.04em] text-[#3b2719]">Return the verse to memory.</h1>
-          <p className="mx-auto max-w-[580px] text-[0.85rem] leading-[1.6] font-semibold text-[#4b3423]">Arrange all eight lines according to the rhyme scheme. The first and final lines are anchored; drag the six middle lines into their true order.</p>
+          <h1 className="mt-[0.35rem] mb-[0.4rem] font-['Cinzel',serif] text-[clamp(1.45rem,3.2vh,2.2rem)] leading-[1.08] font-medium tracking-[-0.03em] text-[#3b2719]">Return the verse to memory.</h1>
+          <p className="mx-auto max-w-[440px] text-[0.8rem] leading-[1.5] font-semibold text-[#4b3423]">Arrange all eight lines by the rhyme scheme. Lines 1, 3 and 8 are given; drag the other five into their true order.</p>
         </header>
 
-        <ol ref={listRef} className="m-0 grid list-none gap-[0.55rem] p-0">
-          <li className={`${styles.poemLine} grid-cols-[34px_1fr_auto] gap-[0.8rem] border-[rgba(111,67,30,0.42)] bg-[linear-gradient(90deg,rgba(214,166,100,0.94),rgba(242,213,164,0.94))] max-[800px]:grid-cols-[27px_1fr]`}>
-            <span className="font-['Cinzel',serif] text-[1.15rem] font-medium text-[#8c431f]">1</span>
-            <p className={styles.poemLineText}>{SENTENCES[0].answer}</p>
-            <span className="text-[0.53rem] font-bold tracking-[0.16em] text-[#78583d] max-[800px]:hidden">FIXED</span>
-          </li>
-
-          {displayOrder.map((id) => (
+        <ol ref={listRef} className="m-0 grid list-none gap-[clamp(0.3rem,0.8vh,0.5rem)] p-0">
+          {composePoem(displayOrder).map((id) => GIVEN_LINE_IDS.includes(id) ? (
+            <li key={id} className={`${styles.poemLine} grid-cols-[34px_1fr_auto] gap-[0.8rem] border-[rgba(111,67,30,0.42)] bg-[linear-gradient(90deg,rgba(214,166,100,0.94),rgba(242,213,164,0.94))] max-[800px]:grid-cols-[27px_1fr]`}>
+              <span className="font-['Cinzel',serif] text-[1.15rem] font-medium text-[#8c431f]">{id + 1}</span>
+              <p className={styles.poemLineText}>{SENTENCES[id].answer}</p>
+              <span className="text-[0.53rem] font-bold tracking-[0.16em] text-[#78583d] max-[800px]:hidden">GIVEN</span>
+            </li>
+          ) : (
             <li
               key={id}
               className={`${styles.poemLine} grid-cols-[25px_1fr] gap-[0.65rem] touch-none cursor-grab select-none active:cursor-grabbing [&>svg]:w-[17px] [&>svg]:text-[#765437] ${draggingId === id ? 'border-dashed border-[rgba(128,74,32,0.58)] bg-[rgba(210,165,106,0.42)] opacity-[0.18]' : `hover:translate-x-[3px] hover:border-[rgba(126,72,30,0.56)] hover:bg-[rgba(247,220,174,0.97)] ${checkState === 'incorrect' ? 'border-[rgba(177,67,61,0.48)]' : ''}`}`}
@@ -762,12 +770,6 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
               <p className={styles.poemLineText}>{SENTENCES[id].answer}</p>
             </li>
           ))}
-
-          <li className={`${styles.poemLine} grid-cols-[34px_1fr_auto] gap-[0.8rem] border-[rgba(111,67,30,0.42)] bg-[linear-gradient(90deg,rgba(214,166,100,0.94),rgba(242,213,164,0.94))] max-[800px]:grid-cols-[27px_1fr]`}>
-            <span className="font-['Cinzel',serif] text-[1.15rem] font-medium text-[#8c431f]">8</span>
-            <p className={styles.poemLineText}>{SENTENCES[7].answer}</p>
-            <span className="text-[0.53rem] font-bold tracking-[0.16em] text-[#78583d] max-[800px]:hidden">FIXED</span>
-          </li>
         </ol>
 
         {dragGhost && (
@@ -787,13 +789,13 @@ function OrderScreen({ session, setSession, remaining, infoOpen, onToggleInfo, o
           </div>
         )}
 
-        <div className="mt-[1.35rem] flex flex-col items-center gap-4 text-center">
+        <div className="mt-[clamp(0.6rem,1.8vh,1.2rem)] flex flex-col items-center gap-[clamp(0.5rem,1.4vh,1rem)] text-center">
           {checkState === 'incorrect' ? (
-            <div ref={feedbackRef} role="alert" className="w-full rounded-lg border-2 border-[#a4382c] bg-[#f5d4bb] px-5 py-4 text-[#82291f] shadow-[0_10px_28px_rgba(104,36,23,0.22)]">
-              <p className="m-0 flex items-center justify-center gap-2 text-[1.1rem] leading-[1.4] font-bold">
-                <X className="h-6 w-6 shrink-0" aria-hidden="true" /> The order isn’t correct yet.
+            <div ref={feedbackRef} role="alert" className="w-full rounded-lg border-2 border-[#a4382c] bg-[#f5d4bb] px-4 py-2 text-[#82291f] shadow-[0_10px_28px_rgba(104,36,23,0.22)]">
+              <p className="m-0 flex flex-wrap items-center justify-center gap-x-2 text-[0.95rem] leading-[1.4] font-bold">
+                <X className="h-5 w-5 shrink-0" aria-hidden="true" /> The order isn’t correct yet.
+                <span className="text-[0.82rem] font-semibold">Follow the rhyme scheme and try again.</span>
               </p>
-              <p className="mt-2 mb-0 text-[0.9rem] leading-[1.6] font-semibold">Follow the rhyme scheme, rearrange the middle lines, and try again.</p>
             </div>
           ) : (
             <p className="m-0 text-[0.8rem] leading-[1.5] text-[#4b3423]">Read the poem from beginning to end before checking.</p>
@@ -890,7 +892,12 @@ function M2({ onComplete }) {
             return
           }
 
-          if (game.startedAt) {
+          if (game.startedAt && !game.begunAt && !loadLocalSession()) {
+            // MinigameLoader creates the server session before mounting us, so a
+            // startedAt alone doesn't mean the player has pressed Start. Stay on
+            // the instructions; the countdown begins from Start (see /begin).
+            setRemaining(duration)
+          } else if (game.startedAt) {
             const elapsedMs = Math.max(0, Date.now() - new Date(game.startedAt).getTime())
             const remMs = Math.max(0, duration - elapsedMs)
             setRemaining(remMs)
@@ -911,9 +918,9 @@ function M2({ onComplete }) {
                     ? saved.cipherOrder
                     : shuffle(CIPHER_SENTENCE_IDS),
                 middleOrder:
-                  saved?.middleOrder && saved.middleOrder.length === 6
+                  saved?.middleOrder && saved.middleOrder.length === MOVABLE_LINE_IDS.length
                     ? saved.middleOrder
-                    : shuffle([1, 2, 3, 4, 5, 6]),
+                    : shuffle(MOVABLE_LINE_IDS),
               })
             }
           }
@@ -949,30 +956,29 @@ function M2({ onComplete }) {
 
   const startGame = async () => {
     let duration = timerDurationMs
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId: 'MG2' })
-      if (data?.game) {
-        if (data.game.retries !== undefined) setRetries(data.game.retries)
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds * 1000
-          setTimerDurationMs(duration)
-        }
+    // Moves the server's startedAt to now (once per session), so the countdown
+    // and the elapsed-time score both begin here, not when the puzzle loaded.
+    const game = await beginMinigame('MG2')
+    if (game) {
+      if (game.retries !== undefined) setRetries(game.retries)
+      if (game.timerSeconds) {
+        duration = game.timerSeconds * 1000
+        setTimerDurationMs(duration)
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
     }
 
-    const deadline = Date.now() + duration
+    // Count down from the server's startedAt, which is what it scores against.
+    const deadline = game?.startedAt ? new Date(game.startedAt).getTime() + duration : Date.now() + duration
     const initial = {
       ...emptySession(),
       screen: 'cipher',
       deadline,
       cipherOrder: shuffle(CIPHER_SENTENCE_IDS),
-      middleOrder: shuffle([1, 2, 3, 4, 5, 6]),
+      middleOrder: shuffle(MOVABLE_LINE_IDS),
     }
     setSession(initial)
     saveLocalSession(initial)
-    setRemaining(duration)
+    setRemaining(Math.max(0, deadline - Date.now()))
     setInfoOpen(false)
   }
 

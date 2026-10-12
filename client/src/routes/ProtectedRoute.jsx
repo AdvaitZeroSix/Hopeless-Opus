@@ -4,9 +4,13 @@ import useAuth from '../context/useAuth.jsx'
 
 export default function ProtectedRoute({ children, role, allowPasswordChange = false }) {
   const { token, user, loading, error } = useAuth()
-  const needsPasswordChange = user?.mustChangePassword && !allowPasswordChange
-  useEffect(() => { if (needsPasswordChange) window.location.replace('/change-password') }, [needsPasswordChange])
-  if (loading || needsPasswordChange) return <main className="grid min-h-screen place-items-center bg-admin-bg text-admin-ink" role="status">Checking your account…</main>
+  const redirectHome = Boolean(token && !loading && !error && role === 'admin' && user?.role === 'user')
+  const needsPasswordChange = user?.mustChangePassword && !allowPasswordChange && !redirectHome
+  useEffect(() => {
+    if (redirectHome) window.location.replace('/')
+    else if (needsPasswordChange) window.location.replace('/change-password')
+  }, [redirectHome, needsPasswordChange])
+  if (loading || redirectHome || needsPasswordChange) return <main className="grid min-h-screen place-items-center bg-admin-bg text-admin-ink" role="status">Checking your account…</main>
   if (!token || error || (role && user?.role !== role)) return (
     <main className="grid min-h-screen place-items-center bg-admin-bg p-6 text-admin-ink">
       <section className="w-full max-w-md rounded-2xl border border-admin-line bg-white p-10 text-center">

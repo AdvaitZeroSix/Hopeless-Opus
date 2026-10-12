@@ -4,10 +4,10 @@
 > **Date modified**: 2026-10-03
 > **Status**: Planned
 > **Classification**: Minigame design and implementation plan
-> **Summary**: Design for the opening Vishnu sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
+> **Summary**: Design for the opening Moongod sanctuary puzzle in which the player explores four inscription tablets, acquires four divine weapons, sets the idol's mudras, and places the weapons in the correct hands and clue-defined order to reveal the path toward Kapu.
 >
 > **Prototype note (2026-09-17)**: the as-built `M4A` prototype documented in
-> [`./M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md) diverges from this plan —
+> [`./M4A-moongod-sanctuary.md`](./M4A-moongod-sanctuary.md) diverges from this plan —
 > bow/sword/spear/shield relic set, no mudra postures, no score/lives, and a
 > 90-second timer. This plan is kept as the original design reference.
 >
@@ -20,12 +20,12 @@
 > - Client game (as built): `client/src/minigames/M4A.jsx`
 > - Client outcome hook: `client/src/useMinigameOutcome.js`
 > - Story content: `server/story/`
-> - Prototype-as-built: [`./M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md)
+> - Prototype-as-built: [`./M4A-moongod-sanctuary.md`](./M4A-moongod-sanctuary.md)
 > - Related docs: [API reference](../../../docs/api.md), [setup and development plan](../../../docs/SETUP-AND-PLAN.md)
 >
 > **Change log:**
 > - 2026-09-07 Hopeless Opus team — Replaced the earlier tile-puzzle idea with the temple statue and inscription-weapon puzzle.
-> - 2026-09-07 Hopeless Opus team — Defined the Vishnu sanctuary setting, inscription clues, weapon placement, Reveal action, and Kapu progression.
+> - 2026-09-07 Hopeless Opus team — Defined the Moongod sanctuary setting, inscription clues, weapon placement, Reveal action, and Kapu progression.
 > - 2026-09-10 sparrow7559 — Moved from `docs/` to `client/docs/minigames/`; fixed relative links.
 > - 2026-09-17 Hopeless Opus team — Noted M4A prototype divergences (relic set, no mudras/score/lives, 90s timer); game assets moved to `client/src/assets/M4A/`.
 > - 2026-09-17 Hopeless Opus team — M4A now wins on bow → spear → shield → sword, with a `The Sacred Rite` start overlay and fullscreen win art; see the as-built doc for details.
@@ -35,7 +35,7 @@
 
 ## 1. Overview
 
-The player enters the sanctum sanctorum of a Vishnu temple and finds a Vishnu idol at the center of the room. Four illustrated inscription tablets surround the sanctum. Each inscription depicts or references Krishna/Vishnu using one of the four divine weapons and contains a clickable weapon that the player can acquire.
+The player enters the sanctum sanctorum of a Moongod temple and finds a Moongod idol at the center of the room. Four illustrated inscription tablets surround the sanctum. Each inscription depicts or references the Moongod using one of the four divine weapons and contains a clickable weapon that the player can acquire.
 
 The opening objective is to:
 
@@ -43,7 +43,7 @@ The opening objective is to:
 2. Enter and inspect the sanctum environment.
 3. Discover the four inscription tablets and acquire the Chakra, Lotus, Conch, and Mace in any practical exploration order.
 4. Keep the four weapons in the inventory.
-5. Return to the Vishnu idol and inspect the stone tablet or trapdoor below the pedestal to discover the final order clue or poem.
+5. Return to the Moongod idol and inspect the stone tablet or trapdoor below the pedestal to discover the final order clue or poem.
 6. Cycle each hand to the required mudra.
 7. Drag each weapon from the inventory onto the hand with its matching posture, in the order indicated by the clue.
 8. Submit the arrangement and, on success, reveal the next clue through the falling lotus petal.
@@ -62,8 +62,8 @@ Provisional metadata:
 |---|---|
 | Game type | Environmental observation and combination puzzle |
 | Game ID | `M##` until the registry ID is assigned |
-| Setting | Vishnu temple sanctum sanctorum |
-| Main interactable | Four-handed Vishnu idol |
+| Setting | Moongod temple sanctum sanctorum |
+| Main interactable | Four-handed Moongod idol |
 | Supporting interactables | Four inscription tablets and a stone order-clue tablet below the pedestal |
 | Inventory size | Four weapon slots |
 | Item format | Custom illustrated divine-weapon assets |
@@ -94,7 +94,7 @@ The four hand mudras are weapon-specific. The final idol layout must make the fo
 The room should contain these clearly distinguishable areas:
 
 - Temple gates with a short poetic tutorial.
-- A central Vishnu idol with four visible hands.
+- A central Moongod idol with four visible hands.
 - Four inscription tablets positioned around the sanctum, each with one discoverable weapon.
 - A stone tablet or trapdoor-like clue surface below the idol pedestal.
 - A bottom inventory bar containing the four acquired weapons.
@@ -110,7 +110,7 @@ When the player reaches the temple gates, show a short poetic instruction instea
 
 - The four weapons are hidden among the inscriptions.
 - Clicking a weapon acquires it into the inventory.
-- The Vishnu idol's hands can be inspected and cycled.
+- The Moongod idol's hands can be inspected and cycled.
 - A hand posture determines which weapon can be placed there.
 - The final arrangement must be discovered rather than revealed by the tutorial.
 
@@ -166,9 +166,9 @@ Weapons must be draggable from the inventory. On touch devices, selecting a weap
 
 The clue or poem below the pedestal determines the final placement order. The UI must not automatically reveal the order when weapons are acquired.
 
-### 3.6 Vishnu idol and mudra interaction
+### 3.6 Moongod idol and mudra interaction
 
-The Vishnu idol has four independently clickable palms. Each palm begins in an open, neutral state and cycles through these postures:
+The Moongod idol has four independently clickable palms. Each palm begins in an open, neutral state and cycles through these postures:
 
 1. Open palm / neutral state.
 2. Holding Lotus.
@@ -226,7 +226,7 @@ The action should be:
 
 On a correct solution:
 
-- A petal falls from the lotus held by Vishnu.
+- A petal falls from the lotus held by the Moongod.
 - The petal reveals or provides the next clue.
 - The next clue leads the player onward toward Kapu.
 - The game shows a clear transition state before returning to the story flow.
@@ -299,7 +299,7 @@ A provisional payload shape is:
 
 ```json
 {
-  "puzzleVersion": "vishnu-sanctum-v1",
+  "puzzleVersion": "moongod-sanctum-v1",
   "acquiredWeaponIds": [
     "weapon-chakra",
     "weapon-lotus",
@@ -447,7 +447,7 @@ client/src/minigames/M##/
     Inscription.jsx
     InscriptionInspection.jsx
     Statue.jsx
-    VishnuIdol.jsx
+    MoongodIdol.jsx
     Palm.jsx
     InventoryBar.jsx
     PedestalClue.jsx
@@ -524,7 +524,7 @@ Content production must provide:
 - One temple-room background or composited room scene.
 - Four inscription/tablet assets with distinct mythological scenes.
 - Four weapon assets.
-- One Vishnu idol body plus four arm/palm layers, each with five finished posture states.
+- One Moongod idol body plus four arm/palm layers, each with five finished posture states.
 - Stone pedestal/trapdoor clue asset with a readable reveal state.
 - A consistent selected, hover, inspected, acquired, revealed, disabled, and error visual state.
 - Weapon pickup, drag, placement, idol activation, falling petal, and clue-reveal animations.
@@ -554,8 +554,8 @@ Decide and document:
 
 Before coding interactions, prepare and review:
 
-- One finished sanctum composition with the Vishnu idol, four inscription locations, gates, and pedestal clue surface.
-- One Vishnu idol body asset with clearly separable arm/palm layers.
+- One finished sanctum composition with the Moongod idol, four inscription locations, gates, and pedestal clue surface.
+- One Moongod idol body asset with clearly separable arm/palm layers.
 - Four arm/palm layers, each with five finished posture states, for twenty hand-state visuals total.
 - Four inscription/tablet assets with distinct mythological scenes and readable weapon placement.
 - Four weapon assets: lotus, mace, Sudarshan Chakra, and conch.
@@ -682,7 +682,7 @@ Also verify:
 - Add inscription inspection and weapon acquisition.
 - Add the four-slot inventory.
 - Add pedestal order-clue inspection.
-- Add Vishnu idol palm posture controls.
+- Add Moongod idol palm posture controls.
 - Add weapon-to-palm drag/drop placement, removal, and replacement.
 - Add Inspect and Reveal controls.
 - Build the submit, incorrect, success, retry, pause, and exit states.
@@ -723,7 +723,7 @@ These decisions must be resolved before implementation begins:
 The game is ready to connect to Ehome when:
 
 - Its registry metadata and lazy route exist.
-- The sanctum, four inscription tablets, four weapons, inventory, and Vishnu idol controls are complete.
+- The sanctum, four inscription tablets, four weapons, inventory, and Moongod idol controls are complete.
 - The player can solve the puzzle without hidden implementation knowledge.
 - The four custom weapon assets and their matching postures are clearly represented.
 - Inspect and Reveal work without bypassing exploration.
