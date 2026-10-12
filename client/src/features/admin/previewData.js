@@ -67,7 +67,7 @@ function analytics() {
     openFlags: flags.filter((flag) => flag.status === 'open').length,
     checkpoints: [...counts].map(([nodeId, count]) => ({ id: nodeId, count })).sort((a, b) => b.count - a.count),
     games: nodes.filter((node) => isGame(node.storyId)).map((node) => ({
-      id: node.storyId, currentlyHere: counts.get(node.storyId) || 0, recordedSessions: 0, completed: null, medianWallSeconds: null,
+      id: node.storyId, currentlyHere: counts.get(node.storyId) || 0, recordedSessions: 0, teamsRecorded: 0, completed: null, medianWallSeconds: null, totalHints: null, totalScore: null, storyIds: [node.storyId],
     })),
     paused: control.paused, availability: { phaseFunnel: false, scoring: false, hints: false, activeTime: false, attempts: false },
     generatedAt: new Date().toISOString(),
@@ -98,7 +98,8 @@ export function readPreview(path, params = {}, signal) {
   } else if (path.startsWith('teams/')) {
     const team = teamById(path.split('/')[1])
     data = { team: withFlags(team), flags: flags.filter((flag) => flag.user === team._id), sessions: [] }
-  } else if (path === 'analytics') data = analytics()
+  } else if (path.startsWith('analytics/games/')) data = { gameId: path.split('/').at(-1), teams: [], total: 0, page: Number(params.page) || 1, limit: Number(params.limit) || 20 }
+  else if (path === 'analytics') data = analytics()
   else if (path === 'nodes') data = { nodes, control }
   else if (path === 'flags') {
     const items = flags.filter((flag) => !params.status || params.status === 'all' || flag.status === params.status).map((flag) => ({ ...flag, user: withFlags(teamById(flag.user)) }))

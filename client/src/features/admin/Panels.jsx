@@ -1,10 +1,11 @@
+import MinigameAnalytics from './MinigameAnalytics.jsx'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Search, Download, Users, Flag, KeyRound, ShieldBan, Trash2, Pause, Play, Clock3, BarChart3, Layers, Sparkles } from 'lucide-react'
 import { exportPlayers } from './api.js'
 import { useAdminData, useDebounced } from './useAdminData.jsx'
 import { Panel, Badge, QueryState, EmptyState, Pagination } from './Shared.jsx'
-import { buttonClass, inputClass, memberLabel, dateLabel, errorLabel, durationLabel } from './ui.js'
+import { buttonClass, inputClass, memberLabel, dateLabel, errorLabel } from './ui.js'
 
 function Metric({ label, value, detail, icon: Icon }) {
   return <Panel className="admin-stat"><div className="admin-stat-top"><p>{label}</p><Icon size={17} strokeWidth={1.5} /></div><p className="admin-stat-value">{value}</p><p className="admin-stat-detail">{detail}</p></Panel>
@@ -21,7 +22,7 @@ function FutureMetrics() {
   const items = [
     { title: 'Phase funnel', icon: Layers, text: 'Reached → started → completed, counted once per team. Phase boundaries need to be defined.' },
     { title: 'Scoring & ranking', icon: Sparkles, text: 'Server-verified points, penalties and adjustments, with a traceable calculation for every team.' },
-    { title: 'Hints & attempts', icon: BarChart3, text: 'Hints requested, retry counts and outcomes per game. Collect events through shared minigame hooks.' },
+    { title: 'Attempt history', icon: BarChart3, text: 'Stored retry counts are shown above. Separate records for each attempt still need dedicated tracking.' },
     { title: 'Active play time', icon: Clock3, text: 'Track start, pause, resume and finish events. Keep active time separate from idle time.' },
   ]
   return <div className="grid gap-4 md:grid-cols-2">{items.map(({ title, icon: Icon, text }) => <Panel key={title} className="border-dashed p-6"><div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2"><Icon size={18} className="text-admin-muted" /><h3 className="text-sm font-semibold">{title}</h3></div><Badge tone="warning">Not implemented</Badge></div><p className="text-sm leading-6 text-admin-muted">{text}</p></Panel>)}</div>
@@ -145,9 +146,9 @@ export function TeamScoringPanel({ onDetail }) {
 export function AnalyticsPanel() {
   const query = useAdminData('analytics', {}, { refetchInterval: 30000 })
   const data = query.data
-  return <QueryState query={query}>{data && <div className="grid gap-8"><div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-admin-line bg-admin-paper p-4 text-sm"><p><span className="font-semibold">Snapshot, not a completion funnel.</span> <span className="text-admin-muted">Checkpoint positions show where teams are now.</span></p><Badge>Updated {dateLabel(data.generatedAt)}</Badge></div><div className="grid gap-5 sm:grid-cols-3"><Metric label="Teams past the opening" value={data.startedTeams} detail={`${data.teams} teams registered`} icon={Layers} /><Metric label="Registered players" value={data.players} detail="Progress belongs to the team" icon={Users} /><Metric label="Game-session coverage" value={data.games.filter((game) => game.recordedSessions > 0).length + ' / ' + data.games.length} detail="Games with stored session records" icon={BarChart3} /></div>
+  return <QueryState query={query}>{data && <div className="grid gap-8"><div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-admin-line bg-admin-paper p-4 text-sm"><p><span className="font-semibold">Snapshot, not a completion funnel.</span> <span className="text-admin-muted">Checkpoint positions show where teams are now.</span></p><Badge>Updated {dateLabel(data.generatedAt)}</Badge></div><div className="grid gap-5 sm:grid-cols-3"><Metric label="Teams past the opening" value={data.startedTeams} detail={`${data.teams} teams registered`} icon={Layers} /><Metric label="Registered players" value={data.players} detail="Progress belongs to the team" icon={Users} /><Metric label="Game-session coverage" value={data.games.filter((game) => game.recordedSessions > 0).length + ' / ' + data.games.length} detail="Games with saved minigame records" icon={BarChart3} /></div>
     <Panel className="p-6"><h3 className="font-semibold">Current checkpoint distribution</h3><p className="mt-1 mb-5 text-sm text-admin-muted">Most populated sections first. Each team is counted once.</p><CheckpointChart checkpoints={data.checkpoints} /></Panel>
-    <Panel><div className="border-b border-admin-line p-6"><h3 className="font-semibold">Minigame breakdown</h3><p className="mt-2 text-sm leading-6 text-admin-muted">Time is the median start-to-finish wall time from stored sessions, including idle time. Empty session data remains “Not tracked”. Scores and hints await reliable tracking.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-admin-bg text-[11px] uppercase tracking-wider text-admin-muted"><tr>{['Game', 'Teams here now', 'Stored sessions', 'Stored completions', 'Median wall time', 'Score / hints'].map((label) => <th key={label} className="px-5 py-4">{label}</th>)}</tr></thead><tbody className="divide-y divide-admin-line">{data.games.map((game) => <tr key={game.id}><td className="px-5 py-4 font-mono font-semibold">{game.id}</td><td className="px-5 py-4">{game.currentlyHere}</td><td className="px-5 py-4">{game.recordedSessions || <span className="text-xs text-admin-muted">Not tracked</span>}</td><td className="px-5 py-4">{game.completed ?? <span className="text-xs text-admin-muted">Not tracked</span>}</td><td className="px-5 py-4 text-xs text-admin-muted">{durationLabel(game.medianWallSeconds)}</td><td className="px-5 py-4"><Badge tone="warning">Not implemented</Badge></td></tr>)}</tbody></table></div></Panel>
+    <MinigameAnalytics games={data.games} />
     <div><h3 className="mb-2 text-lg font-semibold">The next layer of analytics</h3><p className="mb-5 text-sm text-admin-muted">These are integration placeholders. They contain no invented player data.</p><FutureMetrics /></div>
   </div>}</QueryState>
 }

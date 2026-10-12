@@ -19,6 +19,7 @@ const revision = z.number().int().min(0);
 const confirmation = z.string().min(1).max(100);
 
 router.get("/analytics", asyncHandler(admin.analytics));
+router.get("/analytics/games/:gameId", validate(z.object({ gameId: z.string().regex(/^[a-z\d_]{1,50}$/i, "Invalid game ID") }).strict(), "params"), validate(z.object({ ...pagination, search: z.string().trim().max(100).default("") }).strict(), "query"), asyncHandler(admin.gameAnalytics));
 router.get("/phases", asyncHandler(admin.phases));
 router.post("/phases/shift", validate(z.object({ transition: z.enum(["1_to_2", "2_to_3"]), revision, reason }).strict()), asyncHandler(admin.shiftPhase));
 router.get("/phases/teams", validate(z.object({ ...pagination, phase: z.coerce.number().int().min(2).max(3), search: z.string().trim().max(100).default(""), filter: z.enum(["all", "ready", "selected"]).default("all") }).strict(), "query"), asyncHandler(admin.phaseTeams));

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { gameSummaries } from "./adminAnalytics.js";
 import User from "../models/user.js";
 import Flag from "../models/moderationFlag.js";
 import Audit from "../models/adminAudit.js";
@@ -261,15 +262,10 @@ export async function listAudit({ page, limit }) {
 }
 
 export async function analytics() {
-  const [teams, openFlags, control, sessions] = await Promise.all([User.find({ role: "user" }).select("teamLeader.email player2.email currentStoryId blacklist").lean(), Flag.countDocuments({ status: "open" }), loadControl(), MinigameSession.find({ user: { $in: await User.distinct("_id", { role: "user" }) } }).select("minigameId startedAt completed completedAt").lean()]);
+  const [teams, openFlags, control] = await Promise.all([User.find({ role: "user" }).select("teamLeader.email player2.email currentStoryId blacklist minigames").lean(), Flag.countDocuments({ status: "open" }), loadControl()]);
   const checkpointMap = new Map();
   teams.forEach((team) => checkpointMap.set(team.currentStoryId, (checkpointMap.get(team.currentStoryId) || 0) + 1));
-  const games = STORY.filter((node) => isMinigame(node.storyID)).map((node) => {
-    const recorded = sessions.filter((session) => session.minigameId === node.storyID || session.minigameId.toLowerCase() === node.storyID.replace(/^(2_)?MG/i, "$1M").toLowerCase());
-    const durations = recorded.filter((s) => s.completed && s.startedAt && s.completedAt && s.completedAt >= s.startedAt).map((s) => (s.completedAt - s.startedAt) / 1000).sort((a, b) => a - b);
-    const middle = Math.floor(durations.length / 2);
-    return { id: node.storyID, currentlyHere: checkpointMap.get(node.storyID) || 0, recordedSessions: recorded.length, completed: recorded.length ? recorded.filter((s) => s.completed).length : null, medianWallSeconds: durations.length ? (durations.length % 2 ? durations[middle] : (durations[middle - 1] + durations[middle]) / 2) : null };
-  });
+  const games = gameSummaries(teams);
   return {
     teams: teams.length,
     players: teams.reduce((count, team) => count + Number(Boolean(team.teamLeader?.email)) + Number(Boolean(team.player2?.email)), 0),
@@ -279,7 +275,7 @@ export async function analytics() {
     openFlags,
     checkpoints: [...checkpointMap].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count),
     games, paused: control.paused,
-    availability: { phaseFunnel: false, scoring: false, hints: false, activeTime: false, attempts: false },
+    availability: { phaseFunnel: false, scoring: games.some((game) => game.totalScore !== null), hints: games.some((game) => game.totalHints !== null), activeTime: false, attempts: false },
     generatedAt: new Date(),
   };
 }

@@ -1,7 +1,7 @@
 # Admin API and Account Extensions
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Contract for the first admin workspace; this document covers additions rather than every existing endpoint.
@@ -13,6 +13,7 @@
 > - [Runbook](../server/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — expose per-team minigame array records, completion time, hints and all saved game fields in Analytics.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-07 sashamakam — add PATCH shared-password editing and actorEmail in audit responses.
@@ -37,12 +38,12 @@ The localhost development UI can run with `VITE_ADMIN_PREVIEW=true` using browse
 | /teams | page, limit, search up to 100 chars, status all/flagged/blacklisted → teams,total,page,limit; all member registration fields, checkpoint, blacklist, forced-password-change and open-flag count |
 | /teams/export | Same filters → formula-safe CSV attachment, one row/member, maximum 50,000 teams |
 | /teams/:id | ObjectId → team, latest 100 flags, stored sessions |
-| /analytics | registration/progress/blacklist/flag counts, checkpoint snapshot, game session/completion/median-wall-time summaries, availability, generatedAt |
+| /analytics | registration/progress/blacklist/flag counts, checkpoint snapshot, canonical game-array/completion/median-time/hint/score summaries, availability, generatedAt |
 | /flags | page,limit,status open/resolved/all → flags with team/member names,total,page,limit |
 | /audit | page,limit → entries(actorName,actorEmail,action,target,reason,status,createdAt),total,page,limit |
 | /nodes | nodes(storyId,label) from the bundled graph and control(paused,notice,revision) |
 
-The admin analytics adapter still marks verified score, hints, active time and independent attempts as unavailable. Phase completion is tracked separately through phase-access endpoints. Staging minigame scoring is retained, but its embedded records are not yet aggregated into the admin analytics or leaderboard. Missing completion/duration data is null, not zero.
+Admin game analytics aggregates saved User.minigames records. The existing availability scoring/hints flags indicate recorded values exist, not independent verification of outcomes. Active time and per-attempt history remain unavailable; the admin Teams scoring view remains a placeholder. Phase completion is tracked separately through phase-access endpoints. Missing values remain null/absent; stored zeros are preserved.
 
 ## 3. Writes
 
@@ -97,6 +98,12 @@ Response: `{message,changed:number,skipped:number,interrupted:boolean}`. The coh
 
 ### Staging minigame scoring integration
 
-The shared Express app retains `/api/minigames` routes: POST `/start`, `/hint`, `/retry-reset`, `/skip`, `/complete` and GET `/status/:minigameId`. All require current authentication and apply blacklist, forced-password-change, event-pause and current-phase admission checks. Pause returns EVENT_PAUSED (423); disallowed phases return PHASE_LOCKED (423). Staging scoring behavior and embedded User.minigames records are retained; their aggregation into admin analytics and top-30 qualification remains pending.
+The shared Express app retains `/api/minigames` routes: POST `/start`, `/hint`, `/retry-reset`, `/skip`, `/complete` and GET `/status/:minigameId`. All require current authentication and apply blacklist, forced-password-change, event-pause and current-phase admission checks. Pause returns EVENT_PAUSED (423); disallowed phases return PHASE_LOCKED (423). Staging scoring behavior and embedded User.minigames records are retained; their records are exposed in admin Analytics; top-30 qualification remains pending.
 
 Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.
+
+## Per-game team analytics
+
+GET `/api/admin/analytics/games/:gameId` requires current admin authentication. The game ID is 1–50 letters/digits/underscores; query fields are search (max 100 characters, literal matching of Team ID, player name or delegate ID), page (default 1) and limit (default 20, maximum 100). Unknown query fields are rejected. Response: `{gameId,teams:[{userId,teamId,teamLeader:{name,delegateId},player2:{name,delegateId},recordIndex,record,completionSeconds}],total,page,limit}` with no-store. The full game subdocument is returned as record; no account passwords, session/recovery tokens or unrelated registration fields are returned. Records come from User.minigames and staff accounts are excluded. Duplicate game entries remain separate rows, ordered by Team ID, account ID and array position.
+
+Summary `/analytics` groups story/scoring ID aliases, including MG1BD → MG1B and phase prefixes, under canonical game IDs and retains storyIds for checkpoint mapping. Games with saved records outside the story/rule catalog also appear. Each summary includes currentlyHere, recordedSessions (saved array entries), teamsRecorded (unique teams), completed, medianWallSeconds, totalHints and totalScore. Completion time/median use saved timeTakenSeconds for completed non-skipped records only, rejecting missing/negative/non-numeric values. No timestamps are substituted for missing stored durations. Stored scores/hints/retries are reports of saved data, not independently verified gameplay claims. Old MinigameSession documents are no longer an analytics data source. Per-game aggregates and totals describe saved records, not a per-attempt timeline. No schema or scoring rule changes are made.

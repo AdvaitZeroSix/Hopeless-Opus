@@ -1,7 +1,7 @@
 # Admin Operations
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Protected admin services, recovery, moderation and runtime story controls.
@@ -14,6 +14,7 @@
 > - [API](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — expose per-team minigame array records, completion time, hints and all saved game fields in Analytics.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
@@ -82,3 +83,9 @@ Verify `/api/health`, sign in as the dedicated staff account, and check the exis
 ## Phase admission controls
 
 See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 is a top-30 leaderboard placeholder and rejects writes until real leaderboard qualification and Phase 3 release controls are integrated. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
+
+## Per-game team analytics
+
+GET `/api/admin/analytics/games/:gameId` requires current admin authentication. The game ID is 1–50 letters/digits/underscores; query fields are search (max 100 characters, literal matching of Team ID, player name or delegate ID), page (default 1) and limit (default 20, maximum 100). Unknown query fields are rejected. Response: `{gameId,teams:[{userId,teamId,teamLeader:{name,delegateId},player2:{name,delegateId},recordIndex,record,completionSeconds}],total,page,limit}` with no-store. The full game subdocument is returned as record; no account passwords, session/recovery tokens or unrelated registration fields are returned. Records come from User.minigames and staff accounts are excluded. Duplicate game entries remain separate rows, ordered by Team ID, account ID and array position.
+
+Summary `/analytics` groups story/scoring ID aliases under canonical game IDs and retains storyIds for checkpoint mapping. Games with saved records outside the story/rule catalog also appear. Each summary includes currentlyHere, recordedSessions (saved array entries), teamsRecorded (unique teams), completed, medianWallSeconds, totalHints and totalScore. Completion time/median use saved timeTakenSeconds for completed non-skipped records only, rejecting missing/negative/non-numeric values. No timestamps are substituted for missing stored durations. Stored scores/hints/retries are reports of saved data, not independently verified gameplay claims. Old MinigameSession documents are no longer an analytics data source. Per-game aggregates and totals describe saved records, not a per-attempt timeline. No schema or scoring rule changes are made.

@@ -1,7 +1,7 @@
 # Admin Dashboard
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: The protected /admin workspace for teams, analytics, operations and moderation.
@@ -15,6 +15,7 @@
 > - [Admin contract](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — expose per-team minigame array records, completion time, hints and all saved game fields in Analytics.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
@@ -61,11 +62,11 @@ A member claim identifies which email signed in. Team blacklisting blocks both m
 
 ## 4. Analytics vision
 
-Current checkpoints are a snapshot, not cumulative phase completions. Counts exclude administrators. Teams past the opening checkpoint are labelled progressing, not online. Stored sessions contribute recorded completions and median completedAt-minus-startedAt wall time when timestamps are valid; this includes idle time. Without sessions, values say Not tracked instead of zero. Scores and hints are Not implemented even if schemas default them to zero.
+Current checkpoints remain a snapshot, not cumulative phase completions. Counts exclude administrators. Minigame breakdown reads User.minigames, groups canonical game IDs across story aliases and shows recorded teams, completions, median completion time, total stored hints and score. View teams expands a searchable, paginated table with team/player/delegate IDs, saved completion time, hints, score, retries, lives and outcome. All stored fields expands every property of that game subdocument, including its ID, timer, start/end timestamps and completed/skipped/won flags. Distinct saved records remain separate rows. Zero and negative recorded values are retained; absent fields say Not recorded. Completion time uses timeTakenSeconds only for completed, non-skipped games with a valid non-negative number; running/skipped games do not create a completion time. A completed record with a saved zero-second duration displays zero. This is wall time including idle time, not active time. Data refreshes every 30 seconds and via the dashboard Refresh button. Games without saved records show an empty state, never synthetic player data.
 
 Teams scoring (`/admin#scoring`) reads the same live `/admin/teams` directory, excludes staff accounts, debounces searches and refreshes every 30 seconds. Each row shows Team ID and both players' names/delegate IDs; the Team ID opens the existing detail dialog. Total score, hint penalties and rank are explicit placeholders, including for blacklisted teams. The client does not calculate scores or ranking, interpret default database zeros as earned points, or apply moderation exclusions. Future integration will show server-awarded minigame points, hint costs, penalties, audited adjustments and final team totals/ranks. This tab does not add score mutations or new API endpoints.
 
-Next: explicit phase entry/completion events; per-attempt IDs and server-verified outcomes; start/pause/resume/end timing; hints with costs; immutable server score calculations and moderation exclusions. Metrics should include coverage and collection start dates. Individual gameplay analytics need separate member-level tracking.
+Next: explicit phase entry/completion events; per-attempt IDs and server-verified outcomes; start/pause/resume/end timing; per-hint cost history; immutable server score calculations and moderation exclusions. Metrics should include coverage and collection start dates. Individual gameplay analytics need separate member-level tracking.
 
 ## 5. Shared game backend
 
@@ -103,3 +104,9 @@ Phase 1 starts open for all registered teams. Phases 2 and 3 start closed. The P
 Phase 2 → Phase 3 remains an unavailable placeholder: the admin leaderboard is still a sample. Staging's Phase 3 graph is retained, but its release controls are intentionally unavailable. It makes no ranking request or database change. Integrating real leaderboard qualification and Phase 3 release is required before this shift can select its top 30 cohort.
 
 Per-phase availability dropdowns remain for opening/closing access independently. Opening alone does not move teams; closing blocks reads and progression while retaining saved state. Shift teams is disabled while the event is paused or no teams are waiting. A stale confirmation is rejected. Server batches cover all waiting teams without a 1,000-team cap, recording affected IDs and the authenticated admin email. Concurrently changed teams are skipped; event-setting changes between batches interrupt the shift and are reported. Each team moves atomically, but the whole event shift is not a transaction. Review partial results in the audit log before retrying. Completion is recorded at Phase 1 ending 55 and Phase 2 endings 2_519a, 2_519b, 2_519d and 2_520c; there is no automatic daily cutoff or scheduler.
+
+## Per-game team analytics
+
+GET `/api/admin/analytics/games/:gameId` requires current admin authentication. The game ID is 1–50 letters/digits/underscores; query fields are search (max 100 characters, literal matching of Team ID, player name or delegate ID), page (default 1) and limit (default 20, maximum 100). Unknown query fields are rejected. Response: `{gameId,teams:[{userId,teamId,teamLeader:{name,delegateId},player2:{name,delegateId},recordIndex,record,completionSeconds}],total,page,limit}` with no-store. The full game subdocument is returned as record; no account passwords, session/recovery tokens or unrelated registration fields are returned. Records come from User.minigames and staff accounts are excluded. Duplicate game entries remain separate rows, ordered by Team ID, account ID and array position.
+
+Summary `/analytics` groups story/scoring ID aliases under canonical game IDs and retains storyIds for checkpoint mapping. Games with saved records outside the story/rule catalog also appear. Each summary includes currentlyHere, recordedSessions (saved array entries), teamsRecorded (unique teams), completed, medianWallSeconds, totalHints and totalScore. Completion time/median use saved timeTakenSeconds for completed non-skipped records only, rejecting missing/negative/non-numeric values. No timestamps are substituted for missing stored durations. Stored scores/hints/retries are reports of saved data, not independently verified gameplay claims. Old MinigameSession documents are no longer an analytics data source. Per-game aggregates and totals describe saved records, not a per-attempt timeline. No schema or scoring rule changes are made.
