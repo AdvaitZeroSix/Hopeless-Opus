@@ -125,7 +125,7 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
       data-hint-modal
       role="presentation"
       onMouseDown={onClose}
-      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 font-serif backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
     >
       <section
         className="relative w-full max-w-[470px] rounded-[7px] border border-[#c49853] bg-[radial-gradient(ellipse,#f1dfae,#c9a971)] p-8 text-[#402917] shadow-[0_20px_70px_#000,inset_0_0_30px_#8b6434]"
@@ -143,7 +143,7 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
           ×
         </button>
 
-        <p className="mb-[0.55rem] text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#805923]">
+        <p className="mb-[0.55rem] text-[0.66rem] font-bold uppercase tracking-[0.14em] text-[#6e4b1d]">
           Whispers from the margin
         </p>
 
@@ -281,7 +281,7 @@ function BookScene({
                       pointerEvents="none"
                       filter="url(#symbolGlow)"
                       draggable={false}
-                      className="select-none transition-[filter] duration-200 [-webkit-user-drag:none] group-hover:[filter:brightness(1.35)_url(#symbolGlow)]"
+                      className="select-none transition-[filter] duration-200 [-webkit-user-drag:none] [filter:brightness(1.3)_url(#symbolGlow)] group-hover:[filter:brightness(1.6)_url(#symbolGlow)]"
                     />
                   ) : (
                     <text
@@ -603,7 +603,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       <div className="absolute -bottom-[22rem] -right-72 z-[-1] size-[42rem] rounded-full bg-[#772e2e] opacity-[0.16] blur-[80px]" />
 
-      <div className="fixed right-6 top-5 z-[10] flex items-center gap-6 rounded-md border border-[#b38953]/60 bg-[#171215]/70 px-4 py-2 text-[0.61rem] uppercase tracking-[0.14em] text-[#d4bd88] backdrop-blur-sm max-[560px]:right-4 max-[560px]:top-4 max-[560px]:gap-3 max-[560px]:px-3">
+      <div className="fixed right-6 top-5 z-[10] flex items-center gap-6 rounded-md border border-[#b38953]/60 bg-[#171215]/70 px-4 py-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#d4bd88] backdrop-blur-sm max-[560px]:right-4 max-[560px]:top-4 max-[560px]:gap-3 max-[560px]:px-3">
         <div className="flex flex-col items-end">
           <span>Lives</span>
 
@@ -613,7 +613,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
             }`}
           >
             {"♥ ".repeat(lives)}
-            <span className="text-[#6b5147]">
+            <span className="text-[#8d7262]">
               {"♥ ".repeat(MAX_LIVES - lives)}
             </span>
           </strong>
@@ -659,7 +659,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
             </h2>
             <ol className="mt-5 list-decimal space-y-3 pl-5 text-left leading-relaxed text-[#e4d0a1]">
               <li>Use the arrows to turn between the book cover and spine.</li>
-              <li>Open the cover’s marked passages to reveal up to three hints.</li>
+              <li>On the cover, click “Reveal a hint” under a riddle to unlock its hint (three in total).</li>
               <li>On the spine, click each symbol slot to form the correct sequence, then confirm it.</li>
             </ol>
             <p className="mt-5 text-[0.8rem] uppercase tracking-[0.12em] text-[#d0b67e]">
@@ -715,7 +715,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
-          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:enabled:brightness-110 disabled:cursor-not-allowed disabled:border-[#8a6a3e] disabled:bg-none disabled:bg-[#2b1d17]/90 disabled:text-[#c9ab74] ${
             confirmPulse
               ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,222,135,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
               : ""
