@@ -7,7 +7,7 @@ export const MINIGAME_RULES = {
   MG2:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: false },
   MG3:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
   MG4A: { baseScore: 100, timerSeconds: 120, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
-  MG4B: { baseScore: 100, timerSeconds: 900, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG4B: { baseScore: 100, timerSeconds: 420, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
   MG4C: { baseScore: 100, timerSeconds: 240, maxLives: 3, maxHints: 2, allowSkip: true, trackResets: false },
   MG5:  { baseScore: 100, timerSeconds: 180, maxLives: 1, maxHints: 0, allowSkip: false, trackResets: true },
   MG6:  { baseScore: 100, timerSeconds: 240, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
