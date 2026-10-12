@@ -628,7 +628,7 @@ export default function GameSlide() {
       </header>
 
       {/* Main Presentation Area: Minigame or Dialogue */}
-      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame ? "p-0" : "p-6 md:p-12"}`}>
+      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
         {activeMinigame ? (
           /* Minigame Challenge (Triggered between dialogues before next dialogue comes) */
           <div className="relative flex items-center justify-center w-full h-full animate-fade-in overflow-hidden">
@@ -682,7 +682,7 @@ export default function GameSlide() {
             toYear={timeJumpData.toYear}
             text={timeJumpData.text}
             customMedia={timeJumpData.customMedia}
-            onComplete={advanceDialogue}
+            onComplete={() => advance(story.storyID, { choiceIndex: 0 })}
           />
         ) : (
           /* Standard Dialogue Presentation */
@@ -714,20 +714,18 @@ export default function GameSlide() {
               {/* LEFT CHARACTER */}
               {sceneParticipants.left ? (
                 <div
-                  className={`flex items-center gap-3 transition-all duration-300 ${
-                    activeSpeakerSide === "left"
-                      ? "scale-105 translate-x-0 opacity-100"
-                      : activeSpeakerSide === "right"
-                        ? "scale-95 opacity-70"
-                        : "scale-100 opacity-90"
-                  }`}
+                  className={`flex items-center gap-3 transition-all duration-300 ${activeSpeakerSide === "left"
+                    ? "scale-105 translate-x-0 opacity-100"
+                    : activeSpeakerSide === "right"
+                      ? "scale-95 opacity-70"
+                      : "scale-100 opacity-90"
+                    }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
-                      activeSpeakerSide === "left"
-                        ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
-                        : "border-white/30 shadow-md"
-                    }`}
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${activeSpeakerSide === "left"
+                      ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
+                      : "border-white/30 shadow-md"
+                      }`}
                   >
                     <img
                       src={assetMap[sceneParticipants.left.avatarKey]}
@@ -742,11 +740,10 @@ export default function GameSlide() {
                   </div>
                   <div className="flex flex-col">
                     <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "left"
-                          ? sceneParticipants.left.textColor
-                          : "text-gray-400"
-                      }`}
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${activeSpeakerSide === "left"
+                        ? sceneParticipants.left.textColor
+                        : "text-gray-400"
+                        }`}
                     >
                       {sceneParticipants.left.name}
                     </span>
@@ -759,20 +756,18 @@ export default function GameSlide() {
               {/* RIGHT CHARACTER */}
               {sceneParticipants.right ? (
                 <div
-                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
-                    activeSpeakerSide === "right"
-                      ? "scale-105 translate-x-0 opacity-100"
-                      : activeSpeakerSide === "left"
-                        ? "scale-95 opacity-70"
-                        : "scale-100 opacity-90"
-                  }`}
+                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${activeSpeakerSide === "right"
+                    ? "scale-105 translate-x-0 opacity-100"
+                    : activeSpeakerSide === "left"
+                      ? "scale-95 opacity-70"
+                      : "scale-100 opacity-90"
+                    }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
-                      activeSpeakerSide === "right"
-                        ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
-                        : "border-white/30 shadow-md"
-                    }`}
+                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${activeSpeakerSide === "right"
+                      ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
+                      : "border-white/30 shadow-md"
+                      }`}
                   >
                     <img
                       src={assetMap[sceneParticipants.right.avatarKey]}
@@ -787,11 +782,10 @@ export default function GameSlide() {
                   </div>
                   <div className="flex flex-col items-end">
                     <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "right"
-                          ? sceneParticipants.right.textColor
-                          : "text-gray-400"
-                      }`}
+                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${activeSpeakerSide === "right"
+                        ? sceneParticipants.right.textColor
+                        : "text-gray-400"
+                        }`}
                     >
                       {sceneParticipants.right.name}
                     </span>
@@ -805,22 +799,19 @@ export default function GameSlide() {
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
-                activeSpeakerConfig
-                  ? activeSpeakerConfig.dialogueBorder
-                  : "border-white/15 hover:border-amber-500/30"
-              }`}
+              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${activeSpeakerConfig
+                ? activeSpeakerConfig.dialogueBorder
+                : "border-white/15 hover:border-amber-500/30"
+                }`}
             >
               {/* Speaker Profile Badge with Photo */}
               {activeSpeakerConfig && (
                 <div
-                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${
-                    activeSpeakerConfig.tagBg
-                  } ${
-                    activeSpeakerSide === "right"
+                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${activeSpeakerConfig.tagBg
+                    } ${activeSpeakerSide === "right"
                       ? "right-6 sm:right-8"
                       : "left-6 sm:left-8"
-                  }`}
+                    }`}
                 >
                   {activeSpeakerConfig.avatarKey && assetMap[activeSpeakerConfig.avatarKey] && (
                     <div
@@ -839,20 +830,18 @@ export default function GameSlide() {
 
               {/* Dialogue Text with Typewriter */}
               <div
-                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
-                  currentLineData.isAction
-                    ? "italic text-amber-200/80"
-                    : activeSpeakerConfig
-                      ? activeSpeakerConfig.dialogueTextColor
-                      : "text-gray-200"
-                }`}
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${currentLineData.isAction
+                  ? "italic text-amber-200/80"
+                  : activeSpeakerConfig
+                    ? activeSpeakerConfig.dialogueTextColor
+                    : "text-gray-200"
+                  }`}
               >
                 {displayedText}
                 {!isLineComplete && (
                   <span
-                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
-                      activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
-                    }`}
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
+                      }`}
                   />
                 )}
               </div>
