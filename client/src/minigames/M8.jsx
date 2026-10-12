@@ -113,6 +113,10 @@ function SymbolGlyph({ value }) {
 
 const MAX_LIVES = FALLBACK_LIVES
 const TIME_LIMIT = DEFAULT_DURATION
+// How long an end screen stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000
+const LIFE_TOAST_MS = 1800
 
 const RING_LENGTHS = {
   binary: CODES.length,
@@ -741,7 +745,7 @@ function Hearts({ lives }) {
    INSTRUCTIONS
    ================================================================ */
 
-function InstructionsContent() {
+function InstructionsContent({ minutes }) {
   const steps = [
     {
       number: '01',
@@ -759,7 +763,7 @@ function InstructionsContent() {
       number: '03',
       title: 'Mind your lives',
       description:
-        'A wrong press costs a life. You have 3 lives and 5 minutes.',
+        `A wrong press costs a life. You have ${MAX_LIVES} lives and ${minutes} minutes, and the sands keep falling while these instructions are open.`,
     },
     {
       number: '04',
@@ -882,6 +886,9 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
   const [gameOver, setGameOver] = useState(false)
 
+  // { left, key } while the "a life is lost" toast is showing
+  const [lifeLost, setLifeLost] = useState(null)
+
   const sessionInitRef = useRef(false)
   const handleLoseRef = useRef(false)
   const handleWinRef = useRef(false)
@@ -960,7 +967,8 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
   useMinigameOutcome(
     outcome,
-    onComplete
+    onComplete,
+    END_SCREEN_MS
   )
 
 
@@ -982,7 +990,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
           if (game.completed) {
             clearLocalSession()
             setGameStarted(true)
-            setInstructionsOpen(true)
+            setInstructionsOpen(false)
             if (game.won) {
               setComplete(true)
             } else {
@@ -1037,10 +1045,10 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
   }, [angles, activeWord, decoded, calibratedWords, checked, lives, retries, gameStarted, complete, gameOver])
 
 
+  // Never paused by dialogs: the server times the session from its start,
+  // and a paused clock would let a player study a screenshot for free.
   const clockRunning =
     gameStarted &&
-    !instructionsOpen &&
-    !finishedWord &&
     !complete &&
     !allSolved &&
     !lost
@@ -1086,6 +1094,13 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
   }, [allSolved, complete, minigameId])
 
 
+  useEffect(() => {
+    if (!lifeLost) return undefined
+    const timer = setTimeout(() => setLifeLost(null), LIFE_TOAST_MS)
+    return () => clearTimeout(timer)
+  }, [lifeLost])
+
+
   const resetWheel =
     () => {
 
@@ -1107,6 +1122,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
       setLives(nextLives)
       setRetries(nextRetries)
+      setLifeLost({ left: nextLives, key: Date.now() })
 
       setTimeout(
         () => setShaking(false),
@@ -1522,6 +1538,16 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
           </header>
 
+          {lifeLost && !lost && (
+            <p
+              key={lifeLost.key}
+              role="status"
+              className="pointer-events-none absolute left-1/2 top-24 z-40 -translate-x-1/2 whitespace-nowrap border border-rose-300/50 bg-[#2a0f0c]/95 px-4 py-2 font-serif text-sm font-bold text-rose-200 shadow-[0_8px_20px_rgba(0,0,0,.6)]"
+            >
+              Wrong — a life is lost ({lifeLost.left} {lifeLost.left === 1 ? 'life' : 'lives'} left)
+            </p>
+          )}
+
           <div
             className={`w-full ${shaking ? 'm8-shake' : ''} ${lost ? 'pointer-events-none opacity-60' : ''}`}
           >
@@ -1757,6 +1783,14 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                 : 'Every life is spent — the inscriptions remain unread.'}
             </p>
 
+            <button
+              type="button"
+              onClick={() => onComplete?.(outcome)}
+              className="mt-6 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
+            >
+              Continue
+            </button>
+
           </div>
 
         </div>
@@ -1785,7 +1819,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
           INSCRIPTION DECODED
           ========================================================== */}
 
-      {finishedWord && (
+      {finishedWord && !allSolved && (
 
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -1814,9 +1848,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
             <div className="px-6 py-5">
 
               <p className="text-sm leading-relaxed text-stone-300">
-                {allSolved
-                  ? 'Both inscriptions are recovered. The ancient cipher yields to you.'
-                  : 'The first inscription is decoded. You may move on to the next one.'}
+                The first inscription is decoded. You may move on to the next one.
               </p>
 
               <button
@@ -1824,7 +1856,64 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                 onClick={continueAfterWord}
                 className="mt-5 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
               >
-                {allSolved ? 'Close' : 'Next inscription →'}
+                Next inscription →
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      {/* ==========================================================
+          WIN
+          ========================================================== */}
+
+      {(complete || allSolved) && (
+
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="won-title"
+        >
+
+          <div className="w-full max-w-md border border-amber-200/30 bg-[#191612] text-center shadow-[0_25px_100px_#000c]">
+
+            <div className="border-b border-amber-200/15 bg-[#241a10] px-6 py-5">
+
+              <p className="text-[9px] tracking-[.3em] text-amber-200/70">
+                ◆ THE CIPHER YIELDS ◆
+              </p>
+
+              <h2
+                id="won-title"
+                className="mt-2 font-serif text-3xl text-amber-50"
+              >
+                Both inscriptions decoded
+              </h2>
+
+              <p className="mt-3 font-serif text-2xl tracking-[.18em] text-[#f3dfb1]">
+                {WORDS.map((item) => item.answer).join(' · ')}
+              </p>
+
+            </div>
+
+            <div className="px-6 py-5">
+
+              <p className="text-sm leading-relaxed text-stone-300">
+                The ancient cipher yields to you. The wheel falls silent.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onComplete?.(outcome)}
+                className="mt-5 bg-[#b58d4c] px-8 py-3 text-sm font-bold text-[#21180d] shadow-lg transition hover:bg-[#c6a360] active:scale-[.98]"
+              >
+                Continue
               </button>
 
             </div>
@@ -1934,7 +2023,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
               "
             >
 
-              <InstructionsContent />
+              <InstructionsContent minutes={Math.round(timerSeconds / 60)} />
 
             </div>
 
