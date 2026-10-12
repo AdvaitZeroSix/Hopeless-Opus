@@ -113,7 +113,7 @@ export default function TimeJumpScreen({
             <div className="relative w-full h-full max-w-[1920px] max-h-[1080px] aspect-[16/9] flex items-center justify-center overflow-hidden">
               {/* Background Parchment Map Image */}
               <img
-                src={activeMedia || defaultTimeJumpBg}
+                src={defaultTimeJumpBg}
                 alt="Temporal Transition Map"
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-transform duration-1000 ease-out hover:scale-[1.01]"
               />

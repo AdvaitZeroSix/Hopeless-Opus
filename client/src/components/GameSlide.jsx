@@ -533,7 +533,18 @@ export default function GameSlide() {
       }
     }
 
-    return { fromYear, toYear, text, customMedia: story.backgroundImg || null };
+    const isVideoMedia =
+      typeof story.backgroundImg === "string" &&
+      (story.backgroundImg.toLowerCase().endsWith(".mp4") ||
+        story.backgroundImg.toLowerCase().endsWith(".webm") ||
+        story.backgroundImg.includes("/video/upload/"));
+
+    return {
+      fromYear,
+      toYear,
+      text,
+      customMedia: isVideoMedia ? story.backgroundImg : null,
+    };
   }, [story]);
 
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;

@@ -32,39 +32,6 @@ const WALL_BITS_B64 =
 const GAME_SECONDS = 5 * 60;
 const STEP_PX = 1; // grid units sampled along each drag segment for walls
 
-const M12_STORAGE_KEY = "m12_stepwell_session";
-
-function loadM12Local() {
-  try {
-    const raw = sessionStorage.getItem(M12_STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // Ignore storage errors
-  }
-  return null;
-}
-
-function saveM12Local(data) {
-  try {
-    sessionStorage.setItem(M12_STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function clearM12Local() {
-  try {
-    sessionStorage.removeItem(M12_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function remainingFromDeadline(deadline) {
-  if (!deadline) return null;
-  return Math.max(0, Math.round((deadline - Date.now()) / 1000));
-}
-
 // The maze walls are decoded once, at module load, from the WALL_BITS_B64
 // bitmask above -- plain static data. There is no image to load, decode, or
 // pixel-sample while the game is running, which is what keeps dragging smooth.
@@ -112,120 +79,24 @@ function furthestOpenPoint(from, to) {
   return lastGood;
 }
 
-// A small reachable neighbourhood lets the tip slide around a corner when
-// the pointer grazes a wall. Every step still passes the same collision mask.
-const CORNER_RADIUS = 6;
-function cornerRoute(from, pointer) {
-  if (distance(from, pointer) > CORNER_RADIUS * 2) return [];
-  const start = { x: Math.round(from.x), y: Math.round(from.y), parent: -1 };
-  const queue = [start];
-  const visited = new Set([start.y * GRID_WIDTH + start.x]);
-  let bestIndex = 0;
-  let bestDistance = distance(from, pointer);
-  for (let head = 0; head < queue.length; head += 1) {
-    const node = queue[head];
-    const remaining = distance(node, pointer);
-    if (remaining < bestDistance - 0.05) {
-      bestDistance = remaining;
-      bestIndex = head;
-    }
-    for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
-      const next = { x: node.x + dx, y: node.y + dy, parent: head };
-      const key = next.y * GRID_WIDTH + next.x;
-      if (visited.has(key) || distance(next, from) > CORNER_RADIUS ||
-          !isOpenAt(next.x, next.y)) continue;
-      visited.add(key);
-      queue.push(next);
-    }
-  }
-  if (bestDistance >= distance(from, pointer) - 0.75) return [];
-  const route = [];
-  for (let index = bestIndex; index > 0; index = queue[index].parent) {
-    route.push({ x: queue[index].x, y: queue[index].y });
-  }
-  return route.reverse();
-}
-
-function advanceTrail(trail, pointer) {
-  // Retreat only along the nearby tail, avoiding accidental jumps to an
-  // earlier corridor that happens to run next to the current one.
-  const tip = trail[trail.length - 1];
-  let nearest = trail.length - 1;
-  let nearestDistance = distance(tip, pointer);
-  let tailLength = 0;
-  for (let index = trail.length - 2; index >= 0; index -= 1) {
-    tailLength += distance(trail[index], trail[index + 1]);
-    if (tailLength > 24) break;
-    const d = distance(trail[index], pointer);
-    if (d <= 2.5 && d < nearestDistance - 0.3) {
-      nearest = index;
-      nearestDistance = d;
-    }
-  }
-  trail.length = nearest + 1;
-  const from = trail[trail.length - 1];
-  const target = furthestOpenPoint(from, pointer);
-  if (distance(from, target) >= 0.35) trail.push(target);
-  const last = trail[trail.length - 1];
-  if (distance(target, pointer) > 0.75) {
-    for (const point of cornerRoute(last, pointer)) {
-      // Check the fractional-to-grid first step as well as grid neighbours.
-      const previous = trail[trail.length - 1];
-      const next = furthestOpenPoint(previous, point);
-      if (distance(next, point) > 0.01) break;
-      if (distance(previous, next) >= 0.35) trail.push(next);
-    }
-  }
-  return trail[trail.length - 1];
-}
-
 const formatTime = (seconds) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
     seconds % 60,
   ).padStart(2, "0")}`;
 
 function WaterfallIntro({ onStart, duration = GAME_SECONDS }) {
-  const [videoEnded, setVideoEnded] = useState(() => !gameStartVideo);
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = true;
-    const attempt = video.play();
-    if (attempt && typeof attempt.catch === "function") {
-      attempt.catch(() => {});
-    }
-  }, []);
-
-  const finishIntro = () => setVideoEnded(true);
+  const [videoEnded, setVideoEnded] = useState(false);
 
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
-      {gameStartVideo && !videoEnded && (
-        <video
-          ref={videoRef}
-          key={gameStartVideo}
-          src={gameStartVideo}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          onEnded={finishIntro}
-          onError={finishIntro}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      )}
-
-      {!videoEnded && (
-        <button
-          className="absolute bottom-6 right-6 z-40 border border-[#caa35c] bg-[#0f2026]/80 px-4 py-2 text-sm font-bold text-[#f0d495]"
-          type="button"
-          onClick={finishIntro}
-        >
-          Skip Intro
-        </button>
-      )}
+      <video
+        src={gameStartVideo}
+        autoPlay
+        muted
+        playsInline
+        onEnded={() => setVideoEnded(true)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
 
       {videoEnded && (
         <div
@@ -332,59 +203,15 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   const [timerDurationSeconds, setTimerDurationSeconds] =
     useState(initialDuration);
-  const [seconds, setSeconds] = useState(() => {
-    // Persistent frontend clock: resume from stored deadline if present.
-    const saved = loadM12Local();
-    const fromSaved = remainingFromDeadline(saved?.deadline);
-    if ((saved?.begun || saved?.begunAt) && fromSaved !== null) return fromSaved;
-    return initialDuration;
-  });
-  const [stage, setStage] = useState(() => {
-    // Skip video/instructions on reload once play has begun.
-    try {
-      const saved = loadM12Local();
-      if (saved?.begun || saved?.begunAt) {
-        const fromSaved = remainingFromDeadline(saved?.deadline);
-        if (fromSaved !== null && fromSaved <= 0) return "lost";
-        return "playing";
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return "waterfall";
-  });
+  const [seconds, setSeconds] = useState(initialDuration);
+  const [stage, setStage] = useState(() => (session?.startedAt ? "playing" : "waterfall"));
   const [skipped, setSkipped] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const [path, setPath] = useState([]);
 
   const wrapperRef = useRef(null);
   const pathRef = useRef([]);
   const draggingRef = useRef(false);
-  const pointerIdRef = useRef(null);
-  const pointerRectRef = useRef(null);
-  const trailLayerRef = useRef(null);
-  const trailFrameRef = useRef(null);
-
-  useEffect(() => () => {
-    if (trailFrameRef.current !== null) cancelAnimationFrame(trailFrameRef.current);
-  }, []);
-
-  const paintTrail = () => {
-    trailFrameRef.current = null;
-    const layer = trailLayerRef.current;
-    if (!layer) return;
-    const points = pathRef.current.map(({ x, y }) =>
-      `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-    for (const line of layer.querySelectorAll("polyline")) {
-      line.setAttribute("points", points);
-    }
-    layer.style.visibility = pathRef.current.length > 1 ? "visible" : "hidden";
-  };
-
-  const queueTrailPaint = () => {
-    if (trailFrameRef.current === null) {
-      trailFrameRef.current = requestAnimationFrame(paintTrail);
-    }
-  };
 
   const sessionInitRef = useRef(false);
   const handleLoseRef = useRef(false);
@@ -404,12 +231,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   useMinigameOutcome(outcome, onComplete);
 
-  // Clear persisted frontend clock once the attempt ends.
-  useEffect(() => {
-    if (skipped || stage === "won" || stage === "lost") clearM12Local();
-  }, [skipped, stage]);
-
-  // Sync timer and session status without overwriting active sessionStorage countdown.
+  // Sync timer and session directly from backend (no local storage)
   useEffect(() => {
     if (sessionInitRef.current) return;
     sessionInitRef.current = true;
@@ -433,24 +255,22 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          const local = loadM12Local();
-          const savedRemaining = remainingFromDeadline(local?.deadline);
+          if (game.startedAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+              )
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSeconds(remaining);
 
-          if ((local?.begun || local?.begunAt) && savedRemaining !== null) {
-            // Already begun (Start pressed before reload): resume directly
-            // into play with persistent remaining time, skip video/intro.
-            setSeconds(savedRemaining);
-            if (savedRemaining <= 0) {
+            if (remaining <= 0) {
               setStage("lost");
               handleLoseRef.current = true;
             } else {
               setStage("playing");
             }
-          } else if (game.startedAt) {
-            // Loader-created session only (never pressed Start): stay on
-            // waterfall intro with a full clock.
-            setTimerDurationSeconds(duration);
-            setSeconds(duration);
           }
         }
       } catch (err) {
@@ -499,7 +319,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   }, [instructionsOpen]);
 
   const toGridCoords = (event) => {
-    const rect = pointerRectRef.current || wrapperRef.current.getBoundingClientRect();
+    const rect = wrapperRef.current.getBoundingClientRect();
     const scale = GRID_WIDTH / rect.width;
 
     return {
@@ -517,14 +337,10 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   const resetAttempt = () => {
     draggingRef.current = false;
     pathRef.current = [];
-    pointerIdRef.current = null;
-    pointerRectRef.current = null;
-    queueTrailPaint();
+    setPath([]);
   };
 
   const retry = () => {
-    const deadline = Date.now() + timerDurationSeconds * 1000;
-    saveM12Local({ begun: true, begunAt: new Date().toISOString(), deadline, duration: timerDurationSeconds });
     setSeconds(timerDurationSeconds);
     setSkipped(false);
     handleLoseRef.current = false;
@@ -546,15 +362,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
       console.warn("Could not start minigame on server:", err);
     }
 
-    // Resume persistent clock if already begun; otherwise start it.
-    const local = loadM12Local();
-    const savedRemaining = remainingFromDeadline(local?.deadline);
-    if ((local?.begun || local?.begunAt) && savedRemaining !== null) {
-      setSeconds(savedRemaining);
-    } else {
-      saveM12Local({ begun: true, begunAt: new Date().toISOString(), deadline: Date.now() + duration * 1000, duration });
-      setSeconds(duration);
-    }
+    setSeconds(duration);
     setStage("playing");
   };
 
@@ -571,39 +379,45 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   };
 
   const onPointerDown = (event) => {
-    if (stage !== "playing" || lost || skipped || instructionsOpen ||
-        draggingRef.current || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (stage !== "playing" || lost || skipped) return;
 
-    pointerRectRef.current = wrapperRef.current.getBoundingClientRect();
     const point = toGridCoords(event);
     if (distance(point, ENTRY_POINT) > ENTRY_CAPTURE_RADIUS) return;
 
     event.currentTarget.setPointerCapture(event.pointerId);
     draggingRef.current = true;
-    pointerIdRef.current = event.pointerId;
     pathRef.current = [ENTRY_POINT];
-    queueTrailPaint();
+    setPath(pathRef.current);
   };
 
   const onPointerMove = (event) => {
-    if (!draggingRef.current || event.pointerId !== pointerIdRef.current ||
-        stage !== "playing" || lost || skipped || instructionsOpen) return;
+    if (!draggingRef.current || lost || skipped) return;
 
-    // Browser coalescing preserves intermediate positions during fast turns.
-    const native = event.nativeEvent;
-    const samples = native.getCoalescedEvents?.() || [];
-    if (!samples.length) samples.push(native);
-    let target;
-    let changed = false;
-    for (const sample of samples) {
-      const trail = pathRef.current;
-      const previousTip = trail[trail.length - 1];
-      const previousLength = trail.length;
-      target = advanceTrail(trail, toGridCoords(sample));
-      changed ||= target !== previousTip || trail.length !== previousLength;
-      if (distance(target, CENTER) <= INNER_RADIUS) break;
+    const point = toGridCoords(event);
+    let current = pathRef.current;
+
+    // Dragging back over an already-flooded stretch retreats the water so
+    // the player can try a different branch instead of getting stuck.
+    while (current.length > 1) {
+      const last = current[current.length - 1];
+      const prev = current[current.length - 2];
+
+      if (distance(point, prev) < distance(point, last) - 2) {
+        current = current.slice(0, -1);
+      } else {
+        break;
+      }
     }
-    if (changed) queueTrailPaint();
+
+    const last = current[current.length - 1];
+    const target = furthestOpenPoint(last, point);
+
+    if (target.x !== last.x || target.y !== last.y) {
+      current = [...current, target];
+    }
+
+    pathRef.current = current;
+    setPath(current);
 
     if (distance(target, CENTER) <= INNER_RADIUS) {
       draggingRef.current = false;
@@ -624,13 +438,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
     }
   };
 
-  const onPointerUp = (event) => {
-    if (event.pointerId !== pointerIdRef.current) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    pointerIdRef.current = null;
-    pointerRectRef.current = null;
+  const onPointerUp = () => {
     if (!draggingRef.current) return;
     draggingRef.current = false;
     if (stage === "playing") {
@@ -638,24 +446,19 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
     }
   };
 
+  const trailPoints = path.map((point) => `${point.x},${point.y}`).join(" ");
+
   if (stage === "waterfall") {
     return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds} />;
   }
 
   return (
     <main
-      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#0f2026] bg-cover bg-center font-serif text-[#ead9a7]"
+      className="relative flex h-screen w-full flex-col overflow-hidden bg-[#0f2026] bg-cover bg-center font-serif text-[#ead9a7]"
       style={{ backgroundImage: `url("${background}")` }}
       aria-label="Circular stepwell maze"
     >
-      <style>{`
-        @keyframes m12-water-flow { to { stroke-dashoffset: -15; } }
-        .m12-water-ripples { animation: m12-water-flow .7s linear infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .m12-water-ripples { animation: none; }
-        }
-      `}</style>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/20 bg-[#152e35]/60 px-4 py-3 backdrop-blur-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/40 bg-[#152e35] px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           {globalTimer && (
             <span className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow">
@@ -686,36 +489,21 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center gap-2 px-1 py-3 sm:gap-6 sm:px-5">
+      <div className="flex flex-1 items-center justify-center gap-4 p-4 sm:gap-10 sm:p-8">
         <div
           ref={wrapperRef}
-          className="relative aspect-square w-[min(96vw,calc(100dvh-100px))] shrink-0 touch-none select-none sm:w-[min(78vw,calc(100dvh-100px))]"
+          className="relative h-auto w-[min(90vw,72vh)] touch-none select-none sm:w-[min(60vw,76vh)]"
           style={{ aspectRatio: `${GRID_WIDTH} / ${GRID_HEIGHT}` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          onLostPointerCapture={onPointerUp}
         >
           <svg
             viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
             className="h-full w-full overflow-visible"
           >
             <defs>
-              {/* Fade only the surrounding stonework. All maze walls inside
-                  the outer ring stay opaque and aligned with collision. */}
-              <radialGradient id="m12-stone-edge">
-                <stop offset="0%" stopColor="white" />
-                <stop offset="82%" stopColor="white" />
-                <stop offset="90%" stopColor="white" stopOpacity={0.82} />
-                <stop offset="96%" stopColor="white" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="white" stopOpacity={0} />
-              </radialGradient>
-              <mask id="m12-stone-blend" maskUnits="userSpaceOnUse"
-                x={0} y={0} width={GRID_WIDTH} height={GRID_HEIGHT}>
-                <circle cx={GRID_WIDTH / 2} cy={GRID_HEIGHT / 2}
-                  r={GRID_WIDTH / 2} fill="url(#m12-stone-edge)" />
-              </mask>
               <linearGradient
                 id="m12-water"
                 x1="0%"
@@ -723,18 +511,16 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor="#123b9c" />
-                <stop offset="50%" stopColor="#256bdd" />
-                <stop offset="100%" stopColor="#164cba" />
+                <stop offset="0%" stopColor="#1793ac" />
+                <stop offset="50%" stopColor="#8fe9fb" />
+                <stop offset="100%" stopColor="#1793ac" />
               </linearGradient>
             </defs>
 
-            {/* Keep the original artwork geometry; soften the perimeter so
-                it sits in the courtyard rather than on a square card. */}
+            {/* the maze artwork itself, rendered exactly as designed --
+                a solid, fixed boundary the flood cannot cross */}
             <image
               href={mazeBackground}
-              mask="url(#m12-stone-blend)"
-              className="brightness-90 saturate-[.85]"
               x={0}
               y={0}
               width={GRID_WIDTH}
@@ -742,18 +528,29 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
               preserveAspectRatio="none"
             />
 
-            {/* Only this small SVG layer updates during drag, once per frame.
-                Native SVG animation carries ripples toward the advancing tip. */}
-            <g ref={trailLayerRef} visibility="hidden" pointerEvents="none">
-              <polyline points="" fill="none" stroke="#1a53bd"
-                strokeOpacity={0.3} strokeWidth={7}
-                strokeLinecap="round" strokeLinejoin="round" />
-              <polyline points="" fill="none" stroke="url(#m12-water)"
-                strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-              <polyline className="m12-water-ripples" points="" fill="none" stroke="#7baeff"
-                strokeOpacity={0.75} strokeWidth={1.2} strokeDasharray="3 12"
-                strokeLinecap="round" strokeLinejoin="round" />
-            </g>
+            {/* the flood: a static shining line (no per-frame animation,
+                so dragging stays smooth) tracing the open channel */}
+            {path.length > 1 && (
+              <>
+                <polyline
+                  points={trailPoints}
+                  fill="none"
+                  stroke="#8fe9fb"
+                  strokeOpacity={0.4}
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <polyline
+                  points={trailPoints}
+                  fill="none"
+                  stroke="url(#m12-water)"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </>
+            )}
           </svg>
         </div>
 
@@ -777,7 +574,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             }}
           >
             <div
-              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#123b9c] via-[#256bdd] to-[#7baeffcc] shadow-[0_0_12px_4px_rgba(37,107,221,0.4)] transition-[height] duration-1000 ease-linear"
+              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1793ac] via-[#5fd0e8] to-[#8fe9fbcc] shadow-[0_0_12px_4px_rgba(143,233,251,0.55)] transition-[height] duration-1000 ease-linear"
               style={{
                 height: `${((GAME_SECONDS - seconds) / GAME_SECONDS) * 100}%`,
               }}
