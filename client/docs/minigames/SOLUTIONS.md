@@ -40,7 +40,7 @@ Conventions:
 | MG1B / MG1BD | [M1b Restricted Archive](#m1b--restricted-archive) | answer |
 | MG2 | [M2 The Buried Verse](#m2--the-buried-verse) | answer |
 | MG3 | [M3 Knight's Passage](#m3--knights-passage) | move list |
-| MG4A | [M4A Vishnu Sanctuary](#m4a--vishnu-sanctuary) | answer |
+| MG4A | [M4A Moongod Sanctuary](#m4a--moongod-sanctuary) | answer |
 | MG4B | [M4B The Drowned Bloom](#m4b--the-drowned-bloom-whirlpool) | method |
 | MG4C | [M4c Temple Shape Grid](#m4c--temple-shape-grid) | answer grid |
 | MG5 | [M5 The Lighthouse Signal](#m5--the-lighthouse-signal) | answer |
@@ -154,7 +154,7 @@ To move, click the knight, then click the target square. Wait for the enemy
 animation to finish before the next move. Only running out of time ends the
 minigame.
 
-## M4A — Vishnu Sanctuary
+## M4A — Moongod Sanctuary
 
 Source: [`M4A.jsx`](../../src/minigames/M4A.jsx) · 2 min
 
@@ -175,7 +175,7 @@ Source: [`M4A.jsx`](../../src/minigames/M4A.jsx) · 2 min
 
 ## M4B — The Drowned Bloom (Whirlpool)
 
-Source: [`M4B.jsx`](../../src/minigames/M4B.jsx) · 15 min global · 15 s per dive · 3 lives
+Source: [`M4B.jsx`](../../src/minigames/M4B.jsx) · 7 min global · 10 s per dive · 3 lives
 
 **Method:** the relic image is cut into 4 rings, each rotated by a random
 amount. You win when every inner ring is within **4°** of the outer ring when
@@ -186,34 +186,35 @@ you let go.
 - Drag each inner ring until its picture lines up with the outer ring's
   picture. Lines and edges should run straight across the ring borders. The
   check runs on pointer-up.
-- Each dive lasts 15 seconds, and the view gets blurrier as time runs out.
-  Press **OUT** before 0 to keep your lives. A new dive reshuffles the rings, so
-  try to finish in one dive by working outside → in.
+- Each dive lasts 10 seconds, and the view gets blurrier as time runs out.
+  Press **OUT** before 0 to keep your lives; your rings stay where you left them.
+  Running out of time reshuffles them, so work outside → in.
 - Running out of time in a dive costs one life.
 
 ## M4c — Temple Shape Grid
 
-Source: [`M4c.jsx`](../../src/minigames/M4c.jsx) · 15 min · 3 lives · 2 hints
+Source: [`M4c.jsx`](../../src/minigames/M4c.jsx) · 4 min (from Start) · 3 lives · 2 hints
 
 This is a 6 × 6 shape sudoku: each row, column and 2 × 3 box holds every shape
-once. Clicking a cell cycles: empty → Circle → Triangle → Square → Star →
-Diamond → Hexagon. The full answer (fixed cells are already filled in):
+once. Clicking a cell cycles: empty → Sun → Moon → Star → Lotus → Diamond →
+Bow (code ids CIRCLE, TRIANGLE, SQUARE, STAR, DIAMOND, HEXAGON). The full
+answer (fixed cells are already filled in):
 
 | | c1 | c2 | c3 | c4 | c5 | c6 |
 |---|---|---|---|---|---|---|
-| r1 | Circle | Triangle | Square | Star | Diamond | Hexagon |
-| r2 | Star | Diamond | Hexagon | Circle | Triangle | Square |
-| r3 | Triangle | Square | Star | Diamond | Hexagon | Circle |
-| r4 | Diamond | Hexagon | Circle | Triangle | Square | Star |
-| r5 | Square | Star | Diamond | Hexagon | Circle | Triangle |
-| r6 | Hexagon | Circle | Triangle | Square | Star | Diamond |
+| r1 | Sun | Moon | Star | Lotus | Diamond | Bow |
+| r2 | Lotus | Diamond | Bow | Sun | Moon | Star |
+| r3 | Moon | Star | Lotus | Diamond | Bow | Sun |
+| r4 | Diamond | Bow | Sun | Moon | Star | Lotus |
+| r5 | Star | Lotus | Diamond | Bow | Sun | Moon |
+| r6 | Bow | Sun | Moon | Star | Lotus | Diamond |
 
-A Submit with conflicts costs a life. A valid grid that differs from this one is
-rejected without losing a life.
+A Submit with conflicts costs a life (clashing cells are outlined in red). The
+puzzle has exactly one solution, so any complete valid grid is this one.
 
 ## M5 — The Lighthouse Signal
 
-Source: [`M5.jsx`](../../src/minigames/M5.jsx) · **one guess only**
+Source: [`M5.jsx`](../../src/minigames/M5.jsx) · 3 min (from Start) · **one guess only**
 
 1. **Start Game** → telescope.
 2. Bring the blur from **29 to exactly 0**. Knob I changes it by 7 per detent

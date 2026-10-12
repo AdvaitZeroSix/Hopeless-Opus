@@ -78,6 +78,35 @@ function loadLocalSession() {
   return null;
 }
 
+function getInitialAttempts(session) {
+  const saved = loadLocalSession();
+  if (typeof saved?.attempts === "number") {
+    return saved.attempts;
+  }
+  if (typeof saved?.retries === "number") {
+    return saved.retries + 1;
+  }
+  if (typeof session?.retries === "number") {
+    return session.retries + 1;
+  }
+  return 1;
+}
+
+function getInitialTimeLeft(session, duration = DEFAULT_GAME_SECONDS) {
+  const saved = loadLocalSession();
+  const startedAt = saved?.startedAt || (session?.begunAt ? session.startedAt : null);
+  const gameDuration = session?.timerSeconds || duration;
+
+  if (startedAt && (saved?.begun || session?.begunAt)) {
+    const elapsed = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000)
+    );
+    return Math.max(0, gameDuration - elapsed);
+  }
+  return gameDuration;
+}
+
 export default function KnightPuzzleGame({
   onComplete,
   session,
@@ -90,14 +119,12 @@ export default function KnightPuzzleGame({
   const [turn, setTurn] = useState(0);
   const [enemyTurn, setEnemyTurn] = useState(0);
   const [captured, setCaptured] = useState({ Ra: false, Rb: false, B: false });
-  const [attempts, setAttempts] = useState(() =>
-    session?.retries !== undefined ? session.retries + 1 : 1
-  );
+  const [attempts, setAttempts] = useState(() => getInitialAttempts(session));
   const [timerDurationSeconds, setTimerDurationSeconds] = useState(
     session?.timerSeconds || DEFAULT_GAME_SECONDS
   );
-  const [timeLeft, setTimeLeft] = useState(
-    session?.timerSeconds || DEFAULT_GAME_SECONDS
+  const [timeLeft, setTimeLeft] = useState(() =>
+    getInitialTimeLeft(session, session?.timerSeconds || DEFAULT_GAME_SECONDS)
   );
   // gameOver = this attempt ended on an illegal move. It only locks the board
   // so the player can hit Reset and try again; it does NOT end the minigame.
@@ -105,8 +132,16 @@ export default function KnightPuzzleGame({
   const [gameWon, setGameWon] = useState(false);
   const [skipped, setSkipped] = useState(false);
 
+  const [started, setStarted] = useState(() =>
+    Boolean(loadLocalSession()?.begun || session?.begunAt)
+  );
+  const [showInstructions, setShowInstructions] = useState(true);
+  const [isStarting, setIsStarting] = useState(false);
+
   const sessionInitRef = useRef(false);
   const handleCompleteRef = useRef(false);
+  const startedAtRef = useRef(session?.startedAt || loadLocalSession()?.startedAt || null);
+  const begunRef = useRef(Boolean(loadLocalSession()?.begun || session?.begunAt));
 
   // timeUp is derived from the timer (no extra state/effect needed). It is the ONLY
   // failure that ends the minigame.
@@ -123,7 +158,6 @@ export default function KnightPuzzleGame({
 
   useMinigameOutcome(outcome, onComplete);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(() => !loadLocalSession());
 
   // NEW: State-driven animation handler instead of refs
   const [pendingAnimation, setPendingAnimation] = useState(null);
@@ -144,12 +178,14 @@ export default function KnightPuzzleGame({
           setTimerDurationSeconds(duration);
 
           if (game.retries !== undefined) {
-            setAttempts(game.retries + 1);
+            setAttempts((prev) => Math.max(prev, game.retries + 1));
           }
 
           if (game.completed) {
             clearLocalSession();
             handleCompleteRef.current = true;
+            setStarted(true);
+            setShowInstructions(false);
             if (game.won) {
               setGameWon(true);
             } else if (game.skipped) {
@@ -158,13 +194,18 @@ export default function KnightPuzzleGame({
             return;
           }
 
-          if (game.startedAt) {
+          const hasBegun = Boolean(game.begunAt || loadLocalSession()?.begun);
+          if (game.startedAt && hasBegun) {
+            startedAtRef.current = game.startedAt;
+            begunRef.current = true;
+            setStarted(true);
+
             const elapsed = Math.max(
               0,
               Math.floor(
                 (Date.now() - new Date(game.startedAt).getTime()) / 1000
               )
-            )
+            );
             const remaining = Math.max(0, duration - elapsed);
             setTimeLeft(remaining);
 
@@ -194,31 +235,34 @@ export default function KnightPuzzleGame({
 
   // Save in-progress puzzle state to sessionStorage
   useEffect(() => {
-    if (gameWon || timeUp || skipped) return;
+    if (!started || gameWon || timeUp || skipped) return;
     saveLocalSession({
       knight,
       turn,
       enemyTurn,
       captured,
       gameOver,
+      attempts,
+      startedAt: startedAtRef.current,
+      begun: true,
     });
-  }, [knight, turn, enemyTurn, captured, gameOver, gameWon, timeUp, skipped]);
+  }, [started, knight, turn, enemyTurn, captured, gameOver, gameWon, timeUp, skipped, attempts]);
 
   // GAME TIMER
-  // Keeps running through an illegal-move game over; only stops on a win or time up.
+  // Only runs when game has started; keeps running through an illegal-move game over; stops on win, skip, or time up.
   useEffect(() => {
-    if (gameWon || timeUp || skipped) return undefined;
+    if (!started || gameWon || timeUp || skipped) return undefined;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [gameWon, timeUp, skipped]);
+  }, [started, gameWon, timeUp, skipped]);
 
   // Record loss on server when time runs out
   useEffect(() => {
-    if (!timeUp || gameWon || skipped || handleCompleteRef.current) return;
+    if (!started || !timeUp || gameWon || skipped || handleCompleteRef.current) return;
     handleCompleteRef.current = true;
     clearLocalSession();
     api
@@ -230,7 +274,52 @@ export default function KnightPuzzleGame({
       .catch((err) => {
         console.warn("Could not record loss on server:", err);
       });
-  }, [timeUp, gameWon, skipped, minigameId, attempts]);
+  }, [started, timeUp, gameWon, skipped, minigameId, attempts]);
+
+  // Handler for Start Game button click / dismissing instructions
+  const handleStartGame = async () => {
+    setShowInstructions(false);
+    setStarted(true);
+
+    if (begunRef.current) return;
+    begunRef.current = true;
+
+    setIsStarting(true);
+    try {
+      let gameData = null;
+      try {
+        const { data } = await api.post("/minigames/begin", { minigameId });
+        gameData = data?.game;
+      } catch {
+        const { data } = await api.post("/minigames/start", { minigameId });
+        gameData = data?.game;
+      }
+
+      if (gameData) {
+        const duration =
+          gameData.timerSeconds || timerDurationSeconds || DEFAULT_GAME_SECONDS;
+        setTimerDurationSeconds(duration);
+        if (gameData.retries !== undefined) {
+          setAttempts((prev) => Math.max(prev, gameData.retries + 1));
+        }
+        if (gameData.startedAt) {
+          startedAtRef.current = gameData.startedAt;
+          const elapsed = Math.max(
+            0,
+            Math.floor(
+              (Date.now() - new Date(gameData.startedAt).getTime()) / 1000
+            )
+          );
+          setTimeLeft(Math.max(0, duration - elapsed));
+        }
+        onSessionUpdate?.(gameData);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    } finally {
+      setIsStarting(false);
+    }
+  };
 
   // RECORD LOSS WHEN ATTEMPT FAILS (ILLEGAL MOVE / UNDER ATTACK)
   const recordAttemptLoss = useCallback(async () => {
@@ -450,16 +539,12 @@ export default function KnightPuzzleGame({
     setIsAnimating(false);
     setPendingAnimation(null); // Setting this to null automatically clears any active timeouts!
 
-    clearLocalSession();
-
+    let nextAttempts = attempts;
     // If the attempt was already lost, reset count was already incremented at the moment of loss.
     // Only increment when the player manually resets mid-game without having lost.
     if (!wasGameOver) {
-      let nextAttempts;
-      setAttempts((prev) => {
-        nextAttempts = prev + 1;
-        return nextAttempts;
-      });
+      nextAttempts = attempts + 1;
+      setAttempts(nextAttempts);
 
       try {
         const { data } = await api.post("/minigames/retry-reset", {
@@ -467,13 +552,25 @@ export default function KnightPuzzleGame({
           deductLife: false,
         });
         if (data?.retries !== undefined) {
-          setAttempts(data.retries + 1);
+          nextAttempts = data.retries + 1;
+          setAttempts(nextAttempts);
         }
         onSessionUpdate?.({ retries: data?.retries ?? (nextAttempts - 1) });
       } catch (err) {
         console.warn("Could not record reset on server:", err);
       }
     }
+
+    saveLocalSession({
+      knight: [0, 0],
+      turn: 0,
+      enemyTurn: 0,
+      captured: { Ra: false, Rb: false, B: false },
+      gameOver: false,
+      attempts: nextAttempts,
+      startedAt: startedAtRef.current,
+      begun: true,
+    });
   };
 
   const handleSkip = async () => {
@@ -582,7 +679,7 @@ export default function KnightPuzzleGame({
       {showInstructions && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-[4px] flex justify-center items-center z-[1000] p-4 transition-all"
-          onClick={() => setShowInstructions(false)}
+          onClick={handleStartGame}
         >
           <div
             className="relative bg-[radial-gradient(ellipse_at_top,#3a241c,#1c110d)] border-2 border-[#b88646] py-[30px] px-[32px] md:px-[40px] rounded-lg max-w-[500px] w-[92%] max-h-[90dvh] overflow-y-auto shadow-[0_20px_70px_rgba(0,0,0,0.9),inset_0_0_35px_rgba(0,0,0,0.7)] text-center flex flex-col gap-4 text-[#e0cfbe] font-serif"
@@ -591,7 +688,7 @@ export default function KnightPuzzleGame({
             <button
               type="button"
               className="absolute top-3 right-4 text-[#c49853] hover:text-[#fff] text-2xl font-sans cursor-pointer bg-transparent border-none p-1 transition-colors leading-none"
-              onClick={() => setShowInstructions(false)}
+              onClick={handleStartGame}
               aria-label="Close instructions"
             >
               ✕
@@ -624,10 +721,11 @@ export default function KnightPuzzleGame({
 
             <button
               type="button"
-              className="mt-2 w-full cursor-pointer bg-[linear-gradient(180deg,#c99b50,#8a5c28)] hover:bg-[linear-gradient(180deg,#dcaf60,#9e6c32)] text-[#1a0f0b] font-bold py-3 px-6 text-[1rem] tracking-[1.5px] uppercase rounded border border-[#e3bd6d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
-              onClick={() => setShowInstructions(false)}
+              className="mt-2 w-full cursor-pointer bg-[linear-gradient(180deg,#c99b50,#8a5c28)] hover:bg-[linear-gradient(180deg,#dcaf60,#9e6c32)] text-[#1a0f0b] font-bold py-3 px-6 text-[1rem] tracking-[1.5px] uppercase rounded border border-[#e3bd6d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:brightness-105 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handleStartGame}
+              disabled={isStarting}
             >
-              Start Game
+              {isStarting ? "Starting..." : "Start Game"}
             </button>
           </div>
         </div>

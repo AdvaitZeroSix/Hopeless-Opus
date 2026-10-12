@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import {
   ChevronLeft,
   ChevronRight,
@@ -953,31 +954,11 @@ function M2({ onComplete }) {
     return () => window.clearInterval(timer)
   }, [session.deadline, session.screen])
 
-  // Pressing Start moves the server's startedAt to now (once per session), so the
-  // countdown and the elapsed-time score both begin here, not when the puzzle loaded.
-  const beginOnServer = async () => {
-    const begin = async () => (await api.post('/minigames/begin', { minigameId: 'MG2' })).data?.game
-    try {
-      return await begin()
-    } catch {
-      // No session yet, or a server without /begin: make sure a session exists.
-    }
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId: 'MG2' })
-      try {
-        return await begin()
-      } catch {
-        return data?.game
-      }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
-      return null
-    }
-  }
-
   const startGame = async () => {
     let duration = timerDurationMs
-    const game = await beginOnServer()
+    // Moves the server's startedAt to now (once per session), so the countdown
+    // and the elapsed-time score both begin here, not when the puzzle loaded.
+    const game = await beginMinigame('MG2')
     if (game) {
       if (game.retries !== undefined) setRetries(game.retries)
       if (game.timerSeconds) {

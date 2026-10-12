@@ -3,7 +3,9 @@ import {
   useRef,
   useState,
   useEffect,
+  useLayoutEffect,
 } from "react";
+import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 
@@ -248,6 +250,25 @@ const GEAR_NODE_SOLUTION = {
 };
 
 
+/*
+ * Tray slots (viewport %) for gears 1–11: six on the
+ * top row, five on the bottom row.
+ */
+const TRAY_POSITIONS = [
+  [23.5, 74.0],
+  [34.22, 74.0],
+  [45.0, 74.0],
+  [55.72, 74.0],
+  [66.0, 74.0],
+  [76.5, 74.0],
+  [28.44, 85.5],
+  [39.5, 85.5],
+  [50.5, 85.5],
+  [61.0, 85.5],
+  [71.5, 85.5],
+];
+
+
 const GEAR_NODES = [
   { id: 1, x: 32.020, y: 19.956 },
   { id: 2, x: 41.815, y: 19.956 },
@@ -283,6 +304,13 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   // Any reload carries startedAt, so the popup stays closed.
   const [autoHelp, setAutoHelp] = useState(
     () => !session?.startedAt && !loadLocalSession(),
+  );
+  // Full-screen intro until this browser has saved any progress. Keyed on
+  // the local snapshot alone: the loader always POSTs /start first, so
+  // session.startedAt is set even on a true first visit. It replaces the
+  // auto-opened help card, so starting the game clears autoHelp too.
+  const [showInstructions, setShowInstructions] = useState(
+    () => !loadLocalSession(),
   );
 
   const [blueLightOn, setBlueLightOn] = useState(false);
@@ -448,7 +476,7 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   // Persist frontend progress (stage + placements). Timer stays
   // server-authoritative via startedAt, so reloads can't reset it.
   useEffect(() => {
-    if (won || lost) return;
+    if (won || lost || showInstructions) return;
     saveLocalSession({
       stage,
       blueLightOn,
@@ -464,6 +492,7 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
     placedGears,
     won,
     lost,
+    showInstructions,
   ]);
 
 
@@ -886,6 +915,18 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
     setGearComplete(false);
     setFinalVideoPlayed(false);
   };
+
+
+  if (showInstructions && !won && !lost) {
+    return (
+      <M13Instructions
+        onStart={() => {
+          setShowInstructions(false);
+          setAutoHelp(false);
+        }}
+      />
+    );
+  }
 
 
   /* =======================================================
@@ -1474,18 +1515,21 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
         {!gearComplete && <InfoButton key={`help-3-${autoHelp}`} stage={3} defaultOpen={autoHelp} />}
 
 
-          <div className="flex items-center gap-3">
-            <span className="rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
-              Time: {formatTime(secondsLeft)}
-            </span>
-            <button
-              type="button"
-              onClick={resetGame}
-              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
-            >
-              Reset game
-            </button>
-          </div>
+        <span className="absolute left-[2.5%] top-[3%] z-[100] rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
+          Time: {formatTime(secondsLeft)}
+        </span>
+
+
+        {!gearComplete && (
+          <button
+            type="button"
+            onClick={resetGearGame}
+            className="absolute right-[calc(2.5%+52px)] top-[3%] z-[100] rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40 hover:shadow-[0_0_30px_rgba(185,138,60,0.32)] active:scale-95"
+            aria-label="Reset gear game"
+          >
+            ↻ Reset Gears
+          </button>
+        )}
 
 
         {GEAR_NODES.map((node) => {
@@ -1594,45 +1638,25 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
               selectedGear ===
               gear.id;
 
-          /*
-           * The supplied background has 10 printed tray panels (5 × 2),
-           * while the supplied asset set contains 11 gears.
-           * The first ten gears occupy the ten printed panels exactly.
-           * Gear 11 is rendered in a small spare slot centered in the gap
-           * between the two printed rows so none of the artwork is hidden.
-           */
-          const trayPositions = [
-            [18.44, 70.30],
-            [34.22, 70.30],
-            [50.07, 70.30],
-            [66.02, 70.30],
-            [81.84, 70.30],
-            [18.44, 82.35],
-            [34.22, 82.35],
-            [50.07, 82.35],
-            [66.02, 82.35],
-            [81.84, 82.35],
-            [50.07, 76.32],
-          ];
-
           const [left, top] =
-            trayPositions[index];
+            TRAY_POSITIONS[index];
 
           return (
 
             <button
               key={gear.id}
               type="button"
-              draggable={!isPlaced}
+              draggable={!isPlaced && !gearComplete}
               onDragStart={(event) =>
                 handleGearDragStart(event, gear.id)
               }
               onClick={() =>
                 !isPlaced &&
+                !gearComplete &&
                 selectGear(gear.id)
               }
-              disabled={isPlaced}
-              className={`absolute ${index === 10 ? "z-25 h-[7.5%] w-[10%]" : "z-20 h-[9.6%] w-[13.2%]"} -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
+              disabled={isPlaced || gearComplete}
+              className={`absolute z-20 h-[9.6%] w-[13.2%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
                 isPlaced
                   ? "cursor-default opacity-20"
                   : isSelected
@@ -1660,23 +1684,12 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
             COMPLETION MESSAGE
         =================================================== */}
 
-        {gearComplete && (
-          <div className="absolute bottom-[3%] left-1/2 z-50 -translate-x-1/2 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setWon(true)}
-              className="rounded-md border border-[#c0a365] bg-[#17100b]/95 px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-[#ddc78d] shadow-[0_0_28px_rgba(192,163,101,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-[#b79551]/25 hover:shadow-[0_0_36px_rgba(192,163,101,0.35)]"
-            >
-              Continue →
-            </button>
-            <button
-              type="button"
-              onClick={resetGame}
-              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-8 py-3 text-[9px] uppercase tracking-[0.3em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] backdrop-blur-sm transition hover:bg-[#8d5e20]/40"
-            >
-              Restart M-13
-            </button>
-          </div>
+        {gearComplete && finalVideoPlayed && !lost && (
+          <M13Victory
+            onContinue={() => setWon(true)}
+            onReplay={resetGame}
+            continued={won}
+          />
         )}
 
         {lost && (
@@ -1698,6 +1711,515 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
       </div>
 
     </div>
+  );
+}
+
+
+/* =========================================================
+   VICTORY SCREEN
+   ---------------------------------------------------------
+   The eleven gears fly in and lock into a ring around an
+   astrolabe dial, light bursts from the centre, then the
+   title is struck letter by letter. Everything keeps
+   turning gently afterwards.
+========================================================= */
+
+const VICTORY_TITLE = "Restored";
+const VICTORY_LINE = "Eleven wheels turn as one, and the heavens keep time once more.";
+const VICTORY_RING_RADIUS = 122;
+const VICTORY_SPARKS = 28;
+const VICTORY_MOTES = 16;
+const CINZEL = { fontFamily: "'Cinzel', serif" };
+
+/*
+  onContinue records the win (server + story hand-off); once it has
+  been pressed, `continued` disables the button and hides restart.
+*/
+function M13Victory({ onContinue, onReplay, continued }) {
+  const rootRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      const gears = gsap.utils.toArray(".v-gear");
+      const ringX = (i) =>
+        Math.cos((i / gears.length) * Math.PI * 2 - Math.PI / 2) *
+        VICTORY_RING_RADIUS;
+      const ringY = (i) =>
+        Math.sin((i / gears.length) * Math.PI * 2 - Math.PI / 2) *
+        VICTORY_RING_RADIUS;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(gears, { x: ringX, y: ringY });
+        gsap.set(".v-spark, .v-flash, .v-mote", { autoAlpha: 0 });
+        gsap.set(".v-dial-line", { strokeDashoffset: 0 });
+        gsap.from(".v-reveal", { autoAlpha: 0, duration: 0.6 });
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        tl.from(".v-veil", { autoAlpha: 0, duration: 0.7 })
+          .from(".v-frame", { autoAlpha: 0, scale: 0.9, duration: 0.9 }, 0.15)
+          .from(".v-corner", {
+            autoAlpha: 0,
+            scale: 0,
+            rotation: -90,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: "back.out(2.2)",
+          }, 0.45)
+
+          // Astrolabe dial draws itself in
+          .to(".v-dial-line", {
+            strokeDashoffset: 0,
+            duration: 1.1,
+            stagger: 0.12,
+            ease: "power2.inOut",
+          }, 0.5)
+          .from(".v-tick", {
+            autoAlpha: 0,
+            scale: 0,
+            transformOrigin: "50% 50%",
+            duration: 0.3,
+            stagger: { each: 0.025, from: "random" },
+          }, 0.9)
+
+          // Gears fly in from all sides and lock into the ring
+          .fromTo(gears, {
+            x: (i) => ringX(i) * 4.5 + gsap.utils.random(-120, 120),
+            y: (i) => ringY(i) * 4.5 + gsap.utils.random(-120, 120),
+            rotation: () => gsap.utils.random(-540, 540),
+            scale: 0.3,
+            autoAlpha: 0,
+          }, {
+            x: ringX,
+            y: ringY,
+            rotation: 0,
+            scale: 1,
+            autoAlpha: 1,
+            duration: 0.9,
+            stagger: 0.07,
+            ease: "back.out(1.3)",
+          }, 1.0)
+          .to(gears, {
+            scale: 1.18,
+            duration: 0.14,
+            yoyo: true,
+            repeat: 1,
+            stagger: 0.03,
+            ease: "power1.inOut",
+          }, 2.55)
+
+          // Light bursts from the centre as the last gear locks
+          .fromTo(".v-flash",
+            { autoAlpha: 0, scale: 0.2 },
+            { autoAlpha: 1, scale: 2.4, duration: 0.35, ease: "power2.out" },
+            2.6)
+          .to(".v-flash", { autoAlpha: 0, duration: 0.9 }, 2.95)
+          .fromTo(".v-spark",
+            { x: 0, y: 0, scale: 1, autoAlpha: 1 },
+            {
+              x: () => gsap.utils.random(-260, 260),
+              y: () => gsap.utils.random(-260, 260),
+              scale: 0,
+              autoAlpha: 0,
+              duration: () => gsap.utils.random(0.9, 1.6),
+              ease: "expo.out",
+            },
+            2.62)
+          .from(".v-emblem", {
+            scale: 0,
+            rotation: -180,
+            autoAlpha: 0,
+            duration: 0.8,
+            ease: "back.out(2)",
+          }, 2.65)
+
+          // Text
+          .from(".v-label-char", {
+            autoAlpha: 0,
+            y: 10,
+            duration: 0.4,
+            stagger: 0.03,
+          }, 2.9)
+          .from(".v-title-char", {
+            yPercent: 110,
+            rotationX: -95,
+            autoAlpha: 0,
+            transformOrigin: "50% 100%",
+            duration: 0.8,
+            stagger: 0.07,
+            ease: "back.out(1.6)",
+          }, 3.15)
+          .from(".v-divider", { scaleX: 0, duration: 0.8, ease: "power2.inOut" }, 3.7)
+          .from(".v-line-word", {
+            autoAlpha: 0,
+            y: 8,
+            filter: "blur(6px)",
+            duration: 0.5,
+            stagger: 0.05,
+          }, 3.9)
+          .from(".v-action", { autoAlpha: 0, y: 18, duration: 0.6 }, 4.5);
+
+        // Idle loops once everything has settled
+        tl.add(() => {
+          gsap.to(".v-orbit", {
+            rotation: 360,
+            duration: 90,
+            repeat: -1,
+            ease: "none",
+          });
+          gsap.to(".v-gear-img", {
+            rotation: (i) => (i % 2 ? -360 : 360),
+            duration: 14,
+            repeat: -1,
+            ease: "none",
+          });
+          gsap.to(".v-dial", {
+            rotation: -360,
+            duration: 120,
+            repeat: -1,
+            ease: "none",
+          });
+          gsap.to(".v-emblem", {
+            scale: 1.08,
+            duration: 2.2,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+          });
+          gsap.to(".v-glow", {
+            autoAlpha: 0.55,
+            scale: 1.12,
+            duration: 3,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+          });
+          gsap.to(".v-title", {
+            textShadow:
+              "0 0 26px rgba(240,200,110,0.55), 0 4px 18px rgba(0,0,0,0.9)",
+            duration: 2.4,
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+          });
+        }, 5.1);
+
+        gsap.utils.toArray(".v-mote").forEach((mote) => {
+          const rise = gsap.utils.random(7, 12);
+          const startX = gsap.utils.random(-300, 300);
+
+          gsap.timeline({
+            repeat: -1,
+            delay: gsap.utils.random(2.6, 7),
+          })
+            .fromTo(mote,
+              { x: startX, y: gsap.utils.random(120, 320) },
+              {
+                x: startX + gsap.utils.random(-60, 60),
+                y: "-=420",
+                duration: rise,
+                ease: "none",
+              })
+            .fromTo(mote,
+              { autoAlpha: 0 },
+              { autoAlpha: gsap.utils.random(0.4, 0.8), duration: rise * 0.25 },
+              0)
+            .to(mote, { autoAlpha: 0, duration: rise * 0.3 }, rise * 0.7);
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div
+      ref={rootRef}
+      className="absolute inset-0 z-[200] flex items-center justify-center overflow-hidden"
+    >
+
+      {/* Veil over the gear board */}
+      <div className="v-veil absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(40,24,10,0.82),rgba(0,0,0,0.94)_70%)] backdrop-blur-[5px]" />
+
+      {/* Rising gold dust */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2">
+        {Array.from({ length: VICTORY_MOTES }, (_, i) => (
+          <span
+            key={i}
+            className="v-mote absolute h-1 w-1 rounded-full bg-[#f2d38a] opacity-0 shadow-[0_0_8px_rgba(242,211,138,0.9)]"
+          />
+        ))}
+      </div>
+
+      <div
+        className="v-frame v-reveal relative flex w-[min(600px,92vw)] flex-col items-center px-6 pb-10 pt-8 text-center"
+        role="dialog"
+        aria-label="The Astral Mechanism is restored"
+      >
+
+        {/* Ornate double border */}
+        <div className="pointer-events-none absolute inset-0 rounded-sm border border-[#b9904a]/70 bg-[linear-gradient(180deg,rgba(33,21,10,0.96),rgba(17,10,5,0.97))] shadow-[0_0_90px_rgba(214,173,89,0.28),inset_0_0_60px_rgba(0,0,0,0.75)]" />
+        <div className="pointer-events-none absolute inset-[7px] rounded-sm border border-[#b9904a]/30" />
+
+        {[
+          "left-0 top-0",
+          "right-0 top-0 rotate-90",
+          "bottom-0 right-0 rotate-180",
+          "bottom-0 left-0 -rotate-90",
+        ].map((position) => (
+          <div
+            key={position}
+            className={`absolute ${position} h-12 w-12`}
+          >
+            <svg
+              viewBox="0 0 48 48"
+              className="v-corner h-full w-full text-[#d6ad59]"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 30 V3 H30 M9 22 V9 H22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M3 3 L13 13"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <circle cx="15" cy="15" r="2.5" fill="currentColor" />
+            </svg>
+          </div>
+        ))}
+
+
+        {/* Gear ring around the astrolabe */}
+        <div className="relative h-[300px] w-[300px] max-[420px]:scale-[0.82]">
+
+          <div className="v-glow absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#d99a3a]/25 opacity-30 blur-3xl" />
+
+          <svg
+            viewBox="-100 -100 200 200"
+            className="v-dial absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 text-[#d6ad59]"
+            aria-hidden="true"
+          >
+            {[92, 74, 46].map((r) => (
+              <circle
+                key={r}
+                className="v-dial-line"
+                r={r}
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity={r === 74 ? 0.45 : 0.8}
+                strokeWidth={r === 92 ? 1.4 : 0.8}
+                pathLength="1"
+                strokeDasharray="1"
+                strokeDashoffset="1"
+              />
+            ))}
+            {[0, 45, 90, 135].map((angle) => (
+              <line
+                key={angle}
+                className="v-dial-line"
+                x1="-92"
+                y1="0"
+                x2="92"
+                y2="0"
+                transform={`rotate(${angle})`}
+                stroke="currentColor"
+                strokeOpacity="0.3"
+                strokeWidth="0.6"
+                pathLength="1"
+                strokeDasharray="1"
+                strokeDashoffset="1"
+              />
+            ))}
+            {Array.from({ length: 24 }, (_, i) => (
+              <line
+                key={i}
+                className="v-tick"
+                x1="0"
+                y1="-92"
+                x2="0"
+                y2={i % 2 ? -86 : -80}
+                transform={`rotate(${i * 15})`}
+                stroke="currentColor"
+                strokeWidth={i % 2 ? 0.8 : 1.4}
+              />
+            ))}
+          </svg>
+
+          {/* Central sun emblem */}
+          <div className="v-emblem absolute left-1/2 top-1/2 -ml-8 -mt-8 flex h-16 w-16 items-center justify-center rounded-full border border-[#e6c27a] bg-[radial-gradient(circle,#5a3a14,#24160a)] shadow-[0_0_40px_rgba(230,180,90,0.6)]">
+            <svg viewBox="-20 -20 40 40" className="h-9 w-9 text-[#f4d58d]" aria-hidden="true">
+              <path
+                d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z"
+                fill="currentColor"
+              />
+              <circle r="3.5" fill="#24160a" />
+            </svg>
+          </div>
+
+          {/* Flash and sparks */}
+          <div className="pointer-events-none absolute left-1/2 top-1/2">
+            <div className="v-flash absolute -ml-20 -mt-20 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(255,240,200,0.95),rgba(240,190,90,0.45)_40%,transparent_70%)] opacity-0" />
+            {Array.from({ length: VICTORY_SPARKS }, (_, i) => (
+              <span
+                key={i}
+                className="v-spark absolute -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-[#ffe3a3] opacity-0 shadow-[0_0_10px_rgba(255,214,130,1)]"
+              />
+            ))}
+          </div>
+
+          {/* The eleven restored gears */}
+          <div className="v-orbit absolute left-1/2 top-1/2 h-0 w-0">
+            {GEAR_PIECES.map((gear) => (
+              <div
+                key={gear.id}
+                className="v-gear absolute -ml-6 -mt-6 h-12 w-12 drop-shadow-[0_4px_6px_rgba(0,0,0,0.7)]"
+              >
+                <img
+                  src={gear.image}
+                  alt=""
+                  draggable={false}
+                  className="v-gear-img h-full w-full select-none object-contain"
+                />
+              </div>
+            ))}
+          </div>
+
+        </div>
+
+
+        {/* Text */}
+        <div className="relative mt-2">
+
+          <p
+            className="text-[11px] uppercase tracking-[0.45em] text-[#c9a560]"
+            aria-label="The Astral Mechanism"
+            style={CINZEL}
+          >
+            {"The Astral Mechanism".split("").map((ch, i) => (
+              <span key={i} aria-hidden="true" className="v-label-char inline-block">
+                {ch === " " ? " " : ch}
+              </span>
+            ))}
+          </p>
+
+          <h1
+            className="v-title mt-3 text-4xl font-bold uppercase tracking-[0.16em] text-[#f6e2ae] [perspective:800px] [text-shadow:0_4px_18px_rgba(0,0,0,0.9)] sm:text-6xl"
+            aria-label={VICTORY_TITLE}
+            style={CINZEL}
+          >
+            {VICTORY_TITLE.split("").map((ch, i) => (
+              <span key={i} aria-hidden="true" className="v-title-char inline-block">
+                {ch}
+              </span>
+            ))}
+          </h1>
+
+          <div className="v-divider mx-auto my-5 flex w-56 items-center gap-3">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d6ad59]" />
+            <div className="h-1.5 w-1.5 rotate-45 bg-[#d6ad59]" />
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d6ad59]" />
+          </div>
+
+          <p
+            className="mx-auto max-w-sm font-serif text-base italic leading-relaxed text-[#d8c393]"
+            aria-label={VICTORY_LINE}
+          >
+            {VICTORY_LINE.split(" ").map((word, i) => (
+              <span key={i} aria-hidden="true" className="v-line-word inline-block">
+                {word}&nbsp;
+              </span>
+            ))}
+          </p>
+
+          <div className="v-action mt-8 flex flex-col items-center gap-3">
+            <button
+              type="button"
+              onClick={onContinue}
+              disabled={continued}
+              className="border border-[#c9a560] bg-[#1a1008]/90 px-9 py-3 text-xs uppercase tracking-[0.3em] text-[#ecd08f] shadow-[0_0_28px_rgba(201,165,96,0.25)] transition-all duration-200 hover:bg-[#c9a560]/20 hover:shadow-[0_0_40px_rgba(201,165,96,0.45)] disabled:cursor-default disabled:opacity-60 disabled:hover:bg-[#1a1008]/90"
+              style={CINZEL}
+            >
+              {continued ? "The heavens turn…" : "Continue →"}
+            </button>
+
+            {!continued && (
+              <button
+                type="button"
+                onClick={onReplay}
+                className="text-[10px] uppercase tracking-[0.3em] text-[#a88e62] transition hover:text-[#ecd08f]"
+                style={CINZEL}
+              >
+                ↻ Turn the Wheels Again
+              </button>
+            )}
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+/*
+ * Full-screen intro shown on first visit. Also exported for the
+ * public /m13-instructions route in App.jsx.
+ */
+export function M13Instructions({ onStart, startLabel = "Start Game" }) {
+  const introSteps = [
+    "Activate the blue light to reveal the hidden blueprint beneath the chamber glass.",
+    "Match each magnetic ring to its correct petal strength in the five-point lotus puzzle.",
+    "Place every gear in its correct node to restore the astral mechanism.",
+  ];
+
+  return (
+    <main className="fixed inset-0 z-[400] flex min-h-screen items-center justify-center overflow-y-auto bg-[#090806]/95 p-5 text-[#f4e6c4] backdrop-blur-sm">
+      <section className="w-full max-w-[560px] rounded-xl border border-[#d6ad59]/70 bg-[#130d08]/95 p-7 shadow-[0_0_40px_rgba(214,173,89,0.2)]">
+        <div className="mb-3 text-center text-[10px] font-semibold uppercase tracking-[0.5em] text-[#d6ad59]">
+          M13
+        </div>
+
+        <h1 className="text-center font-serif text-3xl uppercase tracking-[0.14em] text-[#f8e8bf]">
+          The Astral Mechanism
+        </h1>
+
+        <p className="mt-4 text-center text-sm leading-relaxed text-[#d9c39b]">
+          Restore the lost machinery by working through three linked stages:
+          reveal the blueprint, align the magnetic lotus, and rebuild the gear system.
+        </p>
+
+        <ol className="mt-6 space-y-3 text-left text-sm leading-relaxed text-[#e4d5a8]">
+          {introSteps.map((step, index) => (
+            <li key={step} className="flex gap-3">
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d6ad59]/80 bg-[#2a190d] font-mono text-[10px] text-[#f0cf83]">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={onStart}
+            className="rounded-md border border-[#d6ad59] bg-[#20150c] px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#f0cf83] shadow-[0_0_20px_rgba(214,173,89,0.25)] transition hover:bg-[#31210d]"
+          >
+            {startLabel}
+          </button>
+        </div>
+      </section>
+    </main>
   );
 }
 

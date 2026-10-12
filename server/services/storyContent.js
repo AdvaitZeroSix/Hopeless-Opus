@@ -8,39 +8,23 @@ export const STORY = phaseStories.flat();
 export const STORY_PHASE = new Map(phaseStories.flatMap((nodes, index) => nodes.map((node) => [node.storyID, index + 1])));
 export const PHASES = [
   { phase: 1, day: 1, startNode: "01a", endNode: "55", contentAvailable: true },
-  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_520a", contentAvailable: true },
-  // Phase 3 has two entries: winners start at 3_1, all other finishers at 3_L1.
-  { phase: 3, day: 3, startNode: "3_1", loseStartNode: "3_L1", endNode: "3_90A", contentAvailable: true },
+  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_519a", contentAvailable: true },
+  // Phase 3 admission is now controlled by the real leaderboard shift.
+  { phase: 3, day: 3, startNode: phaseStories[2][0]?.storyID || null, endNode: phaseStories[2].find((node) => node.nextID.length === 0)?.storyID || null, contentAvailable: phaseStories[2].length > 0 },
 ];
+export const TEST_PHASES = PHASES.map((phase, index) => ({ ...phase, startNode: phaseStories[index][0]?.storyID || null, contentAvailable: phaseStories[index].length > 0 }));
 export const STORY_BY_ID = new Map(STORY.map((node) => [node.storyID, node]));
 export const isMinigame = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
-// Phase 2 has a win bridge (2_520a -> 3_1) plus terminal lose outcomes.
-// Phase 3 has several terminal outcomes across both branches.
+// Phase 2 now has several terminal outcomes after the completed Yantra.
 export function phaseEndingIds(phase) {
-  return [PHASES[phase - 1]?.endNode, ...([2, 3].includes(phase) ? phaseStories[phase - 1].filter((node) => !node.nextID?.length).map((node) => node.storyID) : [])].filter(Boolean);
+  return [PHASES[phase - 1]?.endNode, ...(phase >= 2 ? phaseStories[phase - 1].filter((node) => node.nextID.length === 0).map((node) => node.storyID) : [])].filter(Boolean);
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
-export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
+export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, testingAllPhasesOpen: false, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
 
-// ponytail: loadControl() is called on every story request; cache it briefly so
-// a Mongo round-trip doesn't happen per-request. Bump CONTROL_CACHE_MS down (or
-// to 0) if admin pause/notice changes need to take effect faster than this.
-const CONTROL_CACHE_MS = process.env.NODE_ENV === "test" ? 0 : 5000;
-let controlCache = null;
-let controlCacheAt = 0;
-// Admin writes must invalidate the cache so players see a new gate on their
-// next poll instead of up to CONTROL_CACHE_MS later.
-export function invalidateControlCache() {
-  controlCache = null;
-  controlCacheAt = 0;
-}
-export const loadControl = async () => {
-  const now = Date.now();
-  if (controlCache && now - controlCacheAt < CONTROL_CACHE_MS) return controlCache;
-  controlCache = (await GameControl.findById("global").select("paused notice revision phases").lean()) || { ...DEFAULT_CONTROL };
-  controlCacheAt = now;
-  return controlCache;
-};
+// Read persisted controls for every request: admin writes and direct Atlas edits
+// must take effect immediately, including revoking the all-phase testing override.
+export const loadControl = async () => (await GameControl.findById("global").select("paused notice revision phases testingAllPhasesOpen").lean()) || structuredClone(DEFAULT_CONTROL);
 
 export function getStory(id) {
   const node = STORY_BY_ID.get(id);

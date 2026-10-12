@@ -5,6 +5,8 @@ import { SplitText } from 'gsap/SplitText'
 import { ChevronLeft, ChevronRight, Hourglass } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import assetMap from '../story/cloudinaryAssetMap.json'
+import scrollImage from '../assets/website/scroll.webp'
+import scrollLeftImage from '../assets/website/scroll-left.webp'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -42,8 +44,8 @@ const chapters = [
   {
     numeral: 'I',
     title: 'What is Acumen?',
-    image: 'chessboard.png',
-    imageAlt: 'An ornate lotus-carved chessboard',
+    image: 'assets/M4c/MG_4C_1.png',
+    imageAlt: 'A moonlit temple hall whose floor glows with carved puzzle symbols',
     body: 'Techtatva 2026 Acumen — where Strategy, Puzzles, and Possibilities unite. Step into Techtatva’s most exhilarating challenge: a clash of intellect and strategy, featuring two thrilling journeys — Tesseract and Hopeless Opus.',
   },
   {
@@ -106,8 +108,9 @@ const gildedChar = 'text-[#f5cf6e] [text-shadow:0_0_24px_rgb(255_154_61/0.4)]'
 
 const parchment = 'bg-[radial-gradient(ellipse_at_30%_20%,rgb(255_255_255/0.25),transparent_60%),linear-gradient(90deg,#b67937,#f2debf_8%,#f8e6af_50%,#f1d38c_92%,#b67937)] text-[#170b04]'
 
-// Carved brass roller on the edge of a parchment scroll
-const roller = 'bg-[linear-gradient(90deg,#5d280a,#b67937_20%,#e1ad61_52%,#914814_82%,#542006)] shadow-[inset_4px_0_5px_rgb(47_16_3/0.65),inset_-4px_0_5px_rgb(47_16_3/0.65),0_4px_5px_rgb(0_0_0/0.4)]'
+// Painted scroll artwork. The image is stretched to the box, so padding keeps
+// the copy on the paper (clear of the wooden roller and the torn edges).
+const scrollLeftArt = { backgroundImage: `url(${scrollLeftImage})`, backgroundSize: '100% 100%' }
 
 // Navbar-style brass button
 const brassButton = 'cursor-pointer border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:brightness-[1.2] hover:shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_0_28px_rgb(255_154_61/0.45)] focus-visible:-translate-y-0.5 focus-visible:brightness-[1.2] focus-visible:[outline:1px_solid_#e5ad4c]'
@@ -639,8 +642,7 @@ function AboutHero() {
         </div>
       </div>
 
-      <div className="about-hero-cue absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-[11px] uppercase tracking-[.4em] text-[#d6ae67]/80" aria-hidden="true">
-        Descend
+      <div className="about-hero-cue absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center" aria-hidden="true">
         <span className="block h-14 w-px overflow-hidden bg-[#d6ae67]/20">
           <span className="about-hero-cue-line block h-full w-full bg-[#f5cf6e]" />
         </span>
@@ -812,8 +814,10 @@ function ChapterScroll() {
             </figure>
 
             <div className="about-chapter-enter">
-              <div className={`about-chapter-copy ${parchment} relative rounded-[3px] px-14 py-14 shadow-[0_20px_40px_rgb(0_0_0/0.5)] max-[620px]:px-7 max-[620px]:py-9`}>
-                <span aria-hidden="true" className={`${roller} absolute -bottom-4 -left-5 -top-4 w-[44px] rounded-[45%] max-[620px]:-left-3 max-[620px]:w-7`} />
+              <div
+                className="about-chapter-copy relative pb-[11%] pl-[13%] pr-[7%] pt-[11%] text-[#170b04] drop-shadow-[0_20px_30px_rgb(0_0_0/0.5)]"
+                style={scrollLeftArt}
+              >
                 <p className="m-0 mb-3 text-[12px] uppercase tracking-[.4em] text-[#965d19]">Chapter {chapter.numeral}</p>
                 <h3 className="m-0 mb-6 font-cinzel text-[clamp(26px,3vw,42px)] font-bold leading-[1.1]">{chapter.title}</h3>
                 <p className="m-0 text-[clamp(15px,1.45vw,20px)] leading-[1.65]">{chapter.body}</p>
@@ -1003,10 +1007,18 @@ function PhaseJourney() {
             </article>
           ))}
 
-          <article className={`about-phase ${parchment} relative flex h-[min(66svh,520px)] w-[70vw] shrink-0 snap-center flex-col items-center justify-center rounded-[6px] px-10 text-center shadow-[0_30px_60px_rgb(0_0_0/0.5)] lg:h-[min(58svh,540px)] lg:w-[min(30vw,420px)]`}>
-            <span aria-hidden="true" className={`${roller} absolute -top-4 left-[-4%] h-9 w-[108%] rounded-[45%]`} />
-            <span aria-hidden="true" className={`${roller} absolute -bottom-4 left-[-4%] h-9 w-[108%] rounded-[45%]`} />
-            <div className="about-phase-copy">
+          <article className="about-phase relative flex h-[min(66svh,520px)] w-[70vw] shrink-0 snap-center flex-col items-center justify-center px-[24%] text-center text-[#170b04] lg:h-[min(58svh,540px)] lg:w-[min(30vw,420px)]">
+            {/* The horizontal scroll art turned upright (rollers top and bottom): its width
+                and height are the card's height and width, swapped. */}
+            <img
+              src={scrollImage}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[70vw] w-[min(66svh,520px)] max-w-none lg:h-[min(30vw,420px)] lg:w-[min(58svh,540px)] -translate-x-1/2 -translate-y-1/2 rotate-90 select-none drop-shadow-[0_30px_40px_rgb(0_0_0/0.5)]"
+            />
+            <div className="about-phase-copy relative">
+
               <Hourglass className="mx-auto mb-5 h-12 w-12 animate-pulse text-[#965d19] motion-reduce:animate-none" strokeWidth={1.3} aria-hidden="true" />
               <h3 className="m-0 mb-3 font-cinzel text-[clamp(24px,2.4vw,34px)] font-bold">To be continued…</h3>
               <p className="m-0 text-[clamp(14px,1.2vw,17px)] italic leading-[1.5]">The rest of the story is yours to write.</p>
