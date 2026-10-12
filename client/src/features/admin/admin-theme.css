@@ -67,6 +67,12 @@
 .admin-secondary-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .admin-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 34px; padding: 20px 0 4px; border-top: 1px solid var(--color-admin-line); font-size: 10px; color: var(--color-admin-muted); }
 .admin-preview-note { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; font-size: 11px; color: var(--color-admin-muted); }
+.admin-workspace .admin-toggle, .admin-dialog .admin-toggle { min-height: 0; }
+.admin-toggle { box-sizing: border-box; position: relative; flex-shrink: 0; width: 51px; height: 31px; padding: 0; border-radius: 999px; border: none; background: #e3e0da; cursor: pointer; transition: background-color .2s ease; }
+.admin-toggle[aria-checked="true"] { background: #34c759; }
+.admin-toggle:disabled { cursor: not-allowed; opacity: .45; }
+.admin-toggle-thumb { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .18), 0 1px 1px rgba(0, 0, 0, .12); transition: transform .2s ease; }
+.admin-toggle[aria-checked="true"] .admin-toggle-thumb { transform: translateX(20px); }
 .admin-workspace button:focus-visible, .admin-workspace a:focus-visible, .admin-dialog button:focus-visible { outline-color: var(--color-admin-accent); }
 .admin-hero button:focus-visible { outline-color: var(--color-admin-gold); }
 @media (max-width: 1199px) {

@@ -87,7 +87,7 @@ Focused ESLint, the production frontend build, and `git diff --check` passed. Th
 
 ## 5. Notes and limits
 
-- The fix and this report are prepared on `codex/fix-minigame-entry-forbidden`, based on `chore/misc-fixes`, for a PR back into that branch. The source branch is not modified directly.
+- The fix and this report are prepared on `fix/minigame-entry-forbidden`, based on `chore/misc-fixes`, for a PR back into that branch. The source branch is not modified directly.
 - The shared transition was tested automatically across several ID forms and in the browser at two story handoffs. This was not a complete playthrough of every minigame.
 - Existing public-preview fallback behavior in `story.js` was not changed by this fix. A rejected authenticated advance can still fall back to a non-persisting preview; that is a separate failure path requiring its own review. The browser checks here confirmed successful authenticated saves.
 - Reload the existing local play page once to load the updated code. Routine minigame entry should then work without refreshing.

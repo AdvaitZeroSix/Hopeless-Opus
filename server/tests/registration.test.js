@@ -59,7 +59,7 @@ test('game registrations appear in the shared admin directory and counts', { tim
   const playerToken = player.data.accessToken;
   const catalog = await adminRequest('/nodes');
   assert.ok(catalog.data.nodes.some((node) => node.storyId === '2_MG8'));
-  assert.ok((await adminRequest('/analytics')).data.games.some((game) => game.id === '2_MG8'));
+  assert.ok((await adminRequest('/analytics')).data.games.some((game) => game.id === 'MG8' && game.storyIds.includes('2_MG8')));
   await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_MG8' } });
   assert.equal((await request('/story/current/me', { token: playerToken })).status, 423);
   // Phase 2 regression fixtures represent a qualified team in an opened phase.

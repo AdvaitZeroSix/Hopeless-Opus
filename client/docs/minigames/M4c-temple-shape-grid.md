@@ -1,7 +1,7 @@
 # M4c — Temple Shape Grid
 
 > **Author**: Prasang Motwani
-> **Date modified**: 2026-09-14
+> **Date modified**: 2026-10-13
 > **Status**: Implemented (frontend prototype wired to `/m4c`)
 > **Classification**: minigame reference
 > **Summary**: A 6×6 temple puzzle built around a Latin-style shape grid. Players cycle editable cells until they match the hidden solution, while balancing three lives, two hints, a 15-minute timer, and a cinematic completion reveal.
@@ -12,6 +12,13 @@
 > - Related visual assets: [`client/src/assets/M4c/`](../../src/assets/M4c/)
 >
 > **Change log:**
+> - 2026-10-13 AdvaitZeroSix — briefing now shows even though MinigameLoader
+>   pre-creates the session (`hasStarted` follows `begunAt`); Start calls
+>   `/minigames/begin` so the 4-minute timer starts there; endings are no longer
+>   cut off (auto-advance fallback 20 s; the hallway Continue and the fail video
+>   end report the result); symbols named by their pictures (sun, moon, star,
+>   lotus, diamond, bow) in the text and aria labels; clashing cells get a red
+>   outline; HUD lives use the shared `LifeHearts`.
 > - 2026-09-14 Prasang Motwani — updated documentation to match the implemented game logic and UI flow.
 > - 2026-09-09 sparrow7559 — first version.
 
@@ -88,14 +95,14 @@ The derived `locked` state is true when the puzzle is not started, the player ha
 
 #### Start / briefing
 
-On first render, `hasStarted` is `false`, so the screen shows a temple briefing modal. It contains:
+On first render, `hasStarted` is `false` unless the server session has `begunAt` (or a board is saved), so the screen shows a temple briefing modal. It contains:
 
 - a title: “Temple Challenge”
 - a short story prompt
-- the stat summary (`Lives: 3`, `Hints: 2`, `Time: 15:00`)
+- the stat summary (`Lives: 3`, `Hints: 2`, `Time: 4:00`)
 - a “Start Game” button
 
-When the player clicks the button, `startGame()` marks the board as active and begins the Hallway transition state.
+When the player clicks the button, `startGame()` calls `beginMinigame()` (`POST /minigames/begin`, which starts the server clock), marks the board as active and begins the Hallway transition state.
 
 #### Hallway transition
 
@@ -151,7 +158,7 @@ The game has several end states:
 - **Time up** — `secondsRemaining === 0` and `hasStarted` is true. Shows “Time's Up” in a red alert panel.
 - **Out of lives** — `lives === 0`. Shows “Out of Lives” in a red alert panel.
 - **Completed** — exact board match triggers the success state and a glowing path reveal.
-- **Fail video overlay** — when the player loses, the game displays the fail animation video full-screen until the state resets or the component lifecycle exits.
+- **Fail video overlay** — when the player loses, the 10-second fail video plays full-screen; it reports the loss when it ends or when Continue is pressed. `useMinigameOutcome` uses a 20 s fallback (`ENDING_FALLBACK_MS`) so neither ending is cut off.
 
 The successful completion is not just a message. It also triggers a reveal sequence: `REVEAL_PATH` is a list of board keys whose highlight animates one by one using `setTimeout`, creating a visual “temple path” completion effect.
 
