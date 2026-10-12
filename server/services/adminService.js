@@ -6,7 +6,7 @@ import GameControl from "../models/gameControl.js";
 import MinigameSession from "../models/minigameSession.js";
 import { hashPassword, comparePassword } from "../utils/password.js";
 import AppError from "../utils/AppError.js";
-import { STORY, STORY_BY_ID, STORY_PHASE, PHASES, loadControl, isMinigame, phaseEndingIds, isPhaseEnding } from "./storyContent.js";
+import { STORY, STORY_BY_ID, STORY_PHASE, PHASES, loadControl, invalidateControlCache, isMinigame, phaseEndingIds, isPhaseEnding } from "./storyContent.js";
 import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "./phaseAccess.js";
 
 export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
@@ -120,7 +120,64 @@ export async function nodeCatalog() {
   return { nodes: STORY.map((node) => ({ storyId: node.storyID, label: node.text?.[0] || node.storyID })), control: await loadControl() };
 }
 
-const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
+const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $exists: true, $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
+
+// Top 30 Phase 2 finishers (same sort as the leaderboard) start Phase 3 at
+// the win node; every other finisher starts at the lose node.
+const PHASE3_WIN_COUNT = 30;
+
+async function shiftPhase2To3(actor, body, control) {
+  const source = PHASES[1], winNode = PHASES[2].startNode, loseNode = PHASES[2].loseStartNode;
+  const startedAt = new Date();
+  const endings = phaseEndingIds(2);
+  const finishers = await User.find({ role: "user", $or: [{ "phaseCompletion.2": { $exists: true, $ne: null } }, { currentStoryId: { $in: endings } }] })
+    .select("_id").sort({ points: -1, registeredAt: 1 }).lean();
+  if (!finishers.length) throw new AppError(400, "No teams have finished Phase 2.");
+  // Ranking is by points but batch iteration is by _id, so the upper bound
+  // must be the newest team (as in the 1_to_2 shift), not the lowest-ranked one.
+  const lastTeam = await User.findOne({ role: "user" }).select("_id").sort({ _id: -1 }).lean();
+  const lastId = lastTeam._id;
+  const winners = new Set(finishers.slice(0, PHASE3_WIN_COUNT).map((team) => String(team._id)));
+  return audited(actor, "phase.shift", "phase-2-to-3", body.reason,
+    { from: 2, to: 3, endings, qualifyingTeams: finishers.length, winners: winners.size, open: phaseSettings(control)[2].open }, async () => {
+      if (!await GameControl.exists({ _id: "global" })) {
+        try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
+      }
+      const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false },
+        { $set: { "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+      if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
+      invalidateControlCache();
+      let cursor, changed = 0, skipped = 0, winChanged = 0, interrupted = false, batch = 0;
+      while (true) {
+        const current = await loadControl();
+        if (current.revision !== opened.revision || current.paused) { interrupted = true; break; }
+        const teams = await User.find({ role: "user", _id: { ...(cursor ? { $gt: cursor } : {}), $lte: lastId }, $or: [{ "phaseCompletion.2": { $exists: true, $ne: null } }, { currentStoryId: { $in: endings } }] })
+          .select("teamId currentStoryId phaseAccessRevision phaseCompletion").sort({ _id: 1 }).limit(200).lean();
+        if (!teams.length) break;
+        cursor = teams.at(-1)._id;
+        await audited(actor, "phase.shift-batch", `phase-2-to-3/batch-${++batch}`, body.reason,
+          { teams: teams.map((team) => ({ id: String(team._id), teamId: team.teamId, currentStoryId: team.currentStoryId })) }, async () => {
+            const moved = [], unchanged = [];
+            for (const team of teams) {
+              const destination = winners.has(String(team._id)) ? winNode : loseNode;
+              const fields = { "phaseAccess.3": true, currentStoryId: destination };
+              if (!team.phaseCompletion?.[2]) fields["phaseCompletion.2"] = startedAt;
+              const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: { $in: endings }, ...phaseRevisionFilter(team) },
+                { $set: fields, $inc: { phaseAccessRevision: 1 } });
+              const entry = { id: String(team._id), teamId: team.teamId, destination };
+              if (updated.matchedCount) { moved.push(entry); if (destination === winNode) winChanged += 1; }
+              else unchanged.push({ ...entry, reason: "Team progress or selection changed" });
+            }
+            changed += moved.length; skipped += unchanged.length;
+            return { value: null, audit: { changed: moved, skipped: unchanged } };
+          });
+      }
+      const loseChanged = changed - winChanged;
+      const message = `${winChanged} team${winChanged === 1 ? "" : "s"} moved to ${winNode} and ${loseChanged} to ${loseNode}.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      return { status: interrupted ? "failed" : "completed", value: { message, changed, winChanged, loseChanged, skipped, interrupted },
+        audit: { from: 2, to: 3, winNode, loseNode, changed, winChanged, loseChanged, skipped, interrupted, batches: batch, revision: opened.revision } };
+    });
+}
 
 export async function phaseOverview() {
   const [control, teams] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean()]);
@@ -143,8 +200,8 @@ export async function phaseTeams({ phase, search, filter, page, limit }) {
 export async function shiftPhase(actor, body) {
   const control = await loadControl();
   if (body.revision !== control.revision) throw new AppError(409, "Phase availability changed. Refresh and review it.");
-  if (body.transition === "2_to_3") throw new AppError(400, "Phase 3 leaderboard qualification and release are not implemented yet.");
   if (control.paused) throw new AppError(423, "Resume the event before shifting teams.");
+  if (body.transition === "2_to_3") return shiftPhase2To3(actor, body, control);
   const source = PHASES[0], destination = PHASES[1];
   const startedAt = new Date();
   const lastTeam = await User.findOne({ role: "user" }).select("_id").sort({ _id: -1 }).lean();
@@ -160,6 +217,7 @@ export async function shiftPhase(actor, body) {
       const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false },
         { $set: { "phases.2.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
+      invalidateControlCache();
       let cursor, changed = 0, skipped = 0, interrupted = false, batch = 0;
       // Bounded batches avoid a team-count cap and oversized audit documents.
       while (true) {
@@ -214,6 +272,7 @@ export async function releasePhase(actor, body) {
     }
     const updated = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: { [`phases.${body.phase}.open`]: body.open }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
     if (!updated) throw new AppError(409, "Another admin changed phase availability. Refresh and review it.");
+    invalidateControlCache();
     return { value: { message: `Phase ${body.phase} ${body.open ? "opened for selected teams" : "closed"}.` }, audit: { phase: body.phase, open: body.open, revision: updated.revision } };
   });
 }
@@ -293,6 +352,7 @@ export async function updateEvent(actor, body) {
     }
     const control = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: { paused: body.paused, notice: body.notice }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true }).lean();
     if (!control) throw new AppError(409, "Another admin changed event availability. Refresh and review it.");
+    invalidateControlCache();
     return { value: { control, message: "Event availability updated." }, audit: { paused: control.paused, notice: control.notice, revision: control.revision } };
   });
 }

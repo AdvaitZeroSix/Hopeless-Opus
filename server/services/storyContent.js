@@ -8,15 +8,16 @@ export const STORY = phaseStories.flat();
 export const STORY_PHASE = new Map(phaseStories.flatMap((nodes, index) => nodes.map((node) => [node.storyID, index + 1])));
 export const PHASES = [
   { phase: 1, day: 1, startNode: "01a", endNode: "55", contentAvailable: true },
-  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_519a", contentAvailable: true },
-  // Keep release unavailable as requested, even though staging supplies its graph.
-  { phase: 3, day: 3, startNode: null, endNode: null, contentAvailable: false },
+  { phase: 2, day: 2, startNode: "2_1001", endNode: "2_520a", contentAvailable: true },
+  // Phase 3 has two entries: winners start at 3_1, all other finishers at 3_L1.
+  { phase: 3, day: 3, startNode: "3_1", loseStartNode: "3_L1", endNode: "3_90A", contentAvailable: true },
 ];
 export const STORY_BY_ID = new Map(STORY.map((node) => [node.storyID, node]));
 export const isMinigame = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
-// Phase 2 now has several terminal outcomes after the completed Yantra.
+// Phase 2 has a win bridge (2_520a -> 3_1) plus terminal lose outcomes.
+// Phase 3 has several terminal outcomes across both branches.
 export function phaseEndingIds(phase) {
-  return [PHASES[phase - 1]?.endNode, ...(phase === 2 ? phaseStories[1].filter((node) => node.nextID.length === 0).map((node) => node.storyID) : [])].filter(Boolean);
+  return [PHASES[phase - 1]?.endNode, ...([2, 3].includes(phase) ? phaseStories[phase - 1].filter((node) => !node.nextID?.length).map((node) => node.storyID) : [])].filter(Boolean);
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
 export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
@@ -24,9 +25,15 @@ export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revis
 // ponytail: loadControl() is called on every story request; cache it briefly so
 // a Mongo round-trip doesn't happen per-request. Bump CONTROL_CACHE_MS down (or
 // to 0) if admin pause/notice changes need to take effect faster than this.
-const CONTROL_CACHE_MS = 5000;
+const CONTROL_CACHE_MS = process.env.NODE_ENV === "test" ? 0 : 5000;
 let controlCache = null;
 let controlCacheAt = 0;
+// Admin writes must invalidate the cache so players see a new gate on their
+// next poll instead of up to CONTROL_CACHE_MS later.
+export function invalidateControlCache() {
+  controlCache = null;
+  controlCacheAt = 0;
+}
 export const loadControl = async () => {
   const now = Date.now();
   if (controlCache && now - controlCacheAt < CONTROL_CACHE_MS) return controlCache;
