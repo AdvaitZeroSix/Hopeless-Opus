@@ -3,9 +3,11 @@ import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
-import somaImg from "../assets/M9E/MG_9f_soma.png";
-import vardaImg from "../assets/M9E/MG_9f_varda.png";
-import devanImg from "../assets/M9E/MG_9f_devan.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const somaImg = assetMap["assets/M9E/MG_9f_soma.png"] || assetMap["M9E/MG_9f_soma.png"];
+const vardaImg = assetMap["assets/M9E/MG_9f_varda.png"] || assetMap["M9E/MG_9f_varda.png"];
+const devanImg = assetMap["assets/M9E/MG_9f_devan.png"] || assetMap["M9E/MG_9f_devan.png"];
 
 const {
   background: backgroundImage,

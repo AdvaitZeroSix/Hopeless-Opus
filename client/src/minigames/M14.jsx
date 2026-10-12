@@ -2,18 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 import { M14_ASSETS } from "./minigameAssets.js";
-// backgroundNew.png and the rest below aren't in cloudinaryAssetMap.json yet,
-// so they stay as local imports until a follow-up upload migrates them too.
-import backgroundImage from "../assets/M14/backgroundNew.png";
-import amethystFlaskImg from "../assets/M14/Amethyst_Flask.png";
-import saffronAlembicImg from "../assets/M14/Saffron_Alembic.png";
-import lapisMortarImg from "../assets/M14/Lapis_Mortar.png";
-import verdigrisRetortImg from "../assets/M14/Verdigris_Retort.png";
-import amethystCrucibleImg from "../assets/M14/Amethyst_Crucible.png";
-import cinnabarFlaskImg from "../assets/M14/Cinnabar_Flask.png";
-import verdigrisAlembicImg from "../assets/M14/Verdigris_Alembic.png";
-import rivalHandImg from "../assets/M14/alchemisthand.png";
-import playerHandImg from "../assets/M14/playerhand.png";
+const backgroundImage = M14_ASSETS.backgroundNew || M14_ASSETS.background;
+const amethystFlaskImg = M14_ASSETS.amethystFlask;
+const saffronAlembicImg = M14_ASSETS.saffronAlembic;
+const lapisMortarImg = M14_ASSETS.lapisMortar;
+const verdigrisRetortImg = M14_ASSETS.verdigrisRetort;
+const amethystCrucibleImg = M14_ASSETS.amethystCrucible;
+const cinnabarFlaskImg = M14_ASSETS.cinnabarFlask;
+const verdigrisAlembicImg = M14_ASSETS.verdigrisAlembic;
+const rivalHandImg = M14_ASSETS.rivalHand;
+const playerHandImg = M14_ASSETS.playerHand;
 
 const saffronFlaskImg = M14_ASSETS.saffronFlask;
 const lapisAlembicImg = M14_ASSETS.lapisAlembic;
