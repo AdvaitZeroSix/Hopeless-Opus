@@ -28,6 +28,19 @@ test("Phase 3 shift admits only completed Phase 2 teams in the real global top 3
   const token = user => jwt.sign({ userId: String(user._id), sessionId: user.sessionId, member: 'teamLeader', type: 'access' }, process.env.JWT_SECRET);
   const request = async (path, user, body) => { const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method: body ? 'POST' : 'GET', headers: { ...(user ? { Authorization: `Bearer ${token(user)}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); return { status: response.status, data: await response.json() }; };
   const shift = (body = {}, user = admin) => request('/admin/phases/shift', user, { transition: '2_to_3', revision: 0, reason: 'Move qualified top 30 teams', ...body });
+  await t.test('phase cards separate current playing teams from all branch endings', async () => {
+    const terminal = await User.create({ teamId: 'COUNT-P3-END', teamLeader: member('terminal'), password: 'private-hash', currentStoryId: '3_90A', phaseCompletion: { 1: new Date(), 2: new Date() } });
+    const unknown = await User.create({ teamId: 'COUNT-UNKNOWN', teamLeader: member('unknown'), password: 'private-hash', currentStoryId: 'retired-node' });
+    try {
+      const phases = (await request('/admin/phases', admin)).data.phases;
+      assert.deepEqual(phases.map(({ inProgress, atEnding }) => ({ inProgress, atEnding })), [
+        { inProgress: 0, atEnding: 1 }, { inProgress: 1, atEnding: 32 }, { inProgress: 1, atEnding: 1 }
+      ]);
+      // A team that shifted forward retains completion without counting at a past ending.
+      assert.equal(phases[0].atEnding, 1); assert.equal(phases[1].atEnding, 32);
+      assert.ok(phases.every(phase => phase.teamsHere === phase.inProgress + phase.atEnding));
+    } finally { await User.deleteMany({ _id: { $in: [terminal._id, unknown._id] } }); }
+  });
   await t.test('preview uses global ranks and rejects unsafe/stale requests without mutation', async () => {
     const overview = (await request('/admin/phases', admin)).data;
     assert.equal(overview.phase3Shift.ready, 27); assert.equal(overview.phase3Shift.teams.length, 30);

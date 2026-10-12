@@ -13,6 +13,7 @@
 > - [API](../../docs/api.md), [Admin UI](../../client/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — show separate live playing/final-node counts for each phase.
 > - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
 > - 2026-10-12 sashamakam — align Phase 2 ending references with the latest staging graph.
 > - 2026-10-12 sashamakam — add a persisted all-phase testing override and read global controls fresh for Atlas/admin changes.
@@ -92,3 +93,5 @@ When the persisted Boolean is true, every player team and new registration can a
 For a direct Atlas change, edit collection `gamecontrols`, document `_id: "global"`, and set `testingAllPhasesOpen` to the Boolean true (not the string "true"). Set it false to restore normal access. If the singleton does not exist, insert `{_id:"global",testingAllPhasesOpen:true,revision:0}`; missing normal gate fields use their defaults. The updated game backend must connect to this same database. Global controls are read fresh per backend request, so no restart is required; browser phase polling sees the change on its next poll (players every five seconds, admins every ten). Direct database edits are not application-audited; use the admin UI when an audit trail is required. Increment revision as part of a direct edit when coordinating with pending admin confirmations.
 
 `node --test tests/phase-testing.test.js` covers admin-only writes, validation, stale revisions, email audits, all phase reads, Phase 2 → Phase 3 advancement, Phase 3 scoring, new registrations, unchanged team records, normal restoration, direct database changes and retained pause/blacklist restrictions.
+
+Phase cards use `/api/admin/phases` fields `inProgress` and `atEnding`. Both count regular teams by their current checkpoint in the bundled phase graph. `inProgress` excludes terminal checkpoints; `atEnding` includes all valid endings for that phase (55 for Phase 1, each branch ending for Phases 2 and 3). Stored completion timestamps and teams now in a later phase do not count as currently at the ending. Unknown checkpoints and staff are excluded. Historical `finished`, `teamsHere`, and preceding-phase `waiting` fields retain their existing meaning; shifts and qualification rules are unchanged. Counts refresh with the existing ten-second poll and dashboard Refresh button.

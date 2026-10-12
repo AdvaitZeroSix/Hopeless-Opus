@@ -15,6 +15,7 @@
 > - [Admin contract](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — show separate live playing/final-node counts for each phase.
 > - 2026-10-12 sashamakam — redirect authenticated player accounts visiting /admin to the home page.
 > - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
 > - 2026-10-12 sashamakam — integrate the live game leaderboard into Teams scoring with global ranks and top-30 previews.
@@ -120,3 +121,5 @@ Summary `/analytics` groups story/scoring ID aliases under canonical game IDs an
 ## All phases open for testing
 
 Phase access contains an Access mode dropdown: Normal — phase opening and selected teams, or Testing — all three phases open for all players. The change requires an admin confirmation/reason and is persisted in the connected database, with the acting admin email recorded. Testing mode makes the Phase 3 graph available, bypasses team selection and preceding-phase completion for phase admission, and includes future registrations. Cards and the Selected teams filter show effective access for all teams. Individual phase dropdowns and cohort shift buttons are disabled while the override is active. Checkpoints are not moved automatically; players continue normally or admins use Story/Game to set a checkpoint for a test. Turning the mode off restores saved normal gates/selections. The event must be resumed to play; authentication, password-change and blacklist restrictions still apply.
+
+Phase cards use `/api/admin/phases` fields `inProgress` and `atEnding`. Both count regular teams by their current checkpoint in the bundled phase graph. `inProgress` excludes terminal checkpoints; `atEnding` includes all valid endings for that phase (55 for Phase 1, each branch ending for Phases 2 and 3). Stored completion timestamps and teams now in a later phase do not count as currently at the ending. Unknown checkpoints and staff are excluded. Historical `finished`, `teamsHere`, and preceding-phase `waiting` fields retain their existing meaning; shifts and qualification rules are unchanged. Counts refresh with the existing ten-second poll and dashboard Refresh button.
