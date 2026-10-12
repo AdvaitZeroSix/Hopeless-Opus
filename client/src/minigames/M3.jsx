@@ -51,6 +51,23 @@ const PATHS = {
 const STAGE_ASPECT = 16 / 9;
 const DEFAULT_GAME_SECONDS = 15 * 60;
 const STORAGE_KEY = "m3_chess_session";
+const INSTRUCTIONS_KEY = "m3_instructions_viewed";
+
+function hasViewedInstructions() {
+  try {
+    return localStorage.getItem(INSTRUCTIONS_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function markInstructionsViewed() {
+  try {
+    localStorage.setItem(INSTRUCTIONS_KEY, "true");
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function saveLocalSession(state) {
   try {
@@ -105,8 +122,15 @@ export default function KnightPuzzleGame({
   const [gameWon, setGameWon] = useState(false);
   const [skipped, setSkipped] = useState(false);
 
+  const [started, setStarted] = useState(() => hasViewedInstructions());
+  const [showInstructions, setShowInstructions] = useState(
+    () => !hasViewedInstructions()
+  );
+  const [isStarting, setIsStarting] = useState(false);
+
   const sessionInitRef = useRef(false);
   const handleCompleteRef = useRef(false);
+  const serverStartedRef = useRef(Boolean(session?.startedAt));
 
   // timeUp is derived from the timer (no extra state/effect needed). It is the ONLY
   // failure that ends the minigame.
@@ -123,7 +147,6 @@ export default function KnightPuzzleGame({
 
   useMinigameOutcome(outcome, onComplete);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(() => !loadLocalSession());
 
   // NEW: State-driven animation handler instead of refs
   const [pendingAnimation, setPendingAnimation] = useState(null);
@@ -150,6 +173,8 @@ export default function KnightPuzzleGame({
           if (game.completed) {
             clearLocalSession();
             handleCompleteRef.current = true;
+            setStarted(true);
+            setShowInstructions(false);
             if (game.won) {
               setGameWon(true);
             } else if (game.skipped) {
@@ -159,12 +184,17 @@ export default function KnightPuzzleGame({
           }
 
           if (game.startedAt) {
+            serverStartedRef.current = true;
+            markInstructionsViewed();
+            setStarted(true);
+            setShowInstructions(false);
+
             const elapsed = Math.max(
               0,
               Math.floor(
                 (Date.now() - new Date(game.startedAt).getTime()) / 1000
               )
-            )
+            );
             const remaining = Math.max(0, duration - elapsed);
             setTimeLeft(remaining);
 
@@ -194,7 +224,7 @@ export default function KnightPuzzleGame({
 
   // Save in-progress puzzle state to sessionStorage
   useEffect(() => {
-    if (gameWon || timeUp || skipped) return;
+    if (!started || gameWon || timeUp || skipped) return;
     saveLocalSession({
       knight,
       turn,
@@ -202,23 +232,23 @@ export default function KnightPuzzleGame({
       captured,
       gameOver,
     });
-  }, [knight, turn, enemyTurn, captured, gameOver, gameWon, timeUp, skipped]);
+  }, [started, knight, turn, enemyTurn, captured, gameOver, gameWon, timeUp, skipped]);
 
   // GAME TIMER
-  // Keeps running through an illegal-move game over; only stops on a win or time up.
+  // Only runs when game has started; keeps running through an illegal-move game over; stops on win, skip, or time up.
   useEffect(() => {
-    if (gameWon || timeUp || skipped) return undefined;
+    if (!started || gameWon || timeUp || skipped) return undefined;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [gameWon, timeUp, skipped]);
+  }, [started, gameWon, timeUp, skipped]);
 
   // Record loss on server when time runs out
   useEffect(() => {
-    if (!timeUp || gameWon || skipped || handleCompleteRef.current) return;
+    if (!started || !timeUp || gameWon || skipped || handleCompleteRef.current) return;
     handleCompleteRef.current = true;
     clearLocalSession();
     api
@@ -230,7 +260,46 @@ export default function KnightPuzzleGame({
       .catch((err) => {
         console.warn("Could not record loss on server:", err);
       });
-  }, [timeUp, gameWon, skipped, minigameId, attempts]);
+  }, [started, timeUp, gameWon, skipped, minigameId, attempts]);
+
+  // Handler for Start Game button click / dismissing instructions
+  const handleStartGame = async () => {
+    markInstructionsViewed();
+    setShowInstructions(false);
+    setStarted(true);
+
+    if (serverStartedRef.current) return;
+    serverStartedRef.current = true;
+
+    setIsStarting(true);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        const duration =
+          data.game.timerSeconds || timerDurationSeconds || DEFAULT_GAME_SECONDS;
+        setTimerDurationSeconds(duration);
+        if (data.game.retries !== undefined) {
+          setAttempts(data.game.retries + 1);
+        }
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor(
+              (Date.now() - new Date(data.game.startedAt).getTime()) / 1000
+            )
+          );
+          setTimeLeft(Math.max(0, duration - elapsed));
+        } else {
+          setTimeLeft(duration);
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    } finally {
+      setIsStarting(false);
+    }
+  };
 
   // RECORD LOSS WHEN ATTEMPT FAILS (ILLEGAL MOVE / UNDER ATTACK)
   const recordAttemptLoss = useCallback(async () => {
@@ -624,10 +693,11 @@ export default function KnightPuzzleGame({
 
             <button
               type="button"
-              className="mt-2 w-full cursor-pointer bg-[linear-gradient(180deg,#c99b50,#8a5c28)] hover:bg-[linear-gradient(180deg,#dcaf60,#9e6c32)] text-[#1a0f0b] font-bold py-3 px-6 text-[1rem] tracking-[1.5px] uppercase rounded border border-[#e3bd6d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
-              onClick={() => setShowInstructions(false)}
+              className="mt-2 w-full cursor-pointer bg-[linear-gradient(180deg,#c99b50,#8a5c28)] hover:bg-[linear-gradient(180deg,#dcaf60,#9e6c32)] text-[#1a0f0b] font-bold py-3 px-6 text-[1rem] tracking-[1.5px] uppercase rounded border border-[#e3bd6d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:brightness-105 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handleStartGame}
+              disabled={isStarting}
             >
-              Start Game
+              {isStarting ? "Starting..." : "Start Game"}
             </button>
           </div>
         </div>
