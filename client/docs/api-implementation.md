@@ -116,6 +116,7 @@ All endpoints are authenticated using the Bearer JWT token attached automaticall
 | ----------------------------------- | ------ | ---------------------------- | ------------------------------------------------------------------- |
 | `/api/minigames/status/:minigameId` | `GET`  | _(URL parameter)_            | Reads current session and rules without database mutation.          |
 | `/api/minigames/start`              | `POST` | `{ minigameId }`             | Initializes or resumes session, records `startedAt`.                |
+| `/api/minigames/begin`              | `POST` | `{ minigameId }`             | Once per session: resets `startedAt` to now and sets `begunAt`.     |
 | `/api/minigames/retry-reset`        | `POST` | `{ minigameId, deductLife }` | Increments `retries` count and optionally decrements `livesLeft`.   |
 | `/api/minigames/hint`               | `POST` | `{ minigameId }`             | Unlocks hint up to `maxHints`, increments `hintsUsed`.              |
 | `/api/minigames/skip`               | `POST` | `{ minigameId }`             | Skips challenge (if permitted), applies -5 penalty, completes game. |
@@ -178,6 +179,18 @@ Idempotent endpoint. If the user already has a game record for this ID, returns 
   "rules": { ... }
 }
 ```
+
+#### Begin Playing: `POST /api/minigames/begin`
+
+Optional, for games with an instructions screen. `MinigameLoader` calls `start`
+before the game mounts, so `startedAt` would otherwise include the time spent
+reading instructions. Call `begin` when the player presses Start: the first call
+moves `startedAt` to now and records `begunAt`; later calls change nothing and
+return the session as-is. Elapsed-time scoring is still measured from `startedAt`.
+
+- **Request Body**: `{ "minigameId": "MG2" }`
+- **Response `200 OK`**: `{ "message": "Minigame begun" | "Minigame already begun", "game": { ... }, "rules": { ... } }`
+- **`400`** if no session exists yet (call `start` first).
 
 #### 3. Record Retry or Reset: `POST /api/minigames/retry-reset`
 
