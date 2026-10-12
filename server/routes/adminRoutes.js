@@ -18,6 +18,7 @@ const id = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i, "Invalid record ID"
 const revision = z.number().int().min(0);
 const confirmation = z.string().min(1).max(100);
 
+router.get("/leaderboard", validate(z.object({ ...pagination, search: z.string().trim().max(100).default("") }).strict(), "query"), asyncHandler(admin.leaderboard));
 router.get("/analytics", asyncHandler(admin.analytics));
 router.get("/analytics/games/:gameId", validate(z.object({ gameId: z.string().regex(/^[a-z\d_]{1,50}$/i, "Invalid game ID") }).strict(), "params"), validate(z.object({ ...pagination, search: z.string().trim().max(100).default("") }).strict(), "query"), asyncHandler(admin.gameAnalytics));
 router.get("/phases", asyncHandler(admin.phases));

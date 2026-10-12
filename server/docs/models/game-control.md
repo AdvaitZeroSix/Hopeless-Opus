@@ -12,6 +12,7 @@
 > - [Feature](../admin.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
 > - 2026-10-12 sashamakam — add a persisted all-phase testing override and read global controls fresh for Atlas/admin changes.
 > - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
 > - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
@@ -33,7 +34,7 @@ All operational state is written through admin-authorized services.
 | notice | String, empty, max240 | Player-facing pause message |
 | phases.1.open | Boolean, true | Phase 1 progression availability |
 | phases.2.open | Boolean, false | Phase 2 manual release for selected teams |
-| phases.3.open | Boolean, false | Reserved Phase 3 gate; cannot open without content |
+| phases.3.open | Boolean, false | Phase 3 gate, opened by confirmed leaderboard shift or admin release |
 | revision | Number, 0, minimum0 | Integer boundary; compare/increment atomically |
 | createdAt,updatedAt | Date | Mongoose timestamps |
 

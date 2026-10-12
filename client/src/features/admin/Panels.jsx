@@ -118,9 +118,9 @@ export function TeamScoringPanel({ onDetail }) {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const debounced = useDebounced(search)
-  const query = useAdminData('teams', { search: debounced, status: 'all', page, limit: 15 }, { refetchInterval: 30000 })
+  const query = useAdminData('leaderboard', { search: debounced, page, limit: 15 }, { refetchInterval: 30000 })
   return <div className="grid gap-8">
-    <Panel className="p-6"><div className="mb-3 flex flex-wrap items-center gap-3"><h2 className="font-semibold">Team scorecard</h2><Badge tone="warning">Scoring not implemented</Badge></div><p className="text-sm leading-6 text-admin-muted">Each team shares one score across both players. The directory is live; total scores, hint penalties and ranks await server-verified scoring. Default database zeros are not treated as earned scores.</p></Panel>
+    <Panel className="p-6"><div className="mb-3 flex flex-wrap items-center gap-3"><h2 className="font-semibold">Team leaderboard</h2><Badge tone="success">Live scores</Badge></div><p className="text-sm leading-6 text-admin-muted">Scores and ranks come from the game leaderboard. Higher points rank first; earlier registration breaks ties. Search preserves the global rank. Top 30 labels preview the Phase 3 cohort; they do not grant access.</p></Panel>
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-admin-line p-6">
         <label className="relative w-full max-w-md"><Search size={17} className="absolute top-3 left-3 text-admin-muted" /><input aria-label="Search team scores" className={inputClass + ' pl-10'} placeholder="Search team, player or delegate ID…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></label>
@@ -128,18 +128,19 @@ export function TeamScoringPanel({ onDetail }) {
       </div>
       <QueryState query={query}>{query.data && <>
         {query.data.teams.length ? <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
-          <caption className="sr-only">Team scoring directory; scoring fields are not implemented yet</caption>
-          <thead className="border-b border-admin-line bg-admin-bg/60 text-[11px] uppercase tracking-wider text-admin-muted"><tr>{['Team ID', 'Players / IDs', 'Total score', 'Hint penalties', 'Rank'].map((label) => <th key={label} scope="col" className="px-5 py-4">{label}</th>)}</tr></thead>
+          <caption className="sr-only">Live team leaderboard with global ranks and recorded game statistics</caption>
+          <thead className="border-b border-admin-line bg-admin-bg/60 text-[11px] uppercase tracking-wider text-admin-muted"><tr>{['Rank / Top 30', 'Team ID', 'Players / IDs', 'Total points', 'Hints used', 'Games completed'].map((label) => <th key={label} scope="col" className="px-5 py-4">{label}</th>)}</tr></thead>
           <tbody className="divide-y divide-admin-line">{query.data.teams.map((team) => <tr key={team._id} className="hover:bg-admin-bg/40">
+            <td className="px-5 py-5"><p className="font-mono font-semibold">#{team.rank}</p>{team.top30 && <div className="mt-2"><Badge tone="success">Top 30</Badge></div>}</td>
             <td className="px-5 py-5"><button className="admin-team-id" onClick={() => onDetail(team._id)}>{team.teamId}</button></td>
-            <td className="px-5 py-5">{['teamLeader', 'player2'].filter((key) => team[key]?.email).map((key) => <div key={key} className="my-2"><p>{team[key].name || 'Unnamed'}</p><p className="mt-1 font-mono text-xs text-admin-muted">{team[key].delegateId || '—'}</p></div>)}</td>
-            {['score', 'penalties', 'rank'].map((field) => <td key={field} className="px-5 py-5 text-xs text-admin-muted">Not implemented</td>)}
+            <td className="px-5 py-5">{['teamLeader', 'player2'].filter((key) => team[key]?.name).map((key) => <div key={key} className="my-2"><p>{team[key].name || 'Unnamed'}</p><p className="mt-1 font-mono text-xs text-admin-muted">{team[key].delegateId || '—'}</p></div>)}</td>
+            {['points', 'hintsUsed', 'gamesCompleted'].map((field) => <td key={field} className="px-5 py-5 font-mono">{team[field]}</td>)}
           </tr>)}</tbody>
         </table></div> : <EmptyState title="No teams found" detail="Try a different search. New registrations will appear here." />}
         <Pagination {...query.data} onPage={setPage} />
       </>}</QueryState>
     </Panel>
-    <Panel className="border-dashed p-6"><h3 className="mb-2 font-semibold">Planned score breakdown</h3><p className="text-sm leading-6 text-admin-muted">Show each minigame's awarded points, hint costs, penalties and audited adjustments, followed by the team's final score and rank. The backend will provide the totals and ranking once scoring rules and tracking are in place.</p></Panel>
+    <Panel className="border-dashed p-6"><h3 className="mb-2 font-semibold">Recorded scoring data</h3><p className="text-sm leading-6 text-admin-muted">Total points are the saved team balance, including recorded penalties. Hints used and completed games summarize saved minigame records. Open Analytics for each game's breakdown; a separate hint-penalty ledger is not recorded.</p></Panel>
   </div>
 }
 

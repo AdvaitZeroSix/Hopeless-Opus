@@ -1,3 +1,4 @@
+import { adminLeaderboard } from "../services/leaderboardService.js";
 import { gameTeamAnalytics } from "../services/adminAnalytics.js";
 import * as service from "../services/adminService.js";
 const actor = (req) => ({ _id: req.user._id, name: req.user[req.member]?.name || req.user.teamLeader.name, email: req.user[req.member]?.email || req.user.teamLeader.email });
@@ -32,3 +33,5 @@ export const releasePhase = async (req, res) => res.json(await service.releasePh
 export const shiftPhase = async (req, res) => res.json(await service.shiftPhase(actor(req), req.body));
 
 export const phaseTestingMode = async (req, res) => res.json(await service.setPhaseTestingMode(actor(req), req.body));
+
+export const leaderboard = async (req, res) => res.set("Cache-Control", "no-store").json(await adminLeaderboard(req.validatedQuery));

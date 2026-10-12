@@ -1,5 +1,6 @@
 import phase1 from '../../../../server/story/storyreal.json'
 import phase2 from '../../../../server/story/storyphase2.json'
+import phase3 from '../../../../server/story/storyphase3.json'
 
 // This module is loaded only by the development preview, never a production build.
 // All records are synthetic. Reloading the page restores these starting fixtures.
@@ -34,7 +35,7 @@ const audit = []
 const passwords = new Map()
 let nextFlagId = 501 + flags.length
 const control = { testingAllPhasesOpen: false, paused: false, notice: '', revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } }
-const nodes = [...phase1, ...phase2].map((node) => ({ storyId: node.storyID, label: node.text?.[0] || node.storyID }))
+const nodes = [...phase1, ...phase2, ...phase3].map((node) => ({ storyId: node.storyID, label: node.text?.[0] || node.storyID }))
 const isGame = (storyId) => /^(?:2_)?MG/i.test(storyId) || storyId.startsWith('M')
 
 function fail(message) { throw new Error(message) }
@@ -78,16 +79,21 @@ const eligibleFor = (team, phase) => Boolean(team.phaseCompletion[phase - 1] || 
 function phaseTeam(team, phase) {
   const selected = control.testingAllPhasesOpen || Boolean(team.phaseAccess[phase])
   const open = control.testingAllPhasesOpen || control.phases[phase].open
-  const contentAvailable = control.testingAllPhasesOpen || phase !== 3
+  const contentAvailable = true
   const reason = !contentAvailable ? 'content_unavailable' : !selected ? 'not_selected' : !open ? 'phase_closed' : null
-  const currentPhase = team.currentStoryId.startsWith('2_') ? 2 : 1
+  const currentPhase = team.currentStoryId.startsWith('3_') ? 3 : team.currentStoryId.startsWith('2_') ? 2 : 1
   return { ...team, access: { currentPhase, atBoundary: team.currentStoryId === phaseEnds[currentPhase], eligible: eligibleFor(team, phase), selected, open, contentAvailable, allowed: !reason, reason } }
 }
 export function readPreview(path, params = {}, signal) {
   signal?.throwIfAborted()
   let data
-  if (path === 'phases') {
-    data = { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen, phases: [1, 2, 3].map((phase) => ({ phase, day: phase, eligible: phase === 1 ? teams.length : teams.filter((team) => eligibleFor(team, phase)).length, waiting: teams.filter((team) => team.currentStoryId === phaseEnds[phase - 1]).length, contentAvailable: control.testingAllPhasesOpen || phase !== 3, open: control.testingAllPhasesOpen || control.phases[phase].open, selected: control.testingAllPhasesOpen || phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess[phase]).length, finished: teams.filter((team) => team.currentStoryId === phaseEnds[phase] || team.phaseCompletion[phase]).length, teamsHere: teams.filter((team) => (team.currentStoryId.startsWith('2_') ? 2 : 1) === phase).length })) }
+  if (path === 'leaderboard') {
+    const ranked = teams.map((team, index) => ({ ...team, rank: index + 1, points: 0, hintsUsed: 0, gamesCompleted: 0, top30: index < 30 }))
+    const matched = ranked.filter((team) => JSON.stringify([team.teamId, team.teamLeader.name, team.teamLeader.delegateId, team.player2.name, team.player2.delegateId]).toLowerCase().includes((params.search || '').toLowerCase()))
+    const page = params.page || 1, limit = params.limit || 20
+    data = { teams: matched.slice((page - 1) * limit, page * limit), total: matched.length, page, limit }
+  } else if (path === 'phases') {
+    data = { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen, phase3Shift: { ready: teams.slice(0, 30).filter((team) => team.currentStoryId.startsWith('2_') && eligibleFor(team, 3)).length, teams: teams.slice(0, 30).map((team, index) => ({ rank: index + 1, teamId: team.teamId, points: 0, currentStoryId: team.currentStoryId, ready: team.currentStoryId.startsWith('2_') && eligibleFor(team, 3), state: team.currentStoryId.startsWith('3_') ? 'already_in_phase_3' : 'phase_2_incomplete' })) }, phases: [1, 2, 3].map((phase) => ({ phase, day: phase, eligible: phase === 1 ? teams.length : teams.filter((team) => eligibleFor(team, phase)).length, waiting: teams.filter((team) => team.currentStoryId === phaseEnds[phase - 1]).length, contentAvailable: true, open: control.testingAllPhasesOpen || control.phases[phase].open, selected: control.testingAllPhasesOpen || phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess[phase]).length, finished: teams.filter((team) => team.currentStoryId === phaseEnds[phase] || team.phaseCompletion[phase]).length, teamsHere: teams.filter((team) => (team.currentStoryId.startsWith('3_') ? 3 : team.currentStoryId.startsWith('2_') ? 2 : 1) === phase).length })) }
   } else if (path === 'phases/teams') {
     const items = filteredTeams(params).map((team) => phaseTeam(team, Number(params.phase))).filter((team) => params.filter !== 'ready' || team.access.eligible).filter((team) => params.filter !== 'selected' || team.access.selected)
     const result = paginate(items, params)
@@ -127,23 +133,23 @@ export function writePreview({ path, body = {}, method = 'post' }) {
     result = { message: body.enabled ? 'Testing preview: all three phases are open for all sample teams.' : 'Testing preview: normal phase access restored.', testingAllPhasesOpen: body.enabled, revision: control.revision }
   } else if (path === 'phases/shift') {
     if (body.revision !== control.revision) fail('Phase availability changed. Refresh and review it.')
-    if (body.transition === '2_to_3') fail('Phase 3 qualification and release are unavailable.')
+    if (control.testingAllPhasesOpen) fail('Restore normal phase access before shifting teams.')
     if (control.paused) fail('Resume the event before shifting teams.')
-    const candidates = teams.filter((team) => team.currentStoryId === phaseEnds[1])
-    if (!candidates.length) fail('No teams are at the final node of Phase 1.')
-    control.phases[2].open = true
+    const destination = body.transition === '2_to_3' ? 3 : 2
+    const candidates = destination === 3 ? teams.slice(0, 30).filter((team) => team.currentStoryId.startsWith('2_') && eligibleFor(team, 3)) : teams.filter((team) => team.currentStoryId === phaseEnds[1])
+    if (!candidates.length) fail('No eligible teams are waiting for this shift.')
+    control.phases[destination].open = true
     control.revision++
     for (const team of candidates) {
-      team.phaseAccess[2] = true
+      team.phaseAccess[destination] = true
       team.phaseAccessRevision++
-      team.currentStoryId = '2_1001'
-      team.phaseCompletion[1] ||= new Date().toISOString()
+      team.currentStoryId = destination === 3 ? phase3[0].storyID : '2_1001'
+      team.phaseCompletion[destination - 1] ||= new Date().toISOString()
     }
-    record('phase.shift', 'phase-1-to-2', reason)
-    result = { message: 'Testing preview: ' + candidates.length + ' teams moved to Phase 2.', changed: candidates.length, skipped: 0, interrupted: false }
+    record('phase.shift', destination === 3 ? 'phase-2-to-3' : 'phase-1-to-2', reason)
+    result = { message: 'Testing preview: ' + candidates.length + ' teams moved to Phase ' + destination + '.', changed: candidates.length, skipped: 0, interrupted: false }
   } else if (area === 'phases') {
     if (body.revision !== control.revision) fail('Phase availability changed. Refresh and try again.')
-    if (body.open && body.phase === 3) fail('Phase 3 content is unavailable.')
     control.phases[body.phase].open = body.open
     control.revision++
     record('phase.release', 'global/phase-' + body.phase, reason)

@@ -111,7 +111,7 @@ test("persisted all-phase testing mode applies to existing and new teams", { tim
     const normal = (await adminGet('/phases')).data;
     assert.equal(normal.testingAllPhasesOpen, false);
     assert.equal(normal.phases[1].open, false);
-    assert.equal(normal.phases[2].contentAvailable, false);
+    assert.equal(normal.phases[2].contentAvailable, true);
     const gameCount = (await User.findById(team._id)).minigames.length;
     await Control.collection.updateOne({ _id: 'global' }, { $set: { testingAllPhasesOpen: true } });
     assert.equal((await get('/story/current/me')).status, 200);

@@ -2,7 +2,7 @@
 
 > **Author**: sashamakam
 > **Date modified**: 2026-10-12
-> **Status**: Implemented for Phases 1 and 2; Phase 3 release unavailable
+> **Status**: Implemented for all three phases
 > **Classification**: game progression feature
 > **Summary**: Per-team qualification and manual event-day release.
 >
@@ -13,6 +13,8 @@
 > - [API](../../docs/api.md), [Admin UI](../../client/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
+> - 2026-10-12 sashamakam — align Phase 2 ending references with the latest staging graph.
 > - 2026-10-12 sashamakam — add a persisted all-phase testing override and read global controls fresh for Atlas/admin changes.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — replace manual cohort actions with all-final-node Phase 1 shift and a top-30 Phase 3 placeholder.
@@ -22,7 +24,7 @@
 ## How it works
 
 Phase membership comes from the bundled story files, rather than guessing ID
-prefixes. Phase 1 ends at 55. Phase 2 completion checkpoints are 2_519a, 2_519b, 2_519d and 2_520c; 2_4n is now an intermediate node. The next phase requires
+prefixes. Phase 1 ends at 55. Phase 2 completion checkpoints are 2_519a, 2_520c, 2_520d and 2_521b; 2_4n is now an intermediate node. The next phase requires
 installed content, an admin-selected team, and an opened phase. Phase 1 defaults
 open for all registrations. Phase 2 defaults closed; all selections default false.
 
@@ -56,11 +58,13 @@ the existing event pause. Later requests are blocked.
 
 ## Phase 3 and verification
 
-Staging supplies a Phase 3 graph, which is retained for story lookup and the admin node catalog. Its release remains deliberately unavailable: start/end admission metadata is unset and the legacy contentAvailable flag is false. The server rejects opening, selection and gameplay admission even if a checkpoint is manually moved there. Enabling it requires integrating real leaderboard qualification and the release boundary, then covering its admission path.
+Phase 2 → Phase 3 uses the current global leaderboard top 30, ordered by points descending, registration ascending, then account ID ascending for ties. The server takes the top 30 first, then qualifies only teams still in Phase 2 with a recorded Phase 2 completion or a terminal Phase 2 checkpoint. Unfinished teams and teams already in Phase 3 are not moved; ranks below 30 do not backfill. A confirmed shift opens Phase 3, grants phaseAccess.3 and moves qualified shared checkpoints to 3_1, recording missing Phase 2 completion timestamps. Scores, inventory, minigame records and sessions are preserved.
+
+Rankings are recomputed at confirmation, so the preview can change as scores change. Each selected update compares checkpoint, points, registration date and selection revision; concurrent changes are skipped. The audit records the top-30 snapshot, moved/skipped teams, admin email, destination and totals. Pause or global-revision changes interrupt the loop. Individual updates are atomic; the cohort is not a transaction. No eligible teams means 400 with no gate change; stale confirmations return 409. Both normal shifts reject while all-phase testing mode is active.
 
 `node --test tests/phase-access.test.js` uses a separate temporary MongoDB and
 tests authentication, incomplete teams, selection/opening combinations, stale
-revisions, revocation, both member emails, saved completion, Phase 3 rejection,
+revisions, revocation, both member emails, saved completion, Phase 3 selection/opening gates,
 audit attribution and score/inventory preservation. Admin preview fixtures are
 synthetic and changes reset on reload. Minigame solution verification and active
 timer pausing remain the existing game engine's responsibility.
@@ -71,11 +75,11 @@ POST /api/admin/phases/shift accepts transition 1_to_2 or 2_to_3, the global rev
 
 The server processes ordered batches of up to 200 current qualifiers, bounded by the highest existing team ID captured at shift start. It has no 1,000-team ceiling. Each team update compares the final-node checkpoint and selection revision; changes are skipped rather than overwritten. Each batch audit records before checkpoints and changed/skipped team IDs. A parent audit records totals, direction and the authenticated admin email. Global settings are checked between batches; intervening changes stop the shift and return interrupted=true. Updates are individually atomic, not an all-or-nothing transaction; a process/database failure can leave partial work with pending/failed audits. In-flight team updates may finish before a global gate change is observed; later player requests obey the latest gate.
 
-Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 is explicitly unavailable until real leaderboard qualification and Phase 3 release controls are integrated; the placeholder does not use sample rankings or default points. The API rejects the placeholder action without changing the database. Tests verify all-final-node movement, automatic opening, role checks, validation, stale confirmations, paused-event rejection, no rewind, preserved data and a 1,001-team shift with bounded audits.
+Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 uses the current global leaderboard top 30, ordered by points descending, registration ascending, then account ID ascending for ties. The server takes the top 30 first, then qualifies only teams still in Phase 2 with a recorded Phase 2 completion or a terminal Phase 2 checkpoint. Unfinished teams and teams already in Phase 3 are not moved; ranks below 30 do not backfill. A confirmed shift opens Phase 3, grants phaseAccess.3 and moves qualified shared checkpoints to 3_1, recording missing Phase 2 completion timestamps. Scores, inventory, minigame records and sessions are preserved. Coverage in `tests/phase3-shift.test.js` verifies global ranks, exact cutoff ties, branch endings, fewer eligible teams without backfill, no rewind, guards, email audit, preserved team data and real gameplay admission.
 
 The manual Phase 1 Continue path preserves staging's 55_phase2_bridge before 2_1001. The bulk shift still moves qualifying teams directly to 2_1001.
 
-`node --test tests/admin-staging-integration.test.js` verifies staging minigame scoring, hint/retry tracking and score preservation through story advancement, plus pause, phase revocation, blacklist and Phase 3 placeholder enforcement against a disposable MongoDB. Scoring routes are mounted in the shared app and apply the existing authenticated account checks and current event/phase gates.
+`node --test tests/admin-staging-integration.test.js` verifies staging minigame scoring, hint/retry tracking and score preservation through story advancement, plus pause, phase revocation, blacklist and Phase 3 gate enforcement against a disposable MongoDB. Scoring routes are mounted in the shared app and apply the existing authenticated account checks and current event/phase gates.
 
 Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.
 
@@ -83,7 +87,7 @@ Missing saved story IDs recover to 01a through the authenticated current-story e
 
 PATCH `/api/admin/phases/testing` is admin-only and accepts `{enabled:boolean,revision:integer,reason:string}`. Validation rejects unknown fields, stale revisions return 409, and successful changes atomically set GameControl.testingAllPhasesOpen and increment the shared revision. The `phase.testing-mode` audit entry stores before/after state and actorEmail. GET `/api/admin/phases` includes testingAllPhasesOpen; phase/team status reflects effective opening and selection.
 
-When the persisted Boolean is true, every player team and new registration can access Phases 1, 2 and 3 without per-team selection or prior completion. Bundled content must still exist. Phase 3 gets its real starting node from the installed graph for testing, while its normal release/top-30 shift remains reserved. Original `phases.*.open`, User.phaseAccess, completion timestamps, inventory, scores, sessions and checkpoints are preserved. False/missing restores normal rules. Opening phases does not teleport players. Pause, blacklist, forced password change and normal authentication remain enforced.
+When the persisted Boolean is true, every player team and new registration can access Phases 1, 2 and 3 without per-team selection or prior completion. Bundled content must still exist. Phase 3 uses its installed graph and starts at 3_1; normal entry uses selection and the opened gate, with leaderboard qualification in the cohort shift. Original `phases.*.open`, User.phaseAccess, completion timestamps, inventory, scores, sessions and checkpoints are preserved. False/missing restores normal rules. Opening phases does not teleport players. Pause, blacklist, forced password change and normal authentication remain enforced.
 
 For a direct Atlas change, edit collection `gamecontrols`, document `_id: "global"`, and set `testingAllPhasesOpen` to the Boolean true (not the string "true"). Set it false to restore normal access. If the singleton does not exist, insert `{_id:"global",testingAllPhasesOpen:true,revision:0}`; missing normal gate fields use their defaults. The updated game backend must connect to this same database. Global controls are read fresh per backend request, so no restart is required; browser phase polling sees the change on its next poll (players every five seconds, admins every ten). Direct database edits are not application-audited; use the admin UI when an audit trail is required. Increment revision as part of a direct edit when coordinating with pending admin confirmations.
 

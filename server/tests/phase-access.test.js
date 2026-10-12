@@ -42,7 +42,7 @@ test("phase admission requires completion, team selection and a manual opening",
     assert.equal((await request('/admin/phases', { token: player })).status, 403);
     const overview = (await adminRequest('/phases')).data;
     assert.deepEqual(overview.phases.map((p) => p.open), [true, false, false]);
-    assert.equal(overview.phases[2].contentAvailable, false);
+    assert.equal(overview.phases[2].contentAvailable, true);
     assert.equal((await select(true, 0, incomplete)).status, 400);
     assert.equal((await adminRequest('/phases/teams?phase=2&filter=ready')).data.total, 1);
     assert.equal((await adminRequest('/phases/teams?phase=2&search=FINISHER')).data.teams[0].access.eligible, true);
@@ -83,7 +83,7 @@ test("phase admission requires completion, team selection and a manual opening",
     assert.equal((await request('/story/current/me', { token: unselected })).status, 423);
   });
 
-  await t.test("completion follows the updated Phase 2 ending and Phase 3 remains unavailable", async () => {
+  await t.test("completion follows Phase 2 endings and Phase 3 requires selection and opening", async () => {
     const predecessor = STORY.find((node) => node.nextID[0] === '55' && !/MG/.test(node.storyID));
     assert.ok(predecessor);
     await User.updateOne({ _id: team._id }, { $set: { currentStoryId: predecessor.storyID }, $unset: { 'phaseCompletion.1': '' } });
@@ -100,10 +100,10 @@ test("phase admission requires completion, team selection and a manual opening",
     assert.equal((await advance(phase2Predecessor.storyID)).data.nextStory.storyID, '2_519a');
     assert.ok((await User.findById(team._id)).phaseCompletion[2]);
     assert.equal((await adminRequest('/phases/teams?phase=3&filter=ready')).data.total, 1);
-    assert.equal((await request('/story/phase-access', { token: player })).data.reason, 'content_unavailable');
+    assert.equal((await request('/story/phase-access', { token: player })).data.reason, 'not_selected');
     assert.equal((await advance('2_519a')).status, 423);
-    assert.equal((await release(true, 3, 3)).status, 400);
-    assert.equal((await adminRequest(`/teams/${team._id}/phase`, { method: 'PATCH', body: { phase: 3, selected: true, revision: 3, confirmedTeamId: team.teamId, reason: 'Review day two qualifier' } })).status, 400);
+    assert.equal((await release(true, 2, 3)).status, 409);
+    assert.equal((await adminRequest(`/teams/${team._id}/phase`, { method: 'PATCH', body: { phase: 3, selected: true, revision: 2, confirmedTeamId: team.teamId, reason: 'Review day two qualifier' } })).status, 409);
     assert.equal((await User.findById(team._id)).currentStoryId, '2_519a');
     const history = await Audit.find({ action: /^phase\./ }).lean();
     assert.ok(history.length >= 6);
@@ -121,10 +121,10 @@ test("phase admission requires completion, team selection and a manual opening",
     assert.equal((await shift({ teams: [String(first._id)] })).status, 400); // Cohort cannot be client-supplied.
     assert.equal((await shift({ revision: 2 })).status, 409);
     assert.equal((await release(false, 3)).status, 200);
-    assert.equal((await shift({ transition: '2_to_3' })).status, 400);
     assert.equal((await GameControl.findById('global')).phases[2].open, false);
     await GameControl.updateOne({ _id: 'global' }, { $set: { paused: true } });
     assert.equal((await shift()).status, 423);
+    assert.equal((await shift({ transition: '2_to_3' })).status, 423);
     await GameControl.updateOne({ _id: 'global' }, { $set: { paused: false } });
     const session = await login(first.teamLeader.email);
     const beforeSession = (await User.findById(first._id)).sessionId;

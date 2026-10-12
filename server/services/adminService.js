@@ -1,3 +1,4 @@
+import { topLeaderboardTeams } from "./leaderboardService.js";
 import crypto from "node:crypto";
 import { gameSummaries } from "./adminAnalytics.js";
 import User from "../models/user.js";
@@ -123,9 +124,15 @@ export async function nodeCatalog() {
 
 const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
 
+async function phase3Candidates() {
+  return (await topLeaderboardTeams()).map((team, index) => ({ ...team, rank: index + 1,
+    ready: STORY_PHASE.get(team.currentStoryId) === 2 && phaseFinished(team, 2),
+    state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : !phaseFinished(team, 2) ? "phase_2_incomplete" : STORY_PHASE.get(team.currentStoryId) !== 2 ? "outside_phase_2" : "ready" }));
+}
+
 export async function phaseOverview() {
-  const [control, teams] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean()]);
-  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+  const [control, teams, leaders] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean(), phase3Candidates()]);
+  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phase3Shift: { ready: leaders.filter((team) => team.ready).length, teams: leaders.map(({ rank, teamId, points, currentStoryId, ready, state }) => ({ rank, teamId, points: points ?? 0, currentStoryId, ready, state })) }, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
 }
 
 export async function phaseTeams({ phase, search, filter, page, limit }) {
@@ -145,8 +152,9 @@ export async function phaseTeams({ phase, search, filter, page, limit }) {
 export async function shiftPhase(actor, body) {
   const control = await loadControl();
   if (body.revision !== control.revision) throw new AppError(409, "Phase availability changed. Refresh and review it.");
-  if (body.transition === "2_to_3") throw new AppError(400, "Phase 3 leaderboard qualification and release are not implemented yet.");
   if (control.paused) throw new AppError(423, "Resume the event before shifting teams.");
+  if (control.testingAllPhasesOpen) throw new AppError(400, "Restore normal phase access before shifting teams.");
+  if (body.transition === "2_to_3") return shiftLeaderboardToPhase3(actor, body, control);
   const source = PHASES[0], destination = PHASES[1];
   const startedAt = new Date();
   const lastTeam = await User.findOne({ role: "user" }).select("_id").sort({ _id: -1 }).lean();
@@ -190,6 +198,42 @@ export async function shiftPhase(actor, body) {
       const message = `${changed} team${changed === 1 ? "" : "s"} moved to Phase 2.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
       return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
         audit: { from: 1, to: 2, destination: destination.startNode, changed, skipped, interrupted, batches: batch, revision: opened.revision } };
+    });
+}
+
+async function shiftLeaderboardToPhase3(actor, body, control) {
+  const destination = PHASES[2];
+  if (!destination.contentAvailable || !destination.startNode) throw new AppError(400, "Phase 3 story content is unavailable.");
+  const leaders = await phase3Candidates();
+  const candidates = leaders.filter((team) => team.ready);
+  if (!candidates.length) throw new AppError(400, "No top-30 leaderboard teams have finished Phase 2 and are waiting to enter Phase 3.");
+  const snapshot = leaders.map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
+  return audited(actor, "phase.shift", "phase-2-to-3", body.reason,
+    { from: 2, to: 3, leaderboard: snapshot, qualifyingTeams: candidates.length, open: phaseSettings(control)[2].open }, async () => {
+      if (!await GameControl.exists({ _id: "global" })) {
+        try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
+      }
+      const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false, testingAllPhasesOpen: { $ne: true } },
+        { $set: { "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+      if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
+      const moved = [], skippedTeams = [];
+      let interrupted = false;
+      for (const team of candidates) {
+        const current = await loadControl();
+        if (current.paused || current.revision !== opened.revision) { interrupted = true; break; }
+        const fields = { "phaseAccess.3": true, currentStoryId: destination.startNode };
+        if (!team.phaseCompletion?.[2]) fields["phaseCompletion.2"] = new Date();
+        const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: team.currentStoryId,
+          points: team.points ?? { $in: [0, null] }, registeredAt: team.registeredAt, ...phaseRevisionFilter(team) },
+          { $set: fields, $inc: { phaseAccessRevision: 1 } });
+        const entry = { id: String(team._id), teamId: team.teamId, rank: team.rank };
+        if (updated.matchedCount) moved.push(entry);
+        else skippedTeams.push({ ...entry, reason: "Team checkpoint, score, registration or selection changed" });
+      }
+      const changed = moved.length, skipped = skippedTeams.length;
+      const message = `${changed} top-30 team${changed === 1 ? "" : "s"} moved to Phase 3.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
+        audit: { from: 2, to: 3, destination: destination.startNode, changed, skipped, interrupted, moved, skippedTeams, revision: opened.revision } };
     });
 }
 
