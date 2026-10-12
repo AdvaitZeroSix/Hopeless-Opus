@@ -1,8 +1,8 @@
 # M12 — The Stepwell Maze
 
-> **Author**: Prasang Motwani; sashamakam
+> **Author**: Prasang Motwani
 > **Date modified**: 2026-10-13
-> **Status**: Implemented (`MG12`, `/m12`)
+> **Status**: Implemented (frontend prototype wired to `/m12`)
 > **Classification**: minigame reference
 > **Summary**: Drag the flood through a fixed circular stone maze into the
 > central stepwell before the countdown expires.
@@ -14,16 +14,28 @@
 > - Shared outcome handling: [`client/src/useMinigameOutcome.js`](../../src/useMinigameOutcome.js)
 >
 > **Change log:**
-> - 2026-10-13 sashamakam — removed per-pointer React renders and trail
->   copies, batched SVG updates with animation frames, added bounded
->   collision-safe corner following and small-step backtracking, and restyled
->   the water/flood-meter fill in deep blue with moving ripples.
-> - 2026-10-13 sashamakam — blended the maze's decorative perimeter into
->   the courtyard with an SVG radial mask, softened its brightness/saturation,
->   and enlarged the responsive board to give channels more screen space.
->   Corrected this reference to describe the current artwork and session flow.
-> - 2026-10-03 Prasang Motwani — extracted static collision data and moved
->   M12 into the shared registry.
+> - 2026-10-13 sashamakam — show the full instructions immediately before
+>   a fresh game, with Start Game at the bottom; use the shared begin flow
+>   so instructions do not consume the countdown. Resume only sessions
+>   whose `begunAt` confirms that Start was pressed.
+> - 2026-10-03 Prasang Motwani — folded the generated maze data back into
+>   `M12.jsx` (this project keeps one file per minigame; it previously lived
+>   in a sibling `m12MazeData.js` module) and switched its routing from a
+>   direct `App.jsx` import to the shared `registry.js` (`MG12`), matching
+>   every other minigame.
+> - 2026-10-03 Prasang Motwani — re-extracted the maze data at the source
+>   image's full native resolution (previously downsampled 2×, which is what
+>   was causing the blurry/pixelated wall edges) and thickened every wall by
+>   one dilation pass so they read as solid stone rather than thin ruled
+>   lines; restyled the maze as sandstone/terracotta walls with a tiered
+>   stepwell (baoli) at the centre, in place of the earlier plain parchment
+>   look.
+> - 2026-10-03 Prasang Motwani — replaced runtime image-pixel collision with
+>   an offline-vectorized wall dataset (`m12MazeData.js`): same maze, no
+>   image load/canvas work during play, rigid wall collision, themed stone
+>   rendering, and an animated water trail.
+> - 2026-10-03 Prasang Motwani — first version, which sampled the reference
+>   JPEG's pixels live during drag (superseded by the above).
 
 ---
 
@@ -36,6 +48,29 @@ water; the countdown is the failure condition. There are no lives or hints.
 The display uses the Cloudinary `FINAL MAZE.png` artwork, with a matching
 courtyard background and a separate flood meter. Collision uses a static
 bitmask embedded in the component, independently of image loading.
+
+### Entry instructions (current behaviour)
+
+A new session shows the Reading the Drains instructions panel immediately,
+over the intro video. It does not wait for the video to finish. The panel
+explains holding and dragging from the top entrance, walls, backtracking,
+release-to-reset, and the time limit. Start Game is the bottom control; the
+required panel has no close button and cannot be dismissed with Escape or
+the backdrop. It scrolls within short viewports so Start stays reachable.
+
+The loader's `startedAt` allocates a server session; it no longer bypasses
+M12's instructions. Pressing Start Game calls the existing `beginMinigame`
+helper, which uses `/minigames/begin` to mark `begunAt` and start the server
+clock. While the request is pending, Start is disabled; if it fails, the
+panel stays open with an error and a retryable Start control. Successful
+start restores remaining time from the returned session and enters play.
+The countdown and dragging remain inactive while the entry panel is open.
+A session with `begunAt` resumes its remaining time on reload, and completed
+or skipped sessions retain their terminal state. The in-game Instructions
+button opens the same rules with a Close control, without restarting play.
+
+The older extraction/rendering notes below predate the current Cloudinary
+maze artwork; this entry change does not modify artwork or collision data.
 
 ## 2. Working principle
 
