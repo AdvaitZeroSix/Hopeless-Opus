@@ -126,8 +126,8 @@ const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1
 
 async function phase3Candidates() {
   return (await topLeaderboardTeams()).map((team, index) => ({ ...team, rank: index + 1,
-    ready: STORY_PHASE.get(team.currentStoryId) === 2 && phaseFinished(team, 2),
-    state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : !phaseFinished(team, 2) ? "phase_2_incomplete" : STORY_PHASE.get(team.currentStoryId) !== 2 ? "outside_phase_2" : "ready" }));
+    ready: isPhaseEnding(team.currentStoryId, 2),
+    state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : !phaseFinished(team, 2) ? "phase_2_incomplete" : STORY_PHASE.get(team.currentStoryId) !== 2 ? "outside_phase_2" : !isPhaseEnding(team.currentStoryId, 2) ? "not_at_phase_2_ending" : "ready" }));
 }
 
 export async function phaseOverview() {
@@ -206,7 +206,7 @@ async function shiftLeaderboardToPhase3(actor, body, control) {
   if (!destination.contentAvailable || !destination.startNode) throw new AppError(400, "Phase 3 story content is unavailable.");
   const leaders = await phase3Candidates();
   const candidates = leaders.filter((team) => team.ready);
-  if (!candidates.length) throw new AppError(400, "No top-30 leaderboard teams have finished Phase 2 and are waiting to enter Phase 3.");
+  if (!candidates.length) throw new AppError(400, "No top-30 leaderboard teams have completed Phase 2 and are currently at its final node.");
   const snapshot = leaders.map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
   return audited(actor, "phase.shift", "phase-2-to-3", body.reason,
     { from: 2, to: 3, leaderboard: snapshot, qualifyingTeams: candidates.length, open: phaseSettings(control)[2].open }, async () => {

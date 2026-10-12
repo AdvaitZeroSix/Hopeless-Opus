@@ -20,7 +20,7 @@ test("Phase 3 shift admits only completed Phase 2 teams in the real global top 3
   const endings = phaseEndingIds(2);
   const records = Array.from({ length: 35 }, (_, i) => ({ teamId: `PH3-${String(i + 1).padStart(2, '0')}`, teamLeader: member(i), player2: member(`second-${i}`), password: 'private-hash', sessionId: `session-${i}`, points: i >= 28 && i <= 30 ? 72 : 100 - i, registeredAt: new Date(i * 1000),
     currentStoryId: i === 0 ? '55' : i === 1 ? '2_1001' : i === 2 ? '3_10' : endings[i % endings.length], phaseAccess: { 2: true, 3: i === 2 },
-    phaseCompletion: i === 3 ? { 1: new Date(1), 2: new Date(2) } : {}, inventory: { keepsake: i },
+    phaseCompletion: i === 1 || i === 3 ? { 1: new Date(1), 2: new Date(2) } : {}, inventory: { keepsake: i },
     minigames: [{ minigameId: 'MG1A', completed: true, score: 20, hintsUsed: 1 }] }));
   const teams = await User.create(records);
   const admin = await User.create({ role: 'admin', teamId: 'PH3-ADMIN', password: 'private-hash', teamLeader: member('admin'), points: 9999, sessionId: 'admin-session' });
@@ -41,9 +41,11 @@ test("Phase 3 shift admits only completed Phase 2 teams in the real global top 3
       assert.ok(phases.every(phase => phase.teamsHere === phase.inProgress + phase.atEnding));
     } finally { await User.deleteMany({ _id: { $in: [terminal._id, unknown._id] } }); }
   });
-  await t.test('preview uses global ranks and rejects unsafe/stale requests without mutation', async () => {
+  await t.test('preview excludes historical finishers away from the final node and rejects unsafe/stale requests', async () => {
     const overview = (await request('/admin/phases', admin)).data;
     assert.equal(overview.phase3Shift.ready, 27); assert.equal(overview.phase3Shift.teams.length, 30);
+    const historicalFinisher = overview.phase3Shift.teams.find(team => team.teamId === teams[1].teamId);
+    assert.equal(historicalFinisher.ready, false); assert.equal(historicalFinisher.state, 'not_at_phase_2_ending');
     const leaderboard = (await request('/users/leaderboard')).data.leaderboard;
     assert.deepEqual(overview.phase3Shift.teams.map(t => t.teamId), leaderboard.slice(0, 30).map(t => t.teamId));
     assert.equal((await shift({}, null)).status, 401); assert.equal((await shift({}, teams[0])).status, 403);
