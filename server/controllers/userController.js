@@ -105,6 +105,14 @@ async function registerUser(req, res) {
                 (key) => normalizedP2[key] === undefined && delete normalizedP2[key]
             );
 
+            // A partial player 2 without an email could never log in and is
+            // hidden from the admin directory, which lists members by email.
+            if (!normalizedP2.name || !normalizedP2.email || !normalizedP2.registrationNumber) {
+                return res.status(400).json({
+                    message: "Player 2 name, email, and registration number are required when adding a second player",
+                });
+            }
+
             // Disallow player 2 duplicating team leader credentials
             if (
                 (normalizedP2.email && normalizedP2.email === normalizedLeader.email) ||

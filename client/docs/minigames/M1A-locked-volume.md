@@ -13,6 +13,7 @@
 > - Rendered via: `client/src/App.jsx` (`?game=M1A`)
 >
 > **Change log:**
+> - 2026-10-12 Codex — Added a pre-game instruction dialog. The in-game countdown begins when the player selects **Begin puzzle**; refreshes retain the instruction acknowledgement and resume the existing server-backed clock without resetting it.
 > - 2026-09-09 sparrow7559 — first version.
 
 ---

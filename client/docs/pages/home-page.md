@@ -1,89 +1,86 @@
 # Home Page — Landing Screen
 
 > **Author**: Prasang-Motwani
-> **Date modified**: 2026-09-14
+> **Date modified**: 2026-10-11
 > **Status**: Implemented
 > **Classification**: client page reference
-> **Summary**: Documents the default landing screen for the Hopeless Opus SPA, including the cinematic hero layout, the sound toggle, and the extracted primary navbar.
+> **Summary**: The default landing page: the background video is fixed behind the whole page; the hero (text straight on the video, decrypting description, translucent PLAY button), a countdown section, an FAQ carousel and a footer scroll up over it. Background music is site-wide; see [site-music.md](../site-music.md).
 >
 > **References — files this doc documents or depends on:**
 > - Route fallback: [`../../src/App.jsx`](../../src/App.jsx)
-> - Page: [`../../src/pages/Home.jsx`](../../src/pages/Home.jsx)
+> - Page (single file): [`../../src/pages/Home.jsx`](../../src/pages/Home.jsx)
 > - Navbar: [`../../src/components/Navbar.jsx`](../../src/components/Navbar.jsx)
-> - Visual background: [`../../src/assets/home-page-bg.mp4`](../../src/assets/home-page-bg.mp4)
-> - Related style entry: [`../../src/index.css`](../../src/index.css)
+> - Background video: [`../../src/assets/homefinal.mp4`](../../src/assets/homefinal.mp4)
+> - Site music: [`../../src/components/SiteMusic.jsx`](../../src/components/SiteMusic.jsx)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — countdown moved into its own larger section below the hero; start date set to 14 Oct 2026.
+> - 2026-10-12 AdvaitZeroSix — added a countdown and a footer.
+> - 2026-10-12 AdvaitZeroSix — stone styling replaced with plain translucent boxes; removed the scroll-progress bar.
+> - 2026-10-12 AdvaitZeroSix — hero modelled on the original landing page: two-line title, longer description straight on the video with a decrypt effect, single stone PLAY button with sliding chevrons.
+> - 2026-10-11 AdvaitZeroSix — old-stone styling instead of gradients; fixed video backdrop; removed How to play / Prizes / Leaderboard; FAQ became a carousel.
+> - 2026-10-11 AdvaitZeroSix — homepage overhaul: animated hero, CTAs; scrollable sections (How to play, Prizes, Leaderboard teaser, FAQ); video shown full-frame; sound toggle moved to the site-wide `SiteMusic`.
 > - 2026-09-14 sparrow7559 — created the home page documentation.
 
 ---
 
 ## 1. Overview
 
-The home page is the default route for the client app and acts as the landing screen for the Hopeless Opus experience. When no specific path is matched in `App.jsx`, the app renders `Home`, which sets up the fullscreen cinematic presentation and places the main narrative message at the center of the page.
+`Home` is what `App.jsx` renders when no other path matches.
 
-The page is intentionally designed as a single, immersive hero screen with:
+| Part | What it does |
+|---|---|
+| Background video | `homefinal.mp4`, **fixed behind the whole page** at exactly the viewport size. It is never scaled, moved or tinted, so the full frame is always visible, and everything else scrolls up over it. Embers drift above it. |
+| Hero copy | Kicker, solid-gold **HOPELESS / OPUS** title on two lines (letters rise in once Cinzel has loaded), ornament, and the description **straight on the video** with heavy text shadows. On desktop (≥1024px) each line **decrypts** from random letters, left to right; on smaller screens the lines rise into place. The copy drifts with the pointer on hover devices. |
+| PLAY button | A single **translucent box** (dark see-through fill, thin gold border) with gold lettering → `/play` when a token exists (from `useAuth`), otherwise `/login`. Its three chevrons (from the original landing page) rest stacked as one; on hover or focus they slide out and pulse, and a gold outline ripples outward. |
+| Frame corners, scroll cue | Brass corners 6px from the edges, clear of the navbar; "Scroll" with a dropping gold line. |
+| Rune strip | A band of scrolling words between the hero and the sections below. |
+| Countdown | Its own section directly below the hero: "The Opus Begins In" with four large translucent boxes (days · hours · minutes · seconds) counting down to `content.countdown.startsAt` (14 Oct 2026). The full date is shown in IST underneath. Each number rolls in when it changes; on phones the boxes form a 2×2 grid. Once the time passes it shows "The Opus Has Begun" with a PLAY button and stops ticking. |
+| FAQ carousel | One **translucent card** per question; the active one is centred and the neighbours recede. Next/previous buttons, a `01 / 05` counter, arrow keys, drag/swipe, or click a side card. It sits on a translucent dark band so the text reads over the video. Ends with a "Contact us" link. |
+| Footer | Logo, name, tagline and organiser credit; "Explore" links (Play, About, Rules, Leaderboard, Contact); "Questions?" → Contact; an optional "Follow" column (only when `footer.socials` has entries); © line and a "Back to top" button. Sits on a near-opaque dark band. |
 
-- a full-bleed background video
-- dark atmospheric overlays for readability
-- a fixed decorative border frame
-- a reusable top navigation bar
-- a large marketing headline and descriptive copy
-- a sound toggle for the autoplayed background video
+The sound button in the corner comes from `SiteMusic`, which the Navbar
+mounts on every page.
 
-## 2. Working principle
+## 2. Editing content
 
-### 2.1 Route entry
+All copy is in the `content` object at the top of `Home.jsx`: the kicker, the
+title (an array, one entry per line), the description, the PLAY label, the rune
+words, `countdown`, `footer` and `faq`. The "Can I play on my phone?" answer
+reflects the existing `DeviceGate`, which only lets desktops and laptops play.
 
-The app-level route logic in [`../../src/App.jsx`](../../src/App.jsx) falls back to `Home` when the current pathname does not match any minigame or section route. This keeps the page accessible at the root `/` and makes it the first impression of the application.
+**Placeholders to replace before launch:**
+- `countdown.startsAt`: the date is set (14 Oct 2026); confirm the start time (currently a 6:00 PM IST placeholder).
+- `footer.organisedBy`: the exact credit line.
+- `footer.socials`: add `{ label, href }` entries to show a "Follow" column.
+- FAQ answers that start with "Placeholder".
 
-### 2.2 Structure of the page
+## 3. Styling and motion
 
-`Home` in [`../../src/pages/Home.jsx`](../../src/pages/Home.jsx) returns a main layout made of layered elements:
+- Tailwind utility classes only: no stylesheet, `<style>` block or `style={{}}`.
+- **Flat, not gradients.** Buttons and cards are plain translucent boxes: a
+  see-through dark fill (`bg-[#0d0703]/55`), a thin gold border and a soft
+  shadow. Buttons also blur a little of the video behind them. The shared
+  class strings (`glassBox`, `glassButton`) are constants at the top of the file.
+- Every animation is GSAP inside `gsap.matchMedia()` under
+  `(prefers-reduced-motion: no-preference)`. With reduced motion the page is
+  static and fully visible. Pointer effects (copy parallax, the PLAY hover)
+  also require `(hover: hover)`.
+- The hero copy stays hidden until Cinzel 700 has loaded (`whenTitleFontReady`,
+  capped at 1.5 s). Splitting the title in the fallback font makes the letters
+  jump when Cinzel arrives.
 
-1. `main` container with the full-screen layout and dark, warm-toned theme.
-2. background video element using `home-page-bg.mp4` as the visual bed.
-3. a gradient overlay to add contrast and atmospheric depth.
-4. a thin framed border around the viewport edge.
-5. the `Navbar` component above the hero copy.
-6. a large text block with the title and summary paragraph.
-7. a floating sound button in the lower-right corner.
+## 4. Notes / Gotchas
 
-### 2.3 Sound toggle
+- The decrypt effect is a small custom tween (`decryptTween`), not GSAP's
+  ScrambleText plugin: the plugin also scrambles spaces, which turns each line
+  into one solid block of letters. While decrypting, lines are split with
+  `whitespace-nowrap` so churning characters can't re-wrap the paragraph; the
+  split is reverted afterwards.
 
-The sound button uses a `muted` state and `toggleSound()` to flip the `video` element between muted and unmuted playback. The logic is deliberately minimal:
-
-- if the video element is not ready, it returns early
-- it swaps the `muted` property and sets `video.volume = 1`
-- if the video is unmuted, it attempts to resume playback
-- it updates UI state so the button text changes from "Sound off" to "Sound on"
-
-This is a lightweight pattern for autoplay media permission handling on the landing screen.
-
-### 2.4 Navbar behavior
-
-The navigation is extracted into [`../../src/components/Navbar.jsx`](../../src/components/Navbar.jsx) and keeps the same style and structure that was previously inline in the home page. It includes:
-
-- a stylized `H` / `O` brand mark on the left
-- section links for Home, About, Rules, Contact Us, and Leaderboard
-- a right-aligned Login button
-- warm gold-on-amber styling with subtle shadows and hover transitions
-
-The links are standard anchor tags and are intended to route to SPA paths such as `/`, `/about`, `/rules`, `/contact`, `/leaderboard`, and `/login`.
-
-### 2.5 Visual style
-
-The home page uses Tailwind utility classes throughout instead of custom CSS for the layout and visual treatment. The design keeps the following characteristics:
-
-- warm parchment-like text colors
-- dark brown/black cinematic background
-- gold accent highlights and border framing
-- serif typography for the hero title and intro copy
-- responsive scaling down to smaller screens without breaking the layout
-
-## 3. Notes / Gotchas
-
-- The `Home` screen is the default route and is intentionally the app entry.
-- The background video is treated as decorative; the page still reads correctly with overlays and text contrast.
-- The `Navbar` is reusable and should stay visually consistent across the app if it is used elsewhere.
-- The layout depends on the surrounding app shell and viewport sizing; it is designed to fill the initial screen without introducing overflow or side gutters.
+- `Home.jsx` duplicates a few helpers from the About page (`EmberField`,
+  `whenTitleFontReady`), because both pages are self-contained single files. If more pages adopt them, move them into a
+  shared module.
+- Don't put Tailwind `scale-*`, `rotate-*` or `translate-*` classes on elements
+  GSAP animates on the same axis. Tailwind v4 writes the separate CSS
+  properties, which stack with GSAP's `transform`.

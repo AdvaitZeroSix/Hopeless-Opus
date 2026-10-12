@@ -82,3 +82,33 @@ test('game registrations appear in the shared admin directory and counts', { tim
   assert.equal(ending.data.userState.inventory.pillars.power, true);
   assert.deepEqual(ending.data.nextStory.nextID, ['2_4n']);
 });
+
+test('a team can register with a single player', { timeout: 90000 }, async (t) => {
+  const mongo = await MongoMemoryServer.create();
+  await mongoose.connect(mongo.getUri(), { dbName: 'solo_registration_test' });
+  const server = await new Promise((resolve) => { const listener = app.listen(0, '127.0.0.1', () => resolve(listener)); });
+  t.after(async () => { await new Promise((resolve) => server.close(resolve)); await mongoose.disconnect(); await mongo.stop(); });
+  await User.init();
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const register = async (body) => {
+    const response = await fetch(`${base}/users/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return { status: response.status, data: await response.json() };
+  };
+  const leader = (suffix) => ({ name: 'Solo Player', delegateId: `D-${suffix}`, email: `${suffix}@example.test`, phone: '9999999999', registrationNumber: `R-${suffix}`, institute: 'Test Institute' });
+  const password = crypto.randomBytes(16).toString('hex');
+
+  // Two solo teams in a row also prove the sparse player2 indexes allow many one-player teams.
+  for (const suffix of ['solo-one', 'solo-two']) {
+    const solo = await register({ teamId: suffix.toUpperCase(), teamLeader: leader(suffix), password });
+    assert.equal(solo.status, 201);
+    const saved = await User.findById(solo.data.user._id).lean();
+    assert.equal(saved.player2, undefined);
+  }
+  const login = await fetch(`${base}/users/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'solo-one@example.test', password }) });
+  assert.equal(login.status, 200);
+
+  // A partly filled second player could never log in, so it is rejected outright.
+  const partial = await register({ teamId: 'PARTIAL-PLAYER-TWO', teamLeader: leader('partial-lead'), player2: { phone: '8888888888' }, password });
+  assert.equal(partial.status, 400);
+  assert.equal(await User.countDocuments({ teamId: 'PARTIAL-PLAYER-TWO' }), 0);
+});
