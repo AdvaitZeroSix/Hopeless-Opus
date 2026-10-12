@@ -19,6 +19,17 @@ const symbolImages = {
 
 const BOOK1_VIEWBOX = "0 0 1295 1214";
 
+// The book art sits inside wide transparent margins (cover: 30.7-69.3% x,
+// 18.0-85.7% y of the image; spine: 27.3-72.4% x, 6.2-94.9% y). The stage is
+// sized to the visible cover book, and each image is scaled and offset so its
+// book fills the stage, keeping both views the same height.
+const BOOK_STAGE_CLASSES =
+  "h-[min(78vh,calc((100vw_-_14rem)/0.763))] aspect-[0.763]";
+const BOOK_IMAGE_CLASSES = {
+  cover: "h-[147.7%] aspect-[1200/896] -translate-x-1/2 -translate-y-[51.85%]",
+  spine: "h-[112.7%] aspect-[1295/1214] -translate-x-[49.85%] -translate-y-[50.55%]",
+};
+
 const spineSlots = [
   { cx: 444.2, cy: 403.3, rx: 41.4, ry: 44.3, rotate: 9.61 },
   { cx: 449.4, cy: 653.6, rx: 40.1, ry: 40.8, rotate: 12.51 },
@@ -204,15 +215,17 @@ function BookScene({
   };
 
   return (
-    <div className="relative inline-block max-w-none text-center">
+    // pointer-events-none so the images' transparent margins never cover the
+    // arrows or confirm button; the slots and hint links opt back in.
+    <div className="pointer-events-none absolute inset-0">
       {orientation === "spine" ? (
-        <div className="relative inline-block transition-opacity duration-500 fade-in">
+        <div className={`absolute left-1/2 top-1/2 transition-opacity duration-500 fade-in ${BOOK_IMAGE_CLASSES.spine}`}>
           <img
             src={book1}
             alt="The Locked Volume Spine"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[96vh] w-auto select-none pointer-events-none drop-shadow-2xl"
+            className="block h-full w-full select-none pointer-events-none drop-shadow-2xl"
           />
 
           <svg
@@ -303,20 +316,20 @@ function BookScene({
           </svg>
         </div>
       ) : (
-        <div className="relative inline-block transition-opacity duration-500 fade-in">
+        <div className={`absolute left-1/2 top-1/2 transition-opacity duration-500 fade-in ${BOOK_IMAGE_CLASSES.cover}`}>
           <img
             src={book2}
             alt="The Locked Volume Cover"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[96vh] w-auto pointer-events-none select-none drop-shadow-2xl"
+            className="block h-full w-full pointer-events-none select-none drop-shadow-2xl"
           />
 
           {riddles.map((riddle, index) => (
             <div key={riddle.id}>
               <button
                 type="button"
-                className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded bg-white/0 transition-all hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] disabled:cursor-not-allowed ${hintHitboxClasses[index]}`}
+                className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded bg-white/0 transition-all hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] disabled:cursor-not-allowed ${hintHitboxClasses[index]}`}
                 onClick={() => setOpenRiddle(riddle)}
                 disabled={disabled}
                 title="Reveal a hint"
@@ -587,7 +600,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const won = gameStatus === "won";
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1013] px-5 pb-[5.25rem] pt-8 font-serif text-[#f1dfb5] select-none">
+    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1013] px-5 py-4 font-serif text-[#f1dfb5] select-none">
       {/* Background image + dark overlay (no inline styles) */}
       <img
         src={background}
@@ -681,22 +694,22 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         className="relative flex w-full justify-center text-center"
         aria-label="The Locked Volume puzzle"
       >
-        <BookScene
-          orientation={orientation}
-          slotSymbols={slotSymbols}
-          setSlotSymbols={setSlotSymbols}
-          hintsUnlocked={hintsUnlocked}
-          onUnlockHint={unlockHint}
-          disabled={!active || isSubmitting}
-        />
+        <div className={`relative ${BOOK_STAGE_CLASSES}`}>
+          <BookScene
+            orientation={orientation}
+            slotSymbols={slotSymbols}
+            setSlotSymbols={setSlotSymbols}
+            hintsUnlocked={hintsUnlocked}
+            onUnlockHint={unlockHint}
+            disabled={!active || isSubmitting}
+          />
 
-        <div className="pointer-events-none absolute left-1/2 top-[50%] flex w-[calc(100%+80px)] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 items-center justify-between max-[850px]:w-[calc(100%-1rem)]">
           <button
             type="button"
             onClick={flipOrientation}
             disabled={!active}
             aria-label="View previous side"
-            className="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
+            className="absolute right-full top-1/2 z-[3] mr-6 grid size-[54px] -translate-y-1/2 place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
           >
             ‹
           </button>
@@ -706,14 +719,14 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
             onClick={flipOrientation}
             disabled={!active}
             aria-label="View next side"
-            className="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
+            className="absolute left-full top-1/2 z-[3] ml-6 grid size-[54px] -translate-y-1/2 place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
           >
             ›
           </button>
         </div>
       </section>
 
-      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
+      <div className="relative z-[3] mt-[2.5vh] flex justify-center gap-[0.7rem] [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
           className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:enabled:brightness-110 disabled:cursor-not-allowed disabled:border-[#8a6a3e] disabled:bg-none disabled:bg-[#2b1d17]/90 disabled:text-[#c9ab74] ${
             confirmPulse
