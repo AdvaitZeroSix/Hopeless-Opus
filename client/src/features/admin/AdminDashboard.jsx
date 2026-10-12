@@ -13,9 +13,9 @@ import PhaseAccessPanel from './PhaseAccessPanel.jsx'
 const tabs = [
   { id: 'overview', title: 'Overview', icon: LayoutDashboard, subtitle: 'Every team, player and recovery action in one place.' },
   { id: 'story', title: 'Story/Game', icon: BookOpen, subtitle: 'View team progress and manage saved story checkpoints.' },
-  { id: 'phases', title: 'Phase access', icon: LockKeyhole, subtitle: 'Shift teams between phases and review their saved progress.' },
+  { id: 'phases', title: 'Phase access', icon: LockKeyhole, subtitle: 'Open phases, shift waiting teams in and review their saved progress.' },
   { id: 'analytics', title: 'Analytics', icon: ChartNoAxesCombined, subtitle: 'Understand progress and see what needs attention.' },
-  { id: 'scoring', title: 'Teams scoring', icon: Trophy, subtitle: 'Review team scores, hint penalties and ranking as tracking becomes available.' },
+  { id: 'scoring', title: 'Teams scoring', icon: Trophy, subtitle: 'Live leaderboard rankings, total points and recorded game statistics.' },
   { id: 'flags', title: 'Incident flags', icon: Flag, subtitle: 'Document incidents at team or member level.' },
   { id: 'blacklist', title: 'Blacklist', icon: ShieldBan, subtitle: 'Manage restrictions and reinstate access.' },
   { id: 'audit', title: 'Audit log', icon: ScrollText, subtitle: 'A record of every dashboard action.' },

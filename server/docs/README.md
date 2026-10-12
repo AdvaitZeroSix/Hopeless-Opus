@@ -52,3 +52,5 @@ Set these in `server/.env`; see [admin.md](./admin.md) for reset behavior and fa
 | `CORS_ORIGINS` | First allowed origin supplies the emailed login URL; defaults to `http://localhost:5173` |
 
 If either password email setting is absent, reset returns an explicit error without replacing the password.
+
+- [Shared public/admin leaderboard](./leaderboard.md)

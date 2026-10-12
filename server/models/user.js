@@ -139,6 +139,8 @@ const UserSchema = new Schema({
       {
         minigameId: { type: String, required: true },
         startedAt: { type: Date, default: null },
+        // Set once by POST /minigames/begin when the player presses Start.
+        begunAt: { type: Date, default: null },
         completedAt: { type: Date, default: null },
         timerSeconds: { type: Number, default: 300 },
         timeTakenSeconds: { type: Number, default: 0 },
