@@ -125,18 +125,19 @@ const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1
 
 export async function phaseOverview() {
   const [control, teams] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean()]);
-  return { revision: control.revision, paused: control.paused, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
 }
 
 export async function phaseTeams({ phase, search, filter, page, limit }) {
+  const control = await loadControl();
   const query = { role: "user" };
   if (search) {
     const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     query.$or = ["teamId", "teamLeader.name", "player2.name", "teamLeader.delegateId", "player2.delegateId"].map((key) => ({ [key]: pattern }));
   }
-  if (filter === "selected") query[`phaseAccess.${phase}`] = true;
+  if (filter === "selected" && control.testingAllPhasesOpen !== true) query[`phaseAccess.${phase}`] = true;
   if (filter === "ready") query.$and = [completedPhaseFilter(phase)];
-  const [teams, total, control] = await Promise.all([User.find(query).select(TEAM_FIELDS).sort({ teamId: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(), User.countDocuments(query), loadControl()]);
+  const [teams, total] = await Promise.all([User.find(query).select(TEAM_FIELDS).sort({ teamId: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(), User.countDocuments(query)]);
   return { teams: teams.map((team) => ({ ...team, phaseAccessRevision: team.phaseAccessRevision || 0, access: phaseStatus(team, control, phase) })), total, page, limit };
 }
 
@@ -190,6 +191,19 @@ export async function shiftPhase(actor, body) {
       return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
         audit: { from: 1, to: 2, destination: destination.startNode, changed, skipped, interrupted, batches: batch, revision: opened.revision } };
     });
+}
+
+export async function setPhaseTestingMode(actor, body) {
+  const current = await loadControl();
+  if (body.revision !== current.revision) throw new AppError(409, "Phase settings changed. Refresh and review them.");
+  return audited(actor, "phase.testing-mode", "global", body.reason, { testingAllPhasesOpen: current.testingAllPhasesOpen === true }, async () => {
+    if (!await GameControl.exists({ _id: "global" })) {
+      try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
+    }
+    const updated = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: { testingAllPhasesOpen: body.enabled }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+    if (!updated) throw new AppError(409, "Phase settings changed. Refresh and review them.");
+    return { value: { testingAllPhasesOpen: updated.testingAllPhasesOpen, revision: updated.revision, message: body.enabled ? "All three phases are open for every player team in testing mode." : "Normal phase controls restored." }, audit: { testingAllPhasesOpen: updated.testingAllPhasesOpen, revision: updated.revision } };
+  });
 }
 
 export async function selectTeamPhase(actor, id, body) {

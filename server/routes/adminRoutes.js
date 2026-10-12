@@ -23,6 +23,7 @@ router.get("/analytics/games/:gameId", validate(z.object({ gameId: z.string().re
 router.get("/phases", asyncHandler(admin.phases));
 router.post("/phases/shift", validate(z.object({ transition: z.enum(["1_to_2", "2_to_3"]), revision, reason }).strict()), asyncHandler(admin.shiftPhase));
 router.get("/phases/teams", validate(z.object({ ...pagination, phase: z.coerce.number().int().min(2).max(3), search: z.string().trim().max(100).default(""), filter: z.enum(["all", "ready", "selected"]).default("all") }).strict(), "query"), asyncHandler(admin.phaseTeams));
+router.patch("/phases/testing", validate(z.object({ enabled: z.boolean(), revision, reason }).strict()), asyncHandler(admin.phaseTestingMode));
 router.patch("/phases", validate(z.object({ phase: z.number().int().min(1).max(3), open: z.boolean(), revision, reason }).strict()), asyncHandler(admin.releasePhase));
 router.patch("/teams/:id/phase", validate(id, "params"), validate(z.object({ phase: z.number().int().min(2).max(3), selected: z.boolean(), revision, confirmedTeamId: confirmation, reason }).strict()), asyncHandler(admin.selectPhase));
 router.get("/teams", validate(teamQuery, "query"), asyncHandler(admin.listTeams));

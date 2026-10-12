@@ -12,6 +12,7 @@ export const PHASES = [
   // Keep release unavailable as requested, even though staging supplies its graph.
   { phase: 3, day: 3, startNode: null, endNode: null, contentAvailable: false },
 ];
+export const TEST_PHASES = PHASES.map((phase, index) => ({ ...phase, startNode: phaseStories[index][0]?.storyID || null, contentAvailable: phaseStories[index].length > 0 }));
 export const STORY_BY_ID = new Map(STORY.map((node) => [node.storyID, node]));
 export const isMinigame = (id) => Boolean(id && (/^(?:[23]_|\d+_)?MG/i.test(id) || id.startsWith("M")));
 // Phase 2 now has several terminal outcomes after the completed Yantra.
@@ -19,21 +20,11 @@ export function phaseEndingIds(phase) {
   return [PHASES[phase - 1]?.endNode, ...(phase === 2 ? phaseStories[1].filter((node) => node.nextID.length === 0).map((node) => node.storyID) : [])].filter(Boolean);
 }
 export const isPhaseEnding = (id, phase) => phaseEndingIds(phase).includes(id);
-export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
+export const DEFAULT_CONTROL = { _id: "global", paused: false, notice: "", revision: 0, testingAllPhasesOpen: false, phases: { 1: { open: true }, 2: { open: false }, 3: { open: false } } };
 
-// ponytail: loadControl() is called on every story request; cache it briefly so
-// a Mongo round-trip doesn't happen per-request. Bump CONTROL_CACHE_MS down (or
-// to 0) if admin pause/notice changes need to take effect faster than this.
-const CONTROL_CACHE_MS = 5000;
-let controlCache = null;
-let controlCacheAt = 0;
-export const loadControl = async () => {
-  const now = Date.now();
-  if (controlCache && now - controlCacheAt < CONTROL_CACHE_MS) return controlCache;
-  controlCache = (await GameControl.findById("global").select("paused notice revision phases").lean()) || { ...DEFAULT_CONTROL };
-  controlCacheAt = now;
-  return controlCache;
-};
+// Read persisted controls for every request: admin writes and direct Atlas edits
+// must take effect immediately, including revoking the all-phase testing override.
+export const loadControl = async () => (await GameControl.findById("global").select("paused notice revision phases testingAllPhasesOpen").lean()) || structuredClone(DEFAULT_CONTROL);
 
 export function getStory(id) {
   const node = STORY_BY_ID.get(id);
