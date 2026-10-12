@@ -305,9 +305,13 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   const [autoHelp, setAutoHelp] = useState(
     () => !session?.startedAt && !loadLocalSession(),
   );
-  // Full-screen intro on the same first-visit condition. It replaces the
+  // Full-screen intro until this browser has saved any progress. Keyed on
+  // the local snapshot alone: the loader always POSTs /start first, so
+  // session.startedAt is set even on a true first visit. It replaces the
   // auto-opened help card, so starting the game clears autoHelp too.
-  const [showInstructions, setShowInstructions] = useState(autoHelp);
+  const [showInstructions, setShowInstructions] = useState(
+    () => !loadLocalSession(),
+  );
 
   const [blueLightOn, setBlueLightOn] = useState(false);
   const [stage1ReadyToContinue, setStage1ReadyToContinue] = useState(false);
@@ -472,7 +476,7 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   // Persist frontend progress (stage + placements). Timer stays
   // server-authoritative via startedAt, so reloads can't reset it.
   useEffect(() => {
-    if (won || lost) return;
+    if (won || lost || showInstructions) return;
     saveLocalSession({
       stage,
       blueLightOn,
@@ -488,6 +492,7 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
     placedGears,
     won,
     lost,
+    showInstructions,
   ]);
 
 

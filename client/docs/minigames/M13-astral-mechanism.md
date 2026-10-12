@@ -30,9 +30,11 @@ Default export `M13`. `stage` moves through:
 `1` (blueprint) → `2` (magnets) → `"video"` (transition clip) → `3` (gears)
 → `"finalVideo"` → back to `3` with the win card shown.
 
-On a first visit (no backend `startedAt` and no saved local session) a
-full-screen instructions screen (`M13Instructions`) appears before stage 1;
-**Start Game** dismisses it. The same component is served publicly at
+Until this browser has saved progress (`m13_astral_session` in
+`sessionStorage`) a full-screen instructions screen (`M13Instructions`)
+appears before stage 1; **Start Game** dismisses it. Progress isn't saved while
+it is open, so a reload shows it again. It can't key on `session.startedAt`:
+the loader always POSTs `/start` first, so that is set even on a first visit. The same component is served publicly at
 `/m13-instructions`, whose button opens `/m13` (sign-in still required). The
 timer is server-authoritative, so it keeps running while the intro is open.
 
