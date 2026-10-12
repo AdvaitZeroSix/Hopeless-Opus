@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
-import bgImg from "../assets/M18/background.jpeg";
-import layer1Img from "../assets/M18/layer1.png";
-import layer2Img from "../assets/M18/layer2.png";
-import layer3Img from "../assets/M18/layer3.png";
-import layer4Img from "../assets/M18/layer4.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const bgImg = assetMap["assets/M18/background.jpeg"] || assetMap["M18/background.jpeg"];
+const layer1Img = assetMap["assets/M18/layer1.png"] || assetMap["M18/layer1.png"];
+const layer2Img = assetMap["assets/M18/layer2.png"] || assetMap["M18/layer2.png"];
+const layer3Img = assetMap["assets/M18/layer3.png"] || assetMap["M18/layer3.png"];
+const layer4Img = assetMap["assets/M18/layer4.png"] || assetMap["M18/layer4.png"];
 
 // Hardcoded valid configuration for a 3-layer puzzle.
 // Layer 0 is the outermost fixed ring. Layers 1 and 2 are the rotatable inner rings.

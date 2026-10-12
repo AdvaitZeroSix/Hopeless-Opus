@@ -14,6 +14,7 @@ import {
   forgotPassword,
   verifyResetToken,
   resetPassword,
+  getLeaderboard,
 } from "../controllers/userController.js";
 import { protect, restrictTo, selfOrAdmin } from "../middlewares/protect.js";
 
@@ -29,7 +30,10 @@ const authLimiter = rateLimit({
 });
 
 // Public auth routes
-router.post("/register", authLimiter, registerUser);
+// Registration has no rate limiter: the event expects hundreds of teams
+// registering in the same short window, so throttling by IP would block
+// legitimate signups rather than abuse.
+router.post("/register", registerUser);
 router.post("/login", authLimiter, loginUser);
 router.post("/refresh", refreshtoken);
 router.post("/logout", logout);
@@ -38,6 +42,9 @@ router.post("/forgot-password", authLimiter, forgotPassword);
 router.get("/verify-reset-token/:token", verifyResetToken);
 router.post("/reset-password/:token", authLimiter, resetPassword);
 
+
+// Leaderboard route (public, placed before /:id)
+router.get("/leaderboard", getLeaderboard);
 
 // Protected routes
 router.get("/me", protect, getme);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 
@@ -9,6 +9,17 @@ const { lensBlurry, lensClear, gameBg, background, knob3, knob10 } = M5_ASSETS;
 const MINIGAME_ID = "MG5";
 const DEFAULT_GAME_SECONDS = 180;
 const STORAGE_KEY = "m5_lighthouse_session";
+
+function formatGameDuration(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  if (seconds === 0) {
+    return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  }
+
+  return `${minutes}m ${seconds}s`;
+}
 
 function saveLocalSession(data) {
   try {
@@ -145,7 +156,7 @@ function Knob({ value, onStep, image, disabled }) {
       type="button"
       disabled={disabled}
       aria-label={`Rotate dial by ${value}`}
-      className="relative grid aspect-square w-[5.4rem] touch-none place-items-center border-0 bg-transparent p-0 disabled:cursor-default disabled:opacity-60"
+      className="relative grid aspect-square w-[7rem] touch-none place-items-center border-0 bg-transparent p-0 disabled:cursor-default disabled:opacity-60"
       onPointerDown={(event) => {
         if (disabled) return;
 
@@ -339,6 +350,14 @@ function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
   const [hasGuessed, setHasGuessed] = useState(false);
+  const [confirmPulse, setConfirmPulse] = useState(false);
+
+  useEffect(() => {
+    if (!confirmPulse) return undefined;
+
+    const timeoutId = window.setTimeout(() => setConfirmPulse(false), 700);
+    return () => window.clearTimeout(timeoutId);
+  }, [confirmPulse]);
 
   const confirm = (event) => {
     event.preventDefault();
@@ -346,6 +365,7 @@ function MorseInputForm({ onReset, onComplete }) {
     // Only one guess is allowed.
     if (hasGuessed) return;
 
+    setConfirmPulse(true);
     const success =
       answer.trim().toUpperCase() === MORSE_WORD;
 
@@ -392,7 +412,11 @@ function MorseInputForm({ onReset, onComplete }) {
           />
 
           <button
-            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] disabled:cursor-default disabled:opacity-50"
+            className={`border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] transition-all disabled:cursor-default disabled:opacity-50 ${
+              confirmPulse
+                ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,225,143,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
+                : ""
+            }`}
             type="submit"
             disabled={hasGuessed}
           >
@@ -437,9 +461,31 @@ function TelescopeScene({
   resets,
   outcome,
   onMorseComplete,
+  onInstructionsClose,
+  showInstructionsOnLoad,
+  totalTimeSeconds,
 }) {
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
+  const [instructionsOpen, setInstructionsOpen] = useState(
+    showInstructionsOnLoad,
+  );
+
+  const closeInstructions = useCallback(() => {
+    setInstructionsOpen(false);
+    onInstructionsClose();
+  }, [onInstructionsClose]);
+
+  useEffect(() => {
+    if (!instructionsOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeInstructions();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [instructionsOpen, closeInstructions]);
 
   const clear = blur === 0;
 
@@ -460,15 +506,20 @@ function TelescopeScene({
 
       {/* Header */}
       <header className="relative z-[3] shrink-0 text-center uppercase tracking-[0.18em] text-[#e8c978]">
-        <span className="text-[0.75rem]">
-          The Lighthouse Signal
-        </span>
+        <div className="flex items-center justify-center gap-3">
+          <p className="text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
+            Set the lens to zero.
+          </p>
+          <button
+            className="border border-[#d0ad65] bg-[#101922cc] px-3 py-1 text-[0.7rem] font-bold normal-case tracking-[0.08em] text-[#f0ddb0] transition-colors hover:bg-[#253b4e]"
+            type="button"
+            onClick={() => setInstructionsOpen(true)}
+          >
+            Instructions
+          </button>
+        </div>
 
-        <p className="mt-1 text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
-          Set the lens to zero.
-        </p>
-
-        <p className="mt-1 font-mono text-[0.85rem] text-[#f4e5ba]">
+        <p className="mt-1 font-mono text-[1.2rem] font-bold text-[#f4e5ba]">
           Time: {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
           {resets > 0 && (
             <span className="ml-3 font-serif text-[0.75rem] text-[#d7c28f]">
@@ -571,15 +622,111 @@ function TelescopeScene({
           </div>
         )}
       </section>
+
+      {instructionsOpen && (
+        <div
+          className="fixed inset-0 z-20 grid place-items-center bg-[#040b12bb] p-4 backdrop-blur-[5px]"
+          role="presentation"
+          onMouseDown={closeInstructions}
+        >
+          <section
+            className="relative max-h-[min(88vh,680px)] w-full max-w-[620px] overflow-auto border border-[#c99b50] bg-[radial-gradient(ellipse_at_top,#263d50,#101d2a_75%)] p-8 text-[#f1dfb5] shadow-[0_20px_70px_#000,inset_0_0_30px_#162d3f] max-[650px]:px-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="m5-game-instructions-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button
+              className="absolute right-3 top-2 border-0 bg-transparent text-[1.8rem] text-[#e3c684]"
+              type="button"
+              onClick={closeInstructions}
+              aria-label="Close instructions"
+            >
+              &times;
+            </button>
+
+            <p className="text-[#e3c684]">The Lighthouse Signal</p>
+            <h2 id="m5-game-instructions-title" className="mt-1 text-[1.6rem]">
+              How to read the night
+            </h2>
+
+            <p className="mt-3 text-[#f5d98a]">
+              You have {formatGameDuration(totalTimeSeconds)} in total to
+              complete this game.
+            </p>
+
+            <ol className="mt-4 list-decimal space-y-3 pl-5">
+              <li>
+                Drag either knob like a dial. Knob I changes the blur by 7
+                per step and Knob II changes it by 3. The lens clears only
+                when Blur reaches exactly 0.
+              </li>
+              <li>
+                After the knobs clear the lens, watch the lighthouse flashes
+                carefully and use them to decode the hidden word.
+              </li>
+              <li>
+                Enter the decoded word and press Confirm. You have only one
+                chance to submit your answer.
+              </li>
+            </ol>
+
+            <button
+              className="mx-auto mt-7 block border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
+              type="button"
+              onClick={closeInstructions}
+            >
+              Continue {" "}
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </section>
+        </div>
+      )}
+
+      {outcome !== null && (
+        <div className="fixed inset-0 z-30 grid place-items-center bg-[#020913cc] p-5 backdrop-blur-[4px]">
+          <section
+            className={`relative w-full max-w-[460px] overflow-hidden border p-8 text-center shadow-[0_20px_70px_#000,inset_0_0_30px_#162d3f] motion-safe:animate-[fade_0.35s_ease] ${
+              outcome.won
+                ? "border-[#e8c672] bg-[radial-gradient(ellipse_at_top,#365266,#142534_72%)]"
+                : "border-[#b66a5a] bg-[radial-gradient(ellipse_at_top,#4b3030,#1d151b_72%)]"
+            }`}
+            role="status"
+            aria-live="assertive"
+          >
+            <div
+              className={`mx-auto mb-4 grid size-16 place-items-center rounded-full border text-[2rem] ${
+                outcome.won
+                  ? "border-[#f4d98c] bg-[#e8c672]/20 text-[#fff1ba] shadow-[0_0_28px_rgba(232,198,114,0.7)]"
+                  : "border-[#e49a86] bg-[#b65c50]/20 text-[#ffd4c8] shadow-[0_0_28px_rgba(210,102,86,0.55)]"
+              }`}
+            >
+              {outcome.won ? "✦" : "×"}
+            </div>
+
+            <p className="text-[0.7rem] uppercase tracking-[0.18em] text-[#e8c978]">
+              {outcome.won ? "The beacon answers" : "The light fades"}
+            </p>
+            <h2 className="mt-2 text-[1.9rem] font-normal text-[#f5e3b2]">
+              {outcome.won
+                ? "The path is open"
+                : "The signal is lost"}
+            </h2>
+            <p className="mt-3 text-[0.9rem] text-[#e5dac0]">
+              Continuing to the next chapter…
+            </p>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
 
-function LighthouseScene({ onStart }) {
+function LighthouseScene({ onStart, totalTimeSeconds }) {
   const [
     instructionsOpen,
     setInstructionsOpen,
-  ] = useState(false);
+  ] = useState(true);
 
   useEffect(() => {
     if (!instructionsOpen) {
@@ -703,6 +850,11 @@ function LighthouseScene({ onStart }) {
               the stone.
             </p>
 
+            <p className="mt-3 text-[#f5d98a]">
+              You have {formatGameDuration(totalTimeSeconds)} in total to
+              complete this game.
+            </p>
+
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
                 <strong>Adjust the lens:</strong>{" "}
@@ -717,14 +869,11 @@ function LighthouseScene({ onStart }) {
               </li>
 
               <li>
-                <strong>Watch the signal:</strong>{" "}
-                once the lens clears, observe
-                the lighthouse flashes. Short
-                flashes and long flashes form a
-                sequence, while the pauses
-                separate symbols and letters.
-                Read the full sequence carefully
-                and work out the word being sent.
+                <strong>Decode the word:</strong>{" "}
+                after the knobs clear the lens,
+                watch the lighthouse flashes
+                carefully and use them to work
+                out the hidden word.
               </li>
 
               <li>
@@ -732,13 +881,22 @@ function LighthouseScene({ onStart }) {
                 type the word you believe the
                 lighthouse is sending into the
                 input field and press Confirm.
-                You have only one chance to enter
-                the word. A correct answer means
+                You have only one chance to submit
+                your answer. A correct answer means
                 you win and the story continues.
                 A wrong answer means you lose,
                 and the game is skipped.
               </li>
             </ol>
+
+            <button
+              className="mx-auto mt-7 block border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
+              type="button"
+              onClick={onStart}
+            >
+              Begin signal {" "}
+              <span>â†’</span>
+            </button>
           </section>
         </div>
       )}
@@ -776,12 +934,14 @@ export default function M5({
   const [knobReset, setKnobReset] = useState(0);
   const [morseReset, setMorseReset] = useState(0);
   const [outcome, setOutcome] = useState(null);
+  const [instructionsAcknowledged, setInstructionsAcknowledged] =
+    useState(false);
 
   const sessionInitRef = useRef(false);
   const handleLoseRef = useRef(false);
   const handleWinRef = useRef(false);
 
-  useMinigameOutcome(outcome, onComplete);
+  useMinigameOutcome(outcome, onComplete, 3000);
 
   // Sync server session once on mount
   useEffect(() => {
@@ -856,7 +1016,12 @@ export default function M5({
 
   // Local countdown timer
   useEffect(() => {
-    if (!started || outcome !== null || timeLeft <= 0) return undefined;
+    if (
+      !started ||
+      !instructionsAcknowledged ||
+      outcome !== null ||
+      timeLeft <= 0
+    ) return undefined;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -868,7 +1033,7 @@ export default function M5({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [started, outcome, timeLeft]);
+  }, [started, instructionsAcknowledged, outcome, timeLeft]);
 
   // Persist session state so reload stays intact
   useEffect(() => {
@@ -883,7 +1048,13 @@ export default function M5({
 
   // Record timeout on server when time expires
   useEffect(() => {
-    if (!started || timeLeft > 0 || outcome !== null || handleLoseRef.current)
+    if (
+      !started ||
+      !instructionsAcknowledged ||
+      timeLeft > 0 ||
+      outcome !== null ||
+      handleLoseRef.current
+    )
       return;
     handleLoseRef.current = true;
     clearLocalSession();
@@ -904,6 +1075,7 @@ export default function M5({
     setOutcome({ won: false, retries: resets, timeTakenSeconds: timeTaken });
   }, [
     started,
+    instructionsAcknowledged,
     timeLeft,
     outcome,
     resets,
@@ -929,6 +1101,7 @@ export default function M5({
     }
 
     setTimeLeft(duration);
+    setInstructionsAcknowledged(true);
     setStarted(true);
     saveLocalSession({
       started: true,
@@ -1033,7 +1206,10 @@ export default function M5({
   return (
     <>
       {!started ? (
-        <LighthouseScene onStart={handleStartGame} />
+        <LighthouseScene
+          onStart={handleStartGame}
+          totalTimeSeconds={timerDurationSeconds}
+        />
       ) : (
         <TelescopeScene
           blur={blur}
@@ -1046,6 +1222,9 @@ export default function M5({
           resets={resets}
           outcome={outcome}
           onMorseComplete={handleMorseComplete}
+          onInstructionsClose={() => setInstructionsAcknowledged(true)}
+          showInstructionsOnLoad={!instructionsAcknowledged}
+          totalTimeSeconds={timerDurationSeconds}
         />
       )}
     </>

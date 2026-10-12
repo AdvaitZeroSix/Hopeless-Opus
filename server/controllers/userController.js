@@ -660,6 +660,29 @@ async function resetPassword(req, res) {
 }
 
 
+// ---------------- Get Leaderboard ----------------
+async function getLeaderboard(req, res) {
+    try {
+        const teams = await User.find({ role: "user" })
+            .select("teamId teamLeader.name player2.name points registeredAt")
+            .sort({ points: -1, registeredAt: 1 })
+            .lean();
+
+        const leaderboard = teams.map((team, index) => ({
+            rank: index + 1,
+            teamId: team.teamId,
+            name: team.teamLeader?.name || team.teamId,
+            points: team.points ?? 0,
+        }));
+
+        return res.status(200).json({ leaderboard });
+    } catch (err) {
+        console.error("Leaderboard error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
 export {
     registerUser,
     loginUser,
@@ -674,5 +697,6 @@ export {
     forgotPassword,
     verifyResetToken,
     resetPassword,
+    getLeaderboard,
 };
 

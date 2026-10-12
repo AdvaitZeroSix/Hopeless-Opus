@@ -436,12 +436,12 @@ export default function MinigameLoader({ id, onComplete }) {
         >
           <div className="w-full h-full animate-fade-in">
             {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
-          <Component
-            key={key}
-            onComplete={reportComplete}
-            session={session}
-            onSessionUpdate={updateSession}
-          />
+            <Component
+              key={key}
+              onComplete={reportComplete}
+              session={session}
+              onSessionUpdate={updateSession}
+            />
           </div>
         </Suspense>
       )}
