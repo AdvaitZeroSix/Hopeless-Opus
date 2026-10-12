@@ -299,9 +299,17 @@ function M4c({
   const [hinted, setHinted] = useState(new Set())
   const [instructionsOpen, setInstructionsOpen] =
     useState(false)
-  const [hasStarted, setHasStarted] = useState(() =>
-    alreadyCompleted || (session?.startedAt != null && computeInitialTime() > 0)
-  )
+  const [hallwayMode, setHallwayMode] = useState(() => {
+    if (alreadyCompleted) return 'none'
+    const saved = loadLocalSession()
+    if (saved?.hallwayPassed) return 'none'
+    return 'enter'
+  })
+  const [hasStarted, setHasStarted] = useState(() => {
+    if (alreadyCompleted) return true
+    const saved = loadLocalSession()
+    return Boolean(saved?.hallwayPassed)
+  })
   const [secondsRemaining, setSecondsRemaining] =
     useState(computeInitialTime)
   const [complete, setComplete] = useState(
@@ -309,7 +317,6 @@ function M4c({
   )
   const [skipped, setSkipped] = useState(false)
   const [message, setMessage] = useState('')
-  const [hallwayMode, setHallwayMode] = useState('none')
   const [pathRevealed, setPathRevealed] =
     useState(false)
   const [litPathCells, setLitPathCells] =
@@ -380,7 +387,9 @@ function M4c({
           return
         }
         setSecondsRemaining(remaining)
-        setHasStarted(true)
+        if (loadLocalSession()?.hallwayPassed) {
+          setHasStarted(true)
+        }
         if (game.livesLeft !== undefined) setLives(game.livesLeft)
         if (game.retries !== undefined) setRetries(game.retries)
         if (game.hintsUsed !== undefined) setHints(MAX_HINTS - game.hintsUsed)
@@ -408,11 +417,9 @@ function M4c({
   const hintsUsed = MAX_HINTS - hints
   const outcome = useMemo(() => {
     if (skipped) return { won: false, skipped: true, hintsUsed, retries }
-    if (complete) return { won: true, hintsUsed, retries }
-    if (gameLost) return { won: false, hintsUsed, retries }
+    // Win and loss have their own cutscenes (FAIL_VIDEO and WIN_IMAGE) with explicit continue controls
     return null
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skipped, complete, gameLost, hints, retries])
+  }, [skipped, hintsUsed, retries])
 
   useMinigameOutcome(outcome, onComplete)
 
@@ -452,6 +459,7 @@ function M4c({
   useEffect(() => {
     if (
       !hasStarted ||
+      hallwayMode !== 'none' ||
       secondsRemaining === 0 ||
       complete ||
       gameOver
@@ -469,6 +477,7 @@ function M4c({
       window.clearInterval(timer)
   }, [
     hasStarted,
+    hallwayMode,
     secondsRemaining,
     complete,
     gameOver,
@@ -667,10 +676,12 @@ function M4c({
 
   const continueFromHallway = () => {
     setHallwayMode('exit')
-    onSolved?.({ board })
-    // MinigameLoader only injects onComplete (onSolved is never passed),
-    // so route explicitly — reportComplete guards double-calls.
-    onComplete?.(outcome ?? { won: true, hintsUsed, retries })
+    setHasStarted(true)
+    saveLocalSession({ board, hallwayPassed: true })
+    if (complete) {
+      onSolved?.({ board })
+      onComplete?.({ won: true, hintsUsed, retries })
+    }
   }
 
   const hint = async () => {
@@ -1034,7 +1045,7 @@ function M4c({
 
       
 
-      {!hasStarted && (
+      {!hasStarted && hallwayMode === 'none' && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-[#17100b9c] p-5 backdrop-blur-[2px]">
 
           <section
