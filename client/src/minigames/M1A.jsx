@@ -375,6 +375,8 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     timerStarted &&
     !instructionsOpen;
 
+  const allSlotsFilled = slotSymbols.every(Boolean);
+
   const flipOrientation = useCallback(
     () =>
       setOrientation((current) =>
@@ -513,7 +515,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   };
 
   const handleConfirm = async () => {
-    if (isSubmitting || gameStatus !== "playing") return;
+    if (isSubmitting || gameStatus !== "playing" || !allSlotsFilled) return;
     setConfirmPulse(true);
     const correct = slotSymbols.every(
       (symbol, index) => symbol === answerSequence[index],
@@ -697,7 +699,8 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
           }`}
           type="button"
           onClick={handleConfirm}
-          disabled={!active || isSubmitting}
+          disabled={!active || isSubmitting || !allSlotsFilled}
+          title={allSlotsFilled ? undefined : "Set all three symbols on the spine first"}
         >
           Confirm sequence{" "}
           <span className="text-[1.1rem]">→</span>
