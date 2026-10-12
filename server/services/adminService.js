@@ -179,16 +179,16 @@ async function shiftIntoPhase2(actor, body, control) {
         cursor = teams.at(-1)._id;
         await audited(actor, "phase.shift-batch", `phase-1-to-2/batch-${++batch}`, body.reason,
           { teams: teams.map((team) => ({ id: String(team._id), teamId: team.teamId, currentStoryId: team.currentStoryId })) }, async () => {
-            const moved = [], unchanged = [];
-            for (const team of teams) {
+            // Independent per-team writes; run the batch concurrently instead of one round trip at a time.
+            const results = await Promise.all(teams.map(async (team) => {
               const fields = { "phaseAccess.2": true, currentStoryId: destination.startNode };
               if (!team.phaseCompletion?.[1]) fields["phaseCompletion.1"] = startedAt;
               const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) },
                 { $set: fields, $inc: { phaseAccessRevision: 1 } });
-              const entry = { id: String(team._id), teamId: team.teamId };
-              if (updated.matchedCount) moved.push(entry);
-              else unchanged.push({ ...entry, reason: "Team progress or selection changed" });
-            }
+              return { entry: { id: String(team._id), teamId: team.teamId }, matched: Boolean(updated.matchedCount) };
+            }));
+            const moved = results.filter((result) => result.matched).map((result) => result.entry);
+            const unchanged = results.filter((result) => !result.matched).map((result) => ({ ...result.entry, reason: "Team progress or selection changed" }));
             changed += moved.length; skipped += unchanged.length;
             return { value: null, audit: { changed: moved, skipped: unchanged, destination: destination.startNode } };
           });
