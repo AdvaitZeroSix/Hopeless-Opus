@@ -8,10 +8,13 @@ mean. The scripts themselves live in [`server/sim/`](../../sim/README.md).
 | Doc | Script |
 |---|---|
 | [register-load-test.md](./phase1-register-load-test.md) | `sim/phase1/register-load-test.js` |
+| [minigames-load-test.md](./phase1-minigames-load-test.md) | `sim/phase1/minigames-load-test.js` |
 
 Phase 1 has no elimination — every registered team proceeds to Phase 2 — so
 its stress-testing concern is purely **can the server absorb registration
-load**, not game-logic correctness under contention.
+load and a full concurrent playthrough of minigames 1-7**, not game-logic
+correctness under contention (that's covered by the scripts verifying every
+team's branching matched the actual win/lose rules).
 
 ## Cross-cutting
 

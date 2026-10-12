@@ -16,8 +16,22 @@ Scripts are organized by game phase, matching the event structure:
 | Phase 2 | Elimination — only 15% advance | `phase2/` (not yet built) |
 | Phase 3 | Finale | `phase3/` (not yet built) |
 
-`utils/` holds helpers shared across scripts (random test-data generation,
-latency stats).
+`utils/` holds helpers shared across scripts: `randomTeam.js` (test-data
+generation, prefix-scoped per script), `stats.js` (latency percentiles),
+`targetConfig.js` (`--base-url`/TLS/Netdata resolution — handles bare-IP
+TLS bypass and redirect-related gotchas once, for every script), and
+`apiClient.js` (a thin axios wrapper for scripts that make many sequential
+authenticated calls per simulated team).
+
+## Phase 1 scripts
+
+| Script | What it tests |
+|---|---|
+| `phase1/register-load-test.js` | N teams registering simultaneously |
+| `phase1/minigames-load-test.js` | N teams registering, then playing through the full Phase 1 story + minigames 1-7 simultaneously, with randomized win/lose and branch choices |
+
+Each has a matching `cleanup-*.js` script and its own doc under
+[`server/docs/sim/`](../docs/sim/README.md).
 
 ## Running a script
 
@@ -25,6 +39,7 @@ latency stats).
 2. From the repo root or `server/`, run the script with Node directly, e.g.:
    ```
    node server/sim/phase1/register-load-test.js --users=500 --base-url=http://localhost:8000
+   node server/sim/phase1/minigames-load-test.js --users=500 --base-url=http://localhost:8000
    ```
 3. Scripts that hit the DB directly (cleanup scripts) read `MONGO_URI` from
    `server/.env`, same as the app.
