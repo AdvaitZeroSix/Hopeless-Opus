@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M12_ASSETS } from "./minigameAssets.js";
 
 const { mazeBackground, floodMeter, gameStartVideo, background } = M12_ASSETS;
@@ -151,9 +152,7 @@ const formatTime = (seconds) =>
     seconds % 60,
   ).padStart(2, "0")}`;
 
-function WaterfallIntro({ onStart, duration = GAME_SECONDS }) {
-  const [videoEnded, setVideoEnded] = useState(false);
-
+function WaterfallIntro({ onStart, duration = GAME_SECONDS, starting, error }) {
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
       <video
@@ -161,68 +160,14 @@ function WaterfallIntro({ onStart, duration = GAME_SECONDS }) {
         autoPlay
         muted
         playsInline
-        onEnded={() => setVideoEnded(true)}
         className="absolute inset-0 h-full w-full object-cover"
       />
-
-      {videoEnded && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
-          role="presentation"
-        >
-          <section
-            className="w-full max-w-[430px] border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_2px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="m12-briefing-title"
-          >
-            <h2
-              id="m12-briefing-title"
-              className="mb-3 text-lg font-bold uppercase tracking-[0.1em] text-[#f0d495]"
-            >
-              Race the Flood
-            </h2>
-
-            <p className="font-bold leading-relaxed">
-              The mechanism is open and the river is already moving. Water
-              enters where the upper arrow points. Trace its path through the
-              stone drains to the stepwell at the centre, marked by the lower
-              arrow, before it reaches the settlements.
-            </p>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <p className="font-bold">
-              Press and hold at the entrance, then drag through open
-              channels. The walls are solid stone&mdash;the flow cannot cross
-              them. Lifting your finger or mouse before reaching the centre
-              resets the flow.
-            </p>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <dl className="mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left font-bold">
-              <dt>Time</dt>
-              <dd className="text-right">{formatTime(duration)}</dd>
-            </dl>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <button
-              className="border border-[#caa35c] bg-[#0f2026] px-6 py-3 font-bold text-[#f0d495] shadow-[inset_0_1px_#f0d49533,0_2px_#000] transition hover:bg-[#1a3038]"
-              type="button"
-              onClick={onStart}
-            >
-              Start Game
-            </button>
-          </section>
-        </div>
-      )}
+      <Instructions onStart={onStart} duration={duration} starting={starting} error={error} />
     </main>
   );
 }
 
-function Instructions({ onClose }) {
+function Instructions({ onClose, onStart, duration = GAME_SECONDS, starting = false, error }) {
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
@@ -230,20 +175,21 @@ function Instructions({ onClose }) {
       onMouseDown={onClose}
     >
       <section
-        className="relative w-full max-w-[430px] border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_1px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
+        className="relative max-h-[calc(100dvh-40px)] w-full max-w-[430px] overflow-y-auto border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_1px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="m12-instructions-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button
+        {onClose && <button
           className="absolute right-2.5 top-2.5 h-7 w-7 border border-[#caa35c]/60 bg-[#0f2026] text-xl font-bold leading-none text-[#f0d495]"
           type="button"
           aria-label="Close instructions"
+          autoFocus
           onClick={onClose}
         >
           ×
-        </button>
+        </button>}
 
         <h2
           id="m12-instructions-title"
@@ -253,12 +199,27 @@ function Instructions({ onClose }) {
         </h2>
 
         <p className="font-bold leading-relaxed">
-          Press down on the arrow above the maze to seize the flood, then
-          drag through the open channels toward the centre&mdash;the stone
-          walls are a fixed boundary and cannot be crossed. Drag back over
-          your own trail to retreat and try another branch. Reach the
-          stepwell, marked by the lower arrow, before the settlements flood.
+          Press and hold at the entrance at the top of the maze, then drag
+          through the open channels toward the central stepwell. The stone
+          walls block the water. Drag back over your trail to retreat and try
+          another direction. Releasing your mouse or finger before reaching
+          the centre resets the flow. Reach the stepwell before the settlements flood.
         </p>
+
+        {onStart && <>
+          <div className="my-4 h-px bg-[#caa35c]/40" />
+          <p className="font-bold">Time: {formatTime(duration)}</p>
+          {error && <p role="alert" className="mt-3 text-sm text-red-200">{error}</p>}
+          <button
+            type="button"
+            autoFocus
+            disabled={starting}
+            onClick={onStart}
+            className="mt-5 w-full border border-[#caa35c] bg-[#0f2026] px-6 py-3 font-bold text-[#f0d495] transition hover:bg-[#1a3038] disabled:cursor-wait disabled:opacity-60"
+          >
+            {starting ? "Starting…" : "Start Game"}
+          </button>
+        </>}
       </section>
     </div>
   );
@@ -271,8 +232,16 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   const [timerDurationSeconds, setTimerDurationSeconds] =
     useState(initialDuration);
   const [seconds, setSeconds] = useState(initialDuration);
-  const [stage, setStage] = useState(() => (session?.startedAt ? "playing" : "waterfall"));
-  const [skipped, setSkipped] = useState(false);
+  // The loader's startedAt only allocates a session. begunAt means the
+  // player has acknowledged instructions and actually started the clock.
+  const [stage, setStage] = useState(() => {
+    if (session?.completed) return session.won ? "won" : "lost";
+    return session?.begunAt ? "playing" : "waterfall";
+  });
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
+  const startInFlightRef = useRef(false);
+  const [skipped, setSkipped] = useState(Boolean(session?.skipped));
   const [instructionsOpen, setInstructionsOpen] = useState(false);
 
   const wrapperRef = useRef(null);
@@ -347,7 +316,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          if (game.startedAt) {
+          if (game.startedAt && game.begunAt) {
             const elapsed = Math.max(
               0,
               Math.floor(
@@ -444,20 +413,36 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   };
 
   const handleStart = async () => {
-    let duration = timerDurationSeconds;
+    if (startInFlightRef.current) return;
+    startInFlightRef.current = true;
+    setStarting(true);
+    setStartError("");
     try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game?.timerSeconds) {
-        duration = data.game.timerSeconds;
-        setTimerDurationSeconds(duration);
+      const game = await beginMinigame(minigameId);
+      if (!game) {
+        setStartError("Could not start the game. Please try again.");
+        return;
       }
-      onSessionUpdate?.(data.game);
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      const duration = game.timerSeconds || timerDurationSeconds;
+      setTimerDurationSeconds(duration);
+      onSessionUpdate?.(game);
+      if (game.completed) {
+        if (game.skipped) setSkipped(true);
+        else {
+          handleLoseRef.current = !game.won;
+          setStage(game.won ? "won" : "lost");
+        }
+        return;
+      }
+      const elapsed = game.startedAt
+        ? Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+        : 0;
+      setSeconds(Math.max(0, duration - elapsed));
+      setStage("playing");
+    } finally {
+      startInFlightRef.current = false;
+      setStarting(false);
     }
-
-    setSeconds(duration);
-    setStage("playing");
   };
 
   const handleSkip = async () => {
@@ -541,7 +526,8 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   };
 
   if (stage === "waterfall") {
-    return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds} />;
+    return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds}
+      starting={starting} error={startError} />;
   }
 
   return (
