@@ -267,7 +267,7 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS)
   const [message, setMessage] = useState('Press Start Game when you are ready.')
   const [continueMessage, setContinueMessage] = useState('')
-  const [instructionsOpen, setInstructionsOpen] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(true)
   const instructionsDialogRef = useRef(null)
   const sessionInitRef = useRef(false)
   const handleCompleteRef = useRef(false)

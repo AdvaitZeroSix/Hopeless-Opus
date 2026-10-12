@@ -67,7 +67,7 @@ const CARD_PAIRS = [CARDS.slice(0, 2), CARDS.slice(2, 4), CARDS.slice(4, 6)];
 
 const INSTRUCTIONS = [
   "Press the node after each pair to reveal its two teachings. Opening another node closes the previous pair.",
-  "Read the teachings, then drag or tap three principle cards to place them in the answer box.",
+  "Drag or tap three principle cards into the answer box. Opening their teachings is optional; Check works either way.",
   "Four teachings speak truth and two speak falsehood.",
   "Use their claims to determine the three true principles, then press Check.",
   "You have three lives. Redo your selection freely before checking again.",
@@ -281,7 +281,7 @@ function InstructionsScreen({ onStart }) {
   );
 }
 
-function EndScreen({ result, onRestart, onContinue }) {
+function EndScreen({ result, onContinue }) {
   const solved = result === "solved";
 
   return (
@@ -296,18 +296,11 @@ function EndScreen({ result, onRestart, onContinue }) {
         <p className="mx-auto max-w-lg font-serif leading-7 text-[#b9ab8c]">
           {solved
             ? "Knowledge, Power, and Material endure. The hidden passage answers your wisdom."
-            : "All three hearts have faded. Return to the teachings and try the trial anew."}
+            : "The trial has ended. Continue your journey."}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button className={PRIMARY_BUTTON_CLASS} type="button" onClick={onContinue}>
             Continue
-          </button>
-          <button
-            className="inline-flex min-w-[170px] cursor-pointer items-center justify-center rounded-full border border-[#d7b96866] bg-[#090704d9] px-6 py-3 font-bold text-xs uppercase tracking-wider text-[#d7b968] hover:bg-[#d7b96822]"
-            type="button"
-            onClick={onRestart}
-          >
-            {solved ? "Read Again" : "Try Again"}
           </button>
         </div>
       </section>
@@ -354,6 +347,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   const pointerDrag = useRef(null);
   const suppressClick = useRef(null);
   const handleLoseRef = useRef(alreadyCompleted);
+  const checkInProgress = useRef(false);
   const stageRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -436,8 +430,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
 
   const selectedCards = selected.map((id) => CARDS.find((card) => card.id === id));
   const selectionFull = selected.length === 3;
-  const allRead = selectionFull && selected.every((id) => readCards.has(id));
-  const canCheck = allRead && !attemptLocked;
+  const canCheck = selectionFull && !attemptLocked;
 
   const resetRound = (resetReading = false) => {
     setSelected([]);
@@ -461,15 +454,6 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     setShowInstructions(false);
     saveLocalSession({ started: true, selected: [], readCards: [], activePair: null });
     setScreen("game");
-  };
-
-  const restartFromInstructions = () => {
-    setLives(session?.livesLeft ?? MAX_LIVES);
-    setRetries(session?.retries ?? 0);
-    setSecondsLeft(computeRemaining());
-    resetRound(true);
-    setShowInstructions(false);
-    setScreen("instructions");
   };
 
   const addCard = (cardId) => {
@@ -534,36 +518,49 @@ function M9a({ onComplete, session, onSessionUpdate }) {
   };
 
   const checkAnswer = async () => {
-    if (!canCheck) return;
-    const correct = selected.every((id) => WINNING_PRINCIPLES.has(id));
-
-    if (correct) {
-      await handleWin();
+    if (checkInProgress.current) return;
+    if (attemptLocked) {
+      setFeedback("Press Redo to choose a new set before checking again.");
       return;
     }
-
-    const nextLives = Math.max(0, lives - 1);
-    const nextRetries = retries + 1;
-    setLives(nextLives);
-    setRetries(nextRetries);
-    onSessionUpdate?.({ retries: nextRetries, livesLeft: nextLives });
-    setAttemptLocked(true);
-    setFeedback("The teachings resist this answer. One heart has faded—redo your selection.");
-    try {
-      const { data } = await api.post("/minigames/retry-reset", {
-        minigameId,
-        deductLife: true,
-      });
-      if (data?.retries !== undefined) setRetries(data.retries);
-      if (data?.livesLeft !== undefined) setLives(data.livesLeft);
-      onSessionUpdate?.({
-        retries: data?.retries ?? nextRetries,
-        livesLeft: data?.livesLeft ?? nextLives,
-      });
-    } catch (err) {
-      console.warn("Could not record M9A retry on server:", err);
+    if (!selectionFull) {
+      setFeedback("Place three principle cards in the answer box before checking.");
+      return;
     }
-    if (nextLives === 0) setScreen("gameover");
+    checkInProgress.current = true;
+    try {
+      const correct = selected.every((id) => WINNING_PRINCIPLES.has(id));
+
+      if (correct) {
+        await handleWin();
+        return;
+      }
+
+      const nextLives = Math.max(0, lives - 1);
+      const nextRetries = retries + 1;
+      setLives(nextLives);
+      setRetries(nextRetries);
+      onSessionUpdate?.({ retries: nextRetries, livesLeft: nextLives });
+      setAttemptLocked(true);
+      setFeedback("The teachings resist this answer. One heart has faded—redo your selection.");
+      try {
+        const { data } = await api.post("/minigames/retry-reset", {
+          minigameId,
+          deductLife: true,
+        });
+        if (data?.retries !== undefined) setRetries(data.retries);
+        if (data?.livesLeft !== undefined) setLives(data.livesLeft);
+        onSessionUpdate?.({
+          retries: data?.retries ?? nextRetries,
+          livesLeft: data?.livesLeft ?? nextLives,
+        });
+      } catch (err) {
+        console.warn("Could not record M9A retry on server:", err);
+      }
+      if (nextLives === 0) setScreen("gameover");
+    } finally {
+      checkInProgress.current = false;
+    }
   };
 
   if (screen === "instructions") return <InstructionsScreen onStart={startGame} />;
@@ -571,7 +568,6 @@ function M9a({ onComplete, session, onSessionUpdate }) {
     return (
       <EndScreen
         result={screen}
-        onRestart={restartFromInstructions}
         onContinue={() => handleContinue(screen === "solved")}
       />
     );
@@ -694,7 +690,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
 
         <div data-m9a-section className="grid shrink-0 gap-1.5">
           <p className={`m-0 min-h-4 text-center font-serif text-[clamp(0.74rem,1.45vw,0.9rem)] italic leading-5 [text-shadow:0_2px_4px_#000] ${feedback ? "text-[#ffd0c6]" : "text-[#f2ddb0]"}`} role="status">
-            {feedback || (canCheck ? "Your chosen teachings have been read. Check when you are ready." : "Choose three principles and read their teachings using the nodes before checking.")}
+            {feedback || (canCheck ? "Three principles chosen. Check whenever you are ready." : "Choose three principles, then Check. Opening teachings is optional.")}
           </p>
 
           <div className="flex justify-center gap-3">
@@ -702,7 +698,7 @@ function M9a({ onComplete, session, onSessionUpdate }) {
               <RotateCcw className="size-5" aria-hidden="true" />
               Redo
             </button>
-            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={checkAnswer} disabled={!canCheck}>
+            <button className={`${PRIMARY_BUTTON_CLASS} min-h-11 py-2.5 text-sm max-[560px]:flex-1 max-[560px]:max-w-44`} type="button" onClick={checkAnswer}>
               <Check className="size-5" aria-hidden="true" />
               Check
             </button>
