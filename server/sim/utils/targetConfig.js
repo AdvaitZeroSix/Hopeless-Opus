@@ -1,4 +1,5 @@
 import https from "https";
+import http from "http";
 
 // Resolves --base-url (+ TLS/Netdata settings) the same, careful way for
 // every sim script, so scripts that hit a live server all get the fixes
@@ -37,7 +38,21 @@ export function resolveTargetConfig(cliArgs, { defaultBaseUrl, flagPrefix = "" }
     cliArgs[insecureTlsFlag] !== undefined
       ? cliArgs[insecureTlsFlag] !== "false"
       : isIpLiteral;
-  const httpsAgent = insecureTls ? new https.Agent({ rejectUnauthorized: false }) : undefined;
+
+  // Always a custom agent with keepAlive — Node's default agent has
+  // keepAlive: false, which means every single request (scripts here make
+  // many sequential ones per simulated team) opens a brand-new TCP
+  // connection and, over HTTPS, does a full TLS handshake from scratch.
+  // At hundreds of concurrent teams each making dozens of calls, that's
+  // thousands of needless handshakes competing for CPU — easily the
+  // dominant cost, dwarfing actual server-side work. maxSockets is set
+  // high since many teams' connections share one process-wide agent.
+  const agentOptions = { keepAlive: true, keepAliveMsecs: 1000, maxSockets: 2000 };
+  const httpsAgent = new https.Agent({
+    ...agentOptions,
+    rejectUnauthorized: !insecureTls,
+  });
+  const httpAgent = new http.Agent(agentOptions);
 
   const netdataUrl = cliArgs[netdataUrlFlag]
     ? cliArgs[netdataUrlFlag].replace(/\/$/, "")
@@ -45,7 +60,7 @@ export function resolveTargetConfig(cliArgs, { defaultBaseUrl, flagPrefix = "" }
     ? process.env.NETDATA_URL.replace(/\/$/, "")
     : `http://${parsed.hostname}:19999`;
 
-  return { baseUrl: rawBaseUrl, parsedBaseUrl: parsed, isIpLiteral, insecureTls, httpsAgent, netdataUrl };
+  return { baseUrl: rawBaseUrl, parsedBaseUrl: parsed, isIpLiteral, insecureTls, httpsAgent, httpAgent, netdataUrl };
 }
 
 export function parseArgs(argv) {

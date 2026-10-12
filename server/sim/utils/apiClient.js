@@ -11,11 +11,12 @@ import { performance } from "perf_hooks";
 //     POST to GET on a 301/302, which would hit a completely different
 //     (and differently-authed) route than the one actually requested;
 //     surfacing the raw redirect is far less confusing than that
-export function createApiClient({ baseUrl, httpsAgent, timeoutMs }) {
+export function createApiClient({ baseUrl, httpsAgent, httpAgent, timeoutMs }) {
   const instance = axios.create({
     baseURL: baseUrl,
     timeout: timeoutMs,
     httpsAgent,
+    httpAgent,
     maxRedirects: 0,
     validateStatus: () => true,
   });

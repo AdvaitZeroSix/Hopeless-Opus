@@ -46,11 +46,11 @@ const MAX_STEPS = Number(cliArgs["max-steps"] || 300);
 
 const PREFIX = "MGTEST";
 
-const { baseUrl, httpsAgent, isIpLiteral, insecureTls, netdataUrl } = resolveTargetConfig(cliArgs, {
+const { baseUrl, httpsAgent, httpAgent, isIpLiteral, insecureTls, netdataUrl } = resolveTargetConfig(cliArgs, {
   defaultBaseUrl: `http://localhost:${process.env.PORT || 8000}`,
 });
 
-const api = createApiClient({ baseUrl, httpsAgent, timeoutMs: TIMEOUT_MS });
+const api = createApiClient({ baseUrl, httpsAgent, httpAgent, timeoutMs: TIMEOUT_MS });
 
 const runId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
