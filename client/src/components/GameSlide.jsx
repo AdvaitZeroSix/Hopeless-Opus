@@ -655,7 +655,7 @@ export default function GameSlide() {
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className={`group relative mt-14 cursor-pointer rounded-2xl bg-gray-950/90 p-6 pt-16 backdrop-blur-xl border md:p-8 md:pt-20 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
+              className={`group relative mt-14 cursor-pointer rounded-2xl border bg-gray-950/5 p-6 pt-16 backdrop-blur-lg backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_50px_rgba(0,0,0,0.35)] transition-all md:p-8 md:pt-20 ${
                 activeSpeakerConfig
                   ? activeSpeakerConfig.dialogueBorder
                   : "border-white/15 hover:border-amber-500/30"
@@ -680,7 +680,14 @@ export default function GameSlide() {
                     }`}
                   >
                     <img src={assetMap[sceneParticipants.left.avatarKey]} alt={sceneParticipants.left.name} className="block h-full w-full object-cover" />
-                    {activeSpeakerSide === "left" && <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.left.pulseColor} animate-ping`} />}
+                    {activeSpeakerSide === "left" && (
+                      <>
+                        <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.left.pulseColor} animate-ping`} />
+                        <span className={`absolute inset-x-1 bottom-1 rounded bg-black/70 px-1 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wide ${sceneParticipants.left.textColor}`}>
+                          {sceneParticipants.left.name}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
@@ -703,7 +710,14 @@ export default function GameSlide() {
                     }`}
                   >
                     <img src={assetMap[sceneParticipants.right.avatarKey]} alt={sceneParticipants.right.name} className="block h-full w-full object-cover" />
-                    {activeSpeakerSide === "right" && <span className={`absolute -left-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.right.pulseColor} animate-ping`} />}
+                    {activeSpeakerSide === "right" && (
+                      <>
+                        <span className={`absolute -left-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.right.pulseColor} animate-ping`} />
+                        <span className={`absolute inset-x-1 bottom-1 rounded bg-black/70 px-1 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wide ${sceneParticipants.right.textColor}`}>
+                          {sceneParticipants.right.name}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
