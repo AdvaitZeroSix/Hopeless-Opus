@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
 import { M1B_ASSETS } from './minigameAssets.js'
+import LifeHearts from '../components/LifeHearts.jsx'
 
 const { MG1B1, MG1B2, MG1B3, Creepy1, Creepy2 } = M1B_ASSETS
 
@@ -92,6 +93,28 @@ const DOOR_LAYOUTS = [
   },
 ]
 
+// Panels are styled after the dark wooden plaque with brass trim above the doors.
+const PLAQUE_PANEL =
+  'relative w-full max-w-[480px] rounded-md border-2 border-[#b8893f] bg-[linear-gradient(180deg,#3d2819,#21150d)] px-9 py-8 text-center font-serif text-[#ead9a7] shadow-[0_0_0_1px_#120a05,0_20px_60px_#000c,inset_0_0_0_1px_#e6c37a33,inset_0_0_40px_#00000080]'
+const PLAQUE_DIVIDER =
+  'my-5 h-px bg-gradient-to-r from-transparent via-[#b8893f] to-transparent'
+const PLAQUE_LIST =
+  'list-disc space-y-2 pl-5 text-left text-sm leading-relaxed text-[#e4d3a6] marker:text-[#c8a96b] sm:text-[0.95rem]'
+
+const HUD_PILL =
+  'flex h-12 items-center rounded border border-[#c8a96b]/60 bg-black/60 px-4 font-serif text-[#ead9a7] shadow-lg backdrop-blur-sm'
+
+function PlaqueRivets() {
+  const rivet =
+    'absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#f6dc9a,#9a6d2c)] shadow-[0_1px_2px_#000]'
+  return (
+    <>
+      <span className={`${rivet} left-3`} aria-hidden="true" />
+      <span className={`${rivet} right-3`} aria-hidden="true" />
+    </>
+  )
+}
+
 function Briefing({ onStart }) {
   return (
     <div
@@ -99,54 +122,52 @@ function Briefing({ onStart }) {
       role="presentation"
     >
       <section
-        className="w-full max-w-[430px] border-4 border-[#1c120c] bg-[#b6af99] p-7 text-center text-[#292b27] shadow-[0_0_0_2px_#77766c,0_18px_44px_#000d,inset_0_0_0_1px_#d7d0ba]"
+        className={PLAQUE_PANEL}
         role="dialog"
         aria-modal="true"
         aria-labelledby="oneb-briefing-title"
       >
-        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center border-2 border-[#77796d] bg-[#42473e] text-xl text-[#d0ceb9] shadow-[inset_0_0_0_4px_#252923]">
-          ▣
+        <PlaqueRivets />
+
+        <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full border-2 border-[#c8a96b] bg-[#2a1b11] text-2xl text-[#f1d58f] shadow-[inset_0_0_10px_#000]">
+          ?
         </div>
 
         <h2
           id="oneb-briefing-title"
-          className="mb-3 text-lg font-bold uppercase tracking-[0.1em]"
+          className="mb-3 text-2xl uppercase tracking-[0.12em] text-[#f1d58f]"
         >
           Restricted Archive
         </h2>
 
-        <p className="font-bold leading-relaxed">
+        <p className="text-[1.02rem] leading-relaxed">
           Three doors stand before you. Only one holds the correct path.
         </p>
 
-        <div className="my-4 h-px bg-[#66665c]" />
+        <div className={PLAQUE_DIVIDER} />
 
-        <div className="space-y-2 text-left text-xs sm:text-sm font-semibold leading-relaxed text-[#2f312c]">
-          <p>
-            • Inspect the sequence engraved on the archway plaque above the doors.
-          </p>
-          <p>
-            • Deduce the missing term and click the door displaying the completing value.
-          </p>
-          <p>
-            • Wrong doors plunge into darkness and consume 1 life.
-          </p>
-        </div>
+        <ul className={PLAQUE_LIST}>
+          <li>Inspect the sequence engraved on the archway plaque above the doors.</li>
+          <li>Deduce the missing term and click the door displaying the completing value.</li>
+          <li>Wrong doors plunge into darkness and consume 1 life.</li>
+        </ul>
 
-        <div className="my-4 h-px bg-[#66665c]" />
+        <div className={PLAQUE_DIVIDER} />
 
-        <dl className="mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left font-bold">
-          <dt>Lives</dt>
-          <dd className="text-right">3</dd>
+        <dl className="mx-3 grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 text-left">
+          <dt className="text-sm uppercase tracking-[0.14em] text-[#c8a96b]">Lives</dt>
+          <dd className="justify-self-end">
+            <LifeHearts lives={MAX_LIVES} max={MAX_LIVES} sizeClass="size-6" />
+          </dd>
 
-          <dt>Time</dt>
-          <dd className="text-right">5:00</dd>
+          <dt className="text-sm uppercase tracking-[0.14em] text-[#c8a96b]">Time</dt>
+          <dd className="text-right text-xl font-bold tabular-nums">5:00</dd>
         </dl>
 
-        <div className="my-4 h-px bg-[#66665c]" />
+        <div className={PLAQUE_DIVIDER} />
 
         <button
-          className="border border-[#565b52] bg-[#30352f] px-6 py-3 font-bold text-[#e1ded0] shadow-[inset_0_1px_#85877c33,0_2px_#000] transition hover:bg-[#3b403a] cursor-pointer"
+          className="cursor-pointer border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] px-8 py-3 text-lg font-bold text-[#28150f] shadow-[0_0_24px_rgba(227,189,109,0.35)] transition hover:brightness-110"
           type="button"
           onClick={onStart}
         >
@@ -165,14 +186,16 @@ function Instructions({ onClose }) {
       onMouseDown={onClose}
     >
       <section
-        className="relative w-full max-w-[430px] border-4 border-[#20221f] bg-[#b6af99] p-7 text-center text-[#292b27] shadow-[0_0_0_1px_#77766c,0_18px_44px_#000d,inset_0_0_0_1px_#d7d0ba]"
+        className={PLAQUE_PANEL}
         role="dialog"
         aria-modal="true"
         aria-labelledby="oneb-instructions-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
+        <PlaqueRivets />
+
         <button
-          className="absolute right-2.5 top-2.5 h-7 w-7 border border-[#4d514b] bg-[#30342f] text-xl font-bold leading-none text-[#dbd9ca] hover:bg-[#40453f] transition cursor-pointer"
+          className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded-full border border-[#b8893f] bg-[#2a1b11] text-xl leading-none text-[#ead9a7] transition hover:bg-[#3d2819]"
           type="button"
           aria-label="Close instructions"
           onClick={onClose}
@@ -182,25 +205,24 @@ function Instructions({ onClose }) {
 
         <h2
           id="oneb-instructions-title"
-          className="mb-3 text-lg font-bold uppercase tracking-[0.1em]"
+          className="mb-1 text-2xl uppercase tracking-[0.12em] text-[#f1d58f]"
         >
           Library Notice
         </h2>
 
-        <div className="space-y-2 text-left text-xs sm:text-sm font-semibold leading-relaxed text-[#2f312c]">
-          <p>
-            • Inspect the sequence engraved on the archway plaque above the doors.
-          </p>
-          <p>
-            • Deduce the missing term and click the door displaying the completing value.
-          </p>
-          <p>
-            • Beware: Opening a wrong door plunges you into darkness and consumes 1 life.
-          </p>
-          <p className="border-t border-[#66665c] pt-2">
-            • Clear all 3 chambers before your lives or time expire to unseal the archives.
-          </p>
-        </div>
+        <div className={PLAQUE_DIVIDER} />
+
+        <ul className={PLAQUE_LIST}>
+          <li>Inspect the sequence engraved on the archway plaque above the doors.</li>
+          <li>Deduce the missing term and click the door displaying the completing value.</li>
+          <li>Beware: Opening a wrong door plunges you into darkness and consumes 1 life.</li>
+        </ul>
+
+        <div className={PLAQUE_DIVIDER} />
+
+        <p className="text-sm leading-relaxed text-[#e4d3a6] sm:text-[0.95rem]">
+          Clear all 3 chambers before your lives or time expire to unseal the archives.
+        </p>
       </section>
     </div>
   )
@@ -511,18 +533,19 @@ export default function OneB({
           {/* Top HUD Control Bar */}
           <div className="absolute left-0 right-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-4 pb-10 pt-3 sm:px-6 pointer-events-auto">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
-                Lives: {lives}
+              <span className={HUD_PILL}>
+                <LifeHearts lives={lives} max={MAX_LIVES} sizeClass="size-7" />
               </span>
 
               {globalTimer && (
-                <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm">
+                <span className={`${HUD_PILL} text-2xl font-bold tabular-nums`}>
                   {globalTimer}
                 </span>
               )}
 
-              <span className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold tabular-nums text-[#ead9a7] shadow-lg backdrop-blur-sm">
-                Time: {formatTime(seconds)}
+              <span className={`${HUD_PILL} gap-2.5 text-2xl font-bold tabular-nums`}>
+                <span className="text-xs uppercase tracking-[0.16em] text-[#c8a96b]">Time</span>
+                {formatTime(seconds)}
               </span>
             </div>
 
@@ -532,7 +555,7 @@ export default function OneB({
 
             {!isGameOver && (
               <button
-                className="rounded border border-[#c8a96b]/60 bg-black/60 px-3 py-1.5 text-xs sm:text-sm font-bold text-[#ead9a7] shadow-lg backdrop-blur-sm transition hover:bg-black/80 cursor-pointer"
+                className={`${HUD_PILL} cursor-pointer px-5 text-lg font-bold transition hover:border-[#c8a96b] hover:bg-black/80`}
                 type="button"
                 onClick={() => setInstructionsOpen(true)}
               >
