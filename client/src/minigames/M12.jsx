@@ -85,18 +85,47 @@ const formatTime = (seconds) =>
   ).padStart(2, "0")}`;
 
 function WaterfallIntro({ onStart, duration = GAME_SECONDS }) {
-  const [videoEnded, setVideoEnded] = useState(false);
+  const [videoEnded, setVideoEnded] = useState(() => !gameStartVideo);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(() => {});
+    }
+  }, []);
+
+  const finishIntro = () => setVideoEnded(true);
 
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
-      <video
-        src={gameStartVideo}
-        autoPlay
-        muted
-        playsInline
-        onEnded={() => setVideoEnded(true)}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {gameStartVideo && !videoEnded && (
+        <video
+          ref={videoRef}
+          key={gameStartVideo}
+          src={gameStartVideo}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          onEnded={finishIntro}
+          onError={finishIntro}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+
+      {!videoEnded && (
+        <button
+          className="absolute bottom-6 right-6 z-40 border border-[#caa35c] bg-[#0f2026]/80 px-4 py-2 text-sm font-bold text-[#f0d495]"
+          type="button"
+          onClick={finishIntro}
+        >
+          Skip Intro
+        </button>
+      )}
 
       {videoEnded && (
         <div
@@ -204,7 +233,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   const [timerDurationSeconds, setTimerDurationSeconds] =
     useState(initialDuration);
   const [seconds, setSeconds] = useState(initialDuration);
-  const [stage, setStage] = useState(() => (session?.startedAt ? "playing" : "waterfall"));
+  const [stage, setStage] = useState("waterfall");
   const [skipped, setSkipped] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [path, setPath] = useState([]);
@@ -268,9 +297,9 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             if (remaining <= 0) {
               setStage("lost");
               handleLoseRef.current = true;
-            } else {
-              setStage("playing");
             }
+            // Stay on "waterfall" intro so the start video always plays first.
+            // handleStart() moves to "playing" after the video/briefing.
           }
         }
       } catch (err) {
