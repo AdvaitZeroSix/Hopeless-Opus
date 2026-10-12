@@ -1,7 +1,7 @@
 # M12 — The Stepwell Maze
 
 > **Author**: Prasang Motwani
-> **Date modified**: 2026-10-03
+> **Date modified**: 2026-10-13
 > **Status**: Implemented (frontend prototype wired to `/m12`)
 > **Classification**: minigame reference
 > **Summary**: A drag-to-trace circular maze whose exact wall layout was
@@ -19,6 +19,10 @@
 > - Registry entry (`MG12`): [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m12`)
 >
 > **Change log:**
+> - 2026-10-13 sashamakam — show the full instructions immediately before
+>   a fresh game, with Start Game at the bottom; use the shared begin flow
+>   so instructions do not consume the countdown. Resume only sessions
+>   whose `begunAt` confirms that Start was pressed.
 > - 2026-10-03 Prasang Motwani — folded the generated maze data back into
 >   `M12.jsx` (this project keeps one file per minigame; it previously lived
 >   in a sibling `m12MazeData.js` module) and switched its routing from a
@@ -67,6 +71,29 @@ The game includes:
 - ancient-Indian-stepwell (baoli) theming — sandstone walls, tiered pool —
   instead of the raw artwork's plain black-on-white
 - `onComplete({ solved: true })` callback support for future game integration
+
+### Entry instructions (current behaviour)
+
+A new session shows the Reading the Drains instructions panel immediately,
+over the intro video. It does not wait for the video to finish. The panel
+explains holding and dragging from the top entrance, walls, backtracking,
+release-to-reset, and the time limit. Start Game is the bottom control; the
+required panel has no close button and cannot be dismissed with Escape or
+the backdrop. It scrolls within short viewports so Start stays reachable.
+
+The loader's `startedAt` allocates a server session; it no longer bypasses
+M12's instructions. Pressing Start Game calls the existing `beginMinigame`
+helper, which uses `/minigames/begin` to mark `begunAt` and start the server
+clock. While the request is pending, Start is disabled; if it fails, the
+panel stays open with an error and a retryable Start control. Successful
+start restores remaining time from the returned session and enters play.
+The countdown and dragging remain inactive while the entry panel is open.
+A session with `begunAt` resumes its remaining time on reload, and completed
+or skipped sessions retain their terminal state. The in-game Instructions
+button opens the same rules with a Close control, without restarting play.
+
+The older extraction/rendering notes below predate the current Cloudinary
+maze artwork; this entry change does not modify artwork or collision data.
 
 ## 2. Working principle
 
