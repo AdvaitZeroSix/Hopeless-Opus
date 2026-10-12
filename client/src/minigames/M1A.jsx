@@ -87,6 +87,15 @@ function hintStorageKey(startedAt) {
   return `${HINT_STORAGE_KEY}:${startedAt}`;
 }
 
+function secondsLeftInSession(session) {
+  if (!session?.startedAt) return GAME_DURATION_SECONDS;
+
+  const elapsed = Math.floor(
+    (Date.now() - new Date(session.startedAt).getTime()) / 1000,
+  );
+  return Math.max(0, (session.timerSeconds ?? GAME_DURATION_SECONDS) - elapsed);
+}
+
 function readUnlockedHints(startedAt) {
   try {
     const raw = startedAt
@@ -336,13 +345,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
   const initialLives = session?.livesLeft ?? MAX_LIVES;
-  const initialTimeRemaining = session?.startedAt
-    ? Math.max(
-        0,
-        (session.timerSeconds ?? GAME_DURATION_SECONDS) -
-          Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
-      )
-    : GAME_DURATION_SECONDS;
+  const [initialTimeRemaining] = useState(() => secondsLeftInSession(session));
   const [timeRemaining, setTimeRemaining] = useState(initialTimeRemaining);
   const [gameStatus, setGameStatus] = useState(
     initialTimeRemaining === 0
