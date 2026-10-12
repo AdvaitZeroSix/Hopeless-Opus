@@ -46,8 +46,8 @@ Set these in `server/.env`; see [admin.md](./admin.md) for reset behavior and fa
 
 | Variable | Value |
 |---|---|
-| `RESEND_API_KEY` | Resend API key; required for admin password emails |
-| `EMAIL_FROM` | A verified Resend sender address; required for admin password emails |
+| `RESEND_API_KEY` | Resend API key; required for player forgot-password emails |
+| `EMAIL_FROM` | Verified Resend sender address for password-reset emails; defaults to `joblessopus@istemanipal.com` |
 | `CORS_ORIGINS` | First allowed origin supplies the emailed login URL; defaults to `http://localhost:5173` |
 
 If either password email setting is absent, reset returns an explicit error without replacing the password.
