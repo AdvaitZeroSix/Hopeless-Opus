@@ -81,9 +81,17 @@ function rememberInstructionsDismissed(startedAt) {
   }
 }
 
-function readUnlockedHints() {
+// Scoped to the session start so hints from an abandoned or reset run (or
+// another team on the same browser) don't show up already unlocked.
+function hintStorageKey(startedAt) {
+  return `${HINT_STORAGE_KEY}:${startedAt}`;
+}
+
+function readUnlockedHints(startedAt) {
   try {
-    const raw = JSON.parse(localStorage.getItem(HINT_STORAGE_KEY) || "null");
+    const raw = startedAt
+      ? JSON.parse(localStorage.getItem(hintStorageKey(startedAt)) || "null")
+      : null;
     return Object.fromEntries(riddles.map(({ id }) => [id, raw?.[id] === true]));
   } catch {
     return Object.fromEntries(riddles.map(({ id }) => [id, false]));
@@ -347,7 +355,9 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
   const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
-  const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
+  const [hintsUnlocked, setHintsUnlocked] = useState(
+    () => readUnlockedHints(session?.startedAt),
+  );
   const [lifeLossNotice, setLifeLossNotice] = useState(null);
   const [confirmPulse, setConfirmPulse] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(
@@ -358,6 +368,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   );
   const [isStarting, setIsStarting] = useState(false);
   const startRequestedRef = useRef(Boolean(session?.startedAt));
+  const startedAtRef = useRef(session?.startedAt ?? null);
 
   const outcome =
     gameStatus === "playing"
@@ -432,9 +443,9 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   }, [flipOrientation, active]);
 
   useEffect(() => {
-    if (gameStatus !== "playing") {
+    if (gameStatus !== "playing" && startedAtRef.current) {
       try {
-        localStorage.removeItem(HINT_STORAGE_KEY);
+        localStorage.removeItem(hintStorageKey(startedAtRef.current));
       } catch {
         /* ignore storage errors */
       }
@@ -462,10 +473,15 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     ) return;
     const nextUnlocked = { ...hintsUnlocked, [riddleId]: true };
     setHintsUnlocked(nextUnlocked);
-    try {
-      localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(nextUnlocked));
-    } catch {
-      /* ignore storage errors */
+    if (startedAtRef.current) {
+      try {
+        localStorage.setItem(
+          hintStorageKey(startedAtRef.current),
+          JSON.stringify(nextUnlocked),
+        );
+      } catch {
+        /* ignore storage errors */
+      }
     }
     const nextHintsUsed = hintsUsedCount + 1;
     setHintsUsedCount(nextHintsUsed);
@@ -502,6 +518,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         GAME_DURATION_SECONDS;
 
       startRequestedRef.current = true;
+      startedAtRef.current = data?.game?.startedAt ?? null;
       setTimeRemaining(duration);
       onSessionUpdate?.(data?.game);
       rememberInstructionsDismissed(data?.game?.startedAt);
