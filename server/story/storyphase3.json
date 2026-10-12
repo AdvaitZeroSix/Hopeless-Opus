@@ -317,11 +317,7 @@
     "storyID": "3_17",
     "text": [
       "Player 2 moves deeper into Hastha Shilp. Two collections catch her attention: a room filled with traditional pottery and another lined with old paintings.",
-      "PLAYER 2: We’ve seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning.",
-      "CHOICE 1: POTTERY",
-      "PLAYER 2: These symbols appear on objects made to last for centuries. Maybe the potters preserved something the manuscripts never recorded.",
-      "CHOICE 2: PAINTINGS",
-      "PLAYER 2: The same motifs keep appearing in these paintings. Maybe there’s a clue hidden in the artwork that we’ve overlooked."
+      "PLAYER 2: We’ve seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714348/hopeless_opus/assets/phase3/story/3_17.png",
     "backgroundMusic": null,
@@ -336,16 +332,13 @@
     ],
     "characters": [
       null,
-      "Player 2",
-      null,
-      "Player 2",
-      null,
       "Player 2"
     ]
   },
   {
     "storyID": "3_18A",
     "text": [
+      "PLAYER 2: These symbols appear on objects made to last for centuries. Maybe the potters preserved something the manuscripts never recorded.",
       "Player 2 enters the pottery section. Rows of clay vessels sit behind glass, many marked with faded geometric patterns. One particular vessel carries the same lotus-shaped symbol she saw on the Kamala Yantra.",
       "PLAYER 2: (examining the markings) I've seen these before. Not just on the Yantra, but back in Vijayanagara. The same patterns appeared on objects, walls, even some of the old records.",
       "(She studies the vessel more closely, tracing the lotus symbol with her eyes.)"
@@ -358,6 +351,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
       "Player 2",
       null
@@ -384,6 +378,7 @@
   {
     "storyID": "3_18B",
     "text": [
+      "PLAYER 2: The same motifs keep appearing in these paintings. Maybe there’s a clue hidden in the artwork that we’ve overlooked.",
       "Player 2 enters the painting gallery. Most of the paintings depict ordinary scenes, but one catches her attention-the Acharya and herself standing in front of the Kamal Yantra.",
       "PLAYER 2: Wait… this one looks different.",
       "(She studies the painting more closely. It depicts a woman standing beside an elaborate circular instrument, her hands positioned over its lotus-shaped mechanism.)",
@@ -400,6 +395,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
       "Player 2",
       null,
@@ -584,22 +580,6 @@
       "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714397/hopeless_opus/assets/phase3/story/3_25.png",
-    "backgroundMusic": null,
-    "nextID": [
-      "3_26"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_26",
-    "text": [
-      "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714403/hopeless_opus/assets/phase3/story/3_26.png",
     "backgroundMusic": null,
     "nextID": [
       "3_27"
@@ -2347,7 +2327,7 @@
       "The universe collapses into nothing.",
       "No light. No darkness. No past, present, or future.",
       "Time has ceased to exist.",
-      "END: THE COLLAPSE OF EXISTENCE"
+      "THE COLLAPSE OF EXISTENCE"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,

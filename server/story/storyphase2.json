@@ -501,27 +501,9 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306747/hopeless_opus/story/phase2/2_1005bc.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_1005d"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      "Player 2",
-      "Guard"
-    ]
-  },
-  {
-    "storyID": "2_1005d",
-    "text": [
-      "PLAYER 2: And these three things are?",
-      "GUARD: You will discover them"
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306750/hopeless_opus/story/phase2/2_1005d.png",
-    "backgroundMusic": null,
-    "nextID": [
       "2_MG9A"
     ],
-    "levelEnd": true,
+    "levelEnd": false,
     "choice": [],
     "characters": [
       "Player 2",
@@ -4118,7 +4100,7 @@
       "Then, in an instant, the entire universe collapses into nothing.",
       "No light. No darkness. No past, present, or future.",
       "Time has ceased to exist.",
-      "END: UNIVERSAL COLLAPSE"
+      "UNIVERSAL COLLAPSE"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4230,7 +4212,7 @@
       "When the smoke begins to settle, nothing remains of her but the destruction left in the cannon's wake.",
       "Far beyond the ruined street, the Kamal Yantra lies unfinished. The machine that could have carried her home will never be activated.",
       "Above Vijayanagara, the sky burns red as the Deccan armies continue their relentless advance. The bells still ring. The cannons still roar. And a city that once stood among the greatest in the world begins its descent into ruin.",
-      "END: THE FALL OF VIJAYANAGARA"
+      "THE FALL OF VIJAYANAGARA"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -4353,7 +4335,7 @@
       "The fractures converge. The sky, the earth, the oceans, and the stars are dragged toward a single, blinding point. The universe folds inward upon itself, swallowing every trace of existence.",
       "For one final instant, everything becomes pure white.",
       "Then... nothing.",
-      "END: THE COLLAPSE OF TIME"
+      "THE COLLAPSE OF TIME"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
