@@ -1,7 +1,7 @@
 # M9E — The Missing Relic (Case Investigation)
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-10-11
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A detective-style investigation puzzle. Rebuild the case board section by section (Timeline →
@@ -16,6 +16,10 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9e`, `MG9E`)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — solving opens a "Case solved" dialog (wrong attempts, hints, time) with Continue,
+>   auto-advancing after 8s; Skip asks for confirmation first (it costs 5 points); taking a hint is recorded on
+>   the server (`POST /minigames/hint`) so it counts toward the score, and taken hints persist across reloads;
+>   briefing mentions hints and Skip.
 > - 2026-10-11 AdvaitZeroSix — three stage-based hints (Timeline / Locations / Contradiction / Method / Final
 >   Deduction) with an offer popup, an animated hint view and a rereadable hint scroll; hint use added to the
 >   payload. GSAP motion: panel entrance, flickering lamplight, wrong-counter shake, Guard line slide-in, tray
@@ -52,7 +56,8 @@ no score, local React state only.
 ## 3. Core loop and progression
 
 Read cards → place on board → Guard feedback → complete all four sections → accusation → method → solved →
-main storyline. Sections gate strictly in order (Timeline → Locations → Contradiction → Methods); locked
+main storyline. Solving opens a "Case solved" dialog with Continue (auto-advances after 8s). Skip asks for
+confirmation first and costs 5 points. Sections gate strictly in order (Timeline → Locations → Contradiction → Methods); locked
 slots reject drops with "Not yet. Finish the earlier sections first." Solved sections freeze their cards
 in place. Placed cards can otherwise be tapped/activated to return them to the tray.
 
@@ -150,6 +155,9 @@ Hints point at the reasoning; they never name a card or the answer.
   is always free.
 - Popups close with the close button, Escape, or a click on the backdrop.
 - Hints are a separate count from `wrongAttempts`; both go in the payload.
+- **Take the hint** first records the hint on the server (`POST /minigames/hint`); the hint is only shown once
+  that succeeds, so every hint read counts toward the score. Hints left = 3 minus the larger of the local and
+  server counts, and taken hints are saved with the board so a reload never refunds them.
 
 ## 10. Motion (GSAP)
 
@@ -194,7 +202,8 @@ requires an `MG9E` story node.
 | `showIntro` | briefing visibility |
 | `hintsTaken` | stage keys of hints taken, in order (max 3) |
 | `hintModal` | `null`, `{ mode: "offer" }`, `{ mode: "view", stage }` or `{ mode: "scroll" }` |
-| `reportedRef` | exactly-once `onComplete` |
+| `serverHints` | hints the server has recorded |
+| `confirmSkip` | Skip confirmation dialog visibility |
 
 ## 13. Definition of done
 

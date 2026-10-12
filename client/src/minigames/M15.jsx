@@ -2,30 +2,31 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMinigameOutcome } from "../useMinigameOutcome";
 import { api } from "../lib/api.js";
 
-import tile1 from "../assets/M15/1.png";
-import tile2 from "../assets/M15/2.png";
-import tile3 from "../assets/M15/3.png";
-import tile4 from "../assets/M15/4.png";
-import tile5 from "../assets/M15/5.png";
-import tile6 from "../assets/M15/6.png";
-import tile7 from "../assets/M15/7.png";
-import tile8 from "../assets/M15/8.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
-import overallSetting from "../assets/M15/overall setting.png";
-import drawerOpen from "../assets/M15/drawer open.png";
-import emptyTopSymbolsSheet from "../assets/M15/empty top w symbols sheet.png";
-import codeParchment from "../assets/M15/symbolsWcorrespondingNos.png";
+const tile1 = assetMap["assets/M15/1.png"] || assetMap["M15/1.png"];
+const tile2 = assetMap["assets/M15/2.png"] || assetMap["M15/2.png"];
+const tile3 = assetMap["assets/M15/3.png"] || assetMap["M15/3.png"];
+const tile4 = assetMap["assets/M15/4.png"] || assetMap["M15/4.png"];
+const tile5 = assetMap["assets/M15/5.png"] || assetMap["M15/5.png"];
+const tile6 = assetMap["assets/M15/6.png"] || assetMap["M15/6.png"];
+const tile7 = assetMap["assets/M15/7.png"] || assetMap["M15/7.png"];
+const tile8 = assetMap["assets/M15/8.png"] || assetMap["M15/8.png"];
 
-// ponytail: glob instead of 18 import lines; sorted numerically, not "1,10,11..."
-const LETTER_PAGES = Object.entries(
-  import.meta.glob("../assets/Old Woman Letter/*.png", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  })
-)
-  .sort(([a], [b]) => parseInt(a.match(/(\d+)\.png$/)[1], 10) - parseInt(b.match(/(\d+)\.png$/)[1], 10))
-  .map(([, url]) => url);
+const overallSetting = assetMap["assets/M15/overall setting.png"] || assetMap["M15/overall setting.png"];
+const drawerOpen = assetMap["assets/M15/drawer open.png"] || assetMap["M15/drawer open.png"];
+const emptyTopSymbolsSheet = assetMap["assets/M15/empty top w symbols sheet.png"] || assetMap["M15/empty top w symbols sheet.png"];
+const codeParchment = assetMap["assets/M15/symbolsWcorrespondingNos.png"] || assetMap["M15/symbolsWcorrespondingNos.png"];
+
+const LETTER_PAGES = Array.from({ length: 18 }, (_, i) => {
+  const pageNum = i + 1;
+  return (
+    assetMap[`assets/Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`assets/Old_Woman_Letter/${pageNum}.png`] ||
+    assetMap[`Old_Woman_Letter/${pageNum}.png`]
+  );
+});
 
 const TILES = {
   1: tile1,
