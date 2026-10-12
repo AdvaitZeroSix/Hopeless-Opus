@@ -58,7 +58,7 @@ const TITLE_MAP = {
   MG1BD: "Restricted Archive",
   MG2: "Fragment Assembly",
   MG3: "Bridge Network",
-  MG4A: "Vishnu Sanctuary",
+  MG4A: "Moongod Sanctuary",
   MG4B: "The Drowned Bloom",
   MG4C: "Temple Shape Grid",
   MG5: "The Lighthouse Signal",
