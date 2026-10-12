@@ -273,7 +273,7 @@ export default function M4A({ onComplete }) {
 
   function dropOnPalm(event, palmId) {
     event.preventDefault()
-    place(palmId, event.dataTransfer.getData('application/x-vishnu-weapon'))
+    place(palmId, event.dataTransfer.getData('application/x-moongod-weapon'))
   }
 
   function remove(palmId) {
@@ -325,7 +325,7 @@ export default function M4A({ onComplete }) {
 
   return (
     <main className="h-screen overflow-hidden bg-[#0e0d0c] font-sans text-[#e8dcc4] selection:bg-[#d6ae67]/40">
-      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Vishnu temple sanctum" inert={!started || inspectedId || showHelp || result ? true : undefined}>
+      <section className="relative flex h-full flex-col overflow-hidden" aria-label="Interactive Moongod temple sanctum" inert={!started || inspectedId || showHelp || result ? true : undefined}>
         <img className="absolute inset-0 h-full w-full object-cover" src={sanctuaryBackgroundAsset} alt="" aria-hidden="true" />
         <div className="absolute inset-0 bg-[#100b06]/35 shadow-[inset_0_0_120px_rgba(0,0,0,.72)]" />
 
@@ -379,7 +379,7 @@ export default function M4A({ onComplete }) {
             <img
               className="relative h-full w-full object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,.7)] [mask-image:radial-gradient(ellipse_48%_62%_at_center,black_35%,transparent_78%)] [-webkit-mask-image:radial-gradient(ellipse_48%_62%_at_center,black_35%,transparent_78%)]"
               src={statueAsset}
-              alt="Four-armed Vishnu statue"
+              alt="Four-armed Moongod statue"
             />
 
             {palms.map((palm) => {
@@ -426,9 +426,6 @@ export default function M4A({ onComplete }) {
           <div className="pointer-events-none absolute bottom-40 left-1/2 z-10 w-[min(94vw,46rem)] -translate-x-1/2 border border-[#dcb66c]/50 bg-[#19120d]/90 px-3 py-2 text-center text-[#d7c298] shadow-lg backdrop-blur-sm">
             <p className="flex items-center justify-center gap-2 font-serif text-[11px] uppercase tracking-[.18em] text-[#dfc891]">
               <ScrollText size={14} /> Pedestal verse — order and resting-place clue
-            </p>
-            <p className="mt-0.5 text-[11px] uppercase tracking-widest text-[#dfc891]">
-              North above · dawn kindles the east, right side · dusk rests in the west, left side
             </p>
             <div className="mt-1 flex items-center gap-2">
               <button
@@ -486,7 +483,7 @@ export default function M4A({ onComplete }) {
                   onDragStart={(event) => {
                     if (!weapon || placed) return
                     event.dataTransfer.effectAllowed = 'move'
-                    event.dataTransfer.setData('application/x-vishnu-weapon', weapon.id)
+                    event.dataTransfer.setData('application/x-moongod-weapon', weapon.id)
                     setSelected(weapon.id)
                   }}
                   onClick={() => weapon && !placed && setSelected(selected === weapon.id ? null : weapon.id)}
@@ -634,7 +631,7 @@ export default function M4A({ onComplete }) {
       {(!started || showHelp) && (
         <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-black/55 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="How to play">
           <section className="w-full max-w-md border border-[#d6ae67] bg-[linear-gradient(145deg,#352a20,#171310)] p-8 text-center shadow-2xl">
-            <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Vishnu Sanctuary</p>
+            <p className="text-[10px] uppercase tracking-[.24em] text-[#d6ae67]">Moongod Sanctuary</p>
             <h2 className="mt-2 font-serif text-3xl text-[#f5df9e]">The Sacred Rite</h2>
             {started && (
               <p className="mt-3 font-serif text-lg tracking-wider text-[#f2d38b]" aria-live="off">

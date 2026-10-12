@@ -40,7 +40,7 @@ Conventions:
 | MG1B / MG1BD | [M1b Restricted Archive](#m1b--restricted-archive) | answer |
 | MG2 | [M2 The Buried Verse](#m2--the-buried-verse) | answer |
 | MG3 | [M3 Knight's Passage](#m3--knights-passage) | move list |
-| MG4A | [M4A Vishnu Sanctuary](#m4a--vishnu-sanctuary) | answer |
+| MG4A | [M4A Moongod Sanctuary](#m4a--moongod-sanctuary) | answer |
 | MG4B | [M4B The Drowned Bloom](#m4b--the-drowned-bloom-whirlpool) | method |
 | MG4C | [M4c Temple Shape Grid](#m4c--temple-shape-grid) | answer grid |
 | MG5 | [M5 The Lighthouse Signal](#m5--the-lighthouse-signal) | answer |
@@ -154,7 +154,7 @@ To move, click the knight, then click the target square. Wait for the enemy
 animation to finish before the next move. Only running out of time ends the
 minigame.
 
-## M4A — Vishnu Sanctuary
+## M4A — Moongod Sanctuary
 
 Source: [`M4A.jsx`](../../src/minigames/M4A.jsx) · 2 min
 
