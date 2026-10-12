@@ -1,15 +1,15 @@
 # M12 — The Stepwell Maze
 
-> **Author**: Prasang Motwani
-> **Date modified**: 2026-10-03
-> **Status**: Implemented (frontend prototype wired to `/m12`)
+> **Author**: Prasang Motwani, Neelesh Singh (itsneeleshsingh)
+> **Date modified**: 2026-10-13
+> **Status**: Implemented (frontend wired to `/m12` and story progression)
 > **Classification**: minigame reference
 > **Summary**: A drag-to-trace circular maze whose exact wall layout was
 > vectorized offline from a reference image into static code data. Player 2
 > has opened the mountain mechanism before the drainage below was finished,
 > and the river is racing toward the settlements; the player must trace the
 > flood from the rim arrow to the stepwell arrow at the centre before the
-> 15-minute timer runs out.
+> 5-minute timer runs out.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame (including its extracted maze data — see
@@ -19,6 +19,13 @@
 > - Registry entry (`MG12`): [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m12`)
 >
 > **Change log:**
+> - 2026-10-13 Neelesh Singh (itsneeleshsingh) — updated timer duration to 5
+>   minutes (300s) to align with backend `MINIGAME_RULES`; replaced waterfall
+>   placeholder with Cloudinary video stream (with video/upload fallback and
+>   poster), Skip intro button, and Replay video modal action; added
+>   `sessionStorage`-based timer persistence (`m12_stepwell_session`) tracking
+>   gameplay deadline so mid-game reloads resume directly into play without
+>   restarting countdown or being overwritten by session sync.
 > - 2026-10-03 Prasang Motwani — folded the generated maze data back into
 >   `M12.jsx` (this project keeps one file per minigame; it previously lived
 >   in a sibling `m12MazeData.js` module) and switched its routing from a
@@ -57,16 +64,15 @@ graphics in code — see
 
 The game includes:
 
-- a placeholder waterfall cinematic before the briefing (the real clip is not
-  in the repo yet — see [Notes / gotchas](#3-notes--gotchas))
-- a briefing modal and an instructions modal, framed around the flood
-  narrative
-- a 15-minute countdown timer (no lives — see [2.5](#25-why-no-lives))
+- a Cloudinary-hosted waterfall cinematic before the briefing with an interactive Skip button (plus fallback video/poster support)
+- a briefing modal (with Replay Video option) and an instructions modal, framed around the flood narrative
+- a 5-minute countdown timer (no lives — see [2.5](#25-why-no-lives))
+- persistent countdown via `sessionStorage` (`m12_stepwell_session`) ensuring mid-game page reloads resume seamlessly without resetting the clock or replaying the intro video
 - instant, static-data collision (no per-frame image/canvas work)
 - an animated, flowing water trail with backtracking
 - ancient-Indian-stepwell (baoli) theming — sandstone walls, tiered pool —
   instead of the raw artwork's plain black-on-white
-- `onComplete({ solved: true })` callback support for future game integration
+- `onComplete({ solved: true })` callback support for visual novel story progression
 
 ## 2. Working principle
 
@@ -192,12 +198,18 @@ shows a "Try Again" button (`retry()`) that resets the timer and path and
 returns to `"playing"`; the maze itself never changes, since it isn't
 procedurally regenerated — it's the one fixed layout from the reference art.
 
+### 2.7 Timer persistence and session reload
+
+To prevent players from circumventing the 5-minute countdown by refreshing the browser:
+
+1. **Persistent deadline in `sessionStorage`:** When the player initiates play via `handleStart()` or restarts via `retry()`, `M12` saves `{ begun: true, begunAt, deadline: Date.now() + duration * 1000, duration }` into `sessionStorage` under `m12_stepwell_session`.
+2. **Reload detection:** On component mount, the initial state of `seconds` and `stage` checks `loadM12Local()`. If `begun` is true, remaining seconds are calculated as `remainingFromDeadline(deadline) = Math.max(0, Math.round((deadline - Date.now()) / 1000))`. The game immediately initializes into `stage = "playing"` (or `"lost"` if time expired while away), completely bypassing the video cutscene and briefing modal.
+3. **Safe session sync:** The background `syncSession()` effect queries `GET /minigames/status/MG12`. If `loadM12Local()?.begun` is true and valid remaining seconds exist, it restores `seconds` to the persistent deadline value and stays in `"playing"`, ensuring it does not overwrite the countdown back to the full 300 seconds. If the player has not yet begun (session created by story loader prior to pressing Start), it maintains the full clock on the intro screen.
+4. **Lifecycle clean-up:** Once the minigame reaches a terminal outcome (`won`, `lost`, or `skipped`), `clearM12Local()` clears the storage entry.
+
 ## 3. Notes / gotchas
 
-- **The waterfall intro is a placeholder.** `WATERFALL_VIDEO` is `null` and
-  the intro screen renders a labelled placeholder box instead of a `<video>`.
-  Once the real clip is provided, drop it in `client/src/assets/m12/` and
-  point `WATERFALL_VIDEO` at it with `new URL(...)`.
+- **Waterfall video cinematic:** The intro video is streamed from Cloudinary (`https://res.cloudinary.com/dgnupgwlr/video/upload/v1773489814/m12_video_2_dknm2q.mp4`) with automatic video resolution and fallback poster/video support. Players can skip the cutscene using the Skip button or re-watch it from the briefing modal via "Replay Video".
 - **The maze is a single fixed layout**, not regenerated per playthrough or
   per retry — every attempt (and every player) sees the exact same maze.
 - **The `GRID_WIDTH` … `WALL_PATH` block at the top of `M12.jsx` is

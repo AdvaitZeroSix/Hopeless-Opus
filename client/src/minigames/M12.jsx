@@ -269,23 +269,18 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
     // Persistent frontend clock: resume from stored deadline if present.
     const saved = loadM12Local();
     const fromSaved = remainingFromDeadline(saved?.deadline);
-    if (fromSaved !== null) return fromSaved;
-    // Fall back to server begunAt (actual play start, not loader start).
-    if (session?.begunAt) {
-      const elapsed = Math.max(
-        0,
-        Math.floor((Date.now() - new Date(session.begunAt).getTime()) / 1000),
-      );
-      return Math.max(0, initialDuration - elapsed);
-    }
+    if ((saved?.begun || saved?.begunAt) && fromSaved !== null) return fromSaved;
     return initialDuration;
   });
   const [stage, setStage] = useState(() => {
     // Skip video/instructions on reload once play has begun.
-    if (session?.begunAt) return "playing";
     try {
       const saved = loadM12Local();
-      if (saved?.begunAt) return "playing";
+      if (saved?.begun || saved?.begunAt) {
+        const fromSaved = remainingFromDeadline(saved?.deadline);
+        if (fromSaved !== null && fromSaved <= 0) return "lost";
+        return "playing";
+      }
     } catch {
       // Ignore storage errors
     }
@@ -322,7 +317,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
     if (skipped || stage === "won" || stage === "lost") clearM12Local();
   }, [skipped, stage]);
 
-  // Sync timer from backend begunAt + persisted frontend deadline.
+  // Sync timer and session status without overwriting active sessionStorage countdown.
   useEffect(() => {
     if (sessionInitRef.current) return;
     sessionInitRef.current = true;
@@ -346,20 +341,14 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          if (game.begunAt) {
+          const local = loadM12Local();
+          const savedRemaining = remainingFromDeadline(local?.deadline);
+
+          if ((local?.begun || local?.begunAt) && savedRemaining !== null) {
             // Already begun (Start pressed before reload): resume directly
             // into play with persistent remaining time, skip video/intro.
-            const elapsed = Math.max(
-              0,
-              Math.floor(
-                (Date.now() - new Date(game.begunAt).getTime()) / 1000
-              )
-            );
-            const remaining = Math.max(0, duration - elapsed);
-            const savedRemaining = remainingFromDeadline(loadM12Local()?.deadline);
-            const resume = savedRemaining !== null ? Math.min(remaining, savedRemaining) : remaining;
-            setSeconds(resume);
-            if (resume <= 0) {
+            setSeconds(savedRemaining);
+            if (savedRemaining <= 0) {
               setStage("lost");
               handleLoseRef.current = true;
             } else {
@@ -441,7 +430,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   const retry = () => {
     const deadline = Date.now() + timerDurationSeconds * 1000;
-    saveM12Local({ begunAt: new Date().toISOString(), deadline, duration: timerDurationSeconds });
+    saveM12Local({ begun: true, begunAt: new Date().toISOString(), deadline, duration: timerDurationSeconds });
     setSeconds(timerDurationSeconds);
     setSkipped(false);
     handleLoseRef.current = false;
@@ -452,37 +441,24 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   const handleStart = async () => {
     let duration = timerDurationSeconds;
-    let begunAt = new Date().toISOString();
     try {
-      // /begin moves the server clock only on first call; repeats are
-      // no-ops, so replaying the intro can't push the clock back.
-      const { data } = await api.post("/minigames/begin", { minigameId });
+      const { data } = await api.post("/minigames/start", { minigameId });
       if (data?.game?.timerSeconds) {
         duration = data.game.timerSeconds;
         setTimerDurationSeconds(duration);
       }
-      if (data?.game?.begunAt) begunAt = data.game.begunAt;
       onSessionUpdate?.(data.game);
-    } catch {
-      try {
-        const { data } = await api.post("/minigames/start", { minigameId });
-        if (data?.game?.timerSeconds) {
-          duration = data.game.timerSeconds;
-          setTimerDurationSeconds(duration);
-        }
-        if (data?.game?.begunAt) begunAt = data.game.begunAt;
-        onSessionUpdate?.(data.game);
-      } catch (err) {
-        console.warn("Could not start minigame on server:", err);
-      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
     }
 
     // Resume persistent clock if already begun; otherwise start it.
-    const savedRemaining = remainingFromDeadline(loadM12Local()?.deadline);
-    if (loadM12Local()?.begunAt && savedRemaining !== null) {
+    const local = loadM12Local();
+    const savedRemaining = remainingFromDeadline(local?.deadline);
+    if ((local?.begun || local?.begunAt) && savedRemaining !== null) {
       setSeconds(savedRemaining);
     } else {
-      saveM12Local({ begunAt, deadline: Date.now() + duration * 1000, duration });
+      saveM12Local({ begun: true, begunAt: new Date().toISOString(), deadline: Date.now() + duration * 1000, duration });
       setSeconds(duration);
     }
     setStage("playing");

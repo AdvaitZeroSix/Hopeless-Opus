@@ -114,6 +114,15 @@ button:focus-visible {
   font-display: swap;
 }
 
+/* Fallback brush face for .ink-font (Google Font, self-hosted) */
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  src: url('/fonts/ma-shan-zheng-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .ink-font {
   font-family: 'Monzana Cursive Brush Script', 'Ma Shan Zheng', cursive;
   word-spacing: 0.35em;
