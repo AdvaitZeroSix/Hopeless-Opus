@@ -250,6 +250,25 @@ const GEAR_NODE_SOLUTION = {
 };
 
 
+/*
+ * Tray slots (viewport %) for gears 1–11: six on the
+ * top row, five on the bottom row.
+ */
+const TRAY_POSITIONS = [
+  [23.5, 74.0],
+  [34.22, 74.0],
+  [45.0, 74.0],
+  [55.72, 74.0],
+  [66.0, 74.0],
+  [76.5, 74.0],
+  [28.44, 85.5],
+  [39.5, 85.5],
+  [50.5, 85.5],
+  [61.0, 85.5],
+  [71.5, 85.5],
+];
+
+
 const GEAR_NODES = [
   { id: 1, x: 32.020, y: 19.956 },
   { id: 2, x: 41.815, y: 19.956 },
@@ -286,6 +305,9 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   const [autoHelp, setAutoHelp] = useState(
     () => !session?.startedAt && !loadLocalSession(),
   );
+  // Full-screen intro on the same first-visit condition. It replaces the
+  // auto-opened help card, so starting the game clears autoHelp too.
+  const [showInstructions, setShowInstructions] = useState(autoHelp);
 
   const [blueLightOn, setBlueLightOn] = useState(false);
   const [stage1ReadyToContinue, setStage1ReadyToContinue] = useState(false);
@@ -890,6 +912,18 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
   };
 
 
+  if (showInstructions && !won && !lost) {
+    return (
+      <M13Instructions
+        onStart={() => {
+          setShowInstructions(false);
+          setAutoHelp(false);
+        }}
+      />
+    );
+  }
+
+
   /* =======================================================
      STAGE 1
   ======================================================= */
@@ -1476,18 +1510,21 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
         {!gearComplete && <InfoButton key={`help-3-${autoHelp}`} stage={3} defaultOpen={autoHelp} />}
 
 
-          <div className="flex items-center gap-3">
-            <span className="rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
-              Time: {formatTime(secondsLeft)}
-            </span>
-            <button
-              type="button"
-              onClick={resetGame}
-              className="rounded-md border border-[#b98a3c] bg-[#17100b]/90 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_24px_rgba(185,138,60,0.25)] transition hover:bg-[#8d5e20]/40"
-            >
-              Reset game
-            </button>
-          </div>
+        <span className="absolute left-[2.5%] top-[3%] z-[100] rounded border border-[#b98a3c]/60 bg-[#17100b]/90 px-3 py-1.5 font-mono text-xs font-bold text-[#e2c27e]">
+          Time: {formatTime(secondsLeft)}
+        </span>
+
+
+        {!gearComplete && (
+          <button
+            type="button"
+            onClick={resetGearGame}
+            className="absolute right-[calc(2.5%+52px)] top-[3%] z-[100] rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 py-2.5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40 hover:shadow-[0_0_30px_rgba(185,138,60,0.32)] active:scale-95"
+            aria-label="Reset gear game"
+          >
+            ↻ Reset Gears
+          </button>
+        )}
 
 
         {GEAR_NODES.map((node) => {
@@ -1596,45 +1633,25 @@ export default function M13({ onComplete, session, onSessionUpdate }) {
               selectedGear ===
               gear.id;
 
-          /*
-           * The supplied background has 10 printed tray panels (5 × 2),
-           * while the supplied asset set contains 11 gears.
-           * The first ten gears occupy the ten printed panels exactly.
-           * Gear 11 is rendered in a small spare slot centered in the gap
-           * between the two printed rows so none of the artwork is hidden.
-           */
-          const trayPositions = [
-            [18.44, 70.30],
-            [34.22, 70.30],
-            [50.07, 70.30],
-            [66.02, 70.30],
-            [81.84, 70.30],
-            [18.44, 82.35],
-            [34.22, 82.35],
-            [50.07, 82.35],
-            [66.02, 82.35],
-            [81.84, 82.35],
-            [50.07, 76.32],
-          ];
-
           const [left, top] =
-            trayPositions[index];
+            TRAY_POSITIONS[index];
 
           return (
 
             <button
               key={gear.id}
               type="button"
-              draggable={!isPlaced}
+              draggable={!isPlaced && !gearComplete}
               onDragStart={(event) =>
                 handleGearDragStart(event, gear.id)
               }
               onClick={() =>
                 !isPlaced &&
+                !gearComplete &&
                 selectGear(gear.id)
               }
-              disabled={isPlaced}
-              className={`absolute ${index === 10 ? "z-25 h-[7.5%] w-[10%]" : "z-20 h-[9.6%] w-[13.2%]"} -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
+              disabled={isPlaced || gearComplete}
+              className={`absolute z-20 h-[9.6%] w-[13.2%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg transition ${
                 isPlaced
                   ? "cursor-default opacity-20"
                   : isSelected
@@ -2145,6 +2162,59 @@ function M13Victory({ onContinue, onReplay, continued }) {
       </div>
 
     </div>
+  );
+}
+
+
+/*
+ * Full-screen intro shown on first visit. Also exported for the
+ * public /m13-instructions route in App.jsx.
+ */
+export function M13Instructions({ onStart, startLabel = "Start Game" }) {
+  const introSteps = [
+    "Activate the blue light to reveal the hidden blueprint beneath the chamber glass.",
+    "Match each magnetic ring to its correct petal strength in the five-point lotus puzzle.",
+    "Place every gear in its correct node to restore the astral mechanism.",
+  ];
+
+  return (
+    <main className="fixed inset-0 z-[400] flex min-h-screen items-center justify-center overflow-y-auto bg-[#090806]/95 p-5 text-[#f4e6c4] backdrop-blur-sm">
+      <section className="w-full max-w-[560px] rounded-xl border border-[#d6ad59]/70 bg-[#130d08]/95 p-7 shadow-[0_0_40px_rgba(214,173,89,0.2)]">
+        <div className="mb-3 text-center text-[10px] font-semibold uppercase tracking-[0.5em] text-[#d6ad59]">
+          M13
+        </div>
+
+        <h1 className="text-center font-serif text-3xl uppercase tracking-[0.14em] text-[#f8e8bf]">
+          The Astral Mechanism
+        </h1>
+
+        <p className="mt-4 text-center text-sm leading-relaxed text-[#d9c39b]">
+          Restore the lost machinery by working through three linked stages:
+          reveal the blueprint, align the magnetic lotus, and rebuild the gear system.
+        </p>
+
+        <ol className="mt-6 space-y-3 text-left text-sm leading-relaxed text-[#e4d5a8]">
+          {introSteps.map((step, index) => (
+            <li key={step} className="flex gap-3">
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d6ad59]/80 bg-[#2a190d] font-mono text-[10px] text-[#f0cf83]">
+                {index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={onStart}
+            className="rounded-md border border-[#d6ad59] bg-[#20150c] px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#f0cf83] shadow-[0_0_20px_rgba(214,173,89,0.25)] transition hover:bg-[#31210d]"
+          >
+            {startLabel}
+          </button>
+        </div>
+      </section>
+    </main>
   );
 }
 
