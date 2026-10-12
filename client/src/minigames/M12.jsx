@@ -32,6 +32,39 @@ const WALL_BITS_B64 =
 const GAME_SECONDS = 5 * 60;
 const STEP_PX = 1; // grid units sampled along each drag segment for walls
 
+const M12_STORAGE_KEY = "m12_stepwell_session";
+
+function loadM12Local() {
+  try {
+    const raw = sessionStorage.getItem(M12_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function saveM12Local(data) {
+  try {
+    sessionStorage.setItem(M12_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearM12Local() {
+  try {
+    sessionStorage.removeItem(M12_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function remainingFromDeadline(deadline) {
+  if (!deadline) return null;
+  return Math.max(0, Math.round((deadline - Date.now()) / 1000));
+}
+
 // The maze walls are decoded once, at module load, from the WALL_BITS_B64
 // bitmask above -- plain static data. There is no image to load, decode, or
 // pixel-sample while the game is running, which is what keeps dragging smooth.
@@ -232,8 +265,32 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   const [timerDurationSeconds, setTimerDurationSeconds] =
     useState(initialDuration);
-  const [seconds, setSeconds] = useState(initialDuration);
-  const [stage, setStage] = useState("waterfall");
+  const [seconds, setSeconds] = useState(() => {
+    // Persistent frontend clock: resume from stored deadline if present.
+    const saved = loadM12Local();
+    const fromSaved = remainingFromDeadline(saved?.deadline);
+    if (fromSaved !== null) return fromSaved;
+    // Fall back to server begunAt (actual play start, not loader start).
+    if (session?.begunAt) {
+      const elapsed = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(session.begunAt).getTime()) / 1000),
+      );
+      return Math.max(0, initialDuration - elapsed);
+    }
+    return initialDuration;
+  });
+  const [stage, setStage] = useState(() => {
+    // Skip video/instructions on reload once play has begun.
+    if (session?.begunAt) return "playing";
+    try {
+      const saved = loadM12Local();
+      if (saved?.begunAt) return "playing";
+    } catch {
+      // Ignore storage errors
+    }
+    return "waterfall";
+  });
   const [skipped, setSkipped] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [path, setPath] = useState([]);
@@ -260,7 +317,12 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   useMinigameOutcome(outcome, onComplete);
 
-  // Sync timer and session directly from backend (no local storage)
+  // Clear persisted frontend clock once the attempt ends.
+  useEffect(() => {
+    if (skipped || stage === "won" || stage === "lost") clearM12Local();
+  }, [skipped, stage]);
+
+  // Sync timer from backend begunAt + persisted frontend deadline.
   useEffect(() => {
     if (sessionInitRef.current) return;
     sessionInitRef.current = true;
@@ -284,22 +346,30 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          if (game.startedAt) {
+          if (game.begunAt) {
+            // Already begun (Start pressed before reload): resume directly
+            // into play with persistent remaining time, skip video/intro.
             const elapsed = Math.max(
               0,
               Math.floor(
-                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+                (Date.now() - new Date(game.begunAt).getTime()) / 1000
               )
             );
             const remaining = Math.max(0, duration - elapsed);
-            setSeconds(remaining);
-
-            if (remaining <= 0) {
+            const savedRemaining = remainingFromDeadline(loadM12Local()?.deadline);
+            const resume = savedRemaining !== null ? Math.min(remaining, savedRemaining) : remaining;
+            setSeconds(resume);
+            if (resume <= 0) {
               setStage("lost");
               handleLoseRef.current = true;
+            } else {
+              setStage("playing");
             }
-            // Stay on "waterfall" intro so the start video always plays first.
-            // handleStart() moves to "playing" after the video/briefing.
+          } else if (game.startedAt) {
+            // Loader-created session only (never pressed Start): stay on
+            // waterfall intro with a full clock.
+            setTimerDurationSeconds(duration);
+            setSeconds(duration);
           }
         }
       } catch (err) {
@@ -370,6 +440,8 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   };
 
   const retry = () => {
+    const deadline = Date.now() + timerDurationSeconds * 1000;
+    saveM12Local({ begunAt: new Date().toISOString(), deadline, duration: timerDurationSeconds });
     setSeconds(timerDurationSeconds);
     setSkipped(false);
     handleLoseRef.current = false;
@@ -380,18 +452,39 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
 
   const handleStart = async () => {
     let duration = timerDurationSeconds;
+    let begunAt = new Date().toISOString();
     try {
-      const { data } = await api.post("/minigames/start", { minigameId });
+      // /begin moves the server clock only on first call; repeats are
+      // no-ops, so replaying the intro can't push the clock back.
+      const { data } = await api.post("/minigames/begin", { minigameId });
       if (data?.game?.timerSeconds) {
         duration = data.game.timerSeconds;
         setTimerDurationSeconds(duration);
       }
+      if (data?.game?.begunAt) begunAt = data.game.begunAt;
       onSessionUpdate?.(data.game);
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+    } catch {
+      try {
+        const { data } = await api.post("/minigames/start", { minigameId });
+        if (data?.game?.timerSeconds) {
+          duration = data.game.timerSeconds;
+          setTimerDurationSeconds(duration);
+        }
+        if (data?.game?.begunAt) begunAt = data.game.begunAt;
+        onSessionUpdate?.(data.game);
+      } catch (err) {
+        console.warn("Could not start minigame on server:", err);
+      }
     }
 
-    setSeconds(duration);
+    // Resume persistent clock if already begun; otherwise start it.
+    const savedRemaining = remainingFromDeadline(loadM12Local()?.deadline);
+    if (loadM12Local()?.begunAt && savedRemaining !== null) {
+      setSeconds(savedRemaining);
+    } else {
+      saveM12Local({ begunAt, deadline: Date.now() + duration * 1000, duration });
+      setSeconds(duration);
+    }
     setStage("playing");
   };
 
