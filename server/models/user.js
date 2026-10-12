@@ -100,6 +100,11 @@ const UserSchema = new Schema({
   phaseAccessRevision: { type: Number, default: 0, min: 0 },
   phaseCompletion: { 1: Date, 2: Date },
 
+  registeredAt: {
+    type: Date,
+    default: Date.now,
+  },
+
   points: {
     type: Number,
     default: 0,
