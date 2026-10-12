@@ -566,7 +566,10 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     } finally {
       setIsSubmitting(false);
     }
-    if (remainingLives === 0) setGameStatus("lost");
+    // The timer may have run out while the request was in flight; keep that ending.
+    if (remainingLives === 0) {
+      setGameStatus((current) => (current === "playing" ? "lost" : current));
+    }
   };
 
   const minutes = String(

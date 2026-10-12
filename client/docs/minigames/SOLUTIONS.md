@@ -72,8 +72,8 @@ Conventions:
 Source: [`M1A.jsx`](../../src/minigames/M1A.jsx) · 10 min · 3 lives
 
 1. Use **← / →** to flip the book between the cover and the spine.
-2. Clicking each hint spot on the cover shows a riddle. The three riddles point
-   to **Lotus**, **Moon** and **Ring**.
+2. The cover shows three riddles; clicking the spot beside each one unlocks a
+   hint for it (3 hints max). The riddles point to **Lotus**, **Moon** and **Ring**.
 3. On the spine, set the three slots (top → bottom) to **Lotus, Moon, Ring** and
    press Confirm.
 
@@ -85,7 +85,7 @@ Each slot click cycles: empty → Moon → Diamond → Lotus → Ring → Star.
 | Middle | Moon | ×1 |
 | Bottom | Ring | ×4 |
 
-A wrong Confirm costs a life.
+Confirm stays disabled until all three slots have a symbol. A wrong Confirm costs a life.
 
 ## M1b — Restricted Archive
 
