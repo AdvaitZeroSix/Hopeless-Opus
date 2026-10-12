@@ -30,7 +30,6 @@ export const phases = async (_req, res) => res.json(await service.phaseOverview(
 export const phaseTeams = async (req, res) => res.json(await service.phaseTeams(req.validatedQuery));
 export const selectPhase = async (req, res) => res.json(await service.selectTeamPhase(actor(req), req.params.id, req.body));
 export const releasePhase = async (req, res) => res.json(await service.releasePhase(actor(req), req.body));
-export const shiftPhase = async (req, res) => res.json(await service.shiftPhase(actor(req), req.body));
 
 export const phaseTestingMode = async (req, res) => res.json(await service.setPhaseTestingMode(actor(req), req.body));
 

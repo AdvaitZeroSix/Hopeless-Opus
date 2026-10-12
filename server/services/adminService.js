@@ -13,6 +13,7 @@ import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "
 
 export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
 const targets = ["team", "teamLeader", "player2"];
+const PHASE1_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 1).map(([id]) => id);
 
 async function teamById(id) {
   const team = await User.findOne({ _id: id, role: "user" });
@@ -132,7 +133,7 @@ async function phase3Candidates() {
 
 export async function phaseOverview() {
   const [control, teams, leaders] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean(), phase3Candidates()]);
-  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phase3Shift: { ready: leaders.filter((team) => team.ready).length, teams: leaders.map(({ rank, teamId, points, currentStoryId, ready, state }) => ({ rank, teamId, points: points ?? 0, currentStoryId, ready, state })) }, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, inProgress: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && !isPhaseEnding(team.currentStoryId, phase.phase)).length, atEnding: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && isPhaseEnding(team.currentStoryId, phase.phase)).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phase3Shift: { ready: leaders.filter((team) => team.ready).length }, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : phase.phase === 2 ? teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === 1).length : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, inProgress: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && !isPhaseEnding(team.currentStoryId, phase.phase)).length, atEnding: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && isPhaseEnding(team.currentStoryId, phase.phase)).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
 }
 
 export async function phaseTeams({ phase, search, filter, page, limit }) {
@@ -149,26 +150,23 @@ export async function phaseTeams({ phase, search, filter, page, limit }) {
 }
 
 // The cohort is computed on the server; clients cannot supply team IDs or nodes.
-export async function shiftPhase(actor, body) {
-  const control = await loadControl();
-  if (body.revision !== control.revision) throw new AppError(409, "Phase availability changed. Refresh and review it.");
-  if (control.paused) throw new AppError(423, "Resume the event before shifting teams.");
-  if (control.testingAllPhasesOpen) throw new AppError(400, "Restore normal phase access before shifting teams.");
-  if (body.transition === "2_to_3") return shiftLeaderboardToPhase3(actor, body, control);
-  const source = PHASES[0], destination = PHASES[1];
+// Opening a phase closes the other two (only one phase is ever open at a
+// time) and, for Phase 2/3, shifts the qualifying cohort into it.
+async function shiftIntoPhase2(actor, body, control) {
+  const destination = PHASES[1];
   const startedAt = new Date();
   const lastTeam = await User.findOne({ role: "user" }).select("_id").sort({ _id: -1 }).lean();
-  const cohort = { role: "user", currentStoryId: source.endNode, _id: { $lte: lastTeam?._id || null } };
+  // Every team still anywhere in Phase 1, not just those at its ending.
+  const cohort = { role: "user", currentStoryId: { $in: PHASE1_NODE_IDS }, _id: { $lte: lastTeam?._id || null } };
   const total = await User.countDocuments(cohort);
-  if (!total) throw new AppError(400, "No teams are at the final node of Phase 1.");
-  return audited(actor, "phase.shift", "phase-1-to-2", body.reason,
-    { from: 1, to: 2, ending: source.endNode, qualifyingTeams: total, open: phaseSettings(control)[1].open }, async () => {
+  return audited(actor, "phase.release", "global/phase-2", body.reason,
+    { from: 1, to: 2, qualifyingTeams: total, open: phaseSettings(control)[1].open }, async () => {
       if (!await GameControl.exists({ _id: "global" })) {
         try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
       }
       // Opening and claiming this shift use the same revision as event controls.
       const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false },
-        { $set: { "phases.2.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+        { $set: { "phases.1.open": false, "phases.2.open": true, "phases.3.open": false }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
       let cursor, changed = 0, skipped = 0, interrupted = false, batch = 0;
       // Bounded batches avoid a team-count cap and oversized audit documents.
@@ -185,7 +183,7 @@ export async function shiftPhase(actor, body) {
             for (const team of teams) {
               const fields = { "phaseAccess.2": true, currentStoryId: destination.startNode };
               if (!team.phaseCompletion?.[1]) fields["phaseCompletion.1"] = startedAt;
-              const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: source.endNode, ...phaseRevisionFilter(team) },
+              const updated = await User.updateOne({ _id: team._id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) },
                 { $set: fields, $inc: { phaseAccessRevision: 1 } });
               const entry = { id: String(team._id), teamId: team.teamId };
               if (updated.matchedCount) moved.push(entry);
@@ -195,26 +193,25 @@ export async function shiftPhase(actor, body) {
             return { value: null, audit: { changed: moved, skipped: unchanged, destination: destination.startNode } };
           });
       }
-      const message = `${changed} team${changed === 1 ? "" : "s"} moved to Phase 2.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      const message = `Phase 2 opened.${changed ? ` ${changed} team${changed === 1 ? "" : "s"} moved from Phase 1.` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
       return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
         audit: { from: 1, to: 2, destination: destination.startNode, changed, skipped, interrupted, batches: batch, revision: opened.revision } };
     });
 }
 
-async function shiftLeaderboardToPhase3(actor, body, control) {
+async function shiftIntoPhase3(actor, body, control) {
   const destination = PHASES[2];
   if (!destination.contentAvailable || !destination.startNode) throw new AppError(400, "Phase 3 story content is unavailable.");
   const leaders = await phase3Candidates();
   const candidates = leaders.filter((team) => team.ready);
-  if (!candidates.length) throw new AppError(400, "No top-30 leaderboard teams have completed Phase 2 and are currently at its final node.");
   const snapshot = leaders.map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
-  return audited(actor, "phase.shift", "phase-2-to-3", body.reason,
+  return audited(actor, "phase.release", "global/phase-3", body.reason,
     { from: 2, to: 3, leaderboard: snapshot, qualifyingTeams: candidates.length, open: phaseSettings(control)[2].open }, async () => {
       if (!await GameControl.exists({ _id: "global" })) {
         try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
       }
       const opened = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision, paused: false, testingAllPhasesOpen: { $ne: true } },
-        { $set: { "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+        { $set: { "phases.1.open": false, "phases.2.open": false, "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
       const moved = [], skippedTeams = [];
       let interrupted = false;
@@ -231,7 +228,7 @@ async function shiftLeaderboardToPhase3(actor, body, control) {
         else skippedTeams.push({ ...entry, reason: "Team checkpoint, score, registration or selection changed" });
       }
       const changed = moved.length, skipped = skippedTeams.length;
-      const message = `${changed} top-30 team${changed === 1 ? "" : "s"} moved to Phase 3.${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      const message = `Phase 3 opened.${changed ? ` ${changed} top-30 team${changed === 1 ? "" : "s"} moved from Phase 2.` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
       return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
         audit: { from: 2, to: 3, destination: destination.startNode, changed, skipped, interrupted, moved, skippedTeams, revision: opened.revision } };
     });
@@ -267,11 +264,20 @@ export async function releasePhase(actor, body) {
   const current = await loadControl();
   if (body.revision !== current.revision) throw new AppError(409, "Another admin changed phase availability. Refresh and review it.");
   if (body.open && !PHASES[body.phase - 1].contentAvailable) throw new AppError(400, "This phase has no story content yet.");
+  // Opening Phase 2 or 3 also shifts the qualifying cohort from the
+  // preceding phase's ending into this phase's starting node.
+  if (body.open && (body.phase === 2 || body.phase === 3)) {
+    if (current.testingAllPhasesOpen) throw new AppError(400, "Restore normal phase access before opening this phase.");
+    if (current.paused) throw new AppError(423, "Resume the event before opening this phase.");
+    return body.phase === 2 ? shiftIntoPhase2(actor, body, current) : shiftIntoPhase3(actor, body, current);
+  }
   return audited(actor, "phase.release", `global/phase-${body.phase}`, body.reason, { open: phaseSettings(current)[body.phase - 1].open }, async () => {
     if (!await GameControl.exists({ _id: "global" })) {
       try { await GameControl.create({ _id: "global" }); } catch (error) { if (error.code !== 11000) throw error; }
     }
-    const updated = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: { [`phases.${body.phase}.open`]: body.open }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+    // Only Phase 1 reaches here with open:true (2/3 shift above); opening it closes the other two.
+    const set = body.open ? { "phases.1.open": true, "phases.2.open": false, "phases.3.open": false } : { [`phases.${body.phase}.open`]: false };
+    const updated = await GameControl.findOneAndUpdate({ _id: "global", revision: body.revision }, { $set: set, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
     if (!updated) throw new AppError(409, "Another admin changed phase availability. Refresh and review it.");
     return { value: { message: `Phase ${body.phase} ${body.open ? "opened for selected teams" : "closed"}.` }, audit: { phase: body.phase, open: body.open, revision: updated.revision } };
   });
