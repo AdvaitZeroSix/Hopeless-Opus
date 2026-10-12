@@ -93,15 +93,30 @@ async function registerOne(index) {
       timeout: TIMEOUT_MS,
       validateStatus: () => true, // never throw on 4xx/5xx — we want to count them
       httpsAgent,
+      // Do NOT follow redirects. axios/follow-redirects downgrades POST to
+      // GET on a 301/302 (only 307/308 preserve method) — if the target
+      // redirects http->https (e.g. an Nginx front door), silently
+      // following it would re-send as GET and land on an unrelated route
+      // (here, GET /:id, which requires auth), producing a confusing 401
+      // that has nothing to do with registration actually working or not.
+      // Surfacing the raw 301 instead makes a bad --base-url obvious.
+      maxRedirects: 0,
     });
     const latencyMs = performance.now() - start;
     const ok = res.status === 201;
+    const isRedirect = res.status >= 300 && res.status < 400;
     return {
       index,
       teamId: payload.teamId,
       status: res.status,
       latencyMs,
-      message: res.data?.message || (ok ? undefined : `HTTP ${res.status} (no message body)`),
+      message:
+        res.data?.message ||
+        (isRedirect
+          ? `Redirected to ${res.headers?.location} — rerun with --base-url pointed at that origin instead`
+          : ok
+          ? undefined
+          : `HTTP ${res.status} (no message body)`),
       ok,
     };
   } catch (err) {
