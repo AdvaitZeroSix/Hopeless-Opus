@@ -280,14 +280,20 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        if (game.startedAt) {
-          const elapsed = Math.max(
-            0,
-            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
-          );
+        const saved = loadLocalSession();
+        const hasBegun = Boolean(
+          game.begunAt || saved?.started || (saved && Array.isArray(saved.offsets)),
+        );
+
+        if (hasBegun) {
+          const elapsed = game.startedAt
+            ? Math.max(
+                0,
+                Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+              )
+            : 0;
           const remaining = Math.max(0, total - elapsed);
           setTimeLeft(remaining);
-          const saved = loadLocalSession();
           if (remaining <= 0) {
             clearLocalSession();
           } else {
@@ -297,9 +303,12 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
             }
             if (saved?.targetRevealed) setTargetRevealed(true);
           }
-          // Backend says started -> skip instructions, resume timer
+          // Player already began previously -> skip instructions, resume timer
           setShowInstructions(false);
           setStarted(true);
+        } else {
+          // Player has not begun yet -> keep instructions modal visible, preserve full timer duration
+          setTimeLeft(total);
         }
       } catch (err) {
         console.warn("Could not sync minigame status from server:", err);
@@ -312,7 +321,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
   // Persist board locally (timer stays server-authoritative via startedAt)
   useEffect(() => {
     if (!started || isSolved || won || skipped || timeUp) return;
-    saveLocalSession({ offsets, targetRevealed });
+    saveLocalSession({ offsets, targetRevealed, started: true });
   }, [started, isSolved, won, skipped, timeUp, offsets, targetRevealed]);
 
   // Win posts once
@@ -391,13 +400,22 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
     }
   };
 
-  // First "Enter Chamber" starts the session on the server; later closes just hide the dialog.
+  // First "Enter Chamber" begins the session on the server; later closes just hide the dialog.
   const closeInstructions = async () => {
     setShowInstructions(false);
     if (started) return;
     setStarted(true);
+    saveLocalSession({ offsets, targetRevealed, started: true });
     try {
-      const { data } = await api.post("/minigames/start", { minigameId });
+      let res;
+      try {
+        res = await api.post("/minigames/begin", { minigameId });
+      } catch (beginErr) {
+        // If session was not started yet (400), start it first then begin
+        await api.post("/minigames/start", { minigameId });
+        res = await api.post("/minigames/begin", { minigameId });
+      }
+      const data = res?.data;
       if (data?.game) {
         const total = data.game.timerSeconds || timerDurationSeconds;
         setTimerDurationSeconds(total);
@@ -417,7 +435,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
         onSessionUpdate?.(data.game);
       }
     } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      console.warn("Could not begin minigame on server:", err);
     }
   };
 
