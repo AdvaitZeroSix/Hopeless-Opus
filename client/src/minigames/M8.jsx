@@ -8,7 +8,7 @@ const hintImage = assetMap['assets/M8/parchment-hint.png'] || assetMap['M8/parch
 
 const FALLBACK_MINIGAME_ID = 'MG8'
 const STORAGE_KEY = 'm8_cipher_session'
-const DEFAULT_DURATION = 180
+const DEFAULT_DURATION = 300
 const FALLBACK_LIVES = 3
 
 function saveLocalSession(state) {
@@ -56,24 +56,52 @@ const CODE_INDEX = Object.fromEntries(
   CODES.map((code, index) => [code, index])
 )
 
+// codes: the codes the player reveals, in order. layout: the line shown under
+// "Your decoded line" - a `given` cell is pre-filled, a `count` cell is filled
+// by that many reveals (the Roman numeral VI takes two).
 const WORDS = [
   {
-    id: 'surya',
+    id: 'vijay',
     label: 'Inscription I',
-    answer: 'SURYA',
-    codes: ['0101', '0010', '1001', '1111', '01'],
+    answer: 'VIJAY',
+    codes: ['1011', '100', '1111'],
+    layout: [{ count: 1 }, { given: 'I' }, { count: 1 }, { given: 'A' }, { count: 1 }],
     key: { code: '101', letter: 'U' },
-    hint: 'The name of the sun.',
+    hint: "The first half of an empire's name: victory.",
   },
   {
-    id: 'vara',
+    id: 'nagar',
     label: 'Inscription II',
-    answer: 'VARA',
-    codes: ['1011', '01', '1001', '01'],
+    answer: 'NAGAR',
+    codes: ['1101', '011', '1001'],
+    layout: [{ count: 1 }, { given: 'A' }, { count: 1 }, { given: 'A' }, { count: 1 }],
     key: { code: '10', letter: 'O' },
-    hint: 'A word associated with a boon or blessing.',
+    hint: "The second half of an empire's name: a city.",
+  },
+  {
+    id: 'year',
+    label: 'Inscription III',
+    answer: '1564',
+    codes: ['1011', '1011', '111'],
+    layout: [{ given: '1' }, { count: 1 }, { count: 2 }, { given: '4' }],
+    key: { code: '11', letter: 'T' },
+    hint: 'A year, with its middle digits written as Roman numerals (V and VI).',
   },
 ]
+
+// Lay the revealed letters into the word's cells.
+function fillLayout(word, revealed) {
+  let used = 0
+
+  return word.layout.map((cell) => {
+    if (cell.given) return { text: cell.given, given: true }
+
+    const text = revealed.slice(used, used + cell.count).join('')
+    used += cell.count
+
+    return { text, given: false }
+  })
+}
 
 const GLYPH_PATHS = {
   GLYPH_U: (
@@ -769,9 +797,9 @@ function InstructionsContent() {
     },
     {
       number: '04',
-      title: 'Recover both words',
+      title: 'Recover every inscription',
       description:
-        'Two inscriptions lie buried. Bring both back.',
+        'A word is decoded when its last letter is revealed. Some letters are already given. Decode all three inscriptions to win.',
     },
   ]
 
@@ -793,7 +821,7 @@ function InstructionsContent() {
         </p>
 
         <p className="mt-1 font-serif text-xl leading-relaxed text-amber-50">
-          Three rings. Two inscriptions. One ancient mystery.
+          Three rings. Three inscriptions. One ancient mystery.
         </p>
 
       </div>
@@ -1646,7 +1674,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
                 <img
                   src={hintImage}
-                  alt="A parchment showing two inscriptions, each with a calibration clue and a row of binary codes"
+                  alt="A parchment showing the inscriptions, each with a calibration clue and a row of binary codes"
                   className="block max-h-[52svh] w-auto max-w-full drop-shadow-[0_14px_26px_rgba(0,0,0,.75)]"
                   draggable="false"
                 />
@@ -1655,7 +1683,9 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                   className={`pointer-events-none absolute inset-x-0 h-[52%] bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
                     activeWord === 0
                       ? 'bottom-0'
-                      : 'top-0'
+                      : activeWord === 1
+                      ? 'top-0'
+                      : 'hidden'
                   }`}
                   aria-hidden="true"
                 />
@@ -1666,7 +1696,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
             {/* inscription tabs */}
 
-            <div className="relative z-10 grid w-full shrink-0 grid-cols-2 gap-2">
+            <div className="relative z-10 grid w-full shrink-0 grid-cols-3 gap-2">
 
               {WORDS.map(
                 (item, index) => (
@@ -1721,12 +1751,12 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
               <div className="mt-1 flex gap-1.5">
 
-                {word.codes.map(
-                  (code, index) => (
+                {fillLayout(word, revealed).map(
+                  (cell, index) => (
 
                     <div
                       key={`${word.id}-${index}`}
-                      className="
+                      className={`
                         grid
                         h-10
                         min-w-0
@@ -1737,11 +1767,11 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                         font-serif
                         text-2xl
                         font-bold
-                        text-[#f3dfb1]
-                      "
+                        ${cell.given ? 'text-amber-200/60' : 'text-[#f3dfb1]'}
+                      `}
                     >
                       {
-                        revealed[index] ||
+                        cell.text ||
                         '·'
                       }
                     </div>
@@ -1852,7 +1882,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
             <div className="px-6 py-5">
 
               <p className="text-sm leading-relaxed text-stone-300">
-                The first inscription is decoded. You may move on to the next one.
+                This inscription is decoded. You may move on to the next one.
               </p>
 
               <button
@@ -1897,7 +1927,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                 id="won-title"
                 className="mt-2 font-serif text-3xl text-amber-50"
               >
-                Both inscriptions decoded
+                All inscriptions decoded
               </h2>
 
               <p className="mt-3 font-serif text-2xl tracking-[.18em] text-[#f3dfb1]">
@@ -2011,7 +2041,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                   text-stone-400
                 "
               >
-                Recover the two lost words hidden within the three rings.
+                Recover the lost inscriptions hidden within the three rings.
               </p>
 
             </div>
