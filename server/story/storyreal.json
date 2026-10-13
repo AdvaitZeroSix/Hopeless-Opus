@@ -890,7 +890,7 @@
       "PLAYER 1: There's another way in, around the back. I'm not sure, but it's worth a shot.",
       "PLAYER 2: As opposed to just stealing the key?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033254/hopeless_opus/story/1102band0901c.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923882/hopeless_opus/story/0901c.png",
     "backgroundMusic": null,
     "nextID": [
       "0902c"
@@ -909,7 +909,7 @@
       "PLAYER 1: Exactly. So we're choosing trespassing over theft.",
       "PLAYER 2: Sounds so much better when you put it that way."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923882/hopeless_opus/story/0901c.png",
     "backgroundMusic": null,
     "nextID": [
       "MG1Bd"
@@ -928,7 +928,7 @@
       "PLAYER 1: It's open... don't get comfortable, though. Something about this place feels wrong.",
       "PLAYER 2: We've been here for five minutes."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923886/hopeless_opus/story/1001d_1.png",
     "backgroundMusic": null,
     "nextID": [
       "1002d"
@@ -947,7 +947,7 @@
       "PLAYER 1: Exactly.",
       "PLAYER 2: You're starting to scare me."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923890/hopeless_opus/story/1001d_2.png",
     "backgroundMusic": null,
     "nextID": [
       "1003d"
@@ -965,7 +965,7 @@
       "PLAYER 1: Good. Maybe fear will stop you from touching anything.",
       "PLAYER 2: No promises."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923890/hopeless_opus/story/1001d_2.png",
     "backgroundMusic": null,
     "nextID": [
       "1701"
@@ -3333,7 +3333,7 @@
       "PLAYER 1: Hold on tight!",
       "PLAYER 2: I'm trying!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869394/hopeless_opus/assets/phase1/kapu_beach_win/mg5_03.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923916/hopeless_opus/story/46aa_and_48ba.png",
     "backgroundMusic": null,
     "nextID": [
       "4701a"
@@ -3353,7 +3353,7 @@
       "PLAYER 1: Don't say that!",
       "They begin climbing down."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869396/hopeless_opus/assets/phase1/kapu_beach_win/mg5_04.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923918/hopeless_opus/story/4801bb_and_46ab.png",
     "backgroundMusic": null,
     "nextID": [
       "4701a"
@@ -3571,9 +3571,8 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      "Player 2",
-      "Player 1"
+      "Player 1",
+      "Player 2"
     ]
   },
   {
@@ -3592,15 +3591,16 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
+      "Player 1",
       "Player 2",
-      "Player 1"
+      "Player 1",
+      "Player 2"
     ]
   },
   {
     "storyID": "5103",
     "text": [
-      "Player 1 : There's something in the middle.",
+      "PLAYER 1: There's something in the middle.",
       "PLAYER 2: A central piece... like a receptacle.",
       "PLAYER 1: Five petals around it...",
       "PLAYER 2: It's supposed to be a lotus."
@@ -3613,9 +3613,10 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 1",
       "Player 2",
       "Player 1",
-      null
+      "Player 2"
     ]
   },
   {
@@ -3633,7 +3634,9 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Player 2"
+      "Player 1",
+      "Player 2",
+      "Player 1"
     ]
   },
   {
@@ -3977,7 +3980,7 @@
       "PLAYER 1: (unfolding the note, reading aloud) \"Where wandering paths converge beneath the open sky, And countless footsteps gather where ancient echoes lie, Where hours may fold their course and forgotten ages meet, Seek the circle where all scattered threads converge and complete.\"",
       "PLAYER 2: (realization dawning) Student Plaza."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033417/hopeless_opus/story/explosion.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923893/hopeless_opus/story/4302b.png",
     "backgroundMusic": null,
     "nextID": [
       "4303b"
@@ -3997,7 +4000,7 @@
       "The moment the words leave her mouth, the figure is gone, not fading, not stepping back into shadow, just absent, as though it had never been standing there at all.",
       "PLAYER 1: It helped us."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033417/hopeless_opus/story/explosion.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923896/hopeless_opus/story/4303c.png",
     "backgroundMusic": null,
     "nextID": [
       "4401b"
@@ -4015,7 +4018,7 @@
       "PLAYER 1: Ah! Damn..",
       "PLAYER 2: Are you okay?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033417/hopeless_opus/story/explosion.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923900/hopeless_opus/story/4401b.png",
     "backgroundMusic": null,
     "nextID": [
       "4402b"
@@ -4032,7 +4035,7 @@
     "text": [
       "PLAYER 1: Yeah... just a few cuts."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923905/hopeless_opus/story/4402b.png",
     "backgroundMusic": null,
     "nextID": [
       "4403b"
@@ -4048,7 +4051,7 @@
     "text": [
       "They look up at the shattered light."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923908/hopeless_opus/story/4403b.png",
     "backgroundMusic": null,
     "nextID": [
       "4404b"
@@ -4065,7 +4068,7 @@
       "PLAYER 2: Wait. It didn't solve the Morse code.",
       "PLAYER 1: No. It just took the clue by force."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923908/hopeless_opus/story/4403b.png",
     "backgroundMusic": null,
     "nextID": [
       "4501b"
@@ -4084,7 +4087,7 @@
       "A deafening crash echoes across the beach.",
       "PLAYER 2: Oh no..."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923912/hopeless_opus/story/4501b_and_4502b_and_4503b.png",
     "backgroundMusic": null,
     "nextID": [
       "4502b"
@@ -4104,7 +4107,7 @@
       "PLAYER 1: The lighthouse is out.",
       "PLAYER 2: They can't see the shore."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923912/hopeless_opus/story/4501b_and_4502b_and_4503b.png",
     "backgroundMusic": null,
     "nextID": [
       "4503b"
@@ -4123,7 +4126,7 @@
       "One by one, ships begin veering towards the beach, their horns cutting through the night as the lighthouse remains completely dark.",
       "PLAYER 1: We need to get out of here!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923912/hopeless_opus/story/4501b_and_4502b_and_4503b.png",
     "backgroundMusic": null,
     "nextID": [
       "4601b"
@@ -4217,7 +4220,7 @@
       "PLAYER 1: Hold on tight!",
       "PLAYER 2: I'm trying!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869394/hopeless_opus/assets/phase1/kapu_beach_win/mg5_03.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923916/hopeless_opus/story/46aa_and_48ba.png",
     "backgroundMusic": null,
     "nextID": [
       "4901b"
@@ -4235,7 +4238,7 @@
       "PLAYER 2: Please don't break.",
       "PLAYER 1: “Don't say that!”"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923918/hopeless_opus/story/4801bb_and_46ab.png",
     "backgroundMusic": null,
     "nextID": [
       "4802bb"
@@ -4252,7 +4255,7 @@
     "text": [
       "They begin climbing down."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791923918/hopeless_opus/story/4801bb_and_46ab.png",
     "backgroundMusic": null,
     "nextID": [
       "4901b"
