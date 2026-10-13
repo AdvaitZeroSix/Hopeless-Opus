@@ -315,7 +315,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   const hintsUsed = Math.max(hintsTaken.length, serverHints);
 
   const outcome = skipped
-    ? { skipped: true, retries: wrongAttempts, hintsUsed, timeTakenSeconds: elapsed }
+    ? { won: false, skipped: true, retries: wrongAttempts, hintsUsed, timeTakenSeconds: elapsed }
     : solved
     ? {
         won: true,
