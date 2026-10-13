@@ -1929,7 +1929,7 @@
       "PLAYER 1: Yeah. The clue brought us here for a reason, but I don't think we're supposed to just stare at every wall until one of them starts talking to us.",
       "PLAYER 2: Knowing our luck, that's probably exactly what will happen."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869366/hopeless_opus/assets/phase1/hasta_shilpa/2901_hastashilpa.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869365/hopeless_opus/assets/phase1/hasta_shilpa/29_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "2902"
@@ -1947,7 +1947,7 @@
     "text": [
       "They step inside the shop."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033284/hopeless_opus/story/2901.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869365/hopeless_opus/assets/phase1/hasta_shilpa/29_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "2903"
@@ -1965,7 +1965,7 @@
       "SHOPKEEPER: There's plenty to see. You can visit the paintings gallery, the museums with old artefacts, or explore the historical structures around the village.",
       "He points towards a path leading further inside."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033288/hopeless_opus/story/2903-5.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869366/hopeless_opus/assets/phase1/hasta_shilpa/2901_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "2904"
@@ -1984,7 +1984,7 @@
       "SHOPKEEPER: But if you're interested in history, don't miss the Kamal Mahal. It was brought here from Kukanoor and dates back to the Vijayanagara period. You'll find lotus motifs in its carvings too.",
       "PLAYER 2: Lotus motifs... that's exactly what we've been looking for. So there's a chance the motifs could show up there?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033288/hopeless_opus/story/2903-5.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869366/hopeless_opus/assets/phase1/hasta_shilpa/2901_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "2905"
@@ -2003,7 +2003,7 @@
       "PLAYER 1: Alright. So paintings, artifacts, historical structures... or we go straight to Kamal Mahal.",
       "The two look at each other."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033288/hopeless_opus/story/2903-5.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869366/hopeless_opus/assets/phase1/hasta_shilpa/2901_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "3001"
@@ -3336,9 +3336,9 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869394/hopeless_opus/assets/phase1/kapu_beach_win/mg5_03.png",
     "backgroundMusic": null,
     "nextID": [
-      "46ab"
+      "4701a"
     ],
-    "levelEnd": false,
+    "levelEnd": true,
     "choice": [],
     "characters": [
       "Player 1",
