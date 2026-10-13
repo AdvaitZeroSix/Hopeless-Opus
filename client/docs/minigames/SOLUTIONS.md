@@ -295,11 +295,12 @@ each inscription:
 
 | Inscription | Calibrate (outer / middle / inner) | Codes in order | Word |
 |---|---|---|---|
-| I | `101` / **U** / U-pictogram | `0101` `0010` `1001` `1111` `01` | **SURYA** |
-| II | `10` / **O** / O-pictogram | `1011` `01` `1001` `01` | **VARA** |
+| I | `101` / **U** / U-pictogram | `1011` `100` `1111` (I and A are given) | **VIJAY** |
+| II | `10` / **O** / O-pictogram | `1101` `011` `1001` (both A's are given) | **NAGAR** |
+| III | `11` / **T** | `1011` `1011` `111` (1 and 4 are given; V, then V + I = VI) | **1564** |
 
-A wrong lock or reveal costs a life. The game is won once both words are
-decoded.
+A wrong lock or reveal costs a life. The game is won once all three
+inscriptions are decoded.
 
 ## M9a — The Six Teachings
 
