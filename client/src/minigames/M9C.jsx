@@ -230,6 +230,8 @@ function Instructions({ onStart }) {
               </span>{" "}
               Each Buy or Trade bargain can only be claimed once.
               Selling an item does not consume the merchant's bargain.
+              Reaching 10 exchanges with anything other than exactly 7 coins
+              loses the game.
             </p>
           </div>
 
@@ -786,7 +788,7 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
 
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
 
               <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
 
@@ -812,16 +814,20 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
 
               </div>
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+            </div>
 
-                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
-                  TIME
-                </div>
+          </div>
 
-                <div className="mt-1 font-mono text-lg font-black text-white">
-                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
-                </div>
+          <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] px-3 py-1.5 shadow-[3px_3px_0_#4a321b]">
 
+            <div className="flex items-center justify-between border-2 border-[#806039] bg-[#211914] px-3 py-1">
+
+              <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                TIME LEFT
+              </div>
+
+              <div className="font-mono text-lg font-black text-white">
+                {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
               </div>
 
             </div>
