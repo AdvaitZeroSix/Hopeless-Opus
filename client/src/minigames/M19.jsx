@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMinigameOutcome } from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
 import { M19_ASSETS } from './minigameAssets.js'
 
@@ -255,14 +256,16 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
   const initialDuration = session?.timerSeconds || GAME_SECONDS
 
   const [timerDurationSeconds, setTimerDurationSeconds] = useState(initialDuration)
+  // The loader's startedAt only allocates a session; begunAt (Start pressed)
+  // or a saved board means the player is already playing.
   const [secondsRemaining, setSecondsRemaining] = useState(() => {
-    if (session?.startedAt) {
+    if (session?.startedAt && (session.begunAt || loadLocalSession())) {
       const elapsed = Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
       return Math.max(0, initialDuration - elapsed)
     }
     return initialDuration
   })
-  const [hasStarted, setHasStarted] = useState(() => Boolean(session?.startedAt))
+  const [hasStarted, setHasStarted] = useState(() => Boolean(session?.startedAt && (session.begunAt || loadLocalSession())))
   const [view, setView] = useState('room')
   const [dials, setDials] = useState(() => {
     const saved = loadLocalSession()
@@ -338,7 +341,7 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
             return
           }
 
-          if (game.startedAt) {
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
             startedAtRef.current = new Date(game.startedAt).getTime()
             const elapsed = Math.max(
               0,
@@ -521,22 +524,20 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
     startedAtRef.current = Date.now()
     let duration = timerDurationSeconds
 
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        if (data.game.startedAt) {
-          startedAtRef.current = new Date(data.game.startedAt).getTime()
-          const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
-          setSecondsRemaining(Math.max(0, duration - elapsed))
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.startedAt) {
+        startedAtRef.current = new Date(game.startedAt).getTime()
+        const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
+        setSecondsRemaining(Math.max(0, duration - elapsed))
+      }
+      onSessionUpdate?.(game)
     }
 
     saveLocalSession({ dials, boxSolved, letters, hasStarted: true })
