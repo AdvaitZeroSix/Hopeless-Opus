@@ -990,7 +990,7 @@ function M2({ onComplete }) {
     }
     clearLocalSession()
     if (onComplete) {
-      onComplete(false)
+      onComplete({ won: false, skipped: true })
     }
   }
 

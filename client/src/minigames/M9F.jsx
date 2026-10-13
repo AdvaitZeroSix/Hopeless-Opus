@@ -318,7 +318,7 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
   const hintsRemaining = Math.max(0, maxHints - hintsUsed);
 
   const outcome = skipped
-    ? { skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
+    ? { won: false, skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "won" || won
     ? { won: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "lost" || timeUp

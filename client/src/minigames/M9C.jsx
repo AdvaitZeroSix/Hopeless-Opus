@@ -515,7 +515,7 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
   const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
 
   const outcome = skipped
-    ? { skipped: true, retries: resets, timeTakenSeconds }
+    ? { won: false, skipped: true, retries: resets, timeTakenSeconds }
     : result === "won"
     ? { won: true, retries: resets, timeTakenSeconds }
     : result === "lost" || timeUp
