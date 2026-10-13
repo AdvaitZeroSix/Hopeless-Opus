@@ -54,11 +54,11 @@ const CIPHER_WORD_ROWS = {
 }
 
 const INSTRUCTIONS = [
-  'Your 15-minute countdown starts when you press Start game.',
-  'Decode four encrypted lines. Known Symbols gives A–N; work out the remaining letters as you go.',
+  'Your countdown starts when you press Start.',
+  'Decode the encrypted lines. Known Symbols gives A–N; work out the remaining letters as you go.',
   'Type letters into the dashes; spaces and punctuation are filled in for you. Correct letters turn green and add their symbol to Known Symbols, mistakes turn red.',
   'Switch lines with the arrows or progress markers. Each line keeps the letters you have revealed.',
-  'Then put all eight poem lines in order by rhyme scheme. Lines 1, 3 and 8 are given; drag the other five into place and press Check order.',
+  'Then put all eight poem lines in order. Lines 1, 3 and 8 are given; drag the other five into place and press Check order.',
   'If time runs out, the verse is lost. The info button reopens these instructions.',
 ]
 
