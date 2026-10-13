@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -153,9 +154,10 @@ const emptyPlacements = () => ({
   method: [null, null],
 });
 
-// MG9E rules: timerSeconds 0 (no limit), maxLives null, maxHints 0,
+// MG9E rules: timerSeconds 900 (15-minute countdown), maxLives null, maxHints 3,
 // allowSkip true, trackResets true — retries sync via /retry-reset,
 // elapsed time derives from backend startedAt so reloads stay consistent.
+const DEFAULT_TIMER_SECONDS = 900;
 const STORAGE_KEY = "m9e_relic_session";
 // How long the solved screen stays up before the story moves on by itself;
 // Continue moves on immediately.
@@ -244,12 +246,19 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   const [wrongAttempts, setWrongAttempts] = useState(
     () => session?.retries ?? loadLocalSession()?.wrongAttempts ?? 0,
   );
-  // Intro shows only on first visit: backend session (startedAt) or a saved
-  // local board means the player already began — skip the briefing on reload.
-  const [showIntro, setShowIntro] = useState(() => !loadLocalSession());
-  // Elapsed count-up (no countdown: MG9E timerSeconds is 0). Anchored to the
-  // backend startedAt so reloads resume the same value with zero extra hits.
+  // The loader's startedAt only allocates a session. The briefing shows (and the
+  // clock stays stopped) until Start is pressed: begunAt on the backend session
+  // or a saved local board means the player already began — skip it on reload.
+  const [started, setStarted] = useState(() => Boolean(session?.begunAt || loadLocalSession()));
+  const [showIntro, setShowIntro] = useState(() => !(session?.begunAt || loadLocalSession()));
+  const [timedOutOnServer, setTimedOutOnServer] = useState(false);
+  const timerDuration = session?.timerSeconds || DEFAULT_TIMER_SECONDS;
+  // Seconds spent since Start, anchored to the backend startedAt so reloads
+  // resume the same value with zero extra hits. The countdown is derived from it.
   const [elapsed, setElapsed] = useState(0);
+  const timeLeft = Math.max(0, timerDuration - elapsed);
+  const timeUp = !solved && !skipped && (timedOutOnServer || (started && timeLeft === 0));
+  const loseRef = useRef(false);
   const sessionInitRef = useRef(false);
   // Hint state. `hintModal` is null, { mode: "offer" }, { mode: "view", stage }
   // or { mode: "scroll" }. Hints are recorded on the server (POST /hint) so they
@@ -272,28 +281,31 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
       clearLocalSession();
       if (session.won) setSolved(true);
       else if (session.skipped) setSkipped(true);
+      else setTimedOutOnServer(true);
     }
-    if (session?.startedAt) {
+    const saved = loadLocalSession();
+    if (session?.startedAt && (session.begunAt || saved)) {
       setElapsed(
         Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)),
       );
+      setStarted(true);
+      setShowIntro(false);
     }
-    const saved = loadLocalSession();
-    if (saved && session?.startedAt) setShowIntro(false);
   }, [session]);
 
-  // Local count-up timer; resumes from startedAt after reload.
+  // Local countdown (as elapsed seconds); runs only after Start, resumes from
+  // startedAt after reload, and stops once the case ends or time is up.
   useEffect(() => {
-    if (solved || skipped) return undefined;
+    if (!started || solved || skipped || timeUp) return undefined;
     const interval = window.setInterval(() => setElapsed((n) => n + 1), 1000);
     return () => window.clearInterval(interval);
-  }, [solved, skipped]);
+  }, [started, solved, skipped, timeUp]);
 
   // Persist frontend board state so reloads restore placements/retries.
   useEffect(() => {
-    if (solved || skipped) return;
+    if (!started || solved || skipped || timeUp) return;
     saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
-  }, [placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken, solved, skipped]);
+  }, [started, placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken, solved, skipped, timeUp]);
 
   const recordRetry = async (nextRetries) => {
     try {
@@ -332,7 +344,31 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
           method: [...placements.method],
         },
       }
+    : timeUp
+    ? { won: false, retries: wrongAttempts, hintsUsed, timeTakenSeconds: timerDuration }
     : null;
+
+  // Time ran out: record the loss once on the server and drop the saved board.
+  useEffect(() => {
+    if (!timeUp || loseRef.current) return;
+    loseRef.current = true;
+    clearLocalSession();
+    if (timedOutOnServer) return;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: wrongAttempts,
+        hintsUsed,
+        timeTakenSeconds: timerDuration,
+      })
+      .then(({ data }) => {
+        if (data?.game) onSessionUpdate?.(data.game);
+      })
+      .catch(() => {
+        // The story still advances; the server clock already ended the run.
+      });
+  }, [timeUp, timedOutOnServer, minigameId, wrongAttempts, hintsUsed, timerDuration, onSessionUpdate]);
 
   useMinigameOutcome(outcome, onComplete, END_SCREEN_MS);
 
@@ -669,7 +705,21 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
     setSkipped(true);
   };
 
-  const dismissIntro = () => {
+  const dismissIntro = async () => {
+    if (!started) {
+      // Starts the server clock now (once per session), so the countdown and
+      // the elapsed-time score exclude the time spent on the briefing.
+      const game = await beginMinigame(minigameId);
+      if (game) {
+        if (game.startedAt) {
+          setElapsed(
+            Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)),
+          );
+        }
+        onSessionUpdate?.(game);
+      }
+      setStarted(true);
+    }
     setShowIntro(false);
     saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
   };
@@ -716,11 +766,11 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
         <div className="absolute right-[0.5%] top-[4%] z-20 flex flex-col items-end gap-1.5">
           <div
             aria-live="polite"
-            aria-label={`Elapsed time: ${elapsed} seconds`}
+            aria-label={`Time remaining: ${Math.floor(timeLeft / 60)} minutes ${timeLeft % 60} seconds`}
             className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
           >
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Time</span>
-            <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`}</span>
+            <span className={`font-serif text-3xl font-bold leading-none ${started && timeLeft <= 60 ? "text-[#ff8a7a]" : "text-[#f0d49a]"}`}>{`${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}`}</span>
           </div>
           <div
             aria-live="polite"
@@ -1050,6 +1100,31 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
                 Skip the case
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {timeUp && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="m9e-timeup-title"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+        >
+          <div className={`w-[min(34rem,calc(100vw-2rem))] border-2 border-[#d98a7a]/70 p-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.25em] text-[#d98a7a]">Time has run out</p>
+            <h2 id="m9e-timeup-title" className="m-0 mt-1 font-serif text-3xl font-bold text-[#f0d49a]">The trail goes cold</h2>
+            <p className="m-0 mt-3 font-serif text-[15px] leading-snug text-[#eed9ab]">
+              The hour is spent and the thief has slipped away. The case remains unsolved.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => onComplete?.(outcome)}
+              className="mt-5 cursor-pointer border-2 border-[#d9b96a] bg-[#33220f] px-6 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition-[filter] hover:brightness-125"
+            >
+              Continue
+            </button>
           </div>
         </div>
       )}
