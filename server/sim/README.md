@@ -14,7 +14,7 @@ Scripts are organized by game phase, matching the event structure:
 |---|---|---|
 | Phase 1 | No elimination, everybody proceeds | [`phase1/`](./phase1/) |
 | Phase 2 | Elimination — only 15% advance | [`phase2/`](./phase2/) |
-| Phase 3 | Finale | [`phase3/`](./phase3/) |
+| Phase 3 | Finale | not tested — scope dropped, see below |
 
 `utils/` holds helpers shared across scripts: `randomTeam.js` (test-data
 generation, prefix-scoped per script), `stats.js` (latency percentiles),
@@ -43,13 +43,16 @@ Each has a matching `cleanup-*.js` script and its own doc under
 `phase2/minigames-load-test.js` needs DB write access (`MONGO_URI`), not
 just HTTP access to the server — see its doc for why.
 
-## Phase 3 scripts
+Phase 2's minigames script also sets `phaseAccess.2=true` per test team
+during seeding, since the server now gates every story/minigame call
+behind `assertPhaseAccess()` (requires both admin "selection" and the
+phase being globally open). It relies on Phase 2 already being open in
+production rather than touching global state; pass
+`--open-phase-globally=true` for local testing if it isn't yet.
 
-| Script | What it tests |
-|---|---|
-| `phase3/entry-load-test.js` | N teams registering, seeded to Phase 3's start directly in MongoDB (setup), then all simultaneously requesting the opening story node — Phase 3 has no registration or login step of its own, so arrival at the first node is its equivalent burst |
-
-Also needs DB write access, same reason as the Phase 2 minigames script.
+Phase 3 scripts are **not currently maintained** — an earlier
+`entry-load-test.js` was built, then dropped; Phase 3 testing is out of
+scope for now.
 
 ## Running a script
 
@@ -59,7 +62,6 @@ Also needs DB write access, same reason as the Phase 2 minigames script.
    node server/sim/phase1/register-load-test.js --users=500 --base-url=http://localhost:8000
    node server/sim/phase1/minigames-load-test.js --users=500 --base-url=http://localhost:8000
    node server/sim/phase2/login-load-test.js --users=500 --base-url=http://localhost:8000
-   node server/sim/phase3/entry-load-test.js --users=500 --base-url=http://localhost:8000
    ```
 3. Scripts that hit the DB directly (cleanup scripts) read `MONGO_URI` from
    `server/.env`, same as the app.

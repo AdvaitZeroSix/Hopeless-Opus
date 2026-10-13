@@ -24,6 +24,16 @@
 // requirement the cleanup scripts already have. Run it locally against a
 // local DB, or on the deployment host itself against production.
 //
+// The server also now gates every story/minigame call behind
+// assertPhaseAccess(): a team needs phaseAccess.2=true (which this script's
+// seeding step sets, scoped to its own test teams) AND Phase 2 must be
+// globally open (GameControl.phases.2.open — NOT touched by default; relies
+// on Phase 2 already being open in production, same as for any real team
+// currently playing. Pass --open-phase-globally=true to force it open
+// locally if no admin action has done so in your dev DB yet — this flag
+// affects every team, not just test ones, so only use it against a local/
+// non-production database).
+//
 // Usage:
 //   node server/sim/phase2/minigames-load-test.js [--users=250] [--base-url=http://localhost:8000] [--win-rate=0.5]
 //
@@ -41,11 +51,19 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { connectDB } from "../../db/db.js";
 import User from "../../models/user.js";
+import GameControl from "../../models/gameControl.js";
 import { createRandomTeam } from "../utils/randomTeam.js";
 import { computeLatencyStats, formatMs } from "../utils/stats.js";
 import { resolveTargetConfig, parseArgs } from "../utils/targetConfig.js";
 import { createApiClient } from "../utils/apiClient.js";
 import { isMinigameId } from "../utils/storyHelpers.js";
+// Authoritative definition of "Phase 2 ending" straight from the server's
+// own service module, not a client-side guess — this correctly includes
+// "2_519a" (Phase 2's official end node), which still has a non-empty
+// nextID (it bridges to Phase 3's "3_1"). A naive "nextID.length === 0"
+// check would miss it and this script would try to advance past it,
+// which requires Phase 3 access this script deliberately never sets up.
+import { isPhaseEnding } from "../../services/storyContent.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -59,6 +77,13 @@ const WIN_RATE = Math.min(1, Math.max(0, Number(cliArgs["win-rate"] ?? 0.5)));
 // large fraction of that. 300 is a generous safety cap against a
 // traversal bug becoming an infinite loop, not an expected normal count.
 const MAX_STEPS = Number(cliArgs["max-steps"] || 300);
+// Opt-in only: upserts GameControl.phases.2.open = true, a GLOBAL flag
+// that affects every real team, not just this run's test teams. Off by
+// default — the seeding step only sets phaseAccess.2 (scoped per test
+// team), relying on Phase 2 already being open in production, same as it
+// would be for any real team currently playing. Useful locally when no
+// admin has opened Phase 2 in your dev GameControl doc yet.
+const OPEN_PHASE_GLOBALLY = cliArgs["open-phase-globally"] === "true";
 
 const PREFIX = "P2MGTEST";
 const PHASE2_START_STORY_ID = "2_1001";
@@ -190,15 +215,17 @@ async function playTeam(team) {
       continue;
     }
 
-    if (!currentId.startsWith("2_")) {
-      // Left Phase 2's story-ID namespace (e.g. the one ending that
-      // bridges to Phase 3's "3_1") — out of this script's scope, stop.
+    if (isPhaseEnding(currentId, 2)) {
+      // A Phase 2 ending — including "2_519a", which still has a nextID
+      // (it bridges to Phase 3's "3_1"). Stop here rather than advancing
+      // past it: that would need Phase 3 access, out of this script's scope.
       reachedEnd = true;
       break;
     }
 
     if (!node?.nextID || node.nextID.length === 0) {
-      // A non-bridging ending — a legitimate, successful stop, not a bug.
+      // Defensive fallback — should already be caught by isPhaseEnding
+      // above, since phaseEndingIds(2) includes every empty-nextID node.
       reachedEnd = true;
       break;
     }
@@ -246,9 +273,27 @@ async function playTeam(team) {
 async function seedTeamsToPhase2(teamIds) {
   if (teamIds.length === 0) return { matched: 0, modified: 0 };
   await connectDB();
+
+  if (OPEN_PHASE_GLOBALLY) {
+    console.log("--open-phase-globally set: forcing GameControl.phases.2.open = true (affects EVERY team, not just test teams).");
+    await GameControl.findOneAndUpdate(
+      { _id: "global" },
+      { $set: { "phases.2.open": true } },
+      { upsert: true, setDefaultsOnInsert: true }
+    );
+  }
+
   const result = await User.updateMany(
     { teamId: { $in: teamIds } },
-    { $set: { currentStoryId: PHASE2_START_STORY_ID } }
+    // "phaseAccess.2: true" is required in addition to currentStoryId: the
+    // server now gates every story/minigame call behind assertPhaseAccess(),
+    // which checks both that this team was "selected" for Phase 2
+    // (phaseAccess.2) AND that Phase 2 is globally open
+    // (GameControl.phases.2.open — not touched here unless
+    // --open-phase-globally was passed; relies on Phase 2 already being
+    // open in production, same as it would be for any real team playing
+    // right now).
+    { $set: { currentStoryId: PHASE2_START_STORY_ID, "phaseAccess.2": true } }
   );
   await mongoose.disconnect();
   return { matched: result.matchedCount, modified: result.modifiedCount };

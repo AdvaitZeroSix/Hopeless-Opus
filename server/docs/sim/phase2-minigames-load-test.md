@@ -16,11 +16,27 @@
 > - Shared helpers: [`server/sim/utils/randomTeam.js`](../../sim/utils/randomTeam.js), [`server/sim/utils/stats.js`](../../sim/utils/stats.js), [`server/sim/utils/targetConfig.js`](../../sim/utils/targetConfig.js), [`server/sim/utils/apiClient.js`](../../sim/utils/apiClient.js), [`server/sim/utils/storyHelpers.js`](../../sim/utils/storyHelpers.js)
 > - Routes: `server/routes/storyRoutes.js`, `server/routes/minigameRoutes.js`
 > - Controllers: `server/controllers/storyController.js`, `server/controllers/minigameController.js`
+> - Services: `server/services/storyContent.js`, `server/services/phaseAccess.js`
 > - Story data: `server/story/storyphase2.json`
 > - Related docs: [`server/docs/sim/README.md`](./README.md), [`server/docs/sim/phase1-minigames-load-test.md`](./phase1-minigames-load-test.md)
 >
 > **Change log:**
 > - 2026-10-13 Prasang Motwani — initial script and doc.
+> - 2026-10-13 Prasang Motwani — merged in `staging`, which added a real
+>   phase-gating system (`GameControl`, `phaseAccess.N` flags,
+>   `assertPhaseAccess()`) and, with it, the actual top-30-by-points
+>   Phase 3 admission logic. Every story/minigame call is now gated behind
+>   `assertPhaseAccess()`, so the seeding step now also sets
+>   `phaseAccess.2=true` per test team (scoped, safe in production); added
+>   `--open-phase-globally=true` as an explicit opt-in for local testing
+>   when no admin has opened Phase 2 in the dev DB yet (global, so never
+>   use it against production). Also switched the "reached an end" check
+>   to the server's own `isPhaseEnding()` (from `services/storyContent.js`)
+>   instead of a client-side heuristic — the old heuristic missed that
+>   Phase 2's real end node (`"2_519a"`) still has a non-empty `nextID`
+>   (it bridges to Phase 3), which would have made the script try to
+>   advance past it and hit a Phase-3 access error it has no business
+>   needing.
 
 ---
 
@@ -103,6 +119,7 @@ Options (flags or env vars, flags win):
 | `--win-rate=<0..1>` | — | `0.5` | Probability a team wins any given minigame (rolled independently per minigame per team) |
 | `--timeout-ms=<n>` | `LOAD_TEST_TIMEOUT_MS` | `30000` | Per-HTTP-call client timeout |
 | `--max-steps=<n>` | — | `300` | Safety cap on story-node hops per team |
+| `--open-phase-globally=true` | — | off | Forces `GameControl.phases.2.open=true`. **Global** — affects every team, not just test ones. Only use locally; never against production, where Phase 2 is presumably already open for real teams. |
 | `--netdata-url=<url>` | `NETDATA_URL` | target host, port `19999` | See [netdata-monitoring.md](./netdata-monitoring.md) |
 | `--insecure-tls=<true\|false>` | — | auto (on for bare-IP targets) | Disable/force TLS certificate hostname validation |
 | `--out=<path>` | — | `sim/phase2/results/minigames-load-test.json` | Where to append the run's JSON report |
