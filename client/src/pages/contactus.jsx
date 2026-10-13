@@ -13,9 +13,9 @@ const mailIcon = (
 )
 
 const contacts = [
-  { label: 'Viraj', value: '999xxxxxx', href: 'tel:999xxxxxx', action: 'Call', icon: phoneIcon },
-  { label: 'Sumeet', value: '999xxxxx', href: 'tel:999xxxxx', action: 'Call', icon: phoneIcon },
-  { label: 'Email', value: 'jobelessopus@acumen.com', href: 'mailto:jobelessopus@acumen.com', action: 'Write to us', icon: mailIcon, wide: true },
+  { label: 'Nishant Golhani', value: '9131730001', href: 'tel:+919131730001', action: 'Call', icon: phoneIcon },
+  { label: 'Advait Saxena', value: '9162267411', href: 'tel:+919162267411', action: 'Call', icon: phoneIcon },
+  { label: 'Email', value: 'acumentt26@manipal.edu', href: 'mailto:acumentt26@manipal.edu', action: 'Write to us', icon: mailIcon, wide: true },
 ]
 
 export default function ContactUs() {
