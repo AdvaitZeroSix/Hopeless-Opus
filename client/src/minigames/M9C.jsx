@@ -481,7 +481,7 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
               } else {
                 // Started on backend but no local board: skip instructions on reload.
                 setStarted(true);
-                setShowInstructions(false);
+                setShowInstructions(true);
               }
             }
           }

@@ -3,9 +3,11 @@ import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
-import somaImg from "../assets/M9E/MG_9f_soma.png";
-import vardaImg from "../assets/M9E/MG_9f_varda.png";
-import devanImg from "../assets/M9E/MG_9f_devan.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const somaImg = assetMap["assets/M9E/MG_9f_soma.png"] || assetMap["M9E/MG_9f_soma.png"];
+const vardaImg = assetMap["assets/M9E/MG_9f_varda.png"] || assetMap["M9E/MG_9f_varda.png"];
+const devanImg = assetMap["assets/M9E/MG_9f_devan.png"] || assetMap["M9E/MG_9f_devan.png"];
 
 const {
   background: backgroundImage,
@@ -155,6 +157,9 @@ const emptyPlacements = () => ({
 // allowSkip true, trackResets true — retries sync via /retry-reset,
 // elapsed time derives from backend startedAt so reloads stay consistent.
 const STORAGE_KEY = "m9e_relic_session";
+// How long the solved screen stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000;
 
 function saveLocalSession(state) {
   try {
@@ -246,7 +251,14 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   // backend startedAt so reloads resume the same value with zero extra hits.
   const [elapsed, setElapsed] = useState(0);
   const sessionInitRef = useRef(false);
-  const completeSentRef = useRef(false);
+  // Hint state. `hintModal` is null, { mode: "offer" }, { mode: "view", stage }
+  // or { mode: "scroll" }. Hints are recorded on the server (POST /hint) so they
+  // count toward the score; the server's count also survives a lost local save.
+  const [hintsTaken, setHintsTaken] = useState(() => loadLocalSession()?.hintsTaken ?? []);
+  const [serverHints, setServerHints] = useState(session?.hintsUsed ?? 0);
+  const [hintModal, setHintModal] = useState(null);
+  const hintRequestRef = useRef(false);
+  const [confirmSkip, setConfirmSkip] = useState(false);
 
   // One-time sync from the backend session owned by MinigameLoader (it already
   // POSTed /start on mount, so no extra status/start call here).
@@ -280,8 +292,8 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   // Persist frontend board state so reloads restore placements/retries.
   useEffect(() => {
     if (solved || skipped) return;
-    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked });
-  }, [placements, trayOrder, wrongAttempts, culprit, culpritLocked, solved, skipped]);
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
+  }, [placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken, solved, skipped]);
 
   const recordRetry = async (nextRetries) => {
     try {
@@ -300,20 +312,15 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
     onSessionUpdate?.({ retries: nextRetries });
   };
 
-  // Staging hint state (hint UI lives in the shared render code below).
-  // Declared before `outcome` so scoring metrics can include real hint usage.
-  // `hintModal` is null, { mode: "offer" }, { mode: "view", stage } or { mode: "scroll" }.
-  const [hintsTaken, setHintsTaken] = useState([]);
-  const [hintModal, setHintModal] = useState(null);
-  const reportedRef = useRef(false);
+  const hintsUsed = Math.max(hintsTaken.length, serverHints);
 
   const outcome = skipped
-    ? { skipped: true, retries: wrongAttempts, hintsUsed: hintsTaken.length, timeTakenSeconds: elapsed }
+    ? { skipped: true, retries: wrongAttempts, hintsUsed, timeTakenSeconds: elapsed }
     : solved
     ? {
         won: true,
         retries: wrongAttempts,
-        hintsUsed: hintsTaken.length,
+        hintsUsed,
         hintStages: [...hintsTaken],
         timeTakenSeconds: elapsed,
         culprit,
@@ -327,7 +334,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
       }
     : null;
 
-  useMinigameOutcome(outcome, onComplete);
+  useMinigameOutcome(outcome, onComplete, END_SCREEN_MS);
 
   const rootRef = useRef(null);
   const glowRef = useRef(null);
@@ -376,7 +383,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
           : !status.methodComplete
             ? "method"
             : "deduction";
-  const hintsLeft = MAX_HINTS - hintsTaken.length;
+  const hintsLeft = Math.max(0, MAX_HINTS - hintsUsed);
   const stageHintTaken = currentStage !== null && hintsTaken.includes(currentStage);
   const canTakeHint = currentStage !== null && !stageHintTaken && hintsLeft > 0;
 
@@ -386,10 +393,26 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
     else setHintModal({ mode: "scroll" });
   };
 
-  const takeHint = () => {
-    if (!canTakeHint) return;
-    setHintsTaken((prev) => [...prev, currentStage]);
-    setHintModal({ mode: "view", stage: currentStage });
+  const takeHint = async () => {
+    if (!canTakeHint || hintRequestRef.current) return;
+    hintRequestRef.current = true;
+    const stage = currentStage;
+    try {
+      const { data } = await api.post("/minigames/hint", { minigameId });
+      if (data?.hintsUsed !== undefined) {
+        setServerHints(data.hintsUsed);
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed });
+      }
+    } catch {
+      // Not recorded, so not shown: an unrecorded hint would be a free one.
+      setHintModal(null);
+      setGuard("The Guard is called away. Ask for your hint again in a moment.");
+      return;
+    } finally {
+      hintRequestRef.current = false;
+    }
+    setHintsTaken((prev) => [...prev, stage]);
+    setHintModal({ mode: "view", stage });
     setGuard("The Guard leans in and lowers his voice. Read his counsel carefully.");
   };
 
@@ -618,7 +641,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
           minigameId,
           won: true,
           retries: wrongAttempts,
-          hintsUsed: 0,
+          hintsUsed,
           timeTakenSeconds: elapsed,
         });
       } catch {
@@ -636,6 +659,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
 
   const handleSkip = async () => {
     if (solved || skipped) return;
+    setConfirmSkip(false);
     clearLocalSession();
     try {
       await api.post("/minigames/skip", { minigameId });
@@ -647,7 +671,7 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
 
   const dismissIntro = () => {
     setShowIntro(false);
-    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked });
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
   };
 
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
@@ -708,7 +732,8 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
             <span ref={counterNumberRef} className="inline-block font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
           </div>
           <button
-            onClick={handleSkip}
+            type="button"
+            onClick={() => !solved && setConfirmSkip(true)}
             className="border-2 border-[#8a6a3d] bg-[#2a1c12] px-3 py-1 font-serif text-xs font-bold uppercase tracking-wider text-[#e3c684] shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition hover:bg-[#3d2a1b] active:scale-95"
           >
             ⏭ Skip
@@ -923,6 +948,8 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
               <li>Use the evidence carefully to uncover the truth behind the missing relic.</li>
               <li>Once all four sections are correctly completed, identify the culprit and how they entered the sanctum.</li>
               <li>Every wrong attempt is counted — there is no timer, so reason carefully to keep the count low.</li>
+              <li>Stuck? <strong>Hint</strong> gives one clue per section, three in all. Each hint you take lowers your score.</li>
+              <li><strong>Skip</strong> abandons the case at once and costs 5 points.</li>
               <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
             </ul>
             <button
@@ -998,6 +1025,74 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
           onScroll={() => setHintModal({ mode: "scroll" })}
           onClose={() => setHintModal(null)}
         />
+      )}
+
+      {confirmSkip && !solved && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="m9e-skip-title"
+          onClick={() => setConfirmSkip(false)}
+          onKeyDown={(event) => event.key === "Escape" && setConfirmSkip(false)}
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className={`w-[min(30rem,calc(100vw-2rem))] border-2 border-[#8a6a3d] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
+          >
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Abandon the case?</p>
+            <h2 id="m9e-skip-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">Skip the investigation</h2>
+            <p className="m-0 mt-3 font-serif text-[15px] leading-snug text-[#eed9ab]">
+              Skipping ends the case right now and <strong className="text-[#f0d49a]">costs 5 points</strong>. You cannot come back to it.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmSkip(false)}
+                className="cursor-pointer border-2 border-[#d9b96a] bg-[#33220f] px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition-[filter] hover:brightness-125"
+              >
+                Keep investigating
+              </button>
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="cursor-pointer border-2 border-[#8e1f2a] bg-[#2a1210] px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#e8b4a6] transition-[filter] hover:brightness-125"
+              >
+                Skip the case
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {solved && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="m9e-solved-title"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+        >
+          <div className={`w-[min(34rem,calc(100vw-2rem))] border-2 border-[#a8d08d]/70 p-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.25em] text-[#a8d08d]">Case closed</p>
+            <h2 id="m9e-solved-title" className="m-0 mt-1 font-serif text-3xl font-bold text-[#f0d49a]">Case solved</h2>
+            <p className="m-0 mt-3 font-serif text-[15px] leading-snug text-[#eed9ab]">
+              Varda slipped into the sealed sanctum through the hidden passage behind the eastern shrine. The Guard trusts
+              you now, and the Acharya lead is revealed.
+            </p>
+            <p className="m-0 mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[#e3c684]">
+              Wrong attempts {wrongAttempts} · Hints {hintsUsed} · Time {`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`}
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => onComplete?.(outcome)}
+              className="mt-5 cursor-pointer border-2 border-[#d9b96a] bg-[#33220f] px-6 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition-[filter] hover:brightness-125"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );
@@ -1296,8 +1391,9 @@ function HintModal({ modal, currentStage, hintsLeft, hintsTaken, onTake, onView,
     body = (
       <p className="m-0 font-serif text-[15px] leading-snug text-[#eed9ab]">
         The Guard can point your reasoning for the <strong className="text-[#f0d49a]">{stageTitle}</strong> section. He will
-        not hand you the answer. You have <strong className="text-[#f0d49a]">{hintsLeft}</strong> of {MAX_HINTS} hints
-        left, and each one stays in your hint scroll to reread later.
+        not hand you the answer, and each hint lowers your score. You have{" "}
+        <strong className="text-[#f0d49a]">{hintsLeft}</strong> of {MAX_HINTS} hints left, and each one stays in your
+        hint scroll to reread later.
       </p>
     );
     actions = (

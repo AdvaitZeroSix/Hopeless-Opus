@@ -317,6 +317,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
 
   const timeUp = started && timerDurationSeconds > 0 && seconds <= 0;
   const isLoss = started && !hasWon && (attemptsLeft <= 0 || timeUp || gameOver);
+  const isGameEnd = hasWon || isLoss || attemptsLeft <= 0 || gameOver;
 
   // Reports a win, or failure when attempts run out.
   const outcome = hasWon
@@ -348,7 +349,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
           if (game.completed) {
             clearLocalSession();
             setStarted(true);
-            setIsInfoOpen(false);
             if (game.won) {
               setHasWon(true);
               setBalanceState("equal");
@@ -368,7 +368,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             const remaining = duration > 0 ? Math.max(0, duration - elapsed) : 0;
             setSeconds(remaining);
             setStarted(true);
-            setIsInfoOpen(false);
             if (duration > 0 && remaining <= 0) {
               clearLocalSession();
               setGameOver(true);
@@ -492,7 +491,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
   // --- Handlers ---
   const handleWeightPointerDown = (e, weightObj) => {
     // Left mouse button (or touch / pen) only; disallow if game finished
-    if (hasWon || attemptsLeft <= 0) return;
+    if (isGameEnd) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
 
@@ -620,6 +619,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
   };
 
   const handleReset = () => {
+    if (isGameEnd) return;
     setDrag(null);
     setIsOverBalance(false);
     setPlacedWeights([]);
@@ -628,9 +628,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
     setHasChecked(false);
     setCheckKey(0);
     setErrorType(null);
-    if (attemptsLeft <= 0) {
-      setAttemptsLeft(3);
-    }
   };
 
   const getCurrentBalanceImage = () => {
@@ -702,7 +699,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             style={{ fontFamily: "'Cinzel', serif" }}
           >
             <li>• Check the background for equations</li>
-            <li>• Drag the weights and drop them near the balaance</li>
+            <li>• Drag the weights and drop them near the balance</li>
           </ul>
 
           <button
@@ -875,9 +872,9 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
         >
           <button
             onClick={handleCheck}
-            disabled={hasWon || attemptsLeft <= 0}
+            disabled={isGameEnd}
             className={`bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all ${
-              hasWon || attemptsLeft <= 0
+              isGameEnd
                 ? "opacity-40 cursor-not-allowed pointer-events-none"
                 : "cursor-pointer"
             }`}
@@ -887,7 +884,12 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
           </button>
           <button
             onClick={handleReset}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+            disabled={isGameEnd}
+            className={`bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all ${
+              isGameEnd
+                ? "opacity-40 cursor-not-allowed pointer-events-none"
+                : "cursor-pointer"
+            }`}
             style={BUTTON_STYLE}
           >
             Reset

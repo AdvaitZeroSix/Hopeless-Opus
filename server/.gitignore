@@ -118,3 +118,6 @@ dist
 .pnp.*
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
+
+# sim script run artifacts (local load-test results, not source)
+sim/**/results/

@@ -1,3 +1,4 @@
+import { publicLeaderboard } from "../services/leaderboardService.js";
 import "dotenv/config";
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
@@ -103,6 +104,14 @@ async function registerUser(req, res) {
             Object.keys(normalizedP2).forEach(
                 (key) => normalizedP2[key] === undefined && delete normalizedP2[key]
             );
+
+            // A partial player 2 without an email could never log in and is
+            // hidden from the admin directory, which lists members by email.
+            if (!normalizedP2.name || !normalizedP2.email || !normalizedP2.registrationNumber) {
+                return res.status(400).json({
+                    message: "Player 2 name, email, and registration number are required when adding a second player",
+                });
+            }
 
             // Disallow player 2 duplicating team leader credentials
             if (
@@ -660,6 +669,19 @@ async function resetPassword(req, res) {
 }
 
 
+// ---------------- Get Leaderboard ----------------
+async function getLeaderboard(req, res) {
+    try {
+        const leaderboard = await publicLeaderboard();
+
+        return res.status(200).json({ leaderboard });
+    } catch (err) {
+        console.error("Leaderboard error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
 export {
     registerUser,
     loginUser,
@@ -674,5 +696,6 @@ export {
     forgotPassword,
     verifyResetToken,
     resetPassword,
+    getLeaderboard,
 };
 

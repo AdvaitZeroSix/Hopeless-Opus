@@ -118,24 +118,17 @@ git pull
 docker compose up -d --build
 ```
 
-## 4. Adding a domain + SSL (do this once the domain is available)
+## 4. Domain + SSL (already configured in the repo)
 
-1. DNS: A record for the domain (and `www`) → the Lightsail static IP.
-2. `nginx/nginx.conf`: change `server_name _;` to `server_name yourdomain.com www.yourdomain.com;`.
-3. `server/.env`: `CORS_ORIGINS=https://yourdomain.com`.
-4. Add a `certbot` service to `docker-compose.yml`:
-   ```yaml
-     certbot:
-       image: certbot/certbot
-       container_name: certbot
-       volumes:
-         - ./certbot/conf:/etc/letsencrypt
-         - ./certbot/www:/var/www/certbot
-       entrypoint: "/bin/sh -c 'trap exit TERM; while :; do sleep 12h & wait $${!}; certbot renew; done;'"
-   ```
-   Mount the same two volumes into `nginx`, add a `/.well-known/acme-challenge/` location block, and expose `443:443`.
-5. Run certbot's webroot flow to obtain the cert, then add a `listen 443 ssl` block (`ssl_certificate` / `ssl_certificate_key` pointing at the issued files) and have `listen 80` redirect to 443.
-6. `docker compose up -d --build`.
+`nginx/nginx.conf` and the `certbot` service in `docker-compose.yml` are already set up for `hopelessopus.istemanipal.com`. The one thing that can't be committed is the cert itself — `nginx.conf`'s `listen 443 ssl` block expects a real cert on disk, but certbot can only obtain one by having nginx serve the ACME HTTP-01 challenge on port 80, which means nginx has to start *before* a cert exists. On a fresh server (or after wiping `./certbot/conf`), that's a deadlock.
+
+Run the bootstrap script once to break it — it issues a throwaway self-signed cert so nginx can start, then swaps it for the real Let's Encrypt one:
+
+```bash
+CERTBOT_EMAIL=you@example.com ./init-letsencrypt.sh
+```
+
+It's idempotent — safe to re-run; it exits immediately if a real cert is already present. After this, `docker compose up -d --build` on subsequent deploys just works since the cert persists in `./certbot/conf`.
 
 ## 5. Checklist
 
@@ -172,12 +165,9 @@ docker compose up -d --build
 - [ ] Image upload works (Cloudinary env vars correct)
 - [ ] Password-reset email sends (Resend key correct)
 
-### 5.6 Domain + SSL (once the domain is available — §4)
+### 5.6 Domain + SSL (§4)
 - [ ] DNS A record(s) point at the static IP
-- [ ] `nginx/nginx.conf` `server_name` updated to the real domain
-- [ ] `CORS_ORIGINS` updated to `https://yourdomain.com`
-- [ ] `certbot` service added to `docker-compose.yml`, volumes mounted into `nginx`
-- [ ] Cert issued, `listen 443 ssl` block added, `listen 80` redirects to 443
+- [ ] `./init-letsencrypt.sh` run once (`CERTBOT_EMAIL=you@example.com ./init-letsencrypt.sh`)
 - [ ] Site loads over `https://` with a valid cert; `http://` redirects
 
 ## 6. Notes / Gotchas

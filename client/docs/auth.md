@@ -42,16 +42,17 @@ a frontend demonstration: it does not send email or persist changed passwords.
 
 `/login` and `/signin` open the login state. Email and password are required.
 Submitting a valid form displays `Logged in!`. The password visibility control,
-remember-me checkbox, signup link, and forgot-password link are keyboard
-accessible.
+signup link, and forgot-password link are keyboard accessible.
 
 ### Signup
 
 `/signup` and `/register` open the registration state. The form collects a team
 ID; the team leader's name, email, phone, registration number, institute, and
-delegate ID; the second player's corresponding details; and the team's password
-and password confirmation. Required fields use native browser validation, and
-the passwords must match before the page displays `Signed up!`.
+delegate ID; and the team's password and password confirmation. A **Solo /
+Team of two** switch (default: Team of two) shows the second player's details;
+a solo team sends no `player2`. When `player2` is sent, the server requires its
+name, email, and registration number. Required fields use native browser
+validation, and the passwords must match before the page displays `Signed up!`.
 
 The login page links to `/register` using the label **Register here**. The
 registration page links back to `/login` using **Sign in**.

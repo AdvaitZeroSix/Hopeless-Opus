@@ -100,6 +100,11 @@ const UserSchema = new Schema({
   phaseAccessRevision: { type: Number, default: 0, min: 0 },
   phaseCompletion: { 1: Date, 2: Date },
 
+  registeredAt: {
+    type: Date,
+    default: Date.now,
+  },
+
   points: {
     type: Number,
     default: 0,
@@ -134,6 +139,8 @@ const UserSchema = new Schema({
       {
         minigameId: { type: String, required: true },
         startedAt: { type: Date, default: null },
+        // Set once by POST /minigames/begin when the player presses Start.
+        begunAt: { type: Date, default: null },
         completedAt: { type: Date, default: null },
         timerSeconds: { type: Number, default: 300 },
         timeTakenSeconds: { type: Number, default: 0 },
@@ -150,6 +157,8 @@ const UserSchema = new Schema({
   },
 });
 
+
+UserSchema.index({ role: 1, points: -1, registeredAt: 1 });
 
 const User = mongoose.model("User", UserSchema);
 export default User;

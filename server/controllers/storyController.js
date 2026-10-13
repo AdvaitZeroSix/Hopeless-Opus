@@ -26,7 +26,7 @@ function sameStoryNode(a, b) {
 function nextId(node, { choiceIndex = 0, success, skipped = false } = {}) {
   if (isMinigame(node.storyID)) {
     if (typeof success !== "boolean") throw new AppError(400, "A minigame outcome is required");
-    return success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
+    return success && !skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
   }
   if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) throw new AppError(400, "Invalid choiceIndex");
   return node.nextID[choiceIndex];

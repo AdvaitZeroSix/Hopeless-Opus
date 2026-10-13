@@ -1,31 +1,31 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMinigameOutcome } from "../useMinigameOutcome";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.js";
 
-import tile1 from "../assets/M15/1.png";
-import tile2 from "../assets/M15/2.png";
-import tile3 from "../assets/M15/3.png";
-import tile4 from "../assets/M15/4.png";
-import tile5 from "../assets/M15/5.png";
-import tile6 from "../assets/M15/6.png";
-import tile7 from "../assets/M15/7.png";
-import tile8 from "../assets/M15/8.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
 
-import overallSetting from "../assets/M15/overall setting.png";
-import drawerOpen from "../assets/M15/drawer open.png";
-import emptyTopSymbolsSheet from "../assets/M15/empty top w symbols sheet.png";
-import codeParchment from "../assets/M15/symbolsWcorrespondingNos.png";
+const tile1 = assetMap["assets/M15/1.png"] || assetMap["M15/1.png"];
+const tile2 = assetMap["assets/M15/2.png"] || assetMap["M15/2.png"];
+const tile3 = assetMap["assets/M15/3.png"] || assetMap["M15/3.png"];
+const tile4 = assetMap["assets/M15/4.png"] || assetMap["M15/4.png"];
+const tile5 = assetMap["assets/M15/5.png"] || assetMap["M15/5.png"];
+const tile6 = assetMap["assets/M15/6.png"] || assetMap["M15/6.png"];
+const tile7 = assetMap["assets/M15/7.png"] || assetMap["M15/7.png"];
+const tile8 = assetMap["assets/M15/8.png"] || assetMap["M15/8.png"];
 
-// ponytail: glob instead of 18 import lines; sorted numerically, not "1,10,11..."
-const LETTER_PAGES = Object.entries(
-  import.meta.glob("../assets/Old Woman Letter/*.png", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  })
-)
-  .sort(([a], [b]) => parseInt(a.match(/(\d+)\.png$/)[1], 10) - parseInt(b.match(/(\d+)\.png$/)[1], 10))
-  .map(([, url]) => url);
+const overallSetting = assetMap["assets/M15/overall setting.png"] || assetMap["M15/overall setting.png"];
+const drawerOpen = assetMap["assets/M15/drawer open.png"] || assetMap["M15/drawer open.png"];
+const emptyTopSymbolsSheet = assetMap["assets/M15/empty top w symbols sheet.png"] || assetMap["M15/empty top w symbols sheet.png"];
+const codeParchment = assetMap["assets/M15/symbolsWcorrespondingNos.png"] || assetMap["M15/symbolsWcorrespondingNos.png"];
+
+const LETTER_PAGES = Array.from({ length: 18 }, (_, i) => {
+  const pageNum = i + 1;
+  return (
+    assetMap[`assets/Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`Old Woman Letter/${pageNum}.png`] ||
+    assetMap[`assets/Old_Woman_Letter/${pageNum}.png`] ||
+    assetMap[`Old_Woman_Letter/${pageNum}.png`]
+  );
+});
 
 const TILES = {
   1: tile1,
@@ -456,18 +456,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
   const startPostedRef = useRef(false);
   const endPostedRef = useRef(false);
 
-  const outcome = useMemo(() => {
-    if (completed) {
-      return { won: true, timeTakenSeconds: timerDurationSeconds - timeLeft };
-    }
-    if (gameOver) {
-      return { won: false, timeTakenSeconds: timerDurationSeconds };
-    }
-    return null;
-  }, [completed, gameOver, timeLeft, timerDurationSeconds]);
-
-  useMinigameOutcome(outcome, onComplete);
-
   /* Server sync on mount: remaining time from startedAt, restore board/scene */
   useEffect(() => {
     if (sessionInitRef.current) return;
@@ -482,18 +470,10 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
             game.timerSeconds || data.rules?.timerSeconds || FIVE_MINUTES;
           setTimerDurationSeconds(duration);
 
-          if (game.completed) {
-            clearLocalSession();
-            setStarted(true);
-            if (game.won) setCompleted(true);
-            else {
-              endPostedRef.current = true;
-              setGameOver(true);
-            }
-            return;
-          }
+          const saved = loadLocalSession();
 
-          if (game.startedAt) {
+          // Only restore timer and resume puzzle if player previously started playing in this session
+          if (saved?.started && !saved?.completed && game.startedAt) {
             startPostedRef.current = true;
             const elapsed = Math.max(
               0,
@@ -506,16 +486,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               setStarted(true);
               setScene("puzzle");
               setGameOver(true);
+              setShowLetter(true);
             } else {
-              // Returning player: skip intro/drawer/parchment, resume puzzle
-              const saved = loadLocalSession();
               if (saved?.board) setBoard(saved.board);
-              setScene("puzzle");
-              setShowParchment(false);
+              if (saved?.scene) setScene(saved.scene);
               setStarted(true);
             }
-            onSessionUpdate?.(game);
           }
+
+          onSessionUpdate?.(game);
         }
       } catch (err) {
         console.warn("Could not sync minigame status from server:", err);
@@ -528,43 +507,8 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
   /* Persist board + scene across reloads (timer itself comes from server startedAt) */
   useEffect(() => {
     if (!started || completed || gameOver) return;
-    saveLocalSession({ board, scene });
+    saveLocalSession({ board, scene, started: true });
   }, [board, scene, started, completed, gameOver]);
-
-  /* Record win / loss once (minimal backend hits: status + start + complete) */
-  useEffect(() => {
-    if (!completed || endPostedRef.current) return;
-    endPostedRef.current = true;
-    clearLocalSession();
-    api
-      .post("/minigames/complete", {
-        minigameId,
-        won: true,
-        retries: 0,
-        hintsUsed: 0,
-        timeTakenSeconds: timerDurationSeconds - timeLeft,
-      })
-      .catch((err) => {
-        console.warn("Could not record win on server:", err);
-      });
-  }, [completed, minigameId, timerDurationSeconds, timeLeft]);
-
-  useEffect(() => {
-    if (!gameOver || completed || endPostedRef.current) return;
-    endPostedRef.current = true;
-    clearLocalSession();
-    api
-      .post("/minigames/complete", {
-        minigameId,
-        won: false,
-        retries: 0,
-        hintsUsed: 0,
-        timeTakenSeconds: timerDurationSeconds,
-      })
-      .catch((err) => {
-        console.warn("Could not record loss on server:", err);
-      });
-  }, [gameOver, completed, minigameId, timerDurationSeconds]);
 
   /*
    * =======================================================
@@ -602,7 +546,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
       }
     }
     setStarted(true);
-    saveLocalSession({ board, scene: "puzzle" });
+    saveLocalSession({ board, scene: "puzzle", started: true });
   };
 
   /*
@@ -619,7 +563,48 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
     setCompleted(false);
     setGameOver(false);
     setShowLetter(false);
+    endPostedRef.current = false;
+    startPostedRef.current = false;
   }, [timerDurationSeconds]);
+
+  /* Record win / loss on the server only after letter is played or player continues */
+  const recordCompletion = useCallback(
+    async (won) => {
+      if (endPostedRef.current) return;
+      endPostedRef.current = true;
+      clearLocalSession();
+      try {
+        const timeTaken = won
+          ? Math.max(0, timerDurationSeconds - timeLeft)
+          : timerDurationSeconds;
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won,
+          retries: 0,
+          hintsUsed: 0,
+          timeTakenSeconds: timeTaken,
+        });
+        if (data?.game) {
+          onSessionUpdate?.(data.game);
+        }
+      } catch (err) {
+        console.warn("Could not record completion on server:", err);
+      }
+    },
+    [minigameId, timerDurationSeconds, timeLeft, onSessionUpdate]
+  );
+
+  const handleContinue = useCallback(
+    async (won) => {
+      await recordCompletion(won);
+      if (onComplete) {
+        onComplete(won);
+      } else {
+        resetGame();
+      }
+    },
+    [recordCompletion, onComplete, resetGame]
+  );
 
   /*
    * =======================================================
@@ -627,10 +612,11 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
    * =======================================================
    */
 
-  const finishLetter = useCallback(() => {
+  const finishLetter = useCallback(async () => {
     setShowLetter(false);
-    onComplete?.(completed);
-  }, [completed, onComplete]);
+    const won = completed && !gameOver;
+    await handleContinue(won);
+  }, [completed, gameOver, handleContinue]);
 
   const moveTile = useCallback(
     (index) => {
@@ -668,6 +654,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
         if (isSolved(nextBoard)) {
           setCompleted(true);
+          setShowLetter(true);
         }
 
         return nextBoard;
@@ -692,6 +679,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
         if (currentTime <= 1) {
           clearInterval(timer);
           setGameOver(true);
+          setShowLetter(true);
           return 0;
         }
         return currentTime - 1;
@@ -1014,7 +1002,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
               <button
                 type="button"
-                onClick={onComplete ? () => onComplete(true) : resetGame}
+                onClick={() => handleContinue(true)}
                 className="border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
               >
                 {onComplete ? "CONTINUE" : "PLAY AGAIN"}
@@ -1049,13 +1037,13 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
                 READ THE LETTER
               </button>
 
-              <button
+              {/* <button
                 type="button"
-                onClick={onComplete ? () => onComplete(false) : resetGame}
+                onClick={() => handleContinue(false)}
                 className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
               >
                 {onComplete ? "CONTINUE" : "TRY AGAIN"}
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

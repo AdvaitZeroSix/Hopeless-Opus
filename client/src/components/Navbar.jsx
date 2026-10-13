@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import { logout } from '../lib/api'
-import loginBtn from '../assets/loginbutton.png'
+import SiteMusic from './SiteMusic.jsx'
+import loginBtn from '../assets/website/login-button.webp'
+import playBtn from '../assets/website/play-button.webp'
 
 const logoImage = assetMap['assets/HO logo Background Removed.png']
 
@@ -35,6 +37,7 @@ function Navbar() {
 
 
   return (
+    <>
     <nav
       className="relative z-0 flex min-h-[63px] items-center gap-5 box-border px-[22px] pt-[10px] uppercase max-[780px]:gap-[10px] max-[780px]:px-[13px] max-[780px]:pt-2"
       aria-label="Primary navigation"
@@ -103,11 +106,16 @@ function Navbar() {
 
         {/* PLAY */}
         <a
-          className="border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-[14px] pb-[7px] pt-[6px] text-[clamp(12px,1.25vw,18px)] leading-none text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:brightness-[1.18] hover:-translate-y-px focus-visible:brightness-[1.18] focus-visible:-translate-y-px focus-visible:[outline:1px_solid_#e5ad4c] max-[780px]:px-2 max-[780px]:py-[6px] max-[780px]:text-[13px]"
+          className="block shrink-0 transition-[filter,transform] duration-200 hover:brightness-[1.15] hover:-translate-y-px focus-visible:brightness-[1.15] focus-visible:-translate-y-px focus-visible:outline-none"
           href={user ? '/play' : '/login'}
           aria-label={user ? 'Play — resume the story where you left off' : 'Play — log in to start the story'}
         >
-          Play
+          <img
+            src={playBtn}
+            alt=""
+            draggable={false}
+            className="h-[36px] w-auto object-contain max-[780px]:h-[26px]"
+          />
         </a>
       </div>
 
@@ -143,18 +151,22 @@ function Navbar() {
 
         /* LOGIN */
         <a
-          className="ml-auto block shrink-0 transition-transform duration-200 hover:-translate-y-px focus-visible:-translate-y-px focus-visible:outline-none"
+          className="ml-auto block shrink-0 transition-[filter,transform] duration-200 hover:brightness-[1.15] hover:-translate-y-px focus-visible:brightness-[1.15] focus-visible:-translate-y-px focus-visible:outline-none"
           href="/login"
           aria-label="Login"
         >
           <img
             src={loginBtn}
-            alt="Login"
-            className="h-[50px] w-auto object-contain max-[780px]:h-[34px]"
+            alt=""
+            draggable={false}
+            className="h-[40px] w-auto object-contain max-[780px]:h-[28px]"
           />
         </a>
       )}
     </nav>
+    {/* Background music lives with the navbar so every page that has one plays it */}
+    <SiteMusic />
+    </>
   )
 }
 

@@ -1,7 +1,7 @@
 # Leaderboard — Team Rankings
 
 > **Author**: white-shn
-> **Date modified**: 2026-09-13
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: page reference
 > **Summary**: A responsive leaderboard page displaying player statistics, the top three teams, and a scrollable ranking of teams with their scores.
@@ -12,6 +12,7 @@
 > * Rendered through the application's page/router configuration.
 
 > **Change log:**
+> - 2026-10-12 sashamakam — share public/admin ranking and deterministic tie-breaks.
 >
 > * 2026-09-13 white-shn — initial leaderboard implementation.
 
@@ -134,3 +135,5 @@ The main frontend work is currently complete as a visual prototype.
 For backend integration, the mock `teams` data should be replaced with the actual leaderboard response, and the statistics section should be populated from the corresponding session/player data.
 
 The existing UI can remain largely unchanged when the real data source is connected.
+
+The public and admin leaderboard share backend ordering: points descending, registeredAt ascending, then account ID ascending for deterministic exact ties. Admin search/pagination retains global ranks. The public response shape is unchanged.

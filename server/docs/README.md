@@ -20,6 +20,7 @@ top-level [`../../docs/`](../../docs/) planning folder, not here).
 | [`phase-access.md`](./phase-access.md) | Team qualification, manual phase release and game boundaries |
 | [`admin.md`](./admin.md) | Admin operations, provisioning and tests |
 | [`models/`](./models/) | One doc per Mongoose model — fields, types, defaults, constraints, indexes, and how each ties into the anti-cheat rules |
+| [`sim/`](./sim/) | One doc per stress-test / simulation script in `server/sim/` — what it does, how to run it, what the results mean |
 
 More folders get added as the server grows (`api/` for the endpoint contract —
 though the canonical API doc is [`../../docs/api.md`](../../docs/api.md) once it
@@ -46,8 +47,10 @@ Set these in `server/.env`; see [admin.md](./admin.md) for reset behavior and fa
 
 | Variable | Value |
 |---|---|
-| `RESEND_API_KEY` | Resend API key; required for admin password emails |
-| `EMAIL_FROM` | A verified Resend sender address; required for admin password emails |
+| `RESEND_API_KEY` | Resend API key; required for player forgot-password emails |
+| `EMAIL_FROM` | Verified Resend sender address for password-reset emails; defaults to `joblessopus@istemanipal.com` |
 | `CORS_ORIGINS` | First allowed origin supplies the emailed login URL; defaults to `http://localhost:5173` |
 
 If either password email setting is absent, reset returns an explicit error without replacing the password.
+
+- [Shared public/admin leaderboard](./leaderboard.md)
