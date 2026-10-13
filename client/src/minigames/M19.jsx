@@ -764,6 +764,13 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
               Inspect the room.
             </h2>
 
+            <ul className="mb-6 list-disc space-y-2 pl-5 text-left text-sm leading-relaxed">
+              <li>Click the radio, the clock, the locked box and the door panel to examine them.</li>
+              <li>Clues from one object help you work out the next.</li>
+              <li>Set the dials on the box to open it, then use what you find inside to enter the four-letter key on the door panel.</li>
+              <li>The timer starts when you press Start Game and keeps running if you reload.</li>
+            </ul>
+
             <button
               className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110"
               type="button"

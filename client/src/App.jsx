@@ -15,6 +15,9 @@ import { DeviceGate } from "./pages/DeviceCheck.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+const M13Instructions = lazy(() =>
+  import("./minigames/M13.jsx").then((m) => ({ default: m.M13Instructions })),
+);
 
 // There is no router: the path is fixed for the lifetime of the page, so both
 // lookups resolve once at module load.
@@ -25,6 +28,17 @@ const path = window.location.pathname.toLowerCase();
 const directKey = keyForRoute(path === "/poem" ? "/m2" : path);
 
 function App() {
+  if (path === "/m13-instructions") {
+    return (
+      <Suspense fallback={<p role="status">Loading instructions…</p>}>
+        <M13Instructions
+          onStart={() => { window.location.href = "/m13"; }}
+          startLabel="Continue to M13"
+        />
+      </Suspense>
+    );
+  }
+
   // Minigames report progress back to the team's story, so require a team
   // the same way /play does rather than allowing anonymous play.
   if (directKey) {

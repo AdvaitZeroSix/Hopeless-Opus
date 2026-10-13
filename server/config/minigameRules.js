@@ -7,11 +7,11 @@ export const MINIGAME_RULES = {
   MG2:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: false },
   MG3:  { baseScore: 100, timerSeconds: 900, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
   MG4A: { baseScore: 100, timerSeconds: 120, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
-  MG4B: { baseScore: 100, timerSeconds: 900, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
+  MG4B: { baseScore: 100, timerSeconds: 420, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
   MG4C: { baseScore: 100, timerSeconds: 240, maxLives: 3, maxHints: 2, allowSkip: true, trackResets: false },
   MG5:  { baseScore: 100, timerSeconds: 180, maxLives: 1, maxHints: 0, allowSkip: false, trackResets: true },
   MG6:  { baseScore: 100, timerSeconds: 240, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG7:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
+  MG7:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 10, allowSkip: false, trackResets: true },
 
   // Phase 2
   MG8:  { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
@@ -30,7 +30,7 @@ export const MINIGAME_RULES = {
   MG14: { baseScore: 100, timerSeconds: 0, maxLives: 5, maxHints: 0, allowSkip: false, trackResets: false },
   MG15: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },
   MG16: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: true },
-  MG17A:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
+  MG17A:{ baseScore: 100, timerSeconds: 600, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
   MG17B:{ baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: true, trackResets: true },
   MG18: { baseScore: 100, timerSeconds: 600, maxLives: null, maxHints: 0, allowSkip: true, trackResets: false },
   MG19: { baseScore: 100, timerSeconds: 300, maxLives: null, maxHints: 0, allowSkip: false, trackResets: false },

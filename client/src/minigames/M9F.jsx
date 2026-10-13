@@ -251,17 +251,9 @@ function InstructionsModal({ onClose, buttonLabel }) {
         </button>
         <h2 className="text-xl font-extrabold text-[#6b4423] mb-3">How to play</h2>
         <ul className="text-sm text-stone-800 space-y-2 leading-relaxed list-disc pl-5">
-          <li>
-            Move all 3 pots onto Tower 3 so their colors fully alternate:{" "}
-            <b className="text-[#a35a3a]">pink / blue / pink</b> or{" "}
-            <b className="text-[#3f6b78]">blue / pink / blue</b>, bottom to top.
-          </li>
-          <li>Tap a pot to pick it up, tap a tower to set it down.</li>
-          <li>You can only pick up the top pot of a tower, and only place a pot on an empty tower or a larger pot.</li>
-          <li>Each pot has two painted sides. Same-colored pots repel — you can't stack them together. Rotate the pot in your hand to flip its color.</li>
-          <li>
-            You have <b>5 minutes</b> to solve it — the timer starts as soon as you close this.
-          </li>
+          <li>Gather every pot on the last tower, their colours alternating.</li>
+          <li>Tap a pot to lift it, tap a tower to set it down. The old law of the towers holds: never a larger pot upon a smaller one.</li>
+          <li>Each pot has two painted sides, and like colours repel. Rotate the pot in your hand to show its other side.</li>
         </ul>
         <button
           type="button"
@@ -318,7 +310,7 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
   const hintsRemaining = Math.max(0, maxHints - hintsUsed);
 
   const outcome = skipped
-    ? { skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
+    ? { won: false, skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "won" || won
     ? { won: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "lost" || timeUp

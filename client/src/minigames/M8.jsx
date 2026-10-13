@@ -775,25 +775,25 @@ function Hearts({ lives }) {
    INSTRUCTIONS
    ================================================================ */
 
-function InstructionsContent({ minutes }) {
+function InstructionsContent() {
   const steps = [
     {
       number: '01',
-      title: 'Calibrate the rings',
+      title: 'Wake the wheel',
       description:
-        'Press a ring and drag to spin it. Set the outer, middle and inner rings to the calibration clue, then press the lock at the centre.',
+        'Press a ring and drag to spin it. The wheel will not answer until it is set as the clue demands. The lock waits at the centre.',
     },
     {
       number: '02',
-      title: 'Reveal the letters',
+      title: 'Read the parchment',
       description:
-        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
+        'Once the wheel wakes, its rings move as one. The parchment holds the way to each letter.',
     },
     {
       number: '03',
-      title: 'Mind your lives',
+      title: 'Choose carefully',
       description:
-        `A wrong press costs a life. You have ${MAX_LIVES} lives and ${minutes} minutes, and the sands keep falling while these instructions are open.`,
+        'Every wrong reveal costs a life.',
     },
     {
       number: '04',
@@ -1143,33 +1143,35 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
 
   const flashError =
-    () => {
+    async () => {
 
+      // The shake animation is purely visual and can run immediately.
       setShaking(true)
-
-      const nextLives = Math.max(0, lives - 1)
-      const nextRetries = retries + 1
-
-      setLives(nextLives)
-      setRetries(nextRetries)
-      setLifeLost({ left: nextLives, key: Date.now() })
-
       setTimeout(
         () => setShaking(false),
         450
       )
 
-      // Minimal backend hit: one call per mistake, keeps score honest across reloads.
-      api
-        .post('/minigames/retry-reset', { minigameId, deductLife: true })
-        .then(({ data }) => {
-          if (data?.retries !== undefined) setRetries(data.retries)
-          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
-          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
-        })
-        .catch((err) => {
-          console.warn('Could not record retry on server:', err)
-        })
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+
+      // Record the retry on the server BEFORE updating local lives: setting
+      // lives to 0 synchronously here would let a loss effect fire
+      // /minigames/complete while this retry-reset call (which may be the
+      // one deducting the final life) is still in flight — a race that can
+      // 500 and leave the session's retries/livesLeft out of sync.
+      try {
+        const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+        setRetries(data?.retries ?? nextRetries)
+        setLives(data?.livesLeft ?? nextLives)
+        setLifeLost({ left: data?.livesLeft ?? nextLives, key: Date.now() })
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
+      } catch (err) {
+        console.warn('Could not record retry on server:', err)
+        setRetries(nextRetries)
+        setLives(nextLives)
+        setLifeLost({ left: nextLives, key: Date.now() })
+      }
     }
 
 
@@ -2055,7 +2057,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
               "
             >
 
-              <InstructionsContent minutes={Math.round(timerSeconds / 60)} />
+              <InstructionsContent />
 
             </div>
 

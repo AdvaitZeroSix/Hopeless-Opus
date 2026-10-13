@@ -23,7 +23,6 @@ gsap.registerPlugin(ScrollTrigger, SplitText)
 // ----------------------------------------------------------------------
 
 const content = {
-  kicker: 'Techtatva 2026 · Acumen presents',
   // Two lines, as on the original landing page
   title: ['Hopeless', 'Opus'],
   copy: 'Descend into the depths of consciousness where ancient archetypes awaken in the shadows of your mind. Navigate the labyrinth of dreams and face the inevitable darkness that lies within. Explore the shadows that shape your psyche and confront the enigmatic mysteries hidden in the corners of your consciousness. Do you trust yourself in the unknown?',
@@ -71,6 +70,9 @@ const content = {
 
 // Solid antique gold with a carved shadow (no gradients)
 const goldText = 'text-[#e8c877] [text-shadow:0_2px_0_rgb(0_0_0/0.55),0_0_36px_rgb(255_154_61/0.22)]'
+
+// Same as goldText, plus a black outline (for the hero title)
+const goldTextOutlined = `${goldText} [-webkit-text-stroke:2px_black] [paint-order:stroke_fill]`
 
 // Plain translucent box: flat see-through dark fill and a thin gold border
 const glassBox = 'rounded-[6px] border border-[#d6ae67]/45 bg-[#0d0703]/55 shadow-[0_8px_24px_rgb(0_0_0/0.35)]'
@@ -327,24 +329,23 @@ function Hero({ token }) {
       </div>
 
       <div className="home-content flex flex-1 items-center px-[clamp(28px,5.2vw,72px)] pb-28 pt-6 max-[780px]:justify-center max-[780px]:text-center">
-        <div className="w-[min(760px,100%)]">
-          <p className="home-kicker m-0 mb-5 text-[13px] uppercase tracking-[.45em] text-[#e2c48a] [text-shadow:0_1px_2px_rgb(0_0_0),0_0_12px_rgb(0_0_0/0.9)] max-[620px]:text-[10px] max-[620px]:tracking-[.3em]">
-            {content.kicker}
-          </p>
-          <div className="[perspective:900px]">
-            <h1
-              id="home-title"
-              className={`home-title ${goldText} m-0 font-cinzel text-[clamp(52px,8.4vw,132px)] font-bold uppercase leading-[0.95] tracking-[.02em]`}
-            >
-              {content.title.map((line) => <span key={line} className="block">{line}</span>)}
-            </h1>
-          </div>
-          <Ornament className="home-hero-ornament max-[780px]:mx-auto" />
+        <div className="w-[min(880px,100%)]">
+          {/* Translucent black tint behind the title and description */}
+          <div className="rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+            <div className="[perspective:900px]">
+              <h1
+                id="home-title"
+                className={`home-title ${goldTextOutlined} m-0 font-cinzel text-[clamp(52px,8.4vw,132px)] font-bold uppercase leading-[0.95] tracking-[.02em]`}
+              >
+                {content.title.map((line) => <span key={line} className="block">{line}</span>)}
+              </h1>
+            </div>
+            <Ornament className="home-hero-ornament max-[780px]:mx-auto" />
 
-          {/* Straight on the video: shadows carry the legibility */}
-          <p className="home-copy m-0 mt-7 max-w-[700px] text-[clamp(15px,1.3vw,19px)] leading-[1.85] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
-            {content.copy}
-          </p>
+            <p className="home-copy m-0 mt-7 max-w-[760px] font-cinzel text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
+              {content.copy}
+            </p>
+          </div>
 
           <div className="mt-10 flex max-[780px]:justify-center max-[620px]:mt-8">
             <PlayButton href={token ? '/play' : '/login'} label={content.play} />
@@ -352,8 +353,7 @@ function Hero({ token }) {
         </div>
       </div>
 
-      <div className="home-cue absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-[11px] uppercase tracking-[.4em] text-[#e2c48a] [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]" aria-hidden="true">
-        Scroll
+      <div className="home-cue absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center" aria-hidden="true">
         <span className="block h-12 w-px overflow-hidden bg-[#d6ae67]/30">
           <span className="home-cue-line block h-full w-full bg-[#e8c877]" />
         </span>
@@ -649,11 +649,23 @@ function Home() {
       // Registered on the matchMedia context so it is reverted with everything else
       context.add('intro', () => {
         gsap.set('.home-content', { autoAlpha: 1 })
-        const titleSplit = SplitText.create(title, { type: 'words, chars' })
         // Desktop: each line decrypts from random characters (as on the old
         // landing page); lines stay unwrapped while their characters churn.
-        // Smaller screens: lines simply rise into place.
+        // Smaller screens: lines simply rise into place. The title uses the
+        // same animation as the copy text below it, just quicker.
         const decrypt = window.matchMedia('(min-width: 1024px)').matches
+        const titleSplit = SplitText.create(title, decrypt ? { type: 'lines', linesClass: 'whitespace-nowrap' } : { type: 'lines', mask: 'lines' })
+        const titleIn = gsap.timeline({ onComplete: () => titleSplit.revert() })
+        titleSplit.lines.forEach((line, index) => {
+          if (decrypt) {
+            titleIn
+              .from(line, { opacity: 0, duration: 0.15 }, index * 0.16)
+              .add(decryptTween(line, 0.6), index * 0.16)
+          } else {
+            titleIn.from(line, { yPercent: 105, duration: 0.5, ease: 'expo.out' }, index * 0.1)
+          }
+        })
+
         const copySplit = SplitText.create('.home-copy', decrypt ? { type: 'lines', linesClass: 'whitespace-nowrap' } : { type: 'lines', mask: 'lines' })
         const copyIn = gsap.timeline({ onComplete: () => copySplit.revert() })
         copySplit.lines.forEach((line, index) => {
@@ -667,16 +679,7 @@ function Home() {
         })
 
         gsap.timeline({ defaults: { ease: 'expo.out' } })
-          .from('.home-kicker', { opacity: 0, letterSpacing: '1em', duration: 1.4 })
-          .from(titleSplit.chars, {
-            yPercent: 115,
-            rotateX: -95,
-            opacity: 0,
-            transformOrigin: '50% 100%',
-            duration: 1.3,
-            stagger: 0.06,
-            onComplete: () => titleSplit.revert(),
-          }, 0.15)
+          .add(titleIn, 0.15)
           .from('.home-hero-ornament', { scaleX: 0, opacity: 0, duration: 1.1, transformOrigin: '0% 50%' }, '-=0.8')
           .add(copyIn, '-=0.8')
           .from('.home-cta', { y: 24, opacity: 0, duration: 0.9, stagger: 0.12 }, '-=0.6')

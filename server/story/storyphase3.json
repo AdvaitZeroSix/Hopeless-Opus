@@ -2,10 +2,7 @@
   {
     "storyID": "3_1",
     "text": [
-      "Player 1 sits across from the Librarian in the dimly lit library, an ancient journal lying open between them. As dust drifts through the faint shafts of light, the Librarian begins to unravel the tragic fate of Player 1’s friend, revealing a truth buried within the journal’s weathered pages.",
-      "The silence in the library has gone on long enough that Player 1 has stopped expecting it to break on its own.",
-      "PLAYER 1: You said she's connected to what's happening to her. You still haven't told me how.",
-      "LIBRARIAN: (quiet, resigned) Because the how isn't a sentence. It's a lifetime. Mine, mostly. Hers, by the end of it."
+      "Player 1 sits across from the Librarian in the dimly lit library, an ancient journal lying open between them. As dust drifts through the faint shafts of light, the Librarian begins to unravel the tragic fate of Player 1’s friend, revealing a truth buried within the journal’s weathered pages."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714291/hopeless_opus/assets/phase3/story/3_1.png",
     "backgroundMusic": null,
@@ -15,10 +12,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      null,
-      "Player 1",
-      "Librarian"
+      null
     ]
   },
   {
@@ -323,7 +317,7 @@
     "storyID": "3_17",
     "text": [
       "Player 2 moves deeper into Hastha Shilp. Two collections catch her attention: a room filled with traditional pottery and another lined with old paintings.",
-      "PLAYER 2: (looking between the two rooms) We found the same symbols here years ago, but we never understood why they kept appearing. If there's something left behind by whoever started this, it's probably hidden in one of these collections."
+      "PLAYER 2: We’ve seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714348/hopeless_opus/assets/phase3/story/3_17.png",
     "backgroundMusic": null,
@@ -344,6 +338,7 @@
   {
     "storyID": "3_18A",
     "text": [
+      "PLAYER 2: These symbols appear on objects made to last for centuries. Maybe the potters preserved something the manuscripts never recorded.",
       "Player 2 enters the pottery section. Rows of clay vessels sit behind glass, many marked with faded geometric patterns. One particular vessel carries the same lotus-shaped symbol she saw on the Kamala Yantra.",
       "PLAYER 2: (examining the markings) I've seen these before. Not just on the Yantra, but back in Vijayanagara. The same patterns appeared on objects, walls, even some of the old records.",
       "(She studies the vessel more closely, tracing the lotus symbol with her eyes.)"
@@ -356,6 +351,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
       "Player 2",
       null
@@ -382,6 +378,7 @@
   {
     "storyID": "3_18B",
     "text": [
+      "PLAYER 2: The same motifs keep appearing in these paintings. Maybe there’s a clue hidden in the artwork that we’ve overlooked.",
       "Player 2 enters the painting gallery. Most of the paintings depict ordinary scenes, but one catches her attention-the Acharya and herself standing in front of the Kamal Yantra.",
       "PLAYER 2: Wait… this one looks different.",
       "(She studies the painting more closely. It depicts a woman standing beside an elaborate circular instrument, her hands positioned over its lotus-shaped mechanism.)",
@@ -398,6 +395,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
       "Player 2",
       null,
@@ -582,22 +580,6 @@
       "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714397/hopeless_opus/assets/phase3/story/3_25.png",
-    "backgroundMusic": null,
-    "nextID": [
-      "3_26"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_26",
-    "text": [
-      "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714403/hopeless_opus/assets/phase3/story/3_26.png",
     "backgroundMusic": null,
     "nextID": [
       "3_27"
@@ -844,8 +826,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_35A",
-      "3_35B"
+      "3_36",
+      "3_36"
     ],
     "levelEnd": true,
     "choice": [],
@@ -1020,9 +1002,10 @@
     "storyID": "3_41A",
     "text": [
       "(Player 1 carefully shifts the enormous walls, reconstructing the three required patterns. After the final arrangement locks into place, a hidden passage opens.)",
-      "PLAYER 1: (breathing heavily as he reaches the end) You could have just told me what was waiting here.",
-      "LIBRARIAN: I could have. But then you would have learned the answer without learning whether you were ready to use it. (Player 1 takes the ancient battery-like power source from its chamber.)",
-      "PLAYER 1: I've got it. Now you keep your promise."
+      "PLAYER 1: You could have just told me what was waiting here.",
+      "LIBRARIAN: I could have. But then you would have learned the answer without learning whether you were ready to use it.",
+      "(Player 1 takes the ancient battery-like power source from its chamber.)",
+      "PLAYER 1: I’ve got it. Now you keep your promise."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714448/hopeless_opus/assets/phase3/story/3_41A.png",
     "backgroundMusic": null,
@@ -1035,17 +1018,18 @@
       null,
       "Player 1",
       "Librarian",
+      null,
       "Player 1"
     ]
   },
   {
     "storyID": "3_42A",
     "text": [
-      "(Player 1 returns to the Librarian carrying the ancient power source. Whether he solved the room or tore through it, there is no patience left in his voice.)",
-      "PLAYER 1: You have the power source, you have the notebook, and you've known about all of this longer than I have. So please stop giving me pieces of the truth and tell me what happened to her.",
-      "LIBRARIAN: (quietly) What happened to her is not something that can be explained by where she went. It can only be understood by knowing why she was there in the first place.",
+      "(Player 1 returns to the Librarian carrying the ancient power source. )",
+      "PLAYER 1: You have the power source, you have the notebook, and you’ve known about all of this longer than I have. So please stop giving me pieces of the truth and tell me what happened to her.",
+      "LIBRARIAN: What happened to her is not something that can be explained by where she went. It can only be understood by knowing why she was there in the first place.",
       "PLAYER 1: Then start at the beginning.",
-      "LIBRARIAN: There was a man who believed time could be conquered, and a girl who eventually discovered what he was willing to sacrifice to make that belief real. (The Librarian looks toward the ancient power source in Player 1's hands.)",
+      "LIBRARIAN: There was a man who believed time could be conquered, and a girl who eventually discovered what he was willing to sacrifice to make that belief real.",
       "LIBRARIAN: And if you truly want to bring your friend home, you are going to have to understand both of them. All of it. Not just the parts that are easy to forgive."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714451/hopeless_opus/assets/phase3/story/3_42A.png",
@@ -1291,10 +1275,10 @@
   {
     "storyID": "3_46B",
     "text": [
-      "(Elsewhere in that same stretch of years, Player 2 reads the Old Woman's letter for what feels like the thousandth time, the paper gone soft at its folds.)",
-      "PLAYER 2: (low, final) He's close. I can feel it the way you feel weather turning. I'm done waiting to be ready. I'm going to find him before he finishes what he started.",
-      "(She folds the letter away and looks, for a long moment, at the small photograph tucked beside it herself, Player 1, a life she hasn't let herself miss out loud in longer than she can count.)",
-      "PLAYER 2: I didn't come this far through this much to let him finish quietly while I'm still catching my breath. Whatever he's building, wherever he's building it, I'll be standing in front of it before he gets to turn the key."
+      "Elsewhere in that same stretch of years, Player 2 reads the Old Woman’s letter for what feels like the thousandth time, the paper gone soft at its folds.",
+      "PLAYER 2: He’s close. I can feel it the way you feel weather turning. I’m done waiting to be ready. I’m going to find him before he finishes what he started.",
+      "She folds the letter away and looks, for a long moment, at the small photograph tucked beside it herself, Player 1, a life she hasn’t let herself miss out loud in longer than she can count.",
+      "PLAYER 2: I didn’t come this far through this much to let him finish quietly while I’m still catching my breath. Whatever he’s building, wherever he’s building it, I’ll be standing in front of it before he gets to turn the key."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714478/hopeless_opus/assets/phase3/story/3_46B.png",
     "backgroundMusic": null,
@@ -1363,8 +1347,8 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714490/hopeless_opus/assets/phase3/story/3_49.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_MG17A",
-      "3_MG17B"
+      "3_MG17B",
+      "3_MG17A"
     ],
     "levelEnd": true,
     "choice": [
@@ -1716,13 +1700,20 @@
   {
     "storyID": "3_54A",
     "text": [
-      "Player 2 runs until the ruins of the Acharya's quarters are far behind her. She finally stops, barely able to breathe. She looks down at the lotus petal clutched tightly in her hand.",
-      "PLAYER 2: The petal... She stares at it.",
-      "PLAYER 2: I've seen this before. Fragments of her memories begin returning, the clues, the poems, the hidden pieces, the places she searched.",
-      "PLAYER 2: No...",
-      "PLAYER 2: I was the one who left them. She slowly realizes the truth.",
-      "PLAYER 2: Every fragment. Every clue.",
-      "PLAYER 2: I was following the path I had already created."
+      "Player 2 runs until the ruins of the Acharya’s quarters disappear behind her. She finally stops, gasping for breath, and looks down at the lotus clenched in her trembling hand.",
+      "PLAYER 2: The lotus…",
+      "She turns it over in her palm, staring at it as fragments of forgotten memories begin to surface.",
+      "PLAYER 2: I’ve seen this before. The symbols… the poems…",
+      "Images flash through her mind the hidden fragments, the cryptic clues, the places she had searched.",
+      "PLAYER 2: No… no, that can’t be.",
+      "She takes a step back as the pieces begin to fall into place.",
+      "PLAYER 2: I left them. The clues, the fragments… all of them.",
+      "PLAYER 2: Every step I took… every mystery I unravelled… I was following a trail I had laid myself.",
+      "She stares at the lotus, horror and disbelief settling across her face.",
+      "PLAYER 2: I thought I was uncovering the past…",
+      "PLAYER 2: But I was the one who created it.",
+      "She looks up, shaken by the weight of the truth.",
+      "PLAYER 2: I wasn’t following history’s footsteps. I was the reason they existed."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714515/hopeless_opus/assets/phase3/story/3_54A.png",
     "backgroundMusic": null,
@@ -1734,10 +1725,17 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2",
       "Player 2",
+      null,
       "Player 2",
       "Player 2",
+      null,
       "Player 2"
     ]
   },
@@ -2082,6 +2080,268 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_L1",
+    "text": [
+      "The light erupts outward, dissolving the chamber into countless particles. For a moment, everything falls silent.",
+      "When the light fades, Player 2 finds herself standing in the middle of Student Plaza, MIT Manipal, in 2026.",
+      "The familiar buildings, trees, and pathways surround her.",
+      "PLAYER 2: No way... I'm home. I'm actually home!",
+      "Overwhelmed with relief, she looks around, almost laughing.",
+      "PLAYER 2: I made it back...",
+      "But high above the plaza, a thin crack appears across the sky."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L2",
+    "text": [
+      "A deep, unnatural rumble echoes overhead. The crack spreads across the sky, branching into jagged fractures stretching from horizon to horizon.",
+      "Students stop in their tracks. Conversations die as everyone looks upward.",
+      "Through the widening fissures, impossible images flicker into view - ancient stone towers, unfamiliar stars, and the silhouette of a city that should no longer exist.",
+      "PLAYER 2: What... what is that?",
+      "The ground trembles beneath her feet.",
+      "PLAYER 2: No. No, this can't be happening...",
+      "Suddenly, the sky splits open."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L3",
+    "text": [
+      "1565. VIJAYANAGARA.",
+      "The ancient city tears through the fractured sky, its streets and towering structures merging with the modern world.",
+      "The distant thunder of war drums grows louder.",
+      "Player 2 looks around in horror as the familiar plaza gives way to ancient stone pathways.",
+      "Beyond the city walls, an endless sea of banners rises above the horizon. Cavalry advances beneath the standards of the Deccan Sultanates.",
+      "PLAYER 2: Where am I? What happened to 2026?",
+      "Then, the first arrows blot out the sun.",
+      "The Battle of Talikota has begun."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L4",
+    "text": [
+      "The armies descend upon Vijayanagara in a merciless storm. Arrows pierce rooftops, cavalry tears through the streets, and soldiers clash beneath the crumbling city walls.",
+      "Player 2 rushes into the chaos, desperately searching for shelter.",
+      "PLAYER 2: What the hell is happening?!",
+      "Through the smoke, she catches fragments of soldiers' orders.",
+      "SOLDIER: Search every building! The Sultanates want the machine's designs! Find them before the city falls!",
+      "Player 2 freezes.",
+      "PLAYER 2: The Kamal Yantra... they're after it?",
+      "Another volley of arrows darkens the sky. She turns and runs."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L5"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Soldier",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L5",
+    "text": [
+      "Player 2 sprints through the narrow streets as buildings collapse around her.",
+      "Behind her, the thunder of hooves grows louder.",
+      "She turns a corner straight into a panicked crowd fleeing the advancing cavalry. Before she can change direction, a wave of people crashes into her.",
+      "She falls hard against the stone road.",
+      "Horses thunder past. A hoof catches her side, sending a searing bolt of pain through her body.",
+      "PLAYER 2: No... get up. Come on, get up!",
+      "She struggles to her feet, clutching her injured side.",
+      "Then she sees them - artillery crews positioning their cannons at the far end of the street."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L6"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L6",
+    "text": [
+      "SOLDIER: LOAD THE CANNON! AIM FOR THE STREET!",
+      "Player 2 looks up.",
+      "A massive cannon stands a short distance away, its barrel aimed directly towards the shattered buildings surrounding her.",
+      "Soldiers scramble aside as the fuse is lit.",
+      "PLAYER 2: No... NO! PLEASE!",
+      "The cannon erupts.",
+      "A blinding explosion tears through the street. Stone shatters, buildings collapse, and burning debris fills the air.",
+      "Player 2 disappears into the heart of the blast.",
+      "But far beyond the ruined street, the Kamal Yantra remains unfinished. Its fractured mechanism continues spinning, unable to complete the journey it began."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L7"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Soldier",
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L7",
+    "text": [
+      "Across the fractured heavens, the boundaries between past, present, and future begin to dissolve.",
+      "The sky tears open above Student Plaza and ancient Vijayanagara alike. Entire cities flicker between centuries, appearing and vanishing in the same instant.",
+      "Oceans rise into the heavens. Mountains stretch into impossible shapes. Stars appear where the sun should be.",
+      "Amid the destruction, the old woman stands outside her modest home in Vijayanagara.",
+      "She looks towards the sky, her face filling with dread.",
+      "OLD WOMAN: No... she went back.",
+      "The earth trembles beneath her.",
+      "OLD WOMAN: The journey was never meant to happen twice."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L8"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Old Woman",
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "3_L8",
+    "text": [
+      "The fractures spread beyond the earth, tearing through the fabric of existence itself.",
+      "Galaxies stretch into threads of light. Stars are ripped from their constellations. Entire continents shatter as past, present, and future collapse into one another.",
+      "OLD WOMAN: She has broken the circle.",
+      "Time begins to unravel. Moments repeat, overlap, and erase themselves. Civilisations rise and fall within seconds.",
+      "The old woman stares at the fractured heavens, powerless to stop what has begun.",
+      "OLD WOMAN: Time itself is collapsing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L9"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Old Woman",
+      null,
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "3_L9",
+    "text": [
+      "The last remnants of the universe begin collapsing towards a single point.",
+      "Galaxies twist into spirals of light. Stars extinguish one by one. Space folds inward as the fractures converge.",
+      "For one final instant, everything that has ever existed - every person, every civilisation, every moment in history - exists together.",
+      "Then, the final light grows brighter, consuming everything that remains.",
+      "The universe collapses into nothing.",
+      "No light. No darkness. No past, present, or future.",
+      "Time has ceased to exist.",
+      "THE COLLAPSE OF EXISTENCE"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
       null
     ]
   },

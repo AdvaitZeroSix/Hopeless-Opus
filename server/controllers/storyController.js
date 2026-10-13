@@ -26,7 +26,7 @@ function sameStoryNode(a, b) {
 function nextId(node, { choiceIndex = 0, success, skipped = false } = {}) {
   if (isMinigame(node.storyID)) {
     if (typeof success !== "boolean") throw new AppError(400, "A minigame outcome is required");
-    return success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
+    return success && !skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
   }
   if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) throw new AppError(400, "Invalid choiceIndex");
   return node.nextID[choiceIndex];
@@ -86,9 +86,15 @@ async function advanceTeam(req, res, levelEnd = false) {
   // Score the minigame being left exactly once, from server-tracked session
   // state only (never from client-supplied hints/retries/time).
   const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
+  // A session that was already completed (e.g. a retried/duplicate level-end
+  // call) must branch on the result recorded the first time, not on whatever
+  // this request claims — otherwise a second call with success:true can walk
+  // a lost/skipped session onto the win branch.
+  const effectiveSuccess = scoring?.alreadyCompleted ? scoring.game.won : success;
+  const effectiveSkipped = scoring?.alreadyCompleted ? scoring.game.skipped : skipped;
 
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
-  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success, skipped });
+  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success: effectiveSuccess, skipped: effectiveSkipped });
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
 
   updatePillarProgress(user, destination);

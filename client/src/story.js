@@ -28,7 +28,7 @@ export function predictNext(storyId, { choiceIndex = 0, success, skipped = false
   let destId
   if (isMinigame(storyId)) {
     if (typeof success !== 'boolean' && !skipped) return null
-    destId = success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0]
+    destId = success && !skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0]
   } else {
     if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) return null
     destId = node.nextID[choiceIndex]

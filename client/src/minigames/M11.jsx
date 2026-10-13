@@ -823,7 +823,6 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
     return () => window.clearTimeout(timer)
   }, [heartLost])
 
-  const minutes = Math.round(timerDurationSeconds / 60)
 
   /* Loss posts once: lives out or timer expired (incl. reload with 0 left). */
   useEffect(() => {
@@ -1219,12 +1218,9 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
                   How to Work the Bench
                 </h2>
                 <ol className="mt-4 list-decimal space-y-2 pl-5 font-serif text-sm leading-6 text-[#4a2c12]">
-                  <li>Pick <strong>two discovered elements</strong> from the specimen box — click to place, or drag them onto the bench slots.</li>
-                  <li>Press <strong>Combine</strong> (<strong>Enter</strong>). A true pairing discovers a new element; a false one costs <strong>one heart</strong>.</li>
-                  <li>You hold <strong>three hearts</strong> and <strong>{minutes} minutes</strong> (top right). Spend every heart or let the time run out and the crucible cools.</li>
-                  <li>The <strong>whisper across time</strong> beneath the bench always hints at the next undiscovered step — never the recipe itself.</li>
-                  <li>Only the <strong>whispered element</strong> can be born — any other pairing costs a heart, even a true recipe tried too soon.</li>
-                  <li>Follow the chain of 6 discoveries to forge the <strong>Celestial Compass</strong>.</li>
+                  <li>Place two elements from the specimen box on the bench (click, or drag), then press <strong>Combine</strong> (<strong>Enter</strong>).</li>
+                  <li>Listen to the <strong>whisper across time</strong> beneath the bench. Only what it speaks of can be born; every other pairing costs a heart.</li>
+                  <li>Forge the <strong>Celestial Compass</strong>.</li>
                 </ol>
                 <p className="mt-3 font-serif text-xs italic text-[#5f3a10]">
                   Click a filled slot to lift an element off. Esc clears the bench — or closes this letter.
@@ -1259,10 +1255,8 @@ export default function M11({ onComplete, session, onSessionUpdate }) {
               </div>
               <h2 className="mt-4 font-serif text-2xl font-black text-[#2e1c10]">The Alchemist&apos;s Workbench</h2>
               <p className="mx-auto mt-3 max-w-md font-serif text-sm leading-6 text-[#4a2c12]">
-                Start with Stone, Light, Energy and Star. Combine pairs on the workbench to discover 6 new
-                elements, ending with the Celestial Compass. A wrong mixture costs one heart — you have three —
-                and you have {minutes} minutes. The whisper beneath the bench hints at each next step, and
-                Instructions at the top left reopens these rules at any time.
+                Four elements wait in the specimen box. From them, something greater can be made. A wrong
+                mixture costs a heart. Instructions at the top left reopens these rules at any time.
               </p>
               <button
                 type="button"

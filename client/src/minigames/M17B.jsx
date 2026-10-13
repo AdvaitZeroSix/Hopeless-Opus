@@ -494,7 +494,10 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
      ========================================================= */
 
   const handleCellClick = (row, col) => {
-    if (!gameStarted || gameComplete) return;
+    // `failed` must also block clicks: once the timer reaches 0 the loss is
+    // already posted (see the TIMER effect below), so letting the board stay
+    // clickable lets a late move post a win that overrides the recorded loss.
+    if (!gameStarted || gameComplete || failed) return;
 
     const current = cells[row][col];
 
