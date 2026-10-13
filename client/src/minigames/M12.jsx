@@ -152,7 +152,7 @@ const formatTime = (seconds) =>
     seconds % 60,
   ).padStart(2, "0")}`;
 
-function WaterfallIntro({ onStart, duration = GAME_SECONDS, starting, error }) {
+function WaterfallIntro({ onStart, starting, error }) {
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
       {gameStartVideo && (
@@ -176,12 +176,12 @@ function WaterfallIntro({ onStart, duration = GAME_SECONDS, starting, error }) {
           <source src={gameStartVideo} type="video/mp4" />
         </video>
       )}
-      <Instructions onStart={onStart} duration={duration} starting={starting} error={error} />
+      <Instructions onStart={onStart} starting={starting} error={error} />
     </main>
   );
 }
 
-function Instructions({ onClose, onStart, duration = GAME_SECONDS, starting = false, error }) {
+function Instructions({ onClose, onStart, starting = false, error }) {
   // Intro stage (onStart) sits over the looping video, so keep the dim light
   // and skip the blur — the video stays visible around the dialog.
   const overlay = onStart
@@ -227,7 +227,7 @@ function Instructions({ onClose, onStart, duration = GAME_SECONDS, starting = fa
 
         {onStart && <>
           <div className="my-4 h-px bg-[#caa35c]/40" />
-          <p className="font-bold">Time: {formatTime(duration)}</p>
+          <p className="font-bold">Complete the maze before the timer ends.</p>
           {error && <p role="alert" className="mt-3 text-sm text-red-200">{error}</p>}
           <button
             type="button"
@@ -545,7 +545,7 @@ function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
   };
 
   if (stage === "waterfall") {
-    return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds}
+    return <WaterfallIntro onStart={handleStart}
       starting={starting} error={startError} />;
   }
 

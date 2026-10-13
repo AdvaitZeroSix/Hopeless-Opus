@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import { M1B_ASSETS } from './minigameAssets.js'
 import LifeHearts from '../components/LifeHearts.jsx'
 
@@ -186,9 +187,6 @@ function Briefing({ onStart }) {
           <dd className="justify-self-end">
             <LifeHearts lives={MAX_LIVES} max={MAX_LIVES} sizeClass="size-6" />
           </dd>
-
-          <dt className="text-sm uppercase tracking-[0.14em] text-[#c8a96b]">Time</dt>
-          <dd className="text-right text-xl font-bold tabular-nums">5:00</dd>
         </dl>
 
         <div className={PLAQUE_DIVIDER} />
@@ -387,8 +385,13 @@ export default function OneB({
   const timerDurationSeconds = session?.timerSeconds || GAME_SECONDS
 
   const [started, setStarted] = useState(false)
+  // Lets the mount-time status sync know Start was already pressed, so a late
+  // response can't overwrite the running countdown.
+  const startedRef = useRef(false)
+  // The loader's startedAt only allocates a session; the clock runs from begunAt
+  // (set when Start is pressed), so the full time shows until then.
   const [seconds, setSeconds] = useState(() => {
-    if (session?.startedAt) {
+    if (session?.startedAt && session.begunAt) {
       const elapsed = Math.floor(
         (Date.now() - new Date(session.startedAt).getTime()) / 1000
       )
@@ -428,7 +431,7 @@ export default function OneB({
           setStarted(true)
           return
         }
-        if (game.startedAt) {
+        if (game.startedAt && game.begunAt && !startedRef.current) {
           const duration = game.timerSeconds || timerDurationSeconds
           const elapsed = Math.floor(
             (Date.now() - new Date(game.startedAt).getTime()) / 1000
@@ -567,9 +570,22 @@ export default function OneB({
   }, [instructionsOpen])
 
   // Start game handler
-  const handleStartGame = () => {
+  const handleStartGame = async () => {
+    startedRef.current = true
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    // Only a begun session carries a clock that starts at this press; a fallback
+    // /start (no begunAt) holds the loader's older startedAt, so keep full time.
+    if (game?.startedAt && game.begunAt) {
+      const duration = game.timerSeconds || timerDurationSeconds
+      const elapsed = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+      )
+      setSeconds(Math.max(0, duration - elapsed))
+    }
     setStarted(true)
-    api.post('/minigames/start', { minigameId }).catch(() => {})
   }
 
   // Door click handler: verifies chosen door value against current stage answer

@@ -396,7 +396,7 @@ The table above is safe under the strict rule too.)
 
 ## M9E — The Missing Relic
 
-Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · no time limit (wrong placements are counted)
+Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · 15-minute countdown that starts on Start (wrong placements are counted)
 
 Fill the board section by section. Each section unlocks the next.
 
