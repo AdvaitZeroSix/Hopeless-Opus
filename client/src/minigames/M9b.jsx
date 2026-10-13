@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import {
   ArrowDown,
   ArrowLeft,
@@ -306,21 +307,19 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
   const startNewGame = async () => {
     let duration = timerDurationSeconds
     let syncedLives = false
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.livesLeft !== undefined) {
-          setLivesRemaining(data.game.livesLeft)
-          syncedLives = true
-        }
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.livesLeft !== undefined) {
+        setLivesRemaining(game.livesLeft)
+        syncedLives = true
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
+      }
+      onSessionUpdate?.(game)
     }
     if (!syncedLives) setLivesRemaining(MAX_LIVES)
     beginGame(duration || GAME_DURATION_SECONDS)
@@ -348,7 +347,9 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
           return
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved run marks a returning player. Otherwise keep the instructions up.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           const saved = loadLocalSession()
           if (saved?.deadline) {
             const remaining = Math.max(0, Math.ceil((saved.deadline - Date.now()) / 1000))
