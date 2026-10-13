@@ -1,7 +1,7 @@
 # Admin Operations
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-12
+> **Date modified**: 2026-10-13
 > **Status**: Implemented (first version; limitations below)
 > **Classification**: feature and API reference
 > **Summary**: Protected admin services, recovery, moderation and runtime story controls.
@@ -14,6 +14,7 @@
 > - [API](../../docs/api.md)
 >
 > **Change log:**
+> - 2026-10-13 sparrow7559 — Phase 3 shift ranks only Phase 2 finishers before the top-30 cut, so lower-ranked finishers take the slots of unfinished leaders.
 > - 2026-10-12 sashamakam — require a current Phase 2 final checkpoint as well as top-30 rank/completion for Phase 3 shifting.
 > - 2026-10-12 sashamakam — enable confirmed top-30 leaderboard admission and movement to Phase 3.
 > - 2026-10-12 sashamakam — integrate the live game leaderboard into Teams scoring with global ranks and top-30 previews.
@@ -86,7 +87,7 @@ Verify `/api/health`, sign in as the dedicated staff account, and check the exis
 
 ## Phase admission controls
 
-See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 uses the current global leaderboard top 30, ordered by points descending, registration ascending, then account ID ascending for ties. The server takes the top 30 first, then qualifies only teams that completed Phase 2 and are currently at a terminal Phase 2 checkpoint. Unfinished teams and teams already in Phase 3 are not moved; ranks below 30 do not backfill. A confirmed shift opens Phase 3, grants phaseAccess.3 and moves qualified shared checkpoints to 3_1, recording missing Phase 2 completion timestamps. Scores, inventory, minigame records and sessions are preserved. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
+See [phase-access.md](./phase-access.md). The Phase access tab provides a transition dropdown. Phase 1 → Phase 2 opens the target gate and moves all user teams saved at 55 to 2_1001, preserving points, inventory and sessions. Admin confirmations require a reason and current global revision; paused events reject shifting. The server computes the cohort and logs bounded batches with the admin email. Player pages detect new saved checkpoints on their next access poll. Phase 2 → Phase 3 admits the top 30 among teams that finished Phase 2, ordered by points descending, registration ascending, then account ID ascending for ties. A finisher is a team at a terminal Phase 2 checkpoint or already in Phase 3. The server filters to finishers first and then takes the top 30, so a finisher ranked 31st globally gets in when a team above it hasn't finished. Teams already in Phase 3 keep their slots, so reopening Phase 3 does not admit a further 30. Unfinished teams and teams already in Phase 3 are not moved. A confirmed shift opens Phase 3, grants phaseAccess.3 and moves qualified shared checkpoints to 3_1, recording missing Phase 2 completion timestamps. Scores, inventory, minigame records and sessions are preserved. Per-day open/close controls and progress filters remain available. Run `node --test tests/phase-access.test.js` for isolated MongoDB/API coverage, including more than 1,000 waiting teams.
 
 ## Per-game team analytics
 

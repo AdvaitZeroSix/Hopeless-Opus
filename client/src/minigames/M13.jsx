@@ -2271,7 +2271,7 @@ function InfoButton({ stage, defaultOpen = false }) {
         onClick={() => setOpen((value) => !value)}
         aria-label="How to play"
         aria-expanded={open}
-        className={`fixed right-[2.5%] top-[3%] z-[150] flex h-10 w-10 items-center justify-center rounded-full border font-serif text-lg italic shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 ${
+        className={`fixed left-[2.5%] top-[3%] z-[150] flex h-10 w-10 items-center justify-center rounded-full border font-serif text-lg italic shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 ${
           open
             ? "border-[#e2c27e] bg-[#8d5e20]/50 text-[#f4dc9f]"
             : "border-[#b98a3c]/80 bg-[#17100b]/90 text-[#e2c27e] hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40"
@@ -2287,7 +2287,7 @@ function InfoButton({ stage, defaultOpen = false }) {
             onClick={() => setOpen(false)}
           />
 
-          <div className="fixed right-[2.5%] top-[calc(3%+52px)] z-[150] w-[min(340px,90vw)] rounded-xl border border-[#b98a3c]/70 bg-[#17100b]/95 p-5 text-left shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md">
+          <div className="fixed left-[2.5%] top-[calc(3%+52px)] z-[150] w-[min(340px,90vw)] rounded-xl border border-[#b98a3c]/70 bg-[#17100b]/95 p-5 text-left shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md">
 
             <div className="flex items-start justify-between gap-3">
 
@@ -2355,7 +2355,7 @@ function BlueprintViewer() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-[calc(2.5%+52px)] top-[3%] z-[100] flex h-10 items-center rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40"
+        className="fixed left-[calc(2.5%+52px)] top-[3%] z-[100] flex h-10 items-center rounded-md border border-[#b98a3c]/80 bg-[#17100b]/90 px-5 text-[9px] uppercase tracking-[0.25em] text-[#e2c27e] shadow-[0_0_22px_rgba(185,138,60,0.2)] backdrop-blur-sm transition-all duration-200 hover:border-[#d5ad5d] hover:bg-[#8d5e20]/40"
       >
         View Blueprint
       </button>

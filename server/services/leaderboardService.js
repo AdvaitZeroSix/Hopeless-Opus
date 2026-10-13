@@ -29,7 +29,8 @@ export async function adminLeaderboard({ search, page, limit }) {
   return { teams: result.teams, total: result.count[0]?.total || 0, page, limit };
 }
 
-// Same ordered top 30 as both leaderboards; qualification is applied afterwards.
-export async function topLeaderboardTeams() {
-  return User.find({ role: "user" }).select("teamId points registeredAt currentStoryId phaseCompletion phaseAccessRevision").sort(LEADERBOARD_SORT).limit(30).lean();
+// Same ordering as both leaderboards. `filter` qualifies teams before the cut,
+// so a lower-ranked qualifier takes the slot of a leader who doesn't qualify.
+export async function topLeaderboardTeams(filter = {}) {
+  return User.find({ role: "user", ...filter }).select("teamId points registeredAt currentStoryId phaseCompletion phaseAccessRevision").sort(LEADERBOARD_SORT).limit(30).lean();
 }

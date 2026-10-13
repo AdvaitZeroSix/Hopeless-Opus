@@ -14,6 +14,7 @@ import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "
 export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
 const targets = ["team", "teamLeader", "player2"];
 const PHASE1_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 1).map(([id]) => id);
+const PHASE3_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 3).map(([id]) => id);
 
 async function teamById(id) {
   const team = await User.findOne({ _id: id, role: "user" });
@@ -125,10 +126,14 @@ export async function nodeCatalog() {
 
 const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
 
+// Phase 3 cohort: the top 30 among teams that finished Phase 2 (waiting at a
+// Phase 2 ending, or already in Phase 3). Finishing is applied before the cut,
+// so unfinished leaders don't take slots; admitted teams keep theirs, so
+// reopening Phase 3 doesn't admit a further 30.
 async function phase3Candidates() {
-  return (await topLeaderboardTeams()).map((team, index) => ({ ...team, rank: index + 1,
-    ready: isPhaseEnding(team.currentStoryId, 2),
-    state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : !phaseFinished(team, 2) ? "phase_2_incomplete" : STORY_PHASE.get(team.currentStoryId) !== 2 ? "outside_phase_2" : !isPhaseEnding(team.currentStoryId, 2) ? "not_at_phase_2_ending" : "ready" }));
+  return (await topLeaderboardTeams({ currentStoryId: { $in: [...phaseEndingIds(2), ...PHASE3_NODE_IDS] } }))
+    .map((team, index) => ({ ...team, rank: index + 1, ready: isPhaseEnding(team.currentStoryId, 2),
+      state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : "ready" }));
 }
 
 export async function phaseOverview() {

@@ -594,19 +594,25 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
       setErrorType("wrongWeight");
       const nextAttempts = Math.max(0, attemptsLeft - 1);
       const nextRetries = retries + 1;
-      setAttemptsLeft(nextAttempts);
-      setRetries(nextRetries);
 
+      // Record the retry on the server BEFORE updating local attempts:
+      // setting attemptsLeft to 0 here would flip `isLoss` immediately,
+      // firing the loss effect's /minigames/complete while this
+      // retry-reset call (which may be the one deducting the final life)
+      // is still in flight — a race that can 500 and leave the session's
+      // retries/livesLeft out of sync.
       try {
         const { data } = await api.post("/minigames/retry-reset", {
           minigameId,
           deductLife: true,
         });
-        if (data?.retries !== undefined) setRetries(data.retries);
-        if (data?.livesLeft !== undefined) setAttemptsLeft(data.livesLeft);
-        onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+        setRetries(data?.retries ?? nextRetries);
+        setAttemptsLeft(data?.livesLeft ?? nextAttempts);
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextAttempts });
       } catch {
-        // Ignore retry-record errors — local state already updated
+        // Ignore retry-record errors — fall back to the optimistic values
+        setRetries(nextRetries);
+        setAttemptsLeft(nextAttempts);
       }
 
       if (totalUserWeight > TARGET_WEIGHT) {

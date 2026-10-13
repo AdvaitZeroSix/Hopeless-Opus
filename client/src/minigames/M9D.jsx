@@ -841,7 +841,7 @@ export default function M9D({ onComplete, session, onSessionUpdate }) {
 
   // Crossing: the ONLY safety gate — leaving bank only, destination ignored.
   // Unsafe leaving bank used to just block the trip, now the tribals attack.
-  function cross() {
+  async function cross() {
     if (!live) return;
     const check = canCross(left, boat, boatSide);
     if (!check.ok) {
@@ -855,24 +855,29 @@ export default function M9D({ onComplete, session, onSessionUpdate }) {
       if (check.reason !== "leaving-unsafe") return;
 
       // Attack! Costs a life + one retry on the server. Trips is NOT touched.
+      // Record the retry on the server BEFORE declaring a loss: setting
+      // phase to "lost" synchronously here would let the loss effect fire
+      // /minigames/complete while this retry-reset call (which may be the
+      // one deducting the final life) is still in flight — a race that can
+      // 500 and leave the session's retries/livesLeft out of sync.
       const nextLives = lives - 1;
       const nextRetries = resets + 1;
-      setLives(nextLives);
-      setResets(nextRetries);
-      api
-        .post("/minigames/retry-reset", { minigameId, deductLife: true })
-        .then(({ data }) => {
-          if (data?.retries !== undefined) setResets(data.retries);
-          if (data?.livesLeft !== undefined) setLives(data.livesLeft);
-          onSessionUpdate?.({
-            retries: data?.retries ?? nextRetries,
-            livesLeft: data?.livesLeft ?? nextLives,
-          });
-        })
-        .catch((err) => {
-          console.warn("Could not record retry on server:", err);
+      let settledLives = nextLives;
+      let settledRetries = nextRetries;
+      try {
+        const { data } = await api.post("/minigames/retry-reset", {
+          minigameId,
+          deductLife: true,
         });
-      if (nextLives <= 0) {
+        settledRetries = data?.retries ?? nextRetries;
+        settledLives = data?.livesLeft ?? nextLives;
+        onSessionUpdate?.({ retries: settledRetries, livesLeft: settledLives });
+      } catch (err) {
+        console.warn("Could not record retry on server:", err);
+      }
+      setLives(settledLives);
+      setResets(settledRetries);
+      if (settledLives <= 0) {
         setPhase("lost");
         return;
       }

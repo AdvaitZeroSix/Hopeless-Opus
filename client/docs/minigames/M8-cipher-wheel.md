@@ -7,8 +7,8 @@
 > **Summary**: A three-ring decoding puzzle. The player spins a binary ring, a
 > letter ring and a symbol ring to a calibration clue from a parchment, locks
 > them, then turns the joined wheel to each binary code in turn and presses
-> Reveal to recover a letter. Two inscriptions (SURYA and VARA) must be decoded
-> within 3 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
+> Reveal to recover a letter. Three inscriptions (VIJAY, NAGAR and 1564, with some cells pre-filled) must be decoded
+> within 5 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
 > paper, wooden section frames, brass dial.
 >
 > **References — files this doc documents or depends on:**
@@ -18,6 +18,9 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-13 AdvaitZeroSix — time limit raised from 3 to 5 minutes (`MG8` rule and `DEFAULT_DURATION`); answer changed from SURYA / VARA to VIJAY / NAGAR / 1564: three inscriptions,
+>   pre-filled (`given`) cells, and a Roman-numeral year (V, VI) in the third. The parchment image still
+>   shows the old two inscriptions and needs replacing.
 > - 2026-10-12 AdvaitZeroSix — instructions show the real limit (3 minutes, from the session timer); the sand
 >   timer no longer pauses for dialogs (the server times the session regardless); a wrong press shows a
 >   "Wrong — a life is lost (n left)" toast; dedicated win dialog; both end dialogs have Continue and
@@ -57,9 +60,9 @@ An instructions dialog opens on load. **Start** begins the game, and the
   Rings, outer → inner: **binary codes**, **letters**, **symbols**.
 - **Lock (centre hub):** checks the calibration for the active inscription.
 - **Reveal:** reads the letter at the pointer once calibrated.
-- **Inscription tabs:** switch between Inscription I and II. Switching resets
+- **Inscription tabs:** switch between Inscriptions I, II and III. Switching resets
   the wheel angles.
-- **Next inscription →:** shown after the first word is decoded. Decoding the second word opens the win dialog.
+- **Next inscription →:** shown after a word is decoded. Decoding the last word opens the win dialog.
 
 ## 3. Working principle
 
@@ -72,8 +75,12 @@ An instructions dialog opens on load. **Start** begins the game, and the
 
 | Inscription | Answer | Codes | Calibration key (code / letter) | Hint |
 |---|---|---|---|---|
-| I | SURYA | `0101 0010 1001 1111 01` | `101` / U | "The name of the sun." |
-| II | VARA | `1011 01 1001 01` | `10` / O | "A word associated with a boon or blessing." |
+| I | VIJAY | `1011 100 1111` (I, A given) | `101` / U | "The first half of an empire's name: victory." |
+| II | NAGAR | `1101 011 1001` (both A's given) | `10` / O | "The second half of an empire's name: a city." |
+| III | 1564 | `1011 1011 111` (1, 4 given; V and VI) | `11` / T | "A year, with its middle digits written as Roman numerals." |
+
+Each word also has a `layout` of cells: `given` cells are pre-filled, `count` cells take that
+many reveals (VI takes two). `fillLayout` lays the revealed letters into it.
 
 The calibration key deliberately pairs a code with a *different* letter (`101`
 is really E), so the clue has to be read off the parchment, not worked out.
@@ -113,7 +120,7 @@ first unsolved word.
 | Constant | Value |
 |---|---|
 | `MAX_LIVES` | 3 |
-| `TIME_LIMIT` | 180 s (the session's `timerSeconds` wins when present) |
+| `TIME_LIMIT` | 300 s (the session's `timerSeconds` wins when present) |
 
 - The sand timer runs from Start until the game is over. Dialogs do not pause
   it, matching the server, which times the session from its start.
@@ -127,11 +134,11 @@ first unsolved word.
 | State | Purpose |
 |---|---|
 | `angles` | rotation of the binary / letter / symbol rings |
-| `activeWord` | 0 or 1 |
+| `activeWord` | 0, 1 or 2 |
 | `calibratedWords` | `{ wordId: true }` once locked |
 | `decoded` | revealed letters per word |
 | `checked` | `{ wordId: 'correct' }` for finished words |
-| `lives`, `timeLeft` | 3 lives, 180 s |
+| `lives`, `timeLeft` | 3 lives, 300 s |
 | `lifeLost` | `{ left, key }` while the life-lost toast shows |
 | `shaking` | wrong-press animation |
 | `finishedWord` | word shown in the "decoded" dialog |
