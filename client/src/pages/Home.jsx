@@ -331,7 +331,7 @@ function Hero({ token }) {
       <div className="home-content flex flex-1 items-center px-[clamp(28px,5.2vw,72px)] pb-28 pt-6 max-[780px]:justify-center max-[780px]:text-center">
         <div className="w-[min(880px,100%)]">
           {/* Translucent black tint behind the title and description */}
-          <div className="rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+          <div className="w-fit max-w-full rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] max-[780px]:mx-auto shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
             {/* w-fit: the heading sets the width and the description matches it */}
             <div className="w-fit max-w-full max-[780px]:mx-auto">
             <div className="[perspective:900px]">
