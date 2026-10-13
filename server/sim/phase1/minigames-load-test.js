@@ -30,6 +30,7 @@ import { createRandomTeam } from "../utils/randomTeam.js";
 import { computeLatencyStats, formatMs } from "../utils/stats.js";
 import { resolveTargetConfig, parseArgs } from "../utils/targetConfig.js";
 import { createApiClient } from "../utils/apiClient.js";
+import { isMinigameId } from "../utils/storyHelpers.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -53,10 +54,6 @@ const { baseUrl, httpsAgent, httpAgent, isIpLiteral, insecureTls, netdataUrl } =
 const api = createApiClient({ baseUrl, httpsAgent, httpAgent, timeoutMs: TIMEOUT_MS });
 
 const runId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-
-function isMinigameNode(storyId) {
-  return typeof storyId === "string" && storyId.toUpperCase().startsWith("MG");
-}
 
 function randomIndex(lengthExclusive) {
   return Math.floor(Math.random() * lengthExclusive);
@@ -118,7 +115,7 @@ async function playTeam(index) {
   let reachedMG7 = false;
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    if (isMinigameNode(currentId)) {
+    if (isMinigameId(currentId)) {
       const minigameId = currentId; // exact casing as given by the server — findStoryNode() later does a case-sensitive lookup
 
       const mgStartRes = recordStep(
