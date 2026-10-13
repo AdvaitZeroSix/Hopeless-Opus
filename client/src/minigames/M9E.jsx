@@ -934,23 +934,11 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
             <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Temple Guard briefing</p>
             <h2 id="m9e-how-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">How to play</h2>
             <ul className="m-0 mt-3 list-disc space-y-2 pl-5 font-serif text-[15px] leading-snug text-[#eed9ab] marker:text-[#8a6a3d]">
-              <li>Examine the suspects, timeline, locations, evidence, and method clues provided.</li>
-              <li>
-                Arrange the relevant cards in the four investigation sections:
-                <ul className="m-0 mt-1.5 list-disc space-y-1.5 pl-5 marker:text-[#8a6a3d]">
-                  <li><strong>Timeline</strong> — place the events in the correct order.</li>
-                  <li><strong>Who Was Where?</strong> — match each suspect to their location.</li>
-                  <li><strong>Find the Contradiction</strong> — identify the suspect whose statement conflicts with the evidence.</li>
-                  <li><strong>How Was It Done?</strong> — determine how the relic could have been stolen.</li>
-                </ul>
-              </li>
-              <li>Not every card is required. Some cards are distractions or red herrings.</li>
-              <li>Use the evidence carefully to uncover the truth behind the missing relic.</li>
-              <li>Once all four sections are correctly completed, identify the culprit and how they entered the sanctum.</li>
-              <li>Every wrong attempt is counted — there is no timer, so reason carefully to keep the count low.</li>
-              <li>Stuck? <strong>Hint</strong> gives one clue per section, three in all. Each hint you take lowers your score.</li>
-              <li><strong>Skip</strong> abandons the case at once and costs 5 points.</li>
-              <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
+              <li>The relic is gone. The answer is somewhere in the cards; build the case in the four sections of the board.</li>
+              <li>Prove the case, then name the thief and how they entered the sanctum.</li>
+              <li>Every wrong attempt is remembered.</li>
+              <li><strong>Hint</strong> lends a clue, at a cost to your score. <strong>Skip</strong> abandons the case and costs 5 points.</li>
+              <li>Drag a card onto a slot, or tap a card and then a slot. Tap a placed card to return it.</li>
             </ul>
             <button
               type="button"

@@ -226,21 +226,9 @@ function InstructionsModal({ firstTime, onClose }) {
           </li>
           <li>
             <b>Danger:</b> if tribals outnumber the priests on the bank you are
-            leaving, they attack! You lose a life and everyone goes back to the
-            last safe position.
-          </li>
-          <li>
-            <b>Limits:</b> you have {MAX_LIVES} lives and{" "}
-            {GAME_DURATION_SECONDS / 60} minutes. Run out of either and the
-            game is over.
+            leaving, they attack, and it costs you a life.
           </li>
         </ul>
-
-        <p className="mt-4 text-xs font-bold text-[#4a3f33]">
-          {firstTime
-            ? "The timer starts when you press Begin."
-            : "The timer is still running while you read this."}
-        </p>
 
         <div className="mt-5 flex justify-end">
           <TabletButton tone="moss" onClick={onClose}>

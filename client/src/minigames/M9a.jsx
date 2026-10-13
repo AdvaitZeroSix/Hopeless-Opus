@@ -66,11 +66,10 @@ const CARDS = [
 const CARD_PAIRS = [CARDS.slice(0, 2), CARDS.slice(2, 4), CARDS.slice(4, 6)];
 
 const INSTRUCTIONS = [
-  "Press the node after each pair to reveal its two teachings. Opening another node closes the previous pair.",
-  "Drag or tap three principle cards into the answer box. Opening their teachings is optional; Check works either way.",
-  "Four teachings speak truth and two speak falsehood.",
-  "Use their claims to determine the three true principles, then press Check.",
-  "You have three lives. Redo your selection freely before checking again.",
+  "Each node guards a pair of teachings. Only one pair speaks at a time.",
+  "Of the six teachings, two are lies.",
+  "Three principles are true. Drag or tap them into the answer box, then press Check. Opening the teachings is optional.",
+  "A wrong answer costs a life.",
 ];
 
 const WINNING_PRINCIPLES = new Set(["knowledge", "power", "material"]);
