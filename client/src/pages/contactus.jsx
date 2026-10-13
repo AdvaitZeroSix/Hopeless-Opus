@@ -4,6 +4,24 @@ import scrollImage from '../assets/website/scroll.webp'
 
 const backgroundVideo = assetMap['assets/home-page-bg.mp4']
 
+const phoneIcon = (
+  <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-[1.6]" aria-hidden="true">
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+  </svg>
+)
+const mailIcon = (
+  <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-[1.6]" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </svg>
+)
+
+const contacts = [
+  { label: 'Contact Us · Viraj', value: '999xxxxxx', href: 'tel:999xxxxxx', action: 'Call', icon: phoneIcon },
+  { label: 'Contact Us · Sumeet', value: '999xxxxx', href: 'tel:999xxxxx', action: 'Call', icon: phoneIcon },
+  { label: 'Email', value: 'jobelessopus@acumen.com', href: 'mailto:jobelessopus@acumen.com', action: 'Mail', icon: mailIcon },
+]
+
 export default function ContactUs() {
   return (
     <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#17100b] font-serif">
@@ -27,7 +45,7 @@ export default function ContactUs() {
       />
       <Navbar />
       <div className="flex items-center justify-center p-10">
-      <div className="relative w-full max-w-[825px] min-h-[680px] bg-[#321d0b] px-[22px] pb-[70px]">
+      <div className="relative w-full max-w-[825px] min-h-[680px] border border-[#d6ae67]/50 bg-[#321d0b] px-[22px] pb-[70px] shadow-[0_0_60px_rgb(0_0_0/0.5),inset_0_0_0_4px_rgba(38,19,8,0.6),inset_0_0_0_5px_rgba(205,153,67,0.35)]">
 
         {/* Title on the painted scroll */}
         <div className="flex justify-center">
@@ -41,7 +59,7 @@ export default function ContactUs() {
 
         {/* Contact details */}
         <div className="mx-auto mt-[24px] max-w-[560px] text-center text-[#d9b87d]">
-          <h2 className="m-0 mb-2 text-[31px] font-bold leading-none">
+          <h2 className="m-0 mb-2 font-cinzel text-[31px] font-bold leading-none text-[#e8c877] [text-shadow:0_2px_0_rgb(0_0_0/0.55),0_0_36px_rgb(255_154_61/0.22)]">
             Reach the team
           </h2>
           <p className="m-0 mb-8 text-[17px] font-bold leading-[1.45] text-[#c39c62]">
@@ -50,38 +68,22 @@ export default function ContactUs() {
           </p>
 
           <div className="flex flex-col gap-4 text-left">
-            <a
-              href="tel:999xxxxxx"
-              className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
-            >
-              <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Viraj</span>
-                <span className="mt-1 block text-xl font-bold">999xxxxxx</span>
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Call</span>
-            </a>
-
-            <a
-              href="tel:999xxxxx"
-              className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
-            >
-              <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Sumeet</span>
-                <span className="mt-1 block text-xl font-bold">999xxxxx</span>
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Call</span>
-            </a>
-
-            <a
-              href="mailto:jobelessopus@acumen.com"
-              className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
-            >
-              <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Email</span>
-                <span className="mt-1 block break-all text-xl font-bold">jobelessopus@acumen.com</span>
-              </span>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Mail</span>
-            </a>
+            {contacts.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="group flex items-center gap-4 rounded-[7px] border border-[#d6ae67]/45 bg-[#0d0703]/55 px-5 py-4 text-[#ead7b5] no-underline shadow-[0_8px_24px_rgb(0_0_0/0.35)] backdrop-blur-[3px] transition duration-200 hover:-translate-y-0.5 hover:border-[#e8c877] hover:bg-[#0d0703]/75 focus-visible:border-[#e8c877]"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d6ae67]/60 bg-[#d6ae67]/10 text-[#e8c877] transition group-hover:bg-[#d6ae67]/25">
+                  {item.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-cinzel text-[11px] font-bold uppercase tracking-[.2em] text-[#c9b48f]">{item.label}</span>
+                  <span className="mt-1 block break-all font-cinzel text-xl font-bold text-[#ecd08a]">{item.value}</span>
+                </span>
+                <span className="font-cinzel text-[11px] font-bold uppercase tracking-widest text-[#d6ae67] transition group-hover:translate-x-1">{item.action} →</span>
+              </a>
+            ))}
           </div>
         </div>
       </div>
