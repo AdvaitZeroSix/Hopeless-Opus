@@ -2,9 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import { register, login, forgotPassword } from '../lib/api'
-import assetMap from '../story/cloudinaryAssetMap.json'
-
-const backgroundVideo = assetMap['assets/home-page-bg.mp4']
+import backgroundVideo from '../assets/homefinal.mp4'
 
 
 const initialForm = {

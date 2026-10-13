@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
+import { Loader2, Sparkles, ShieldAlert, Cpu, Home as HomeIcon } from 'lucide-react'
 import { minigameFor } from '../minigames/registry.js'
 import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
 import loadingBg from '../assets/loading/loading_bg.jpg'
@@ -116,6 +116,20 @@ const DESCRIPTIONS = {
   MG17B: 'Conquer the sacred lotus trial and prove your mastery.',
   MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
   MG19: 'Tune the frequencies and deduce the dial symbols to unlock the vault.',
+}
+
+function MinigameHomeButton() {
+  return (
+    <a
+      href="/"
+      aria-label="Return to home"
+      title="Home"
+      className="fixed left-4 top-4 z-[1100] inline-flex min-h-11 items-center gap-2 border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-3 pb-2 pt-1.5 font-serif text-[11px] font-bold leading-none tracking-[0.16em] text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:-translate-y-px hover:brightness-[1.18] focus-visible:-translate-y-px focus-visible:brightness-[1.18] focus-visible:[outline:1px_solid_#e5ad4c] max-[480px]:left-3 max-[480px]:top-3 max-[480px]:px-2.5"
+    >
+      <HomeIcon aria-hidden="true" className="h-4 w-4" />
+      <span>HOME</span>
+    </a>
+  )
 }
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
@@ -390,61 +404,72 @@ export default function MinigameLoader({ id, onComplete }) {
 
   if (!Component) {
     return (
-      <div className="relative w-full h-full min-h-screen flex flex-col items-center justify-center bg-[#06090e] text-slate-300 font-mono p-6">
-        <div className="flex flex-col items-center max-w-sm p-8 bg-red-950/20 border border-red-500/30 rounded-2xl text-center">
-          <ShieldAlert className="w-8 h-8 text-red-400 mb-3" />
-          <h3 className="text-sm font-bold text-red-300 uppercase tracking-widest mb-1">
-            Challenge Unavailable
-          </h3>
-          <p className="text-xs text-red-400/80 mb-4">
-            No minigame registered for ID: {key}
-          </p>
-          {onComplete && (
-            <button
-              onClick={() => onComplete(true)}
-              className="px-4 py-2 bg-red-900/40 hover:bg-red-900/60 border border-red-500/40 text-red-200 text-xs rounded-lg transition"
-            >
-              Skip Challenge
-            </button>
-          )}
+      <>
+        <MinigameHomeButton />
+        <div className="relative w-full h-full min-h-screen flex flex-col items-center justify-center bg-[#06090e] text-slate-300 font-mono p-6">
+          <div className="flex flex-col items-center max-w-sm p-8 bg-red-950/20 border border-red-500/30 rounded-2xl text-center">
+            <ShieldAlert className="w-8 h-8 text-red-400 mb-3" />
+            <h3 className="text-sm font-bold text-red-300 uppercase tracking-widest mb-1">
+              Challenge Unavailable
+            </h3>
+            <p className="text-xs text-red-400/80 mb-4">
+              No minigame registered for ID: {key}
+            </p>
+            {onComplete && (
+              <button
+                onClick={() => onComplete(true)}
+                className="px-4 py-2 bg-red-900/40 hover:bg-red-900/60 border border-red-500/40 text-red-200 text-xs rounded-lg transition"
+              >
+                Skip Challenge
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </>
     )
   }
 
   if (sessionError) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#06090e] p-6 text-center text-red-200">{sessionError}</div>
+    return (
+      <>
+        <MinigameHomeButton />
+        <div className="min-h-screen flex items-center justify-center bg-[#06090e] p-6 text-center text-red-200">{sessionError}</div>
+      </>
+    )
   }
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center">
-      {!assetsLoaded || !session ? (
-        <LoadingScreen
-          puzzleTitle={puzzleTitle}
-          keyId={key}
-          progress={progress}
-        />
-      ) : (
-        <Suspense
-          fallback={
-            <LoadingScreen
-              puzzleTitle={puzzleTitle}
-              keyId={key}
-              progress={100}
-            />
-          }
-        >
-          <div className="w-full h-full animate-fade-in">
-            {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
-            <Component
-              key={key}
-              onComplete={reportComplete}
-              session={session}
-              onSessionUpdate={updateSession}
-            />
-          </div>
-        </Suspense>
-      )}
-    </div>
+    <>
+      <MinigameHomeButton />
+      <div className="relative w-full h-full flex flex-col items-center justify-center">
+        {!assetsLoaded || !session ? (
+          <LoadingScreen
+            puzzleTitle={puzzleTitle}
+            keyId={key}
+            progress={progress}
+          />
+        ) : (
+          <Suspense
+            fallback={
+              <LoadingScreen
+                puzzleTitle={puzzleTitle}
+                keyId={key}
+                progress={100}
+              />
+            }
+          >
+            <div className="w-full h-full animate-fade-in">
+              {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
+              <Component
+                key={key}
+                onComplete={reportComplete}
+                session={session}
+                onSessionUpdate={updateSession}
+              />
+            </div>
+          </Suspense>
+        )}
+      </div>
+    </>
   )
 }

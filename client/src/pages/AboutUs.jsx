@@ -7,6 +7,30 @@ import Navbar from '../components/Navbar.jsx'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import scrollImage from '../assets/website/scroll.webp'
 import scrollLeftImage from '../assets/website/scroll-left.webp'
+import advaitPhoto from '../assets/about-photos/Advait.jpeg'
+import advaitSaxenaPhoto from '../assets/about-photos/Advait_Saxena.jpeg'
+import jaideepPhoto from '../assets/about-photos/Jaideep.jpeg'
+import jaswanthPhoto from '../assets/about-photos/Jaswanth.jpeg'
+import abhirajPhoto from '../assets/about-photos/Abhiraj.jpeg'
+import abhiramPhoto from '../assets/about-photos/Abhiram.jpeg'
+import aparajayaPhoto from '../assets/about-photos/Aparajaya.jpeg'
+import arunangshuPhoto from '../assets/about-photos/Arunangshu.jpeg'
+import harshitaPhoto from '../assets/about-photos/Harshita.jpeg'
+import malishkaPhoto from '../assets/about-photos/Malishka.jpeg'
+import medhaviPhoto from '../assets/about-photos/Medhavi.jpeg'
+import namanPhoto from '../assets/about-photos/Naman.jpeg'
+import neeleshPhoto from '../assets/about-photos/Neelesh.jpeg'
+import nishantPhoto from '../assets/about-photos/Nishant.jpeg'
+import prasangPhoto from '../assets/about-photos/Prasang.jpeg'
+import samyakPhoto from '../assets/about-photos/Samyak.jpeg'
+import sarahPhoto from '../assets/about-photos/Sarah.jpeg'
+import sashaPhoto from '../assets/about-photos/Sasha.jpeg'
+import shlokPhoto from '../assets/about-photos/Shlok.jpeg'
+import shoumikPhoto from '../assets/about-photos/Shoumik.jpeg'
+import sumeetPhoto from '../assets/about-photos/sumeet.jpeg'
+import trishaPhoto from '../assets/about-photos/Trisha.jpeg'
+import vidhiPhoto from '../assets/about-photos/Vidhi.jpeg'
+import virajPhoto from '../assets/about-photos/Viraj.jpeg'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -75,21 +99,37 @@ const phases = [
   { numeral: 'III', title: 'The Reckoning', image: 'assets/vishnu-sanctuary/Gemini_Generated_Image_qfoqwzqfoqwzqfoq.png', text: 'Every choice you made comes due at the sanctum.' },
 ]
 
-// Team cards, shown one at a time like the realms: the name is the caption
-// and `fact` is the line under it. `photo` is an image URL; leave it empty to
-// show a monogram card. Names and facts below are placeholders.
-const placeholder = (label, count, from = 1) => Array.from({ length: count }, (_, index) => ({
-  name: `${label} ${index + from}`,
-  fact: 'One fun fact about this person goes here.',
-  photo: '',
-}))
-
+// Team cards, shown one at a time like the realms, with each member's team
+// and fact displayed under their name. The first member is centered on load.
 const team = {
   core: [
-    { name: 'Sumeet', fact: 'One fun fact about Sumeet goes here.', photo: '' },
-    ...placeholder('Core Member', 7, 2),
+    { name: 'Viraj', fact: 'Claude s plan', photo: virajPhoto },
+    { name: 'Sumeet', fact: 'Rehpte baja dunga', photo: sumeetPhoto },
+    { name: 'Shlok', fact: 'Lord, what fools these mortals be!', photo: shlokPhoto },
+    { name: 'Samyak', fact: 'In ho, we believe', photo: samyakPhoto },
+    { name: 'Naman', fact: 'what do you get when 5 fish are divided by 2? tuna half…sorry', photo: namanPhoto },
+    { name: 'Medhavi', fact: 'thassa queen', photo: medhaviPhoto },
+    { name: 'Advait', fact: 'claude code goated', photo: advaitPhoto },
   ],
-  organising: placeholder('Organiser', 12),
+  organising: [
+    { name: 'Neelesh', fact: 'Backend by name, clueless by fame', photo: neeleshPhoto },
+    { name: 'Arunangshu', fact: 'Maine churaya tere dilka chain', photo: arunangshuPhoto },
+    { name: 'Vidhi', fact: 'Soft by nature, scary by reputation', photo: vidhiPhoto },
+    { name: 'Trisha', fact: 'i’m not me past 12 am', photo: trishaPhoto },
+    { name: 'Abhiram', fact: 'Vibe : 1 coding : 0', photo: abhiramPhoto },
+    { name: 'Malishka', fact: 'When life gives you lemons, story team throws it at us 😔', photo: malishkaPhoto },
+    { name: 'Prasang', fact: 'One commit away from being intolerable', photo: prasangPhoto },
+    { name: 'Harshita', fact: 'Carpe the hell out of this diem', photo: harshitaPhoto },
+    { name: 'Abhiraj', fact: 'A disciple of incompetence', photo: abhirajPhoto },
+    { name: 'Aparajaya', fact: 'Putting the hopeless in hopeless opus', photo: aparajayaPhoto },
+    { name: 'Shoumik', fact: 'I romanticise problems, then put them in a storyline.', photo: shoumikPhoto },
+    { name: 'Sasha', fact: 'Hopeless by nature, committed by Git', photo: sashaPhoto },
+    { name: 'Nishant', fact: 'We the real hos', photo: nishantPhoto },
+    { name: 'Sarah', fact: 'Prompts, Parties and Problems', photo: sarahPhoto },
+    { name: 'Jaswanth', fact: 'rolling rolling rolling got me stargazing', photo: jaswanthPhoto },
+    { name: 'Jaideep Karamuchi', fact: 'My code has character development', photo: jaideepPhoto },
+    { name: 'Advait Saxena', fact: 'bhuk lagi hai', photo: advaitSaxenaPhoto },
+  ],
 }
 
 // ----------------------------------------------------------------------
@@ -200,16 +240,16 @@ function EmberField({ density = 1, className = '' }) {
 
 // Kicker + gilded title + ornament rule. The `about-reveal` children are
 // animated by the page-level scroll reveal in AboutUs below.
-function SectionHeading({ kicker, title, children, align = 'center' }) {
+function SectionHeading({ kicker, title, children, align = 'center', className = '', titleSizeClassName = 'text-[clamp(32px,5vw,64px)]' }) {
   const centered = align === 'center'
   return (
-    <header className={`about-reveal mb-14 max-[620px]:mb-9 ${centered ? 'text-center' : ''}`}>
+    <header className={`about-reveal mb-14 max-[620px]:mb-9 ${centered ? 'text-center' : ''} ${className}`}>
       {kicker && (
         <p className="m-0 mb-4 text-[13px] uppercase tracking-[.42em] text-[#d6ae67] max-[620px]:text-[10px] max-[620px]:tracking-[.3em]">
           {kicker}
         </p>
       )}
-      <h2 className={`${gilded} m-0 font-cinzel text-[clamp(32px,5vw,64px)] font-bold leading-[1.05] tracking-[.04em]`}>
+      <h2 className={`${gilded} m-0 font-cinzel ${titleSizeClassName} font-bold leading-[1.05] tracking-[.04em]`}>
         {title}
       </h2>
       <Ornament className={centered ? 'mx-auto' : ''} />
@@ -272,7 +312,7 @@ function pose(offset, spacing) {
  * frameClass  Tailwind aspect class for the slide frame
  * spread      [desktop, compact] slide spacing as a multiple of slide width
  */
-function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slideClass, stageClass, frameClass, spread }) {
+function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slideClass, stageClass, frameClass, spread, sectionClass = 'py-28 max-[620px]:py-16', headingClassName, headingTitleSizeClassName, autoplayMs = AUTOPLAY_MS }) {
   const count = items.length
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -326,9 +366,9 @@ function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slid
   // Restarting on `active` gives manual navigation a full interval too
   useEffect(() => {
     if (!autoplay) return
-    const id = setTimeout(() => go(1), AUTOPLAY_MS)
+    const id = setTimeout(() => go(1), autoplayMs)
     return () => clearTimeout(id)
-  }, [autoplay, active, go])
+  }, [autoplay, active, go, autoplayMs])
 
   // Caption, light sweep on the front slide, and the autoplay dot fill
   useLayoutEffect(() => {
@@ -347,11 +387,11 @@ function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slid
           xPercent: 420, duration: 1.6, ease: 'power2.inOut', delay: 0.4, repeat: -1, repeatDelay: 2,
         })
       }
-      if (autoplay) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: AUTOPLAY_MS / 1000, ease: 'none' })
+      if (autoplay) gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: autoplayMs / 1000, ease: 'none' })
       else gsap.set(fill, { scaleX: 1 })
     }, section)
     return () => ctx.revert()
-  }, [active, autoplay, reducedMotion, slides])
+  }, [active, autoplay, reducedMotion, slides, autoplayMs])
 
   const onPointerDown = (event) => {
     if (event.button !== 0) return
@@ -406,7 +446,7 @@ function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slid
   const current = items[active]
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden py-28 max-[620px]:py-16" aria-roledescription="carousel" aria-label={label}>
+    <section ref={sectionRef} className={`relative overflow-hidden ${sectionClass}`} aria-roledescription="carousel" aria-label={label}>
       {/* Ambient wash of the focused slide behind the whole section */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         {items.map((item, index) => item.ambient && (
@@ -422,7 +462,7 @@ function Coverflow({ items, kicker, title, intro, label, noun, renderMedia, slid
       </div>
 
       <div className="px-10 max-[620px]:px-4">
-        <SectionHeading kicker={kicker} title={title}>{intro}</SectionHeading>
+        <SectionHeading kicker={kicker} title={title} className={headingClassName} titleSizeClassName={headingTitleSizeClassName}>{intro}</SectionHeading>
       </div>
 
       <div
@@ -831,8 +871,35 @@ function ChapterScroll() {
 }
 
 // ----------------------------------------------------------------------
-// Team: core team, then organising team
+// Team: core team, then organising teams
 // ----------------------------------------------------------------------
+
+const memberTeams = {
+  Abhiraj: 'Web Dev',
+  Abhiram: 'Web Dev',
+  Sasha: 'Web Dev',
+  Sarah: 'Web Dev',
+  Advait: 'Web Dev',
+  'Advait Saxena': 'Web Dev',
+  Viraj: 'Web Dev',
+  Sumeet: 'Web Dev',
+  Nishant: 'Web Dev',
+  Prasang: 'Web Dev',
+  Neelesh: 'Web Dev',
+  Medhavi: 'Story',
+  Shlok: 'Story',
+  Naman: 'Story',
+  Arunangshu: 'Story',
+  Vidhi: 'Story',
+  Shoumik: 'Story',
+  Harshita: 'Story',
+  Samyak: 'Design',
+  Trisha: 'Design',
+  Malishka: 'Design',
+  Aparajaya: 'Design',
+  Jaswanth: 'Design',
+  'Jaideep Karamuchi': 'Web Dev',
+}
 
 const toItems = (members) => members.map((member) => ({
   ...member,
@@ -842,7 +909,11 @@ const toItems = (members) => members.map((member) => ({
 }))
 
 const coreItems = toItems(team.core)
-const organisingItems = toItems(team.organising)
+const organisingGroups = ['Web Dev', 'Story', 'Design'].map((name) => ({
+  name,
+  items: toItems(team.organising.filter((member) => memberTeams[member.name] === name)),
+}))
+const [webDevGroup, ...smallerOrganisingGroups] = organisingGroups
 
 function initials(name) {
   return name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
@@ -862,18 +933,20 @@ function MemberMedia({ member }) {
   )
 }
 
-// Portrait 3:4 member cards; stage height = slide height (4/3 of the width)
-// plus room for the reflection
+// Smaller portrait cards and tighter section spacing keep the team area compact
 const memberCard = {
   noun: 'team member',
   renderMedia: (member) => <MemberMedia member={member} />,
   frameClass: 'aspect-[3/4]',
-  slideClass: 'w-[clamp(200px,24vw,340px)] max-[699px]:w-[clamp(200px,58vw,340px)]',
-  stageClass: 'h-[calc(clamp(267px,32vw,453px)+130px)] max-[699px]:h-[calc(clamp(267px,77.33vw,453px)+70px)]',
+  slideClass: 'w-[clamp(180px,20vw,280px)] max-[699px]:w-[clamp(170px,50vw,280px)]',
+  stageClass: 'h-[calc(clamp(240px,26.67vw,373px)+100px)] max-[699px]:h-[calc(clamp(227px,66.67vw,373px)+60px)]',
+  sectionClass: 'py-12 max-[620px]:py-8',
+  headingClassName: '!mb-8 max-[620px]:!mb-6',
+  autoplayMs: 3500,
   spread: [0.92, 0.86],
 }
 
-// Core team first, organising team directly below it
+// Core team first, followed by Web Dev, Story and Design organising carousels
 function TeamCarousel() {
   return (
     <>
@@ -885,14 +958,30 @@ function TeamCarousel() {
         intro="The people working tirelessly to craft unforgettable experiences and challenging adventures for every participant."
         label="Core Team"
       />
-      <Coverflow
-        {...memberCard}
-        items={organisingItems}
-        kicker="The Hands Behind It"
-        title="Organising Team"
-        intro="The crew who keep every stop of the journey running."
-        label="Organising Team"
-      />
+      <section aria-label="Organising Committee" className="relative">
+        <SectionHeading title="Organising Committee" className="!mb-0 px-10 pt-8 max-[620px]:px-4 max-[620px]:pt-6" />
+        <Coverflow
+          {...memberCard}
+          sectionClass="pt-4 pb-8 max-[620px]:pt-2 max-[620px]:pb-6"
+          headingTitleSizeClassName="text-[clamp(24px,3.6vw,48px)]"
+          items={webDevGroup.items}
+          title={webDevGroup.name}
+          label={`Organising Committee: ${webDevGroup.name}`}
+        />
+        <div className="grid grid-cols-1 gap-x-6 lg:grid-cols-2">
+          {smallerOrganisingGroups.map(({ name, items }) => (
+            <Coverflow
+              key={name}
+              {...memberCard}
+              sectionClass="pt-4 pb-8 max-[620px]:pt-2 max-[620px]:pb-6"
+              headingTitleSizeClassName="text-[clamp(24px,3.6vw,48px)]"
+              items={items}
+              title={name}
+              label={`Organising Committee: ${name}`}
+            />
+          ))}
+        </div>
+      </section>
     </>
   )
 }
