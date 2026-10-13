@@ -185,7 +185,7 @@ function Instructions({ onStart }) {
             <p className="mt-2 text-sm leading-6 text-[#ddd0b9]">
               Start with <b>2 coins</b>. Make exactly{" "}
               <b>10 exchanges</b> and finish with exactly{" "}
-              <b>7 coins</b>.
+              <b>7 coins</b>. The timer starts when you press <b>Enter the Market</b>.
             </p>
           </div>
 
@@ -390,8 +390,11 @@ function StallCard({
 export default function M9C({ onComplete, session, onSessionUpdate }) {
   const minigameId = session?.minigameId || "MG9C";
 
-  const [showInstructions, setShowInstructions] = useState(true);
-  const [started, setStarted] = useState(false);
+  // begunAt (set when Start is pressed) or a saved board means "already playing";
+  // a session that was only created on mount must still show the instructions.
+  const [alreadyBegun] = useState(() => Boolean(session?.begunAt || loadLocalSession()));
+  const [showInstructions, setShowInstructions] = useState(!alreadyBegun);
+  const [started, setStarted] = useState(alreadyBegun);
 
   const [coins, setCoins] = useState(STARTING_COINS);
 
@@ -410,6 +413,10 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
 
   const sessionInitRef = useRef(false);
   const finishRef = useRef(false);
+  // Wall-clock anchor for the countdown so throttled tabs never drift.
+  const startedAtMsRef = useRef(
+    alreadyBegun && session?.startedAt ? new Date(session.startedAt).getTime() : null,
+  );
 
   const exchangesUsed = history.length;
 
@@ -457,10 +464,11 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          if (game.startedAt) {
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
+            startedAtMsRef.current = new Date(game.startedAt).getTime();
             const elapsed = Math.max(
               0,
-              Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+              Math.floor((Date.now() - startedAtMsRef.current) / 1000),
             );
             const remaining = Math.max(0, duration - elapsed);
             setSecondsLeft(remaining);
@@ -497,20 +505,20 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
 
   useEffect(() => {
     if (!started || showInstructions || isGameOver || timeUp || skipped) return;
+    if (startedAtMsRef.current === null) startedAtMsRef.current = Date.now();
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setTimeUp(true);
-          finishGame(false, 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+      const elapsed = Math.floor((Date.now() - startedAtMsRef.current) / 1000);
+      const remaining = Math.max(0, timerDuration - elapsed);
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        setTimeUp(true);
+        finishGame(false, 0);
+      }
+    }, 500);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, showInstructions, isGameOver, timeUp, skipped]);
+  }, [started, showInstructions, isGameOver, timeUp, skipped, timerDuration]);
 
   const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
 
@@ -535,6 +543,9 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
           setTimerDuration(duration);
         }
         onSessionUpdate?.(data.game);
+        if (data.game.startedAt) {
+          startedAtMsRef.current = new Date(data.game.startedAt).getTime();
+        }
         // Returning player with live session: resume remaining time + board.
         if (data.game.startedAt && !data.game.completed) {
           const elapsed = Math.max(
@@ -559,6 +570,7 @@ export default function M9C({ onComplete, session, onSessionUpdate }) {
       console.warn("Could not start minigame on server:", err);
     }
 
+    if (startedAtMsRef.current === null) startedAtMsRef.current = Date.now();
     setSecondsLeft(duration);
     setStarted(true);
     setShowInstructions(false);

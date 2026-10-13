@@ -1290,8 +1290,15 @@ function App({ onComplete, session, onSessionUpdate }) {
                 <p>Now return each piece into the heart,</p>
                 <p>Let every piece find its rightful place,</p>
                 <p>And restore the forgotten form with grace.</p>
+                <p className="mt-3 not-italic opacity-80">Choose a fragment, then touch the place it remembers.</p>
               </div>
             </div>
+
+            <p className="mb-8 max-w-xl text-sm leading-7 text-[#d0c0a5]">
+              <strong className="text-[#e8d4ae]">How to play:</strong> drag each of the five fragments
+              onto the lotus outline, or pick a fragment and then touch the place where it belongs. The
+              riddle above hints at where each piece goes. Restore the whole lotus before time runs out.
+            </p>
 
             <button
               type="button"
