@@ -747,31 +747,31 @@ function Hearts({ lives }) {
    INSTRUCTIONS
    ================================================================ */
 
-function InstructionsContent({ minutes }) {
+function InstructionsContent() {
   const steps = [
     {
       number: '01',
-      title: 'Calibrate the rings',
+      title: 'Wake the wheel',
       description:
-        'Press a ring and drag to spin it. Set the outer, middle and inner rings to the calibration clue, then press the lock at the centre.',
+        'Press a ring and drag to spin it. The wheel will not answer until it is set as the clue demands. The lock waits at the centre.',
     },
     {
       number: '02',
-      title: 'Reveal the letters',
+      title: 'Read the parchment',
       description:
-        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
+        'Once the wheel wakes, its rings move as one. The parchment holds the way to each letter.',
     },
     {
       number: '03',
-      title: 'Mind your lives',
+      title: 'Choose carefully',
       description:
-        `A wrong press costs a life. You have ${MAX_LIVES} lives and ${minutes} minutes, and the sands keep falling while these instructions are open.`,
+        'Every wrong reveal costs a life.',
     },
     {
       number: '04',
       title: 'Recover both words',
       description:
-        'A word is decoded when its last letter is revealed. Decode both inscriptions to win.',
+        'Two inscriptions lie buried. Bring both back.',
     },
   ]
 
@@ -2025,7 +2025,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
               "
             >
 
-              <InstructionsContent minutes={Math.round(timerSeconds / 60)} />
+              <InstructionsContent />
 
             </div>
 

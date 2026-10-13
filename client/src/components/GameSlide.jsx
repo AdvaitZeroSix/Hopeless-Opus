@@ -7,6 +7,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
+import TimeJumpScreen from "./TimeJumpScreen";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
 import { useQuery } from "@tanstack/react-query";
@@ -534,6 +535,58 @@ export default function GameSlide() {
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
 
+  // Time Jump Transition detection
+  const timeJumpData = useMemo(() => {
+    if (!story) return null;
+    const isJumpId = typeof story.storyID === "string" && /jump/i.test(story.storyID);
+    const lineWithJump = (story.text || []).find(
+      (t) => typeof t === "string" && /jump\s*in\s*time/i.test(t)
+    );
+    if (!isJumpId && !lineWithJump && !story.isJumpInTime) return null;
+
+    let fromYear = "YEAR 1";
+    let toYear = "YEAR 2";
+    const text = lineWithJump || story.text?.[0] || "Jump in time";
+
+    const NODE_YEAR_MAP = {
+      "2_img_jumpin_1002c": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1003e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_1013g": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1014e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_501": { fromYear: "1564", toYear: "2026" },
+      "3_3": { fromYear: "2026", toYear: "1987" },
+      "3_37": { fromYear: "1987", toYear: "2026" },
+      "3_43a": { fromYear: "2026", toYear: "1987" },
+      "3_43A": { fromYear: "2026", toYear: "1987" },
+      "3_62": { fromYear: "2007", toYear: "2026" },
+    };
+
+    if (story.storyID && NODE_YEAR_MAP[story.storyID]) {
+      fromYear = NODE_YEAR_MAP[story.storyID].fromYear;
+      toYear = NODE_YEAR_MAP[story.storyID].toYear;
+    }
+
+    if (lineWithJump) {
+      const match = lineWithJump.match(/from\s+([A-Za-z0-9\s]+?)\s+to\s+([A-Za-z0-9\s]+)/i);
+      if (match) {
+        fromYear = match[1].trim();
+        toYear = match[2].trim();
+      }
+    }
+
+    const isVideoMedia =
+      typeof story.backgroundImg === "string" &&
+      (story.backgroundImg.toLowerCase().endsWith(".mp4") ||
+        story.backgroundImg.toLowerCase().endsWith(".webm") ||
+        story.backgroundImg.includes("/video/upload/"));
+
+    return {
+      fromYear,
+      toYear,
+      text,
+      customMedia: isVideoMedia ? story.backgroundImg : null,
+    };
+  }, [story]);
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
 
@@ -592,8 +645,8 @@ export default function GameSlide() {
       )}
 
       {/* Top Header Bar */}
-      {/* Hidden during minigames: it sat above them and swallowed clicks on their top bar */}
-      <header hidden={!!activeMinigame} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+      {/* Hidden during minigames and time jumps */}
+      <header hidden={!!activeMinigame || !!timeJumpData} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
           <a
             href="/"
@@ -631,7 +684,7 @@ export default function GameSlide() {
       </header>
 
       {/* Main Presentation Area: Minigame or Dialogue */}
-      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || isCutscene ? "p-0" : "p-6 md:p-12"}`}>
+      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || isCutscene || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
         {activeMinigame ? (
           /* Minigame Challenge (Triggered between dialogues before next dialogue comes) */
           <div className="relative flex items-center justify-center w-full h-full animate-fade-in overflow-hidden">
@@ -677,6 +730,16 @@ export default function GameSlide() {
               {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
             </p>
           </div>
+        ) : timeJumpData ? (
+          /* Time Jump Transition Screen */
+          <TimeJumpScreen
+            key={`tj-${story.storyID}-${timeJumpData.fromYear}-${timeJumpData.toYear}`}
+            fromYear={timeJumpData.fromYear}
+            toYear={timeJumpData.toYear}
+            text={timeJumpData.text}
+            customMedia={timeJumpData.customMedia}
+            onComplete={() => advance(story.storyID, { choiceIndex: 0 })}
+          />
         ) : isCutscene ? (
           /* Fullscreen Video Cutscene without dialogue box */
           <div
@@ -786,20 +849,18 @@ export default function GameSlide() {
 
               {/* Dialogue Text with Typewriter */}
               <div
-                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
-                  currentLineData.isAction
-                    ? "italic text-amber-200/80"
-                    : activeSpeakerConfig
-                      ? activeSpeakerConfig.dialogueTextColor
-                      : "text-gray-200"
-                }`}
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${currentLineData.isAction
+                  ? "italic text-amber-200/80"
+                  : activeSpeakerConfig
+                    ? activeSpeakerConfig.dialogueTextColor
+                    : "text-gray-200"
+                  }`}
               >
                 {displayedText}
                 {!isLineComplete && (
                   <span
-                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
-                      activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
-                    }`}
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
+                      }`}
                   />
                 )}
               </div>
