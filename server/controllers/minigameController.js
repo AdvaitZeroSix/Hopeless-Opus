@@ -227,6 +227,9 @@ export const recordRetryOrReset = async (req, res) => {
         const game = user.minigames.find((g) => g.minigameId === minigameId);
         if (!game) return { status: 400, body: { message: "Minigame has not been started yet" } };
         if (game.completed) return { status: 400, body: { message: "Minigame is already completed" } };
+        // Once the life budget is exhausted the session is over, even if
+        // /minigames/complete hasn't landed yet — no further retry is granted.
+        if (game.livesLeft === 0) return { status: 400, body: { message: "No lives remaining" } };
 
         game.retries += 1;
         if (deductLife && game.livesLeft > 0) {
