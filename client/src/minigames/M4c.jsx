@@ -596,23 +596,28 @@ function M4c({
     if (conflicts.size) {
       const nextLives = Math.max(0, lives - 1)
       const nextRetries = retries + 1
-      setLives(nextLives)
-      setRetries(nextRetries)
 
       setMessage(
         'Conflicting shapes are marked in red.',
       )
 
+      // Record the retry on the server BEFORE updating local lives: setting
+      // lives to 0 here would flip `gameLost` immediately, firing the loss
+      // effect's /minigames/complete while this retry-reset call (which may
+      // be the one that deducts the final life) is still in flight — a race
+      // that can 500 and leave the session's retries/livesLeft out of sync.
       try {
         const { data } = await api.post('/minigames/retry-reset', {
           minigameId,
           deductLife: true,
         })
-        if (data?.retries !== undefined) setRetries(data.retries)
-        if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+        setRetries(data?.retries ?? nextRetries)
+        setLives(data?.livesLeft ?? nextLives)
         onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
       } catch (err) {
         console.warn('Could not record retry on server:', err)
+        setRetries(nextRetries)
+        setLives(nextLives)
       }
 
       saveLocalSession({ board })

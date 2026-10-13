@@ -1115,33 +1115,35 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
 
   const flashError =
-    () => {
+    async () => {
 
+      // The shake animation is purely visual and can run immediately.
       setShaking(true)
-
-      const nextLives = Math.max(0, lives - 1)
-      const nextRetries = retries + 1
-
-      setLives(nextLives)
-      setRetries(nextRetries)
-      setLifeLost({ left: nextLives, key: Date.now() })
-
       setTimeout(
         () => setShaking(false),
         450
       )
 
-      // Minimal backend hit: one call per mistake, keeps score honest across reloads.
-      api
-        .post('/minigames/retry-reset', { minigameId, deductLife: true })
-        .then(({ data }) => {
-          if (data?.retries !== undefined) setRetries(data.retries)
-          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
-          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
-        })
-        .catch((err) => {
-          console.warn('Could not record retry on server:', err)
-        })
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+
+      // Record the retry on the server BEFORE updating local lives: setting
+      // lives to 0 synchronously here would let a loss effect fire
+      // /minigames/complete while this retry-reset call (which may be the
+      // one deducting the final life) is still in flight — a race that can
+      // 500 and leave the session's retries/livesLeft out of sync.
+      try {
+        const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+        setRetries(data?.retries ?? nextRetries)
+        setLives(data?.livesLeft ?? nextLives)
+        setLifeLost({ left: data?.livesLeft ?? nextLives, key: Date.now() })
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
+      } catch (err) {
+        console.warn('Could not record retry on server:', err)
+        setRetries(nextRetries)
+        setLives(nextLives)
+        setLifeLost({ left: nextLives, key: Date.now() })
+      }
     }
 
 
