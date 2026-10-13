@@ -1024,7 +1024,7 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033246/hopeless_opus/story/09a_and10a.png",
     "backgroundMusic": null,
     "nextID": [
-      "1101e"
+      "1004e"
     ],
     "levelEnd": true,
     "choice": [],
@@ -1034,58 +1034,74 @@
     ]
   },
   {
-    "storyID": "1101e",
+    "storyID": "1004e",
     "text": [
-      "PLAYER 2: I can't believe we're doing this again.",
-      "PLAYER 1: Differently this time, we're going to succeed."
+      "The players stand behind a bookshelf, watching the Librarian through the gap between the shelves.",
+      "The Librarian takes a small brass key from his desk, places it inside a large, book-shaped box, and carefully puts it on a nearby shelf."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033246/hopeless_opus/story/09a_and10a.png",
     "backgroundMusic": null,
     "nextID": [
-      "1102e"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      "Player 2",
-      "Player 1"
-    ]
-  },
-  {
-    "storyID": "1102e",
-    "text": [
-      "PLAYER 2: That's not a method... and if it doesn't work?",
-      "PLAYER 1: Don't worry about that. Ready?"
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
-    "backgroundMusic": null,
-    "nextID": [
-      "1103e"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      "Player 2",
-      "Player 1"
-    ]
-  },
-  {
-    "storyID": "1103e",
-    "text": [
-      "PLAYER 2: No."
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
-    "backgroundMusic": null,
-    "nextID": [
-      "1201e",
-      "1201f"
+      "1005e"
     ],
     "levelEnd": true,
-    "choice": [
-      "Key stolen successfully",
-      "Failed both routes"
-    ],
+    "choice": [],
     "characters": [
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "1005e",
+    "text": [
+      "PLAYER 1: There. That's the one he put the key in.",
+      "PLAYER 2: It's massive. And definitely not a normal book."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "1006e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1006e",
+    "text": [
+      "PLAYER 1: Wait, there's a lock on it.",
+      "PLAYER 2: A symbol lock. So of course we can't just open it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "1007e"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "1007e",
+    "text": [
+      "PLAYER 1: Alright, let's figure it out.",
+      "PLAYER 2: Or we give up and try the backdoor."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "MG1C"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      "Player 1",
       "Player 2"
     ]
   },
@@ -4397,6 +4413,23 @@
     "nextID": [
       "1001d",
       "1001e"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "MG1C",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "1201e",
+      "1201f"
     ],
     "levelEnd": true,
     "choice": [],
