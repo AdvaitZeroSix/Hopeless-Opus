@@ -32,6 +32,19 @@ extra wrinkle: since a fresh team starts at Phase 1, not Phase 2, it seeds
 `currentStoryId` directly in MongoDB to isolate the test to Phase 2 —
 see that doc for why.
 
+## Phase 3
+
+| Doc | Script |
+|---|---|
+| [entry-load-test.md](./phase3-entry-load-test.md) | `sim/phase3/entry-load-test.js` |
+
+Phase 3 is the finale, with no registration or login step of its own —
+teams carry over from Phase 2 already authenticated. Its load-test concern
+is every surviving team's client requesting the Phase 3 opening node
+simultaneously the instant it unlocks. Like Phase 2's minigames script, it
+seeds `currentStoryId` directly in MongoDB to isolate the test from Phase
+1/2's own latency rather than chaining behind them.
+
 ## Cross-cutting
 
 | Doc | Covers |
