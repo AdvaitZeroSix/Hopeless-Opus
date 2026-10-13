@@ -20,12 +20,7 @@ const contacts = [
 
 export default function ContactUs() {
   return (
-    <PageShell
-      kicker="Reach the team"
-      title="Contact us"
-      intro="Questions about Hopeless Opus? Contact us directly. We'll get back to you as soon as we can."
-      compact
-    >
+    <PageShell title="Reach the team" compact>
       <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-3 p-0 max-[900px]:grid-cols-1">
         {contacts.map((item) => (
           <li key={item.label} className={`flex ${item.wide ? 'col-span-2 max-[900px]:col-span-1' : ''}`}>
