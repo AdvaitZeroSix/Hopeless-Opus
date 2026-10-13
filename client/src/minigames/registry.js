@@ -8,7 +8,7 @@ import { lazy } from "react";
  * Component has no game yet — the story advances straight through it.
  */
 export const MINIGAMES = {
-  MG1A: { route: "/m1a", Component: lazy(() => import("./M1a.jsx")) },
+  MG1A: { route: "/m1a", Component: lazy(() => import("./M1A.jsx")) },
   MG1C: { route: "/m1c", Component: lazy(() => import("./M1c.jsx")) },
   MG1D: { route: "/m1d", Component: lazy(() => import("./M1d.jsx")) },
   MG1B: { route: "/m1b", Component: lazy(() => import("./M1b.jsx")) },
