@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateScore } from "../utils/scoringService.js";
 
-// Games with no on-screen timer (MG9B, MG9E, MG10, MG14 — timerSeconds: 0 in
+// Games with no on-screen timer (MG9B, MG10, MG14 — timerSeconds: 0 in
 // config/minigameRules.js) must not be scored against a hidden 300s limit.
 // A long but genuine win should still score the full base amount.
 test("calculateScore applies no time penalty when timerSeconds is 0 (no timer)", () => {
