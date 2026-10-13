@@ -45,7 +45,7 @@ export default function RulesAndRegulations() {
       <Navbar />
       <div className="flex items-center justify-center p-8">
 
-      <div className="relative w-full max-w-[590px] bg-[#e5d3a9] rounded-md px-16 pb-[245px] pt-24 text-[#17120d] font-serif shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
+      <div className="relative w-full max-w-[680px] bg-[#e5d3a9] rounded-md px-16 pb-[245px] pt-24 text-[#17120d] font-serif shadow-[0_8px_25px_rgba(0,0,0,0.5)]">
 
         {/* Framed parchment border */}
         <div className="pointer-events-none absolute inset-6 border border-[#4b3b27]" />
@@ -90,15 +90,29 @@ export default function RulesAndRegulations() {
         </div>
 
         {/* Heading */}
-        <h1 className="relative mb-8 text-center text-2xl font-normal tracking-wide">
+        <h1 className="relative m-0 text-center font-cinzel text-[clamp(24px,3.2vw,34px)] font-bold tracking-[.1em] text-[#2b1d10] [text-shadow:0_1px_0_rgb(255_240_200/0.5)]">
           RULES AND REGULATIONS
         </h1>
+        <p className="relative mb-2 mt-2 text-center text-[13px] italic text-[#5a4630]">
+          The code every seeker of the Opus swears to keep
+        </p>
+        <svg viewBox="0 0 240 24" className="relative mx-auto mb-6 block h-6 w-[240px] max-w-full text-[#8a5a1c]" aria-hidden="true">
+          <path d="M4 12 H96" fill="none" stroke="currentColor" strokeWidth="1" />
+          <path d="M144 12 H236" fill="none" stroke="currentColor" strokeWidth="1" />
+          <path d="M120 2 L130 12 L120 22 L110 12 Z" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="120" cy="12" r="2.6" fill="currentColor" />
+          <circle cx="102" cy="12" r="1.6" fill="currentColor" />
+          <circle cx="138" cy="12" r="1.6" fill="currentColor" />
+        </svg>
 
         {/* Rules */}
-        <ol className="relative list-decimal pl-8 pr-4 text-[13px] leading-[1.42]">
+        <ol className="relative m-0 grid list-none gap-2 p-0 pl-2 pr-4 text-[14px] leading-[1.4]">
           {rules.map((rule, index) => (
-            <li key={index} className="mb-1 pl-1">
-              {rule}
+            <li key={index} className="flex items-start gap-3 rounded-[4px] px-2 py-1 transition-colors duration-200 hover:bg-[#4b3b27]/10">
+              <span className="mt-[1px] grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#4b3b27] bg-[#4b3b27] font-cinzel text-[11px] font-bold text-[#e5d3a9]" aria-hidden="true">
+                {index + 1}
+              </span>
+              <span>{rule}</span>
             </li>
           ))}
         </ol>
