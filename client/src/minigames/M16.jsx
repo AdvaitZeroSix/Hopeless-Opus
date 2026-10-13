@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
 import { M16_ASSETS } from './minigameAssets.js'
 
@@ -274,7 +275,9 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
           return
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved board marks a returning player. Otherwise keep the briefing up.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           const elapsed = Math.max(
             0,
             Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
@@ -441,42 +444,40 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
 
   const startGame = async () => {
     let duration = timerDurationSeconds
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        if (data.game.retries !== undefined) setRetriesUsed(data.game.retries)
-        // Resumed session: restore remaining time + board, skip briefing
-        if (data.game.startedAt) {
-          const elapsed = Math.max(
-            0,
-            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
-          )
-          setSecondsRemaining(Math.max(0, duration - elapsed))
-          const saved = loadLocalSession()
-          if (saved) {
-            if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
-              setLevelIndex(saved.levelIndex)
-              setSegments(
-                Array.isArray(saved.segments) && saved.segments.length > 0
-                  ? saved.segments
-                  : buildSegments(LEVELS[saved.levelIndex]),
-              )
-              if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
-              if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
-            }
-            setHasStarted(true)
-            onSessionUpdate?.(data.game)
-            return
-          }
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the briefing.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.retries !== undefined) setRetriesUsed(game.retries)
+      // Resumed session: restore remaining time + board, skip briefing
+      if (game.startedAt) {
+        const elapsed = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+        )
+        setSecondsRemaining(Math.max(0, duration - elapsed))
+        const saved = loadLocalSession()
+        if (saved) {
+          if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
+            setLevelIndex(saved.levelIndex)
+            setSegments(
+              Array.isArray(saved.segments) && saved.segments.length > 0
+                ? saved.segments
+                : buildSegments(LEVELS[saved.levelIndex]),
+            )
+            if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
+            if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
+          }
+          setHasStarted(true)
+          onSessionUpdate?.(game)
+          return
+        }
+      }
+      onSessionUpdate?.(game)
     }
 
     setSecondsRemaining(duration)
