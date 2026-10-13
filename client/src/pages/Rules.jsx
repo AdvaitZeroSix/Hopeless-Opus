@@ -23,24 +23,20 @@ const rules = [
 
 export default function RulesAndRegulations() {
   return (
-    <PageShell
-      kicker="The code of the Opus"
-      title="Rules and regulations"
-      intro="Every seeker who enters the Opus swears to keep these. Play fair, respect the others who walk beside you, and the labyrinth will do the rest."
-    >
-      <ol className="m-0 mt-10 grid list-none grid-cols-2 gap-5 p-0 max-[860px]:grid-cols-1">
+    <PageShell title="The code of the Opus" compact>
+      <ol className="m-0 mt-4 grid list-none grid-cols-3 gap-3 p-0 max-[1100px]:grid-cols-2 max-[700px]:grid-cols-1">
         {rules.map((rule, index) => (
           <li
             key={rule.title}
-            className={`${glassBox} flex items-start gap-5 px-6 py-5 transition-[background-color,border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-[#e8c877] hover:bg-[#0d0703]/75`}
+            className={`${glassBox} flex items-start gap-3 px-4 py-3 transition-[background-color,border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-[#e8c877] hover:bg-[#0d0703]/75`}
           >
-            <span className="w-12 shrink-0 text-[40px] font-bold leading-none text-[#e8c877]/80 [font-variant-numeric:tabular-nums] [text-shadow:0_2px_0_rgb(0_0_0/0.55)]" aria-hidden="true">
+            <span className="w-9 shrink-0 text-[28px] font-bold leading-none text-[#e8c877]/80 [font-variant-numeric:tabular-nums] [text-shadow:0_2px_0_rgb(0_0_0/0.55)]" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="min-w-0">
-              <h2 className="m-0 text-[clamp(17px,1.5vw,21px)] font-bold leading-[1.25] text-[#ecd08a]">{rule.title}</h2>
+              <h2 className="m-0 text-[clamp(14px,1.15vw,17px)] font-bold leading-[1.2] text-[#ecd08a]">{rule.title}</h2>
               {rule.detail && (
-                <p className="m-0 mt-2 font-serif text-[clamp(15px,1.3vw,17px)] leading-[1.6] text-[#ece2d1]">{rule.detail}</p>
+                <p className="m-0 mt-1 font-serif text-[clamp(13px,1vw,15px)] leading-[1.4] text-[#ece2d1]">{rule.detail}</p>
               )}
             </div>
           </li>

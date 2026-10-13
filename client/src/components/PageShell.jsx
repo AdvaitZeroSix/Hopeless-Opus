@@ -34,7 +34,7 @@ export const glassBox = 'rounded-[6px] border border-[#d6ae67]/45 bg-[#0d0703]/5
  * Page frame shared by the Rules and Contact pages: looping video, brass corners,
  * navbar and a home-style title block (kicker, big gold title, ornament, intro).
  */
-export default function PageShell({ kicker, title, intro, children }) {
+export default function PageShell({ kicker, title, intro, compact = false, children }) {
   return (
     <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#17100b] font-cinzel">
       <video
@@ -59,14 +59,16 @@ export default function PageShell({ kicker, title, intro, children }) {
         <Navbar />
       </div>
 
-      <main className="relative z-10 mx-auto w-full max-w-[1200px] px-[clamp(24px,5vw,72px)] pb-24 pt-10">
-        <header className="rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px] max-[780px]:text-center">
-          <p className="m-0 mb-4 text-[13px] uppercase tracking-[.42em] text-[#d6ae67] max-[620px]:text-[10px] max-[620px]:tracking-[.3em]">{kicker}</p>
-          <h1 className={`${goldTextOutlined} m-0 text-[clamp(44px,6.8vw,104px)] font-bold leading-[0.95] tracking-[.02em]`}>{title}</h1>
-          <Ornament className="max-[780px]:mx-auto" />
-          <p className="m-0 mt-7 max-w-[760px] text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto">
-            {intro}
-          </p>
+      <main className={`relative z-10 mx-auto w-full max-w-[1200px] px-[clamp(24px,5vw,72px)] ${compact ? 'pb-6 pt-4' : 'pb-24 pt-10'}`}>
+        <header className={`rounded-[6px] bg-black/45 shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px] max-[780px]:text-center ${compact ? 'px-[clamp(24px,3vw,44px)] py-5' : 'px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)]'}`}>
+          {kicker && <p className="m-0 mb-4 text-[13px] uppercase tracking-[.42em] text-[#d6ae67] max-[620px]:text-[10px] max-[620px]:tracking-[.3em]">{kicker}</p>}
+          <h1 className={`${goldTextOutlined} m-0 font-bold leading-[0.95] tracking-[.02em] ${compact ? 'text-[clamp(32px,4vw,54px)]' : 'text-[clamp(44px,6.8vw,104px)]'}`}>{title}</h1>
+          <Ornament className={`max-[780px]:mx-auto ${compact ? '!mt-3' : ''}`} />
+          {intro && (
+            <p className="m-0 mt-7 max-w-[760px] text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto">
+              {intro}
+            </p>
+          )}
         </header>
 
         {children}
