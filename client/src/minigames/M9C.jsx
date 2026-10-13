@@ -228,7 +228,8 @@ function Instructions({ onStart }) {
               <span className="font-bold text-[#f4cc78]">
                 IMPORTANT:
               </span>{" "}
-              A merchant never strikes the same bargain twice.
+              Each Buy or Trade bargain can only be claimed once.
+              Selling an item does not consume the merchant's bargain.
             </p>
           </div>
 
