@@ -12,7 +12,7 @@ const { default: Control } = await import("../models/gameControl.js");
 const { default: Audit } = await import("../models/adminAudit.js");
 const { phaseEndingIds } = await import("../services/storyContent.js");
 
-test("Opening Phase 3 admits only completed Phase 2 teams in the real global top 30", { timeout: 90000 }, async t => {
+test("Opening Phase 3 admits the top 30 among Phase 2 finishers, backfilling unfinished leaders", { timeout: 90000 }, async t => {
   const mongo = await MongoMemoryServer.create(); await mongoose.connect(mongo.getUri());
   const server = await new Promise(resolve => { const listener = app.listen(0, "127.0.0.1", () => resolve(listener)); });
   t.after(async () => { await new Promise(resolve => server.close(resolve)); await mongoose.disconnect(); await mongo.stop(); });
@@ -43,7 +43,7 @@ test("Opening Phase 3 admits only completed Phase 2 teams in the real global top
   });
   await t.test('preview excludes historical finishers away from the final node and rejects unsafe/stale requests', async () => {
     const overview = (await request('/admin/phases', admin)).data;
-    assert.equal(overview.phase3Shift.ready, 27);
+    assert.equal(overview.phase3Shift.ready, 29); // ranks 1-2 unfinished, rank 3 already in Phase 3: global ranks 31-32 backfill
     assert.equal((await shift({}, null)).status, 401); assert.equal((await shift({}, teams[0])).status, 403);
     assert.equal((await shift({ teams: [String(teams[34]._id)] })).status, 400);
     assert.equal((await shift({ revision: 99 })).status, 409);
@@ -56,11 +56,11 @@ test("Opening Phase 3 admits only completed Phase 2 teams in the real global top
   });
   await t.test('opening Phase 3 moves all qualified ranks, opens gameplay and preserves team data', async () => {
     const result = await shift(); assert.equal(result.status, 200, JSON.stringify(result.data));
-    assert.equal(result.data.changed, 27); assert.equal(result.data.skipped, 0);
+    assert.equal(result.data.changed, 29); assert.equal(result.data.skipped, 0);
     assert.equal((await Control.findById('global')).phases[3].open, true);
     for (let i = 0; i < teams.length; i++) {
       const saved = await User.findById(teams[i]._id).lean();
-      const moved = i >= 3 && i < 30;
+      const moved = i >= 3 && i < 32;
       assert.equal(saved.currentStoryId, moved ? '3_1' : records[i].currentStoryId);
       assert.equal(saved.phaseAccess[3], moved || i === 2);
       assert.equal(saved.phaseAccessRevision, moved ? 1 : 0);
@@ -72,11 +72,11 @@ test("Opening Phase 3 admits only completed Phase 2 teams in the real global top
     assert.equal((await request('/story/current/me', teams[3])).data.story.storyID, '3_1');
     assert.equal((await request('/story/current/me', teams[34])).status, 423); // Phase 2 auto-closed when Phase 3 opened (mutual exclusivity).
     assert.equal((await request('/story/phase-access', teams[34])).data.reason, 'phase_closed');
-    const audit = await Audit.findOne({ action: 'phase.release', target: 'global/phase-3', 'after.changed': 27 }).lean();
-    assert.equal(audit.actorEmail, admin.teamLeader.email); assert.equal(audit.before.leaderboard.length, 30); assert.equal(audit.after.changed, 27);
+    const audit = await Audit.findOne({ action: 'phase.release', target: 'global/phase-3', 'after.changed': 29 }).lean();
+    assert.equal(audit.actorEmail, admin.teamLeader.email); assert.equal(audit.before.leaderboard.length, 30); assert.equal(audit.after.changed, 29);
     assert.equal(audit.after.destination, '3_1'); assert.equal(audit.status, 'completed');
     assert.equal((await shift()).status, 409); // Old confirmation is not replayable.
-    const repeat = await shift({ revision: 1 }); // Reopening with nobody left eligible is a harmless no-op.
+    const repeat = await shift({ revision: 1 }); // Admitted teams keep their slots, so reopening admits nobody new.
     assert.equal(repeat.status, 200, JSON.stringify(repeat.data));
     assert.equal(repeat.data.changed, 0);
     assert.equal((await Control.findById('global')).revision, 2);

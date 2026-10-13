@@ -120,7 +120,7 @@ export function TeamScoringPanel({ onDetail }) {
   const debounced = useDebounced(search)
   const query = useAdminData('leaderboard', { search: debounced, page, limit: 15 }, { refetchInterval: 30000 })
   return <div className="grid gap-8">
-    <Panel className="p-6"><div className="mb-3 flex flex-wrap items-center gap-3"><h2 className="font-semibold">Team leaderboard</h2><Badge tone="success">Live scores</Badge></div><p className="text-sm leading-6 text-admin-muted">Scores and ranks come from the game leaderboard. Higher points rank first; earlier registration breaks ties. Search preserves the global rank. Top 30 labels preview the Phase 3 cohort; they do not grant access.</p></Panel>
+    <Panel className="p-6"><div className="mb-3 flex flex-wrap items-center gap-3"><h2 className="font-semibold">Team leaderboard</h2><Badge tone="success">Live scores</Badge></div><p className="text-sm leading-6 text-admin-muted">Scores and ranks come from the game leaderboard. Higher points rank first; earlier registration breaks ties. Search preserves the global rank. Top 30 marks global rank only; the Phase 3 cohort is the top 30 among Phase 2 finishers, so it can include lower ranks.</p></Panel>
     <Panel>
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-admin-line p-6">
         <label className="relative w-full max-w-md"><Search size={17} className="absolute top-3 left-3 text-admin-muted" /><input aria-label="Search team scores" className={inputClass + ' pl-10'} placeholder="Search team, player or delegate ID…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} /></label>
