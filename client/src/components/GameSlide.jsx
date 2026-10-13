@@ -423,12 +423,43 @@ export default function GameSlide() {
     setIsLineComplete(true);
   }, [currentLineData]);
 
+  // Background and cutscene video resolver from storyAssetMap
+  const currentMedia =
+    story?.backgroundImg ||
+    STORY_ASSET_MAP[story?.storyID] ||
+    assetMap["Library.png"] ||
+    "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png";
+
+  const isVideo = Boolean(
+    currentMedia &&
+      (currentMedia.toLowerCase().includes(".mp4") ||
+        currentMedia.toLowerCase().includes("/video/upload/") ||
+        currentMedia.toLowerCase().includes(".webm"))
+  );
+
+  // The opening poem (node 01a) is shown without the dialogue box
+  const isPoem = story?.storyID === "01a";
+
+  const isCutscene = Boolean(
+    story?.isCutscene ||
+    story?.dialogueBox === false ||
+    (isVideo && (!story?.text || story.text.length === 0 || (story.text.length === 1 && !story.text[0]?.trim())))
+  );
+
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame || paused || phaseGate) return;
+    if (!story || activeMinigame || paused || phaseGate) return;
+
+    // Pure video cutscene with no dialogue box
+    if (isCutscene) {
+      advance(story.storyID, { choiceIndex: 0 });
+      return;
+    }
+
+    if (!story.text) return;
 
     // The opening poem reveals its left half, then its right half, then moves on
-    if (story.storyID === "01a") {
+    if (isPoem) {
       if (poemStage === 0) {
         setPoemStage(1);
         return;
@@ -456,7 +487,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -503,9 +534,6 @@ export default function GameSlide() {
   // The <audio>/<video> `muted` props follow this; no story node has music yet,
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
-
-  // The opening poem (node 01a) is shown without the dialogue box
-  const isPoem = story?.storyID === "01a";
 
   // Time Jump Transition detection
   const timeJumpData = useMemo(() => {
@@ -559,18 +587,8 @@ export default function GameSlide() {
       customMedia: isVideoMedia ? story.backgroundImg : null,
     };
   }, [story]);
-
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
-
-  // Background and cutscene video resolver from storyAssetMap
-  const currentMedia =
-    story?.backgroundImg ||
-    STORY_ASSET_MAP[story?.storyID] ||
-    assetMap["Library.png"] ||
-    "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png";
-
-  const isVideo = currentMedia.toLowerCase().endsWith(".mp4");
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
@@ -598,10 +616,12 @@ export default function GameSlide() {
           key={currentMedia}
           src={currentMedia}
           autoPlay
-          loop
+          loop={!isCutscene}
+          onEnded={isCutscene ? () => advance(story.storyID, { choiceIndex: 0 }) : undefined}
           muted={isMuted}
           playsInline
-          className="absolute inset-0 w-full h-full object-cover"
+          className={`absolute inset-0 w-full h-full object-cover ${isCutscene ? "cursor-pointer" : ""}`}
+          onClick={isCutscene ? advanceDialogue : undefined}
         />
       ) : (
         <div
@@ -664,7 +684,7 @@ export default function GameSlide() {
       </header>
 
       {/* Main Presentation Area: Minigame or Dialogue */}
-      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
+      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || isCutscene || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
         {activeMinigame ? (
           /* Minigame Challenge (Triggered between dialogues before next dialogue comes) */
           <div className="relative flex items-center justify-center w-full h-full animate-fade-in overflow-hidden">
@@ -720,6 +740,18 @@ export default function GameSlide() {
             customMedia={timeJumpData.customMedia}
             onComplete={() => advance(story.storyID, { choiceIndex: 0 })}
           />
+        ) : isCutscene ? (
+          /* Fullscreen Video Cutscene without dialogue box */
+          <div
+            onClick={advanceDialogue}
+            className="absolute inset-0 cursor-pointer flex flex-col justify-end p-8 pointer-events-auto select-none"
+          >
+            <div className="flex justify-end items-center gap-2">
+              <span className="font-mono text-xs uppercase tracking-widest text-amber-300/80 bg-black/60 px-3 py-1.5 rounded-full border border-amber-400/20 backdrop-blur-sm animate-pulse">
+                Click or press Space to continue ▼
+              </span>
+            </div>
+          </div>
         ) : (
           /* Standard Dialogue Presentation */
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">

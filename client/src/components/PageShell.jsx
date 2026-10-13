@@ -1,7 +1,5 @@
 import Navbar from './Navbar.jsx'
-import assetMap from '../story/cloudinaryAssetMap.json'
-
-const backgroundVideo = assetMap['assets/home-page-bg.mp4']
+import backgroundVideo from '../assets/homefinal.mp4'
 
 // Same antique gold as the home page title (solid, carved shadow, black outline)
 const goldTextOutlined = 'text-[#e8c877] [text-shadow:0_2px_0_rgb(0_0_0/0.55),0_0_36px_rgb(255_154_61/0.22)] [-webkit-text-stroke:2px_black] [paint-order:stroke_fill]'
