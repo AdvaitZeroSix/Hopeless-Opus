@@ -627,6 +627,14 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         <div className="h-8 w-px bg-[#b38953]/50" />
 
         <div className="flex flex-col items-end">
+          <span>Hints left</span>
+
+          <span className="mt-1 text-base">{Math.max(0, 3 - hintsUsedCount)} / 3</span>
+        </div>
+
+        <div className="h-8 w-px bg-[#b38953]/50" />
+
+        <div className="flex flex-col items-end">
           <span>Time remaining</span>
 
           <strong className="text-[1.35rem] tracking-[0.08em] text-[#f1dfb5]">
