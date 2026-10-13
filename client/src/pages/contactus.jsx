@@ -1,8 +1,6 @@
 import Navbar from '../components/Navbar.jsx'
-import assetMap from '../story/cloudinaryAssetMap.json'
 import scrollImage from '../assets/website/scroll.webp'
-
-const backgroundVideo = assetMap['assets/home-page-bg.mp4']
+import backgroundVideo from '../assets/homefinal.mp4'
 
 export default function ContactUs() {
   return (
@@ -51,34 +49,34 @@ export default function ContactUs() {
 
           <div className="flex flex-col gap-4 text-left">
             <a
-              href="tel:999xxxxxx"
+              href="tel:9945061866"
               className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
             >
               <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Viraj</span>
-                <span className="mt-1 block text-xl font-bold">999xxxxxx</span>
+                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Abhiraj Singh</span>
+                <span className="mt-1 block text-xl font-bold">9945061866</span>
               </span>
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Call</span>
             </a>
 
             <a
-              href="tel:999xxxxx"
+              href="tel:9462267411"
               className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
             >
               <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Sumeet</span>
-                <span className="mt-1 block text-xl font-bold">999xxxxx</span>
+                <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Contact Us · Advait Saxena</span>
+                <span className="mt-1 block text-xl font-bold">9462267411</span>
               </span>
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Call</span>
             </a>
 
             <a
-              href="mailto:jobelessopus@acumen.com"
+              href="mailto:ho.26tt@gmail.com"
               className="flex items-center justify-between rounded-[7px] bg-[#554432] px-5 py-4 text-[#ead7b5] no-underline transition duration-200 hover:brightness-110"
             >
               <span>
                 <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-[#d4c0a0]">Email</span>
-                <span className="mt-1 block break-all text-xl font-bold">jobelessopus@acumen.com</span>
+                <span className="mt-1 block break-all text-xl font-bold">ho.26tt@gmail.com</span>
               </span>
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#d4c0a0]">Mail</span>
             </a>

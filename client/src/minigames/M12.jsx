@@ -155,22 +155,41 @@ const formatTime = (seconds) =>
 function WaterfallIntro({ onStart, starting, error }) {
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
-      <video
-        src={gameStartVideo}
-        autoPlay
-        muted
-        playsInline
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {gameStartVideo && (
+        <video
+          key={gameStartVideo}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          poster={mazeBackground}
+          ref={(el) => {
+            if (el) {
+              el.muted = true;
+              el.play?.().catch(() => {});
+            }
+          }}
+          onCanPlay={(event) => event.currentTarget.play?.().catch(() => {})}
+          className="absolute inset-0 z-0 h-full w-full object-cover"
+        >
+          <source src={gameStartVideo} type="video/mp4" />
+        </video>
+      )}
       <Instructions onStart={onStart} starting={starting} error={error} />
     </main>
   );
 }
 
 function Instructions({ onClose, onStart, starting = false, error }) {
+  // Intro stage (onStart) sits over the looping video, so keep the dim light
+  // and skip the blur — the video stays visible around the dialog.
+  const overlay = onStart
+    ? "bg-black/35"
+    : "bg-black/70 backdrop-blur-sm";
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 grid place-items-center ${overlay} p-5`}
       role="presentation"
       onMouseDown={onClose}
     >

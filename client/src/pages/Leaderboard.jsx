@@ -4,9 +4,7 @@ import { useState, useEffect } from "react"
 import Navbar from "../components/Navbar"
 import useAuth from "../context/useAuth.jsx"
 import { getLeaderboard } from "../lib/api"
-import assetMap from "../story/cloudinaryAssetMap.json"
-
-const bgVideo = assetMap['assets/home-page-bg.mp4']
+import bgVideo from "../assets/homefinal.mp4"
 
 function Medallion({ rank, avatar }) {
   const isGold = rank === 1
