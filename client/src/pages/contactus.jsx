@@ -24,20 +24,21 @@ export default function ContactUs() {
       kicker="Reach the team"
       title="Contact us"
       intro="Questions about Hopeless Opus? Contact us directly. We'll get back to you as soon as we can."
+      compact
     >
-      <ul className="m-0 mt-10 grid list-none grid-cols-2 gap-5 p-0 max-[900px]:grid-cols-1">
+      <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-3 p-0 max-[900px]:grid-cols-1">
         {contacts.map((item) => (
           <li key={item.label} className={`flex ${item.wide ? 'col-span-2 max-[900px]:col-span-1' : ''}`}>
             <a
               href={item.href}
-              className={`${glassBox} group flex w-full flex-col items-center gap-4 px-6 py-9 text-center text-[#ece2d1] no-underline transition-[background-color,border-color,translate] duration-200 hover:-translate-y-1 hover:border-[#e8c877] hover:bg-[#0d0703]/75 focus-visible:border-[#e8c877]`}
+              className={`${glassBox} group flex w-full flex-col items-center gap-2 px-6 py-5 text-center text-[#ece2d1] no-underline transition-[background-color,border-color,translate] duration-200 hover:-translate-y-1 hover:border-[#e8c877] hover:bg-[#0d0703]/75 focus-visible:border-[#e8c877]`}
             >
-              <span className="grid h-16 w-16 place-items-center rounded-full border border-[#d6ae67]/60 bg-[#d6ae67]/10 text-[#e8c877] transition group-hover:bg-[#d6ae67]/25">
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-[#d6ae67]/60 bg-[#d6ae67]/10 text-[#e8c877] transition group-hover:bg-[#d6ae67]/25">
                 {item.icon}
               </span>
               <span className="text-[13px] font-bold uppercase tracking-[.35em] text-[#d6ae67]">{item.label}</span>
-              <span className="break-words text-[clamp(20px,2vw,26px)] font-bold leading-[1.2] text-[#ecd08a] [text-shadow:0_2px_0_rgb(0_0_0/0.55)]">{item.value}</span>
-              <span className="mt-1 text-[12px] font-bold uppercase tracking-[.3em] text-[#c9b48f] transition group-hover:text-[#ecd08a]">{item.action} →</span>
+              <span className="break-words text-[clamp(18px,1.8vw,24px)] font-bold leading-[1.2] text-[#ecd08a] [text-shadow:0_2px_0_rgb(0_0_0/0.55)]">{item.value}</span>
+              <span className="text-[12px] font-bold uppercase tracking-[.3em] text-[#c9b48f] transition group-hover:text-[#ecd08a]">{item.action} →</span>
             </a>
           </li>
         ))}
