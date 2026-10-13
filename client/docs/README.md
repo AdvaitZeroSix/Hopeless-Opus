@@ -22,6 +22,7 @@
 | [`site-music.md`](./site-music.md) | Site-wide background music mounted by the Navbar — off by default, resume across pages, on/off memory |
 | [`pages/play-page.md`](./pages/play-page.md) | The `/play` visual novel — Play button, checkpoint resume, branch choices, and the `MG*` minigame hand-off |
 | [`pages/minigame-entry-incident.md`](./pages/minigame-entry-incident.md) | Why story-to-minigame entry showed a progression error, the local fix, and verification |
+| [`time-jump-screen.md`](./time-jump-screen.md) | Fullscreen temporal leap transition screen (`TimeJumpScreen.jsx`) for story era shifts — vintage parchment map, Bodoni Moda cartouche typography, keyboard/click advance, and smooth fade animations |
 | [`minigames/`](./minigames/) | One doc per minigame: brief description, controls, full working principle, and a reference to the source file |
 
 ## Rule: new game or feature ⇒ new doc
