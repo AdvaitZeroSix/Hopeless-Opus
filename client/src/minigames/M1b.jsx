@@ -186,9 +186,6 @@ function Briefing({ onStart }) {
           <dd className="justify-self-end">
             <LifeHearts lives={MAX_LIVES} max={MAX_LIVES} sizeClass="size-6" />
           </dd>
-
-          <dt className="text-sm uppercase tracking-[0.14em] text-[#c8a96b]">Time</dt>
-          <dd className="text-right text-xl font-bold tabular-nums">5:00</dd>
         </dl>
 
         <div className={PLAQUE_DIVIDER} />

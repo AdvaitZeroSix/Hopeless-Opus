@@ -35,11 +35,11 @@ const EYEBROW_CLASS = 'm-0 font-sans text-[0.69rem] font-semibold uppercase lead
 const PRIMARY_BUTTON_CLASS = 'inline-flex min-w-[190px] cursor-pointer items-center justify-center gap-3 rounded-full border border-[#dafff88c] bg-[linear-gradient(135deg,rgba(76,176,166,0.34),rgba(10,50,62,0.86))] px-[1.35rem] py-[0.95rem] font-bold uppercase tracking-[0.08em] text-[#eafffa] shadow-[0_14px_34px_rgba(0,0,0,0.28),inset_0_0_18px_rgba(173,255,243,0.08)] transition duration-300 hover:-translate-y-1 hover:border-[#d9fff7] hover:shadow-[0_18px_40px_rgba(0,0,0,0.35),0_0_24px_rgba(112,221,207,0.18)]'
 
 const instructions = [
-  'Your seven-minute global countdown starts when you press Start game.',
+  'Your global countdown starts when you press Start game.',
   'On the ocean surface, press IN to descend into the whirlpool.',
   'Inside, click one of the four rings. Only the selected ring will glow.',
   'Drag clockwise or anticlockwise to align the scattered pieces into one circular relic.',
-  'The local timer runs for ten seconds: green, then yellow, then red.',
+  'The local timer changes colour as it runs: green, then yellow, then red.',
   'As the local timer falls, the puzzle becomes blurrier and woozier.',
   'Press OUT before time runs out to surface for air. Your rings stay exactly where you left them.',
   'If the local timer reaches zero, you lose one life, return to the surface, and the relic is reshuffled.',

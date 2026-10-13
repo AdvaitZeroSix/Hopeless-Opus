@@ -1739,7 +1739,7 @@ function KeeperRules({ timerDuration = 0, maxHints = 0, itemClassName = "" }) {
     timerDuration > 0
       ? [
           "The sand.",
-          `The hourglass runs for ${formatClock(timerDuration)}. If it empties before the chamber yields, the light fades and the trial is lost.`,
+          "The hourglass begins to run when you enter. If it empties before the chamber yields, the light fades and the trial is lost.",
         ]
       : null,
     [

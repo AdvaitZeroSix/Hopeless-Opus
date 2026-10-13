@@ -819,10 +819,9 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
-            <div className="my-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left text-sm font-bold text-[#4a2e17]">
-              <span>Time</span>
-              <strong>05:00</strong>
-            </div>
+            <p className="text-left text-sm font-bold text-[#4a2e17]">
+              Complete the trial before the timer ends.
+            </p>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
@@ -902,7 +901,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
               allows only as many wall-shifts as the number named in its
               title; the moment you spend your last move without every cell
               glowing as a complete square, the trial ends immediately. Align
-              every square across both chambers before the two minute timer
+              every square across both chambers before the timer
               runs out. If you fail, you may press Play Again and try the
               whole trial afresh&mdash;but only twice. A third failure ends
               the trial for good.

@@ -676,7 +676,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
               <li>On the spine, click each symbol slot to form the correct sequence, then confirm it.</li>
             </ol>
             <p className="mt-5 text-[0.8rem] uppercase tracking-[0.12em] text-[#d0b67e]">
-              The 10-minute timer starts when you begin.
+              Complete the sequence before the timer ends. The timer starts when you begin.
             </p>
             <button
               className="mt-6 border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] px-7 py-3 font-bold text-[#28150f] shadow-[0_0_24px_rgba(227,189,109,0.45)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"

@@ -961,7 +961,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <p>A symbol can move only when it is directly beside the empty space.</p>
               <p>Click a symbol to slide it into the empty position.</p>
               <p>You can also use the arrow keys to control the puzzle.</p>
-              <p>You have 5 minutes to solve the puzzle. The timer starts when you press START.</p>
+              <p>Solve the puzzle before the timer ends. The timer starts when you press START.</p>
             </div>
 
             <button
