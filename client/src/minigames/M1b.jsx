@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import { M1B_ASSETS } from './minigameAssets.js'
 import LifeHearts from '../components/LifeHearts.jsx'
 
@@ -384,8 +385,10 @@ export default function OneB({
   const timerDurationSeconds = session?.timerSeconds || GAME_SECONDS
 
   const [started, setStarted] = useState(false)
+  // The loader's startedAt only allocates a session; the clock runs from begunAt
+  // (set when Start is pressed), so the full time shows until then.
   const [seconds, setSeconds] = useState(() => {
-    if (session?.startedAt) {
+    if (session?.startedAt && session.begunAt) {
       const elapsed = Math.floor(
         (Date.now() - new Date(session.startedAt).getTime()) / 1000
       )
@@ -425,7 +428,7 @@ export default function OneB({
           setStarted(true)
           return
         }
-        if (game.startedAt) {
+        if (game.startedAt && game.begunAt) {
           const duration = game.timerSeconds || timerDurationSeconds
           const elapsed = Math.floor(
             (Date.now() - new Date(game.startedAt).getTime()) / 1000
@@ -564,9 +567,19 @@ export default function OneB({
   }, [instructionsOpen])
 
   // Start game handler
-  const handleStartGame = () => {
+  const handleStartGame = async () => {
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    if (game?.startedAt) {
+      const duration = game.timerSeconds || timerDurationSeconds
+      const elapsed = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+      )
+      setSeconds(Math.max(0, duration - elapsed))
+    }
     setStarted(true)
-    api.post('/minigames/start', { minigameId }).catch(() => {})
   }
 
   // Door click handler: verifies chosen door value against current stage answer
