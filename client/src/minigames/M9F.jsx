@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
 /**
  * Tower of Hanoi — Color Twist (M9F)
@@ -369,7 +370,9 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved board marks a returning player. Otherwise Start begins the clock.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           needsStartRef.current = false;
           const elapsed = Math.max(
             0,
@@ -439,28 +442,26 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
     if (!timerStarted) setTimerStarted(true);
     if (!needsStartRef.current) return;
     needsStartRef.current = false;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          setTimerDuration(data.game.timerSeconds);
-          // Fresh session: full clock; resumed session: remaining from startedAt.
-          if (data.game.startedAt) {
-            const elapsed = Math.max(
-              0,
-              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
-            );
-            setSecondsLeft(Math.max(0, data.game.timerSeconds - elapsed));
-          } else {
-            setSecondsLeft(data.game.timerSeconds);
-          }
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.timerSeconds) {
+        setTimerDuration(game.timerSeconds);
+        // Fresh clock from Start; a repeat call keeps the original startedAt.
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          setSecondsLeft(Math.max(0, game.timerSeconds - elapsed));
+        } else {
+          setSecondsLeft(game.timerSeconds);
         }
-        if (data.game.retries !== undefined) setResets(data.game.retries);
-        if (data.game.hintsUsed !== undefined) setHintsUsed(data.game.hintsUsed);
-        onSessionUpdate?.(data.game);
       }
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      if (game.retries !== undefined) setResets(game.retries);
+      if (game.hintsUsed !== undefined) setHintsUsed(game.hintsUsed);
+      onSessionUpdate?.(game);
     }
   }
 

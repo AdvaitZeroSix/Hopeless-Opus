@@ -143,7 +143,7 @@ export const MINIGAME_RULES = {
   },
   MG9E: {
     baseScore: 100,
-    timerSeconds: 0,
+    timerSeconds: 900,
     maxLives: null,
     maxHints: 3,
     allowSkip: true,

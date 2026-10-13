@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
 import { M16_ASSETS } from './minigameAssets.js'
 
@@ -274,7 +275,9 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
           return
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved board marks a returning player. Otherwise keep the briefing up.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           const elapsed = Math.max(
             0,
             Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
@@ -441,42 +444,40 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
 
   const startGame = async () => {
     let duration = timerDurationSeconds
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        if (data.game.retries !== undefined) setRetriesUsed(data.game.retries)
-        // Resumed session: restore remaining time + board, skip briefing
-        if (data.game.startedAt) {
-          const elapsed = Math.max(
-            0,
-            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
-          )
-          setSecondsRemaining(Math.max(0, duration - elapsed))
-          const saved = loadLocalSession()
-          if (saved) {
-            if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
-              setLevelIndex(saved.levelIndex)
-              setSegments(
-                Array.isArray(saved.segments) && saved.segments.length > 0
-                  ? saved.segments
-                  : buildSegments(LEVELS[saved.levelIndex]),
-              )
-              if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
-              if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
-            }
-            setHasStarted(true)
-            onSessionUpdate?.(data.game)
-            return
-          }
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the briefing.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.retries !== undefined) setRetriesUsed(game.retries)
+      // Resumed session: restore remaining time + board, skip briefing
+      if (game.startedAt) {
+        const elapsed = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+        )
+        setSecondsRemaining(Math.max(0, duration - elapsed))
+        const saved = loadLocalSession()
+        if (saved) {
+          if (typeof saved.levelIndex === 'number' && LEVELS[saved.levelIndex]) {
+            setLevelIndex(saved.levelIndex)
+            setSegments(
+              Array.isArray(saved.segments) && saved.segments.length > 0
+                ? saved.segments
+                : buildSegments(LEVELS[saved.levelIndex]),
+            )
+            if (typeof saved.movesUsed === 'number') setMovesUsed(saved.movesUsed)
+            if (typeof saved.levelSolved === 'boolean') setLevelSolved(saved.levelSolved)
+          }
+          setHasStarted(true)
+          onSessionUpdate?.(game)
+          return
+        }
+      }
+      onSessionUpdate?.(game)
     }
 
     setSecondsRemaining(duration)
@@ -819,10 +820,9 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
-            <div className="my-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left text-sm font-bold text-[#4a2e17]">
-              <span>Time</span>
-              <strong>05:00</strong>
-            </div>
+            <p className="text-left text-sm font-bold text-[#4a2e17]">
+              Complete the trial before the timer ends.
+            </p>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
@@ -902,7 +902,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
               allows only as many wall-shifts as the number named in its
               title; the moment you spend your last move without every cell
               glowing as a complete square, the trial ends immediately. Align
-              every square across both chambers before the two minute timer
+              every square across both chambers before the timer
               runs out. If you fail, you may press Play Again and try the
               whole trial afresh&mdash;but only twice. A third failure ends
               the trial for good.

@@ -23,7 +23,7 @@ export function calculateScore({
   const tLim = Number(timerSeconds) || 0;
 
   // 60-second grace period calculation. A game with no timer (tLim 0, e.g.
-  // MG9B/MG9E/MG10/MG14) applies no time penalty at all, rather than falling
+  // MG9B/MG10/MG14) applies no time penalty at all, rather than falling
   // back to a hidden 300s limit the player was never shown.
   let timeFactor = 1.0;
   if (tLim > 60) {
