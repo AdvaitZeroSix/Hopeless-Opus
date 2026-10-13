@@ -1,8 +1,43 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
+import { api } from "../lib/api.js";
 
 import { M5_ASSETS } from "./minigameAssets.js";
 
 const { lensBlurry, lensClear, gameBg, background, knob3, knob10 } = M5_ASSETS;
+
+const MINIGAME_ID = "MG5";
+const DEFAULT_GAME_SECONDS = 180;
+const STORAGE_KEY = "m5_lighthouse_session";
+
+
+
+function saveLocalSession(data) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const MORSE_WORD = "LUNA";
 const MORSE_PATTERN = ".-.. ..- -. .-";
@@ -113,7 +148,7 @@ function Knob({ value, onStep, image, disabled }) {
       type="button"
       disabled={disabled}
       aria-label={`Rotate dial by ${value}`}
-      className="relative grid aspect-square w-[5.4rem] touch-none place-items-center border-0 bg-transparent p-0 disabled:cursor-default disabled:opacity-60"
+      className="relative grid aspect-square w-[7rem] touch-none place-items-center border-0 bg-transparent p-0 disabled:cursor-default disabled:opacity-60"
       onPointerDown={(event) => {
         if (disabled) return;
 
@@ -307,6 +342,14 @@ function MorseInputForm({ onReset, onComplete }) {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState("idle");
   const [hasGuessed, setHasGuessed] = useState(false);
+  const [confirmPulse, setConfirmPulse] = useState(false);
+
+  useEffect(() => {
+    if (!confirmPulse) return undefined;
+
+    const timeoutId = window.setTimeout(() => setConfirmPulse(false), 700);
+    return () => window.clearTimeout(timeoutId);
+  }, [confirmPulse]);
 
   const confirm = (event) => {
     event.preventDefault();
@@ -314,6 +357,7 @@ function MorseInputForm({ onReset, onComplete }) {
     // Only one guess is allowed.
     if (hasGuessed) return;
 
+    setConfirmPulse(true);
     const success =
       answer.trim().toUpperCase() === MORSE_WORD;
 
@@ -360,7 +404,11 @@ function MorseInputForm({ onReset, onComplete }) {
           />
 
           <button
-            className="border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] disabled:cursor-default disabled:opacity-50"
+            className={`border border-[#efca72] bg-[#e2b759] px-[0.95rem] py-2 font-bold text-[#302216] transition-all disabled:cursor-default disabled:opacity-50 ${
+              confirmPulse
+                ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,225,143,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
+                : ""
+            }`}
             type="submit"
             disabled={hasGuessed}
           >
@@ -394,36 +442,47 @@ function MorseInputForm({ onReset, onComplete }) {
   );
 }
 
-function TelescopeScene({ onComplete }) {
-  const [blur, setBlur] =
-    useState(INITIAL_BLUR);
-
-  const [knobReset, setKnobReset] =
-    useState(0);
-
-  const [morseReset, setMorseReset] =
-    useState(0);
-
+function TelescopeScene({
+  blur,
+  onAdjustBlur,
+  knobReset,
+  onResetLens,
+  morseReset,
+  onResetMorse,
+  timeLeft,
+  resets,
+  outcome,
+  onMorseComplete,
+  onInstructionsClose,
+  showInstructionsOnLoad,
+}) {
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
+  const [instructionsOpen, setInstructionsOpen] = useState(
+    showInstructionsOnLoad,
+  );
+
+  const closeInstructions = useCallback(() => {
+    setInstructionsOpen(false);
+    onInstructionsClose();
+  }, [onInstructionsClose]);
+
+  useEffect(() => {
+    if (!instructionsOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeInstructions();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [instructionsOpen, closeInstructions]);
 
   const clear = blur === 0;
 
-  const adjust = (amount) => (direction) =>
-    setBlur(
-      (current) =>
-        current + direction * amount,
-    );
-
-  const resetLens = () => {
-    setBlur(INITIAL_BLUR);
-    setKnobReset((key) => key + 1);
-  };
-
   const blurRadiusPx = Math.min(
     MAX_BLUR_PX,
-    (Math.abs(blur) / INITIAL_BLUR) *
-      MAX_BLUR_PX,
+    (Math.abs(blur) / INITIAL_BLUR) * MAX_BLUR_PX,
   );
 
   return (
@@ -438,13 +497,32 @@ function TelescopeScene({ onComplete }) {
 
       {/* Header */}
       <header className="relative z-[3] shrink-0 text-center uppercase tracking-[0.18em] text-[#e8c978]">
-        <span className="text-[0.75rem]">
-          The Lighthouse Signal
-        </span>
+        <div className="flex items-center justify-center gap-3">
+          <p className="text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
+            Set the lens to zero.
+          </p>
+          <button
+            className="border border-[#d0ad65] bg-[#101922cc] px-3 py-1 text-[0.7rem] font-bold normal-case tracking-[0.08em] text-[#f0ddb0] transition-colors hover:bg-[#253b4e]"
+            type="button"
+            onClick={() => setInstructionsOpen(true)}
+          >
+            Instructions
+          </button>
+        </div>
 
-        <p className="mt-1 text-[0.95rem] normal-case tracking-[0.05em] text-[#e6dcc3]">
-          Set the lens to zero.
+        <p className="mt-1 font-mono text-[1.2rem] font-bold text-[#f4e5ba]">
+          Time: {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, "0")}
+          {resets > 0 && (
+            <span className="ml-3 font-serif text-[0.75rem] text-[#d7c28f]">
+              (Resets: {resets})
+            </span>
+          )}
         </p>
+        {(timeLeft <= 0 || outcome?.won === false) && (
+          <p className="mt-1 text-[0.85rem] normal-case text-[#e9a28d]">
+            Time has expired. The light has faded.
+          </p>
+        )}
       </header>
 
       {/* Game content */}
@@ -493,10 +571,8 @@ function TelescopeScene({ onComplete }) {
                   key={`one-${knobReset}`}
                   value={KNOB_ONE_STEP}
                   image={knob10}
-                  onStep={adjust(
-                    KNOB_ONE_STEP,
-                  )}
-                  disabled={clear}
+                  onStep={onAdjustBlur(KNOB_ONE_STEP)}
+                  disabled={clear || timeLeft <= 0}
                 />
               </div>
 
@@ -510,18 +586,17 @@ function TelescopeScene({ onComplete }) {
                   key={`two-${knobReset}`}
                   value={KNOB_TWO_STEP}
                   image={knob3}
-                  onStep={adjust(
-                    KNOB_TWO_STEP,
-                  )}
-                  disabled={clear}
+                  onStep={onAdjustBlur(KNOB_TWO_STEP)}
+                  disabled={clear || timeLeft <= 0}
                 />
               </div>
             </div>
 
             <button
-              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0006]"
+              className="mx-auto mt-3 block border border-[#d0ad65] bg-[#101922cc] px-4 py-[0.45rem] text-[0.85rem] tracking-[0.08em] text-[#f0ddb0] shadow-[0_5px_20px_#0006] disabled:cursor-default disabled:opacity-50"
               type="button"
-              onClick={resetLens}
+              onClick={onResetLens}
+              disabled={timeLeft <= 0}
             >
               Reset lens
             </button>
@@ -532,25 +607,102 @@ function TelescopeScene({ onComplete }) {
         {clear && (
           <div className="mt-5 w-full">
             <MorseInputForm
-              onReset={() =>
-                setMorseReset(
-                  (key) => key + 1,
-                )
-              }
-              onComplete={onComplete}
+              onReset={onResetMorse}
+              onComplete={onMorseComplete}
             />
           </div>
         )}
       </section>
+
+      {instructionsOpen && (
+        <div
+          className="fixed inset-0 z-20 grid place-items-center bg-[#040b12bb] p-4 backdrop-blur-[5px]"
+          role="presentation"
+          onMouseDown={closeInstructions}
+        >
+          <section
+            className="relative max-h-[min(88vh,680px)] w-full max-w-[620px] overflow-auto border border-[#c99b50] bg-[radial-gradient(ellipse_at_top,#263d50,#101d2a_75%)] p-8 text-[#f1dfb5] shadow-[0_20px_70px_#000,inset_0_0_30px_#162d3f] max-[650px]:px-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="m5-game-instructions-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button
+              className="absolute right-3 top-2 border-0 bg-transparent text-[1.8rem] text-[#e3c684]"
+              type="button"
+              onClick={closeInstructions}
+              aria-label="Close instructions"
+            >
+              &times;
+            </button>
+
+            <p className="text-[#e3c684]">The Lighthouse Signal</p>
+            <h2 id="m5-game-instructions-title" className="mt-1 text-[1.6rem]">
+              How to read the night
+            </h2>
+
+            <ol className="mt-4 list-decimal space-y-3 pl-5">
+              <li>Turn the dials until the lens runs clear.</li>
+              <li>The lighthouse is speaking. Learn its language.</li>
+              <li>Name what it says. The sea grants a single answer.</li>
+            </ol>
+
+            <button
+              className="mx-auto mt-7 block border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
+              type="button"
+              onClick={closeInstructions}
+            >
+              Continue {" "}
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </section>
+        </div>
+      )}
+
+      {outcome !== null && (
+        <div className="fixed inset-0 z-30 grid place-items-center bg-[#020913cc] p-5 backdrop-blur-[4px]">
+          <section
+            className={`relative w-full max-w-[460px] overflow-hidden border p-8 text-center shadow-[0_20px_70px_#000,inset_0_0_30px_#162d3f] motion-safe:animate-[fade_0.35s_ease] ${
+              outcome.won
+                ? "border-[#e8c672] bg-[radial-gradient(ellipse_at_top,#365266,#142534_72%)]"
+                : "border-[#b66a5a] bg-[radial-gradient(ellipse_at_top,#4b3030,#1d151b_72%)]"
+            }`}
+            role="status"
+            aria-live="assertive"
+          >
+            <div
+              className={`mx-auto mb-4 grid size-16 place-items-center rounded-full border text-[2rem] ${
+                outcome.won
+                  ? "border-[#f4d98c] bg-[#e8c672]/20 text-[#fff1ba] shadow-[0_0_28px_rgba(232,198,114,0.7)]"
+                  : "border-[#e49a86] bg-[#b65c50]/20 text-[#ffd4c8] shadow-[0_0_28px_rgba(210,102,86,0.55)]"
+              }`}
+            >
+              {outcome.won ? "✦" : "×"}
+            </div>
+
+            <p className="text-[0.7rem] uppercase tracking-[0.18em] text-[#e8c978]">
+              {outcome.won ? "The beacon answers" : "The light fades"}
+            </p>
+            <h2 className="mt-2 text-[1.9rem] font-normal text-[#f5e3b2]">
+              {outcome.won
+                ? "The path is open"
+                : "The signal is lost"}
+            </h2>
+            <p className="mt-3 text-[0.9rem] text-[#e5dac0]">
+              Continuing to the next chapter…
+            </p>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
 
-function LighthouseScene({ onNext }) {
+function LighthouseScene({ onStart }) {
   const [
     instructionsOpen,
     setInstructionsOpen,
-  ] = useState(false);
+  ] = useState(true);
 
   useEffect(() => {
     if (!instructionsOpen) {
@@ -618,7 +770,7 @@ function LighthouseScene({ onNext }) {
           <button
             className="border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
             type="button"
-            onClick={onNext}
+            onClick={onStart}
           >
             Start Game{" "}
             <span>→</span>
@@ -676,40 +828,31 @@ function LighthouseScene({ onNext }) {
 
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
-                <strong>Adjust the lens:</strong>{" "}
-                drag either knob like a dial.
-                Knob I changes the blur by 7
-                per rotation step, while Knob
-                II changes it by 3. Drag
-                clockwise to add and
-                counter-clockwise to subtract.
-                The lens clears only when the
-                blur value is exactly 0.
+                <strong>The lens:</strong>{" "}
+                drag the dials like a combination lock until the
+                glass runs clear.
               </li>
 
               <li>
-                <strong>Watch the signal:</strong>{" "}
-                once the lens clears, observe
-                the lighthouse flashes. Short
-                flashes and long flashes form a
-                sequence, while the pauses
-                separate symbols and letters.
-                Read the full sequence carefully
-                and work out the word being sent.
+                <strong>The signal:</strong>{" "}
+                the lighthouse is speaking. Learn its language.
               </li>
 
               <li>
-                <strong>Answer the word:</strong>{" "}
-                type the word you believe the
-                lighthouse is sending into the
-                input field and press Confirm.
-                You have only one chance to enter
-                the word. A correct answer means
-                you win and the story continues.
-                A wrong answer means you lose,
-                and the game is skipped.
+                <strong>The answer:</strong>{" "}
+                name what it says. The sea grants a single answer;
+                a wrong one ends the game.
               </li>
             </ol>
+
+            <button
+              className="mx-auto mt-7 block border border-[#e8c672] bg-[linear-gradient(#fae2a1,#c8913f)] px-[2.2rem] py-[0.8rem] font-bold text-[1.1rem] text-[#2d2118] shadow-[0_8px_28px_#0008] transition-all hover:brightness-110"
+              type="button"
+              onClick={onStart}
+            >
+              Begin signal {" "}
+              <span aria-hidden="true">→</span>
+            </button>
           </section>
         </div>
       )}
@@ -717,21 +860,334 @@ function LighthouseScene({ onNext }) {
   );
 }
 
-export default function M5({ onComplete }) {
-  const [scene, setScene] =
-    useState("lighthouse");
+export default function M5({
+  onComplete,
+  session,
+  onSessionUpdate,
+}) {
+  const minigameId = session?.minigameId || MINIGAME_ID;
+  const saved = loadLocalSession();
+  const initialDuration =
+    session?.timerSeconds || DEFAULT_GAME_SECONDS;
+
+  const [timerDurationSeconds, setTimerDurationSeconds] =
+    useState(initialDuration);
+  const [timeLeft, setTimeLeft] = useState(() => {
+    if (saved && typeof saved.timeLeft === "number") return saved.timeLeft;
+    return initialDuration;
+  });
+  // MinigameLoader creates the session (startedAt) before mounting us, so only
+  // begunAt (set when Start is pressed) or saved progress means "already playing".
+  const [started, setStarted] = useState(() =>
+    Boolean(saved?.started || session?.begunAt)
+  );
+  const [blur, setBlur] = useState(() =>
+    typeof saved?.blur === "number" ? saved.blur : INITIAL_BLUR
+  );
+  const [resets, setResets] = useState(() =>
+    typeof saved?.resets === "number"
+      ? saved.resets
+      : session?.retries || 0
+  );
+  const [knobReset, setKnobReset] = useState(0);
+  const [morseReset, setMorseReset] = useState(0);
+  const [outcome, setOutcome] = useState(null);
+  // A resumed game already went through the intro, so it doesn't reopen the
+  // in-game instructions or pause the countdown behind them.
+  const [instructionsAcknowledged, setInstructionsAcknowledged] =
+    useState(() => Boolean(saved?.started || session?.begunAt));
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+  const handleWinRef = useRef(false);
+
+  useMinigameOutcome(outcome, onComplete, 3000);
+
+  // Sync server session once on mount
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const rules = data.rules;
+          const duration =
+            game.timerSeconds || rules?.timerSeconds || timerDurationSeconds;
+          setTimerDurationSeconds(duration);
+
+          if (game.retries !== undefined) {
+            setResets(game.retries);
+          }
+
+          if (game.completed) {
+            clearLocalSession();
+            setStarted(true);
+            if (game.won) {
+              setOutcome({ won: true, retries: game.retries || 0 });
+            } else {
+              handleLoseRef.current = true;
+              setOutcome({ won: false, retries: game.retries || 0 });
+            }
+            return;
+          }
+
+          // Not begun yet (the loader's session): stay on the lighthouse intro.
+          if (game.startedAt && (game.begunAt || loadLocalSession()?.started)) {
+            const elapsed = Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+              )
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            const savedSession = loadLocalSession();
+            const effectiveRemaining =
+              remaining <= 0 && savedSession?.timeLeft > 0
+                ? savedSession.timeLeft
+                : remaining;
+
+            setTimeLeft(effectiveRemaining);
+
+            if (effectiveRemaining <= 0) {
+              clearLocalSession();
+              setStarted(true);
+              handleLoseRef.current = true;
+              setOutcome({ won: false, retries: game.retries || 0 });
+            } else {
+              if (savedSession) {
+                if (typeof savedSession.blur === "number")
+                  setBlur(savedSession.blur);
+                if (typeof savedSession.resets === "number")
+                  setResets(savedSession.resets);
+              }
+              setStarted(true);
+              setInstructionsAcknowledged(true);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId, timerDurationSeconds]);
+
+  // Local countdown timer
+  useEffect(() => {
+    if (
+      !started ||
+      !instructionsAcknowledged ||
+      outcome !== null ||
+      timeLeft <= 0
+    ) return undefined;
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [started, instructionsAcknowledged, outcome, timeLeft]);
+
+  // Persist session state so reload stays intact
+  useEffect(() => {
+    if (!started || outcome !== null) return;
+    saveLocalSession({
+      started: true,
+      blur,
+      resets,
+      timeLeft,
+    });
+  }, [started, blur, resets, timeLeft, outcome]);
+
+  // Record timeout on server when time expires
+  useEffect(() => {
+    if (
+      !started ||
+      !instructionsAcknowledged ||
+      timeLeft > 0 ||
+      outcome !== null ||
+      handleLoseRef.current
+    )
+      return;
+    handleLoseRef.current = true;
+    clearLocalSession();
+    const timeTaken = timerDurationSeconds;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: resets,
+        timeTakenSeconds: timeTaken,
+      })
+      .then((res) => {
+        onSessionUpdate?.(res.data?.game);
+      })
+      .catch((err) => {
+        console.warn("Could not record timeout on server:", err);
+      });
+    setOutcome({ won: false, retries: resets, timeTakenSeconds: timeTaken });
+  }, [
+    started,
+    instructionsAcknowledged,
+    timeLeft,
+    outcome,
+    resets,
+    minigameId,
+    timerDurationSeconds,
+    onSessionUpdate,
+  ]);
+
+  const handleStartGame = async () => {
+    let duration = timerDurationSeconds;
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the lighthouse intro.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.retries !== undefined) setResets(game.retries);
+      if (game.timerSeconds) {
+        duration = game.timerSeconds;
+        setTimerDurationSeconds(duration);
+      }
+      onSessionUpdate?.(game);
+    }
+    const elapsed = game?.startedAt
+      ? Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+      : 0;
+    const remaining = Math.max(0, duration - elapsed);
+
+    // The intro already explained the rules, so the in-game popup stays closed.
+    setTimeLeft(remaining);
+    setInstructionsAcknowledged(true);
+    setStarted(true);
+    saveLocalSession({
+      started: true,
+      blur: INITIAL_BLUR,
+      resets: game?.retries ?? 0,
+      timeLeft: remaining,
+    });
+  };
+
+  const handleAdjustBlur = (amount) => (direction) => {
+    setBlur((current) => current + direction * amount);
+  };
+
+  const handleResetLens = async () => {
+    setBlur(INITIAL_BLUR);
+    setKnobReset((key) => key + 1);
+    const nextResets = resets + 1;
+    setResets(nextResets);
+    saveLocalSession({
+      started: true,
+      blur: INITIAL_BLUR,
+      resets: nextResets,
+      timeLeft,
+    });
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setResets(data.retries);
+      }
+      onSessionUpdate?.(data);
+    } catch (err) {
+      console.warn("Could not record retry on server:", err);
+    }
+  };
+
+  const handleResetMorse = async () => {
+    setMorseReset((key) => key + 1);
+    const nextResets = resets + 1;
+    setResets(nextResets);
+    saveLocalSession({
+      started: true,
+      blur,
+      resets: nextResets,
+      timeLeft,
+    });
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setResets(data.retries);
+      }
+      onSessionUpdate?.(data);
+    } catch (err) {
+      console.warn("Could not record retry on server:", err);
+    }
+  };
+
+  const handleMorseComplete = async (success) => {
+    if (outcome !== null || handleWinRef.current || handleLoseRef.current)
+      return;
+    clearLocalSession();
+    const timeTaken = Math.max(0, timerDurationSeconds - timeLeft);
+
+    if (success) {
+      handleWinRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won: true,
+          retries: resets,
+          timeTakenSeconds: timeTaken,
+        });
+        onSessionUpdate?.(data?.game);
+      } catch (err) {
+        console.warn("Could not complete minigame win on server:", err);
+      }
+      setOutcome({ won: true, retries: resets, timeTakenSeconds: timeTaken });
+    } else {
+      handleLoseRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won: false,
+          retries: resets,
+          timeTakenSeconds: timeTaken,
+        });
+        onSessionUpdate?.(data?.game);
+      } catch (err) {
+        console.warn("Could not complete minigame loss on server:", err);
+      }
+      setOutcome({ won: false, retries: resets, timeTakenSeconds: timeTaken });
+    }
+  };
 
   return (
     <>
-      {scene === "lighthouse" ? (
+      {!started ? (
         <LighthouseScene
-          onNext={() =>
-            setScene("telescope")
-          }
+          onStart={handleStartGame}
         />
       ) : (
         <TelescopeScene
-          onComplete={onComplete}
+          blur={blur}
+          onAdjustBlur={handleAdjustBlur}
+          knobReset={knobReset}
+          onResetLens={handleResetLens}
+          morseReset={morseReset}
+          onResetMorse={handleResetMorse}
+          timeLeft={timeLeft}
+          resets={resets}
+          outcome={outcome}
+          onMorseComplete={handleMorseComplete}
+          onInstructionsClose={() => setInstructionsAcknowledged(true)}
+          showInstructionsOnLoad={!instructionsAcknowledged}
         />
       )}
     </>

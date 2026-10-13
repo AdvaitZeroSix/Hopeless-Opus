@@ -2,11 +2,9 @@
   {
     "storyID": "3_1",
     "text": [
-      "The silence in the library has gone on long enough that Player 1 has stopped expecting it to break on its own.",
-      "PLAYER 1: You said she's connected to what's happening to her. You still haven't told me how.",
-      "LIBRARIAN: (quiet, resigned) Because the how isn't a sentence. It's a lifetime. Mine, mostly. Hers, by the end of it."
+      "Player 1 sits across from the Librarian in the dimly lit library, an ancient journal lying open between them. As dust drifts through the faint shafts of light, the Librarian begins to unravel the tragic fate of Player 1’s friend, revealing a truth buried within the journal’s weathered pages."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555712/hopeless_opus/assets/phase3/story/1.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714291/hopeless_opus/assets/phase3/story/3_1.png",
     "backgroundMusic": null,
     "nextID": [
       "3_2"
@@ -14,19 +12,17 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      "Player 1",
-      "Librarian"
+      null
     ]
   },
   {
     "storyID": "3_2",
     "text": [
-      "LIBRARIAN: If you want to understand what's coming for your friend, you need to understand what already happened to me. Sit. I won't be able to say this twice.",
-      "PLAYER 1: (sitting slowly) Then say it once, and say all of it.",
-      "LIBRARIAN: (a long breath, eyes somewhere far past the room) It begins the night the Kamala Yantra finally worked."
+      "LIBRARIAN: If you want to understand what's coming for your friend, you need to understand what already happened to me.",
+      "PLAYER 1: Then say it, and say all of it.",
+      "LIBRARIAN: (Draws a long, trembling breath. His gaze drifts beyond the library walls, as though he is watching a memory he has spent years trying to forget.) It began on an evening I shall never forget… The evening the Kamal Yantra finally awakened. And with it… began the end of everything we knew."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555714/hopeless_opus/assets/phase3/story/2.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714294/hopeless_opus/assets/phase3/story/3_2.png",
     "backgroundMusic": null,
     "nextID": [
       "3_3"
@@ -42,9 +38,9 @@
   {
     "storyID": "3_3",
     "text": [
-      "Jump in time"
+      "JUMP IN TIME from 2026 to 1987"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714294/hopeless_opus/assets/phase3/story/3_2.png",
     "backgroundMusic": null,
     "nextID": [
       "3_4"
@@ -60,7 +56,7 @@
     "text": [
       "Grass. Damp, cold, impossibly ordinary grass, pressed against a body that has no business being whole, let alone conscious. The Acharya lies where the light threw him, cut deep in a dozen places, one arm bent wrong, the notebook he lunged for still locked, somehow, in his fist."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555683/hopeless_opus/assets/phase3/story/4.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714298/hopeless_opus/assets/phase3/story/3_4.png",
     "backgroundMusic": null,
     "nextID": [
       "3_5"
@@ -77,7 +73,7 @@
       "A young woman finds him before dawn, drawn out by a flash she can't explain and won't stop asking about. She kneels, checks for breath, finds it, and makes a decision that will outlast her.",
       "YOUNG WOMAN: (to herself, steadying her voice) Okay. Okay, you're not dying on my lawn. Not tonight."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555686/hopeless_opus/assets/phase3/story/5.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714303/hopeless_opus/assets/phase3/story/3_5.png",
     "backgroundMusic": null,
     "nextID": [
       "3_6"
@@ -92,11 +88,15 @@
   {
     "storyID": "3_6",
     "text": [
-      "She drags him, inch by inch, into the small laboratory behind her house, more a converted shed than a proper study, but lined floor to ceiling with the half-finished evidence of a mind that doesn't know how to stop asking questions. Days pass in fevers and stitched wounds and a stranger's mumbled apologies to people who aren't in the room. He wakes, finally, to find her at her desk, elbow-deep in a half-built circuit, entirely unbothered by the impossible man bleeding on her workbench.",
+      "She drags him, inch by inch, into the small laboratory behind her house, more a converted shed than a proper study, but lined floor to ceiling with the half-finished evidence of a mind that doesn't know how to stop asking questions. Days pass in fevers and stitched wounds and a stranger's mumbled apologies to people who aren't in the room.",
+      "He wakes, finally, to find her at her desk, elbow-deep in a half-built circuit, entirely unbothered by the impossible man bleeding on her workbench.",
+      "ACHARYA: (His gaze falls upon the weathered book in his hands. Regret darkens his face as he traces its brittle pages.) I failed to get to her… yet fate has left me with her final words. What secrets did you bury within these pages, woman?",
+      "ACHARYA: This is no ordinary manuscript. A translation, perhaps… but from what forgotten tongue? And why does every passage lead back to the Kamal Yantra?",
+      "ACHARYA: She has recorded everything-the Yantra, its workings, its power over time… Everything I have spent years seeking. What she has concealed for years may finally lie within my grasp.",
       "ACHARYA: You should have let the ground keep me.",
-      "YOUNG WOMAN: (not looking up) I considered it. You talk in your sleep about things that don't exist yet. That bought you a few more days of my attention."
+      "YOUNG WOMAN: I considered it. You talk in your sleep about things that don't exist yet. That bought you a few more days of my attention."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555688/hopeless_opus/assets/phase3/story/6.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714306/hopeless_opus/assets/phase3/story/3_6.png",
     "backgroundMusic": null,
     "nextID": [
       "3_7"
@@ -105,6 +105,10 @@
     "choice": [],
     "characters": [
       null,
+      null,
+      "Acharya",
+      "Acharya",
+      "Acharya",
       "Acharya",
       "Young Woman"
     ]
@@ -116,7 +120,7 @@
       "YOUNG WOMAN: Nobody else was going to.",
       "ACHARYA: (something shifting behind his eyes- recognition, maybe, or opportunity) I am a scientist too. From further away than you'd believe, if I told you plainly. An accident with a machine meant to move through time brought me here. I have a project in mind that needs exactly the kind of mind you clearly have. Work with me, and I promise you'll see things no one in this decade has dreamed of yet."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555691/hopeless_opus/assets/phase3/story/7.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714310/hopeless_opus/assets/phase3/story/3_7.png",
     "backgroundMusic": null,
     "nextID": [
       "3_8"
@@ -134,7 +138,7 @@
     "text": [
       "Years fold into each other the way they do when work consumes a life, late nights, small breakthroughs. She never quite notices how much of the real design stays locked behind his closed door. He is careful that way. He has always been careful that way."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555693/hopeless_opus/assets/phase3/story/8.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714314/hopeless_opus/assets/phase3/story/3_8.png",
     "backgroundMusic": null,
     "nextID": [
       "3_9"
@@ -150,12 +154,12 @@
     "text": [
       "One night, the work stalls on a piece she's built three times over, each version rejected without explanation. She sets down her tools and doesn't pick them back up.",
       "YOUNG WOMAN: I've built everything you've asked for. Every subpart, every circuit, every piece you hand me like a child doing a sum she isn't allowed to see the purpose of. I think I've more than earned the purpose by now.",
-      "ACHARYA: (not looking up from his notes, voice carefully even) Some purposes are heavier than the hands that ask for them.",
+      "ACHARYA: Some purposes are heavier than the hands that ask for them.",
       "YOUNG WOMAN: Then let me decide if I can carry it. I've carried everything else you've handed me without complaint.",
-      "ACHARYA: (finally setting down his pen, a long silence stretching before he speaks again) You may not thank me for it.",
+      "ACHARYA: You may not thank me for it.",
       "YOUNG WOMAN: I'll decide that myself. I always have."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555695/hopeless_opus/assets/phase3/story/9.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714318/hopeless_opus/assets/phase3/story/3_9.png",
     "backgroundMusic": null,
     "nextID": [
       "3_10"
@@ -174,13 +178,12 @@
   {
     "storyID": "3_10",
     "text": [
-      "He tells her. All of it- slowly at first, like a man testing ice he already knows is cracked, then faster, as though the telling has taken on a momentum of its own. The Kamala Yantra. The vision of an empire's fall. The throne he nearly held and has never once stopped mourning. By the time he finishes, the room has gone very quiet, and something in her face has closed like a door being locked from the inside.",
-      "YOUNG WOMAN: (quiet, careful, each word placed like a stone she doesn't trust to hold her weight) So this was never about time travel. Not really. It was about going back far enough to finish becoming a king.",
-      "ACHARYA: (without apology, almost gentle in his certainty) It was always both. One simply requires the other, it always has, since the very first night I touched that instrument and watched an empire burn behind my eyes.",
-      "YOUNG WOMAN: (steadying herself, more to herself than to him) And all of this, everything I've built with you was only ever a means to that.",
-      "ACHARYA: Everything is a means to something, in the end. I simply stopped pretending otherwise a long time before you did."
+      "He tells her everything, the Kamal Yantra, the visions of a fallen empire, the destruction he had foreseen, and the unimaginable power that lay beyond time itself. As his revelations unfold, she begins to grasp the horrifying consequences of tampering with time- fractured realities, countless lives erased, and kingdoms reduced to ashes. Yet the Acharya speaks not with fear or remorse, but with an unsettling hunger for power. And as the truth sinks in, she realizes with growing horror that the catastrophe he had foreseen was never something he intended to prevent, but a price he was willing to pay.",
+      "YOUNG WOMAN: (Stares at him in disbelief, her voice trembling with betrayal.) You knew the destruction this Yantra would unleash, the lives it would devour and still you built it? All to conquer time and rule over them all? Was I nothing but a mind to exploit for your ambition?",
+      "ACHARYA: (His expression remains cold, untouched by her anguish.) Every great throne is built upon innocent blood. Empires demand sacrifice, and I refuse to let a few thousand lives stand between me and eternity.",
+      "YOUNG WOMAN: (Her eyes glisten with tears as the truth shatters her faith in him.) I trusted you with everything… only to discover I was building a throne for a tyrant."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555677/hopeless_opus/assets/phase3/story/10.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714322/hopeless_opus/assets/phase3/story/3_10.png",
     "backgroundMusic": null,
     "nextID": [
       "3_11"
@@ -191,23 +194,19 @@
       null,
       "Young Woman",
       "Acharya",
-      "Young Woman",
-      "Acharya"
+      "Young Woman"
     ]
   },
   {
     "storyID": "3_11",
     "text": [
-      "(Months pass in near-silence—not estrangement, but a colder partnership. The prototype is finished regardless, standing between them one evening like a verdict neither has the courage to read.)",
-      "ACHARYA: (circling the machine, inspecting perfect welds) Component tests mean little now. At some point, we must see if it can actually carry a living subject across time.",
-      "YOUNG WOMAN: You think we're ready? I assumed we had months of smaller tests left.",
-      "ACHARYA: We could test pieces for a decade and learn nothing. As you always say, a theory means nothing until the world has the opportunity to disagree with it.",
-      "YOUNG WOMAN: You want me to be the test subject.",
-      "ACHARYA: I do. Because I trust our work. If our calculations hold, you'll be the first to cross time and return with proof.",
-      "YOUNG WOMAN: And if something goes wrong?",
-      "ACHARYA: Then we learn where we failed. But we've come too far to let fear make the decision for us now."
+      "YOUNG WOMAN: (Her gaze falls to the half-completed Yantra. Doubt flickers across her face, but she quickly buries it beneath determination.) I have come too far to turn back now. Years of work, countless hours, discoveries that could change everything we know about time itself… I cannot abandon it all because the truth frightens me.",
+      "(She runs her fingers over the intricate inscriptions, searching for reassurance in the very work that has begun to haunt her.)",
+      "YOUNG WOMAN: Science has never advanced without risk. Every great discovery has demanded that someone dare to venture where others feared to tread. If we stop at the first sign of danger, how will we ever understand what lies beyond the boundaries of our knowledge?",
+      "(She glances towards the Acharya, then back at the Yantra, her resolve slowly hardening.)",
+      "YOUNG WOMAN: Perhaps we can still control it. Perhaps we can learn from what we have uncovered and prevent the destruction he speaks of. I cannot let fear decide what humanity deserves to discover."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555681/hopeless_opus/assets/phase3/story/11.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714327/hopeless_opus/assets/phase3/story/3_11.png",
     "backgroundMusic": null,
     "nextID": [
       "3_12"
@@ -215,14 +214,11 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Young Woman",
       null,
-      "Acharya",
       "Young Woman",
-      "Acharya",
-      "Young Woman",
-      "Acharya",
-      "Young Woman",
-      "Acharya"
+      null,
+      "Young Woman"
     ]
   },
   {
@@ -232,7 +228,7 @@
       "ACHARYA: (reading, very still, the words seeming to arrive slower than his eyes can move across them) Talikota. Fifteen sixty-four. (a long breath, and then a slow, terrible kind of smile)",
       "ACHARYA: They've already written down exactly how it ends. Every date. Every misstep. Every hour the empire bled out while men who should have known better argued over which god had abandoned them first."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714331/hopeless_opus/assets/phase3/story/3_12.png",
     "backgroundMusic": null,
     "nextID": [
       "3_13"
@@ -250,7 +246,7 @@
     "text": [
       "If the Acharya knows precisely when the empire breaks, he no longer needs to prevent the fall blindly- he can arrive at the exact moment, be seen to stop it, and let gratitude do what conquest never could. A savior wears a crown far more easily than a invader does. He spends the better part of two more decades refining a second machine, built this time beneath the old stepwell grounds- what a future century will call Kamath Circle, and then Student Plaza- keyed to a single, irreplaceable lotus-shaped mechanism."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714335/hopeless_opus/assets/phase3/story/3_13.png",
     "backgroundMusic": null,
     "nextID": [
       "3_14"
@@ -264,7 +260,7 @@
   {
     "storyID": "3_14",
     "text": [
-      "JUMP IN TIME"
+      "change of character"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -281,11 +277,10 @@
     "storyID": "3_15",
     "text": [
       "Player 2 steps out into what she initially mistakes for another part of campus. The roads are paved, the buildings are unmistakably modern enough to fool her for a moment- until a black-and-white television flickers through an open window, playing a song she recognizes from another era. Posters of Sridevi and Amitabh Bachchan line a nearby wall. A newspaper on a tea stall finally gives her the year: 1987.",
-      "PLAYER 2: (staring at the newspaper, then at the television) No. That can't be right. I was supposed to arrive at Student Plaza, and now I'm standing in a world that is forty years behind it.",
-      "(She folds the newspaper and looks around again, trying to find something familiar. Nothing does.)",
-      "PLAYER 2: I need to get back. If the Kamala Yantra could take me this far, then there has to be something here that explains how to make it take me home."
+      "PLAYER 2: No. That can't be right. I was supposed to arrive at Student Plaza, and now I'm standing in a world that is forty years behind it.",
+      "PLAYER 2: I need to get back. If the Kamal Yantra could take me this far, then there has to be something here that explains how to make it take me home."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555749/hopeless_opus/assets/phase3/story/15.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714339/hopeless_opus/assets/phase3/story/3_15.png",
     "backgroundMusic": null,
     "nextID": [
       "3_16"
@@ -295,7 +290,6 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -303,11 +297,10 @@
     "storyID": "3_16",
     "text": [
       "Her search eventually leads her to Hastha Shilpa village again. The familiar architecture triggers fragments of memory from the places she and Player 1 visited before the portal- the same motifs, the same lotus imagery, but younger and untouched by the passage of time.",
-      "PLAYER 2: (running her fingers across an old carving) We've seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning.",
-      "(She notices two possible leads: a collection of old pottery and a series of preserved paintings.)",
-      "PLAYER 2: If whoever built the Yantra left anything behind, it won't be sitting in plain sight. I'll have to find the trail before I can follow it."
+      "PLAYER 2: We've seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning.",
+      "PLAYER 2: If the Yantra is nowhere to be found, perhaps someone hid its remnants… but who, and why? What happened after I lost it? There must be traces left behind, clues that survived the years. I’ll follow them, uncover the truth, and find a way to rebuild the Yantra in this timeline. I’ve come too far to turn back now."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555751/hopeless_opus/assets/phase3/story/16.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714343/hopeless_opus/assets/phase3/story/3_16.png",
     "backgroundMusic": null,
     "nextID": [
       "3_17"
@@ -317,7 +310,6 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -325,9 +317,9 @@
     "storyID": "3_17",
     "text": [
       "Player 2 moves deeper into Hastha Shilp. Two collections catch her attention: a room filled with traditional pottery and another lined with old paintings.",
-      "PLAYER 2: (looking between the two rooms) We found the same symbols here years ago, but we never understood why they kept appearing. If there's something left behind by whoever started this, it's probably hidden in one of these collections."
+      "PLAYER 2: We’ve seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555754/hopeless_opus/assets/phase3/story/17.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714348/hopeless_opus/assets/phase3/story/3_17.png",
     "backgroundMusic": null,
     "nextID": [
       "3_18A",
@@ -346,10 +338,12 @@
   {
     "storyID": "3_18A",
     "text": [
+      "PLAYER 2: These symbols appear on objects made to last for centuries. Maybe the potters preserved something the manuscripts never recorded.",
       "Player 2 enters the pottery section. Rows of clay vessels sit behind glass, many marked with faded geometric patterns. One particular vessel carries the same lotus-shaped symbol she saw on the Kamala Yantra.",
-      "PLAYER 2: (examining the markings) This isn't decoration. I've seen this pattern before, and whoever made it wasn't trying to make the vessel beautiful. They were trying to leave something behind."
+      "PLAYER 2: (examining the markings) I've seen these before. Not just on the Yantra, but back in Vijayanagara. The same patterns appeared on objects, walls, even some of the old records.",
+      "(She studies the vessel more closely, tracing the lotus symbol with her eyes.)"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555756/hopeless_opus/assets/phase3/story/18A.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714352/hopeless_opus/assets/phase3/story/3_18A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_19A"
@@ -357,19 +351,19 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
-      "Player 2"
+      "Player 2",
+      null
     ]
   },
   {
     "storyID": "3_19A",
     "text": [
-      "She notices that several vessels form a deliberate sequence when viewed from above. Rearranging them reveals a concealed compartment beneath one of the displays.",
-      "PLAYER 2: Someone went to an extraordinary amount of trouble to hide something in a place where nobody would think to look.",
-      "(Inside is a small bundle of handwritten pages, along with a reference to an old family journal.)",
-      "PLAYER 2: This mentions an Alchemist. If these pages belonged to him, then the journal might contain whatever he couldn't leave here."
+      "PLAYER 2: Everything I've found so far leads back to Vijayanagara. The symbols, the Yantra, even these writings. They all belong to the same trail.",
+      "PLAYER 2: If anyone could have unravelled the secrets of time, it was the Alchemist. And if he continued his work after I was gone, his research may hold the answers I seek. I must find his records. Whatever he discovered, whatever he left behind, it may be the only way to rebuild the Yantra in this timeline."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555760/hopeless_opus/assets/phase3/story/19A.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714360/hopeless_opus/assets/phase3/story/3_19A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_20"
@@ -377,21 +371,23 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
   {
     "storyID": "3_18B",
     "text": [
-      "Player 2 enters the painting gallery. Most of the paintings depict ordinary scenes, but one catches her attention- a scholar standing beside an elaborate circular instrument.",
-      "PLAYER 2: (moving closer) That's the Yantra.",
-      "(She studies the painting. The instrument is almost identical to the Kamala Yantra, except the five lotus petals are arranged differently.)",
-      "PLAYER 2: This was painted before I ever saw it. So whoever made this knew about the instrument long before it reached me."
+      "PLAYER 2: The same motifs keep appearing in these paintings. Maybe there’s a clue hidden in the artwork that we’ve overlooked.",
+      "Player 2 enters the painting gallery. Most of the paintings depict ordinary scenes, but one catches her attention-the Acharya and herself standing in front of the Kamal Yantra.",
+      "PLAYER 2: Wait… this one looks different.",
+      "(She studies the painting more closely. It depicts a woman standing beside an elaborate circular instrument, her hands positioned over its lotus-shaped mechanism.)",
+      "PLAYER 2: That instrument… it looks like the Kamala Yantra.",
+      "PLAYER 2: And the woman...",
+      "PLAYER 2: Why does she look so much like me?",
+      "PLAYER 2: This painting was here long before we ever came looking. So how could someone have painted me doing something I hadn't done yet?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555758/hopeless_opus/assets/phase3/story/18B.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714356/hopeless_opus/assets/phase3/story/3_18B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_19B"
@@ -399,21 +395,24 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
       null,
       "Player 2",
       null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
       "Player 2"
     ]
   },
   {
     "storyID": "3_19B",
     "text": [
-      "She notices faint markings hidden beneath the frame and carefully follows them across several paintings. Together, they form a sequence leading toward a concealed compartment.",
-      "PLAYER 2: These paintings aren't telling a story. They're pointing toward one.",
-      "(Behind the final frame, she discovers an old reference to an Alchemist and the location of his preserved writings.)",
-      "PLAYER 2: An Alchemist's journal. Whatever happened here, he knew enough to write it down."
+      "She notices faint markings hidden beneath the frame and follows them across several paintings. The recurring lotus motifs remind her of the Kamala Yantra and the symbols she encountered in Vijayanagara.",
+      "PLAYER 2: These paintings aren't telling a story. They're pointing towards something, something connected to the Yantra.",
+      "PLAYER 2: Everything I've found leads back to Vijayanagara. If anyone could have unravelled the secrets of time, it was the Alchemist. And if he continued his work after I was gone, his research may hold the answers I seek. I must find his records. Whatever he discovered, whatever he left behind, it may be the only way to rebuild the Yantra in this timeline."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555762/hopeless_opus/assets/phase3/story/19B.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714365/hopeless_opus/assets/phase3/story/3_19B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_20"
@@ -423,7 +422,6 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -439,7 +437,7 @@
       "DESCENDANT: His descendant. And the one entrusted with deciding who gets to read what he left behind.",
       "PLAYER 2: Then I suppose I'll have to convince you."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555764/hopeless_opus/assets/phase3/story/20.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714369/hopeless_opus/assets/phase3/story/3_20.png",
     "backgroundMusic": null,
     "nextID": [
       "3_21"
@@ -460,13 +458,14 @@
   {
     "storyID": "3_21",
     "text": [
-      "PLAYER 2: (looking at the journal) Every path I've taken so far has led me somewhere I was never supposed to find. Maybe this is where I finally learn why.",
+      "PLAYER 2: Every path I've taken so far has led me somewhere I was never supposed to find. Maybe this is where I finally learn why.",
       "DESCENDANT: My family has protected this journal for generations. Most of us thought it contained nothing more than the unfinished work of a brilliant man.",
       "PLAYER 2: And you don't believe that anymore?",
-      "DESCENDANT: I stopped believing that the moment I saw the way you looked at it. Whatever he left inside was meant for someone who had already lived through what he was trying to understand. (He places the journal in front of her.)",
-      "DESCENDANT: Let's see what it remembers."
+      "DESCENDANT: I stopped believing that the moment I saw the way you looked at it. Whatever he left inside was meant for someone who had already lived through what he was trying to understand.",
+      "(He places the journal in front of her.)",
+      "DESCENDANT: This sacred knowledge shall be revealed only to one who can surpass our generational intellect and prove themselves worthy."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555766/hopeless_opus/assets/phase3/story/21.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714372/hopeless_opus/assets/phase3/story/3_21.png",
     "backgroundMusic": null,
     "nextID": [
       "3_MG14"
@@ -478,6 +477,7 @@
       "Descendant",
       "Player 2",
       "Descendant",
+      null,
       "Descendant"
     ]
   },
@@ -506,7 +506,7 @@
       "DESCENDANT: What my ancestors preserved for generations was never meant for unworthy hands but since you have proved your worth, go ahead.",
       "PLAYER 2: She opens the book and finds page after page of diagrams, equations, and writings on the nature of time."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555716/hopeless_opus/assets/phase3/story/22A.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714376/hopeless_opus/assets/phase3/story/3_22A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_23"
@@ -528,7 +528,7 @@
       "DESCENDANT: A soul such as yours must have a purpose behind returning here, my ancestors have always had the theory of someone traveling through time...",
       "DESCENDANT: Read the book. You have earned the right to know what my ancestors preserved."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555719/hopeless_opus/assets/phase3/story/22B.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714380/hopeless_opus/assets/phase3/story/3_22B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_23"
@@ -547,7 +547,7 @@
     "text": [
       "Time is not a road upon which one may walk freely, but a circle in which every journey must find its return. To travel from one age to another is possible only when the journey already belongs to the turning of time. The traveller may enter the past, but the past must have already carried them there. The traveller may return to the future, but the future must already contain their return. Thus, a journey through time is not the creation of a new path. It is the completion of one that was always there."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555722/hopeless_opus/assets/phase3/story/23.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714386/hopeless_opus/assets/phase3/story/3_23.png",
     "backgroundMusic": null,
     "nextID": [
       "3_24"
@@ -563,7 +563,7 @@
     "text": [
       "But should one journey where no journey was meant to be, the circle breaks. To change what has already happened is to create a cause without its consequence. To create what was never meant to happen is to create a consequence without its cause. Such contradictions tear a rift within time. Through these rifts, moments begin to bleed into one another. The past may reach into the present, and the future may intrude upon the past. What was, what is, and what will be cease to remain apart."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555725/hopeless_opus/assets/phase3/story/24.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714392/hopeless_opus/assets/phase3/story/3_24.png",
     "backgroundMusic": null,
     "nextID": [
       "3_25"
@@ -579,23 +579,7 @@
     "text": [
       "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555728/hopeless_opus/assets/phase3/story/25.png",
-    "backgroundMusic": null,
-    "nextID": [
-      "3_26"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_26",
-    "text": [
-      "The longer a rift remains, the wider it becomes. Events lose their order. Causes become consequences, consequences become causes, and histories begin to contradict themselves. When enough of time has been wounded, the circle can no longer close. The ages collapse into one another until there is no past to remember, no present to inhabit, and no future to inherit. There is only the end of the timeline. And beyond it, nothing."
-    ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555731/hopeless_opus/assets/phase3/story/26.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714397/hopeless_opus/assets/phase3/story/3_25.png",
     "backgroundMusic": null,
     "nextID": [
       "3_27"
@@ -613,7 +597,7 @@
       "PLAYER 2: I spent so long trying to find my way back to this moment...",
       "PLAYER 2: But this moment was never waiting for me."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555734/hopeless_opus/assets/phase3/story/27.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714407/hopeless_opus/assets/phase3/story/3_27.png",
     "backgroundMusic": null,
     "nextID": [
       "3_28"
@@ -633,12 +617,11 @@
       "PLAYER 2: All this time... I thought I was trying to find a way home.",
       "PLAYER 2: But there was never a way home.",
       "PLAYER 2: If I build the Yantra again, I return to Student Plaza.",
-      "PLAYER 2: And the moment I travel through it...",
-      "PLAYER 2: The rift opens. Time collapses.",
+      "PLAYER 2: And the moment I travel through it... The rift opens. Time collapses.",
       "PLAYER 2: Billions die... including him....",
       "PLAYER 2: I cannot condemn an entire world to oblivion for the sake of one life."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555736/hopeless_opus/assets/phase3/story/28.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714411/hopeless_opus/assets/phase3/story/3_28.png",
     "backgroundMusic": null,
     "nextID": [
       "3_29"
@@ -647,7 +630,6 @@
     "choice": [],
     "characters": [
       null,
-      "Player 2",
       "Player 2",
       "Player 2",
       "Player 2",
@@ -667,7 +649,7 @@
       "PLAYER 2: Then let history remember me as the one who chose to disappear.",
       "PLAYER 2: I accept it."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555738/hopeless_opus/assets/phase3/story/29.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714415/hopeless_opus/assets/phase3/story/3_29.png",
     "backgroundMusic": null,
     "nextID": [
       "3_30"
@@ -689,7 +671,7 @@
     "text": [
       "Ten years pass. Far beyond the city, away from roads and settlements, she builds a life where no one will find her. She lives alone, in a small shelter surrounded by wilderness. Days become seasons. Seasons become years. She grows older in silence, carrying the Polaroid with her, but never returning to the city. The world moves forward without her. And she remains behind, a forgotten woman, living with the knowledge that her solitude is the price of everyone else's existence."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555740/hopeless_opus/assets/phase3/story/30.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714419/hopeless_opus/assets/phase3/story/3_30.png",
     "backgroundMusic": null,
     "nextID": [
       "3_31"
@@ -709,7 +691,7 @@
       "Go to the nearby tea stall.",
       "Go to the market and buy some supplies."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714424/hopeless_opus/assets/phase3/story/3_31.png",
     "backgroundMusic": null,
     "nextID": [
       "3_32A",
@@ -737,7 +719,7 @@
       "PLAYER 2: I've seen her somewhere before. (She glances back at the manuscripts and devices.)",
       "PLAYER 2: And what exactly is she carrying...?"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714426/hopeless_opus/assets/phase3/story/3_32A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_33"
@@ -760,7 +742,7 @@
       "PLAYER 2: Why does she look so familiar?",
       "PLAYER 2: And what does she need all those mechanisms for?"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714428/hopeless_opus/assets/phase3/story/3_32B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_33"
@@ -777,15 +759,17 @@
   {
     "storyID": "3_33",
     "text": [
-      "( Suspicious and determined, Player 2 follows the woman away from the crowded area and into a quiet side alley. The woman stops outside an old workshop, hurriedly dropping her heavy bag onto a crate as she searches her pockets for a key.)",
-      "(Hearing a sudden crash from inside, she quickly grabs her bag and disappears inside. Player 2 waits, but nothing happens.)",
-      "PLAYER 2: She's not coming back out...",
-      "(She looks toward the workshop, then down at the notes and objects she had gathered earlier.)",
-      "PLAYER 2: Wait. I've been looking in the wrong place. (She pulls one of the old manuscripts from her own bag and examines it.)",
-      "PLAYER 2: Maybe there's something here I missed. (She turns away from the workshop.)",
-      "PLAYER 2: I need to go through everything properly."
+      "Suspicious and determined, Player 2 follows the woman away from the crowded area and into a quiet side alley. The woman stops outside an old workshop, hurriedly dropping her heavy bag onto a crate as she searches her pockets for a key.",
+      "Hearing a sudden crash from inside, she quickly grabs her bag and disappears inside. Player 2 waits, but nothing happens.",
+      "PLAYER 2: She's not coming back out.",
+      "She thinks about the notes and objects she'd seen earlier.",
+      "PLAYER 2: Wait. Wait, wait, wait...",
+      "She tears one of the old manuscripts open, holding it up against the shape still burning in her memory.",
+      "PLAYER 2: That diagram. I've seen it before.",
+      "PLAYER 2: That's not a coincidence. Nothing about today has been a coincidence.",
+      "PLAYER 2: I need to go back. I need to see everything I'm carrying, all of it, properly, before I convince myself I imagined that."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714431/hopeless_opus/assets/phase3/story/3_33.png",
     "backgroundMusic": null,
     "nextID": [
       "3_34"
@@ -798,6 +782,8 @@
       "Player 2",
       null,
       "Player 2",
+      null,
+      "Player 2",
       "Player 2",
       "Player 2"
     ]
@@ -805,17 +791,16 @@
   {
     "storyID": "3_34",
     "text": [
-      "(Back at her place, Player 2 empties her bag onto the table, spreading out the manuscripts and objects she collected earlier.)",
+      "Back at her place, Player 2 empties her bag onto the table, spreading out the manuscripts and objects she collected earlier.",
       "PLAYER 2: Alright... let's see what I've been missing.",
-      "(As she pulls out the last few items, something heavy remains at the bottom of the bag.)",
       "PLAYER 2: What the...",
-      "(She reaches inside and pulls out a small, weathered ancient box. Strange symbols cover its surface.)",
+      "She reaches inside and pulls out a small, weathered ancient box. Strange symbols cover its surface.",
       "PLAYER 2: ...Where did this come from?",
-      "(She turns the box over in her hands. A familiar lotus-like symbol is engraved across its surface.)",
-      "PLAYER 2: I've seen this before. (She looks back at the contents scattered across the table.)",
+      "She turns the box over in her hands. A familiar lotus-like symbol is engraved across its surface.",
+      "PLAYER 2: I've seen this before.",
       "PLAYER 2: It was in my bag the whole time?"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714433/hopeless_opus/assets/phase3/story/3_34.png",
     "backgroundMusic": null,
     "nextID": [
       "3_MG15"
@@ -825,7 +810,6 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2",
       null,
       "Player 2",
@@ -842,8 +826,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3_35A",
-      "3_35B"
+      "3_36",
+      "3_36"
     ],
     "levelEnd": true,
     "choice": [],
@@ -886,12 +870,16 @@
   {
     "storyID": "3_36",
     "text": [
-      "PLAYER 2: (reading) She knew what the Acharya was trying to do. He wasn't trying to understand time anymore; he wanted to use it to reach a moment where history itself could be bent around him. (She lowers the letter, staring at the final lines.)",
-      "PLAYER 2: He never intended to stop with the empire. He wanted to return at the right moment, save what everyone else would lose, and make himself the man they would all remember as their savior. (Her grip tightens around the letter.)",
-      "PLAYER 2: She believed I was the only person who could stop him. I don't know why she trusted me with that, but I know what I'm going to do with it.",
-      "PLAYER 2: I'm going to find the Acharya before he gets what he wants."
+      "PLAYER 2: So he's here. The Acharya is in this time... right now.",
+      "(She tightens her grip around the letter.)",
+      "PLAYER 2: He isn't trying to understand time anymore. He's going to use it.",
+      "PLAYER 2: If he reaches that moment and travels back, the rift begins.",
+      "PLAYER 2: He wanted history to remember him as its saviour.",
+      "PLAYER 2: The woman believed I was the only one who could stop him.",
+      "PLAYER 2: I don't know why she trusted me with this.",
+      "PLAYER 2: But I know what I have to do. I have to find the Acharya before he gets what he wants."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714435/hopeless_opus/assets/phase3/story/3_36.png",
     "backgroundMusic": null,
     "nextID": [
       "3_37"
@@ -899,6 +887,10 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      "Player 2",
+      null,
+      "Player 2",
+      "Player 2",
       "Player 2",
       "Player 2",
       "Player 2",
@@ -908,7 +900,7 @@
   {
     "storyID": "3_37",
     "text": [
-      "JUMP IN TIME"
+      "JUMP IN TIME from 1997 to 2026"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -924,9 +916,9 @@
   {
     "storyID": "3_38",
     "text": [
-      "The scene cuts sharply to the present. Player 1 stands alone in the underground chamber, still trying to make sense of everything that has happened. The Librarian watches from the doorway."
+      "Far beneath Student Plaza, Player 1 stands in the underground chamber, surrounded by the machinery and secrets that have drawn him deeper into the mystery. The journey from the library has led him here, into a place long hidden beneath the campus. Still struggling to comprehend the truth, he turns toward the Librarian, who stands silently on the stairs, watching him from the shadows."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714438/hopeless_opus/assets/phase3/story/3_38.png",
     "backgroundMusic": null,
     "nextID": [
       "3_39"
@@ -946,7 +938,7 @@
       "(The Librarian studies him for a long moment before slowly approaching the hidden door.)",
       "LIBRARIAN: I will. But if you want my help, you have to prove that you are capable of reaching the answer without destroying the very thing you are trying to save."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714441/hopeless_opus/assets/phase3/story/3_39.png",
     "backgroundMusic": null,
     "nextID": [
       "3_40"
@@ -972,7 +964,7 @@
       "PLAYER 1: And if I don't?",
       "LIBRARIAN: Then you will learn why desperation is sometimes more dangerous than ignorance."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714445/hopeless_opus/assets/phase3/story/3_40.png",
     "backgroundMusic": null,
     "nextID": [
       "3_MG16"
@@ -1010,11 +1002,12 @@
     "storyID": "3_41A",
     "text": [
       "(Player 1 carefully shifts the enormous walls, reconstructing the three required patterns. After the final arrangement locks into place, a hidden passage opens.)",
-      "PLAYER 1: (breathing heavily as he reaches the end) You could have just told me what was waiting here.",
-      "LIBRARIAN: I could have. But then you would have learned the answer without learning whether you were ready to use it. (Player 1 takes the ancient battery-like power source from its chamber.)",
-      "PLAYER 1: I've got it. Now you keep your promise."
+      "PLAYER 1: You could have just told me what was waiting here.",
+      "LIBRARIAN: I could have. But then you would have learned the answer without learning whether you were ready to use it.",
+      "(Player 1 takes the ancient battery-like power source from its chamber.)",
+      "PLAYER 1: I’ve got it. Now you keep your promise."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714448/hopeless_opus/assets/phase3/story/3_41A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_42A"
@@ -1025,20 +1018,21 @@
       null,
       "Player 1",
       "Librarian",
+      null,
       "Player 1"
     ]
   },
   {
     "storyID": "3_42A",
     "text": [
-      "(Player 1 returns to the Librarian carrying the ancient power source. Whether he solved the room or tore through it, there is no patience left in his voice.)",
-      "PLAYER 1: You have the power source, you have the notebook, and you've known about all of this longer than I have. So please stop giving me pieces of the truth and tell me what happened to her.",
-      "LIBRARIAN: (quietly) What happened to her is not something that can be explained by where she went. It can only be understood by knowing why she was there in the first place.",
+      "(Player 1 returns to the Librarian carrying the ancient power source. )",
+      "PLAYER 1: You have the power source, you have the notebook, and you’ve known about all of this longer than I have. So please stop giving me pieces of the truth and tell me what happened to her.",
+      "LIBRARIAN: What happened to her is not something that can be explained by where she went. It can only be understood by knowing why she was there in the first place.",
       "PLAYER 1: Then start at the beginning.",
-      "LIBRARIAN: There was a man who believed time could be conquered, and a girl who eventually discovered what he was willing to sacrifice to make that belief real. (The Librarian looks toward the ancient power source in Player 1's hands.)",
+      "LIBRARIAN: There was a man who believed time could be conquered, and a girl who eventually discovered what he was willing to sacrifice to make that belief real.",
       "LIBRARIAN: And if you truly want to bring your friend home, you are going to have to understand both of them. All of it. Not just the parts that are easy to forgive."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714451/hopeless_opus/assets/phase3/story/3_42A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_43A"
@@ -1057,7 +1051,7 @@
   {
     "storyID": "3_43A",
     "text": [
-      "JUMP IN TIME"
+      "JUMP IN TIME from 2026 to 2001"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1073,13 +1067,14 @@
   {
     "storyID": "3_44A",
     "text": [
-      "(The Acharya walks the circle of land that will, centuries from now, carry his own quiet name without anyone ever knowing it.)",
-      "ACHARYA: Kamath Circle. Of course it's here. Everything I've ever built insists on returning to the same scar in the ground.",
-      "(He paces its edges slowly, measuring something only he can see, the ghost of a stepwell beneath the modern paving, the exact angle the old ritual once faced the sky.)",
-      "ACHARYA: They buried you under concrete and called it progress. But you remember what you were, don't you. You're still waiting for someone to ask properly.",
-      "ACHARYA: This time, I won't need a borrowed laboratory or a girl's trust to build what I need. This time, I know exactly how long I have, and exactly what it costs to spend it well."
+      "The Acharya and the young woman study the ancient records recovered from Vijayanagara. A faded drawing of a stepwell lies beside their measurements of the modern city. As they compare the two, the coordinates begin to align.",
+      "ACHARYA: Look at this. The stepwell's position, its orientation, even the measurements of the surrounding land...",
+      "YOUNG WOMAN: They're identical. But this place in the records... it's centuries away from here.",
+      "ACHARYA: Centuries apart, yet the same ground. The stepwell stood here long before Kamath Circle ever existed. We've been searching for a place to build the Yantra again. We should have been searching for the place where its foundations belong.",
+      "YOUNG WOMAN: You want to build it here?",
+      "ACHARYA: Exactly here. Beneath Kamath Circle, on the very coordinates where that stepwell once stood. If the land has remained constant across the centuries, then this is where the mechanism must take root."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714460/hopeless_opus/assets/phase3/story/3_44A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_45A"
@@ -1089,20 +1084,21 @@
     "characters": [
       null,
       "Acharya",
-      null,
+      "Young Woman",
       "Acharya",
+      "Young Woman",
       "Acharya"
     ]
   },
   {
     "storyID": "3_45A",
     "text": [
-      "(The digging begins soon after, slow, deliberate, hidden under the guise of ordinary construction work that draws no curious eyes. By 2001, the machine stands finished beneath it, patient, exact, keyed to a lotus mechanism two decades in the making.)"
+      "Under the guise of ordinary construction workers, the Acharya and the young woman begin excavating beneath Kamath Circle. Their work progresses quietly, hidden beneath the noise and routine of construction. Stone gives way to earth, and earth gives way to a concealed chamber. Over the years, they assemble the gears, magnetic rings, and intricate lotus mechanism piece by piece. By 2001, the underground chamber is complete. At its centre stands the finished machine."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714466/hopeless_opus/assets/phase3/story/3_45A.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_46"
+      "3_46A"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1113,9 +1109,19 @@
   {
     "storyID": "3_41B",
     "text": [
-      "PLACEHOLDER"
+      "The chamber burns around Player 1. The Librarian watches the destruction. A strange shadow briefly appears through the smoke.",
+      "LIBRARIAN: That shadow...",
+      "LIBRARIAN: No. I've seen that shape before.",
+      "LIBRARIAN: Her.",
+      "LIBRARIAN: But that is impossible. She was here. She was alive.",
+      "LIBRARIAN: Unless...",
+      "LIBRARIAN: Unless she was never only one person.",
+      "(Looking around the burning chamber.)",
+      "LIBRARIAN: The puzzles. The mechanisms. The path she left behind...",
+      "LIBRARIAN: They were all leading somewhere.",
+      "LIBRARIAN: No. They were leading to someone."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714454/hopeless_opus/assets/phase3/story/3_41B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_42B"
@@ -1123,15 +1129,31 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_42B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian walks past the ruined mechanisms as the fire spreads.)",
+      "LIBRARIAN: Every puzzle I failed to solve, every mechanism that refused to yield... I thought I had misunderstood the ancient instructions.",
+      "LIBRARIAN: But they were never made for me to understand. They were made for her.",
+      "LIBRARIAN: She built them herself in the 1980s, knowing that one day her future self would find them. That is why they were so precise. Every answer, every sequence, every choice was designed for one mind alone.",
+      "LIBRARIAN: Who could possibly think exactly as she did? Who could know every answer she had hidden?",
+      "LIBRARIAN: Only herself.",
+      "LIBRARIAN: She wasn't leaving clues for someone else. She was leaving clues for the person she knew she would become."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714456/hopeless_opus/assets/phase3/story/3_42B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_43B"
@@ -1139,13 +1161,25 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_43B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian slowly begins connecting the fragments.)",
+      "LIBRARIAN: Then the shadow... she lived on from the 1980s. And when she was born again in 2007, she became something else. Not quite a person, not quite a memory. A shadow of the life she had already lived.",
+      "LIBRARIAN: That's what I've been seeing. She was there every time the path opened, every time a puzzle was solved, every time the Yantra came one step closer to completion.",
+      "LIBRARIAN: She was helping you. Helping both of you.",
+      "LIBRARIAN: All this time, I thought I was controlling the path. But I never was.",
+      "LIBRARIAN: She had already walked it.",
+      "LIBRARIAN: She knew where every road would lead because she had been there before."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -1155,15 +1189,26 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_44B",
     "text": [
-      "PLACEHOLDER"
+      "(The Librarian stares at the burning Kamal Yantra, finally understanding.)",
+      "LIBRARIAN: She knew what I was trying to build. She knew what the Kamal Yantra would become, so she built every obstacle to stop me.",
+      "LIBRARIAN: All these years, I thought I was stopping her from reaching the Yantra.",
+      "LIBRARIAN: But it was the other way around.",
+      "LIBRARIAN: She had designed the entire path herself, decades before I even knew she existed.",
+      "LIBRARIAN: And I walked straight into it."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714463/hopeless_opus/assets/phase3/story/3_44B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_45B"
@@ -1171,37 +1216,71 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian"
     ]
   },
   {
     "storyID": "3_45B",
     "text": [
-      "PLACEHOLDER"
+      "(The chamber begins collapsing. The Librarian looks between Player 1 and the fading shadow.)",
+      "LIBRARIAN: The 1980s... the shadow... the puzzles... and the Acharya.",
+      "LIBRARIAN: I was the Acharya.",
+      "LIBRARIAN: I went to the 1980s, lived there, grew old, and became the Librarian. And all these years, I was trying to build the very Yantra I once swore to destroy.",
+      "LIBRARIAN: She knew what I would become. So she became a shadow and spent her life making sure I could never finish it.",
+      "LIBRARIAN: The Yantra is destroyed. Your friend is dying. And she...",
+      "LIBRARIAN: She never made it home.",
+      "(The shadow disappears as the chamber collapses.)"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714469/hopeless_opus/assets/phase3/story/3_45B.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_46"
+      "3_46A"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
+      "Librarian",
       null
     ]
   },
   {
-    "storyID": "3_46",
+    "storyID": "3_46A",
     "text": [
       "He stands over the finished device the night it's completed, and for once, allows himself something close to satisfaction.",
-      "ACHARYA: Fifteen years, this time, instead of a reckless handful of weeks. No shortcuts. No test subjects I have to watch disappear into light I can't follow. Just patience, and the certainty that patience always outlasts whoever doubts it.",
-      "ACHARYA: Let her come looking, if she's going to. I'll be ready for her this time, in every sense the first version of me never was.",
-      "(Elsewhere in that same stretch of years, Player 2 reads the Old Woman's letter for what feels like the thousandth time, the paper gone soft at its folds.)",
-      "PLAYER 2: (low, final) He's close. I can feel it the way you feel weather turning. I'm done waiting to be ready. I'm going to find him before he finishes what he started.",
-      "(She folds the letter away and looks, for a long moment, at the small photograph tucked beside it herself, Player 1, a life she hasn't let herself miss out loud in longer than she can count.)",
-      "PLAYER 2: I didn't come this far through this much to let him finish quietly while I'm still catching my breath. Whatever he's building, wherever he's building it, I'll be standing in front of it before he gets to turn the key."
+      "ACHARYA: Fifteen years, this time, instead of a reckless handful of weeks. No shortcuts."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714473/hopeless_opus/assets/phase3/story/3_46A.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3_46B"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya"
+    ]
+  },
+  {
+    "storyID": "3_46B",
+    "text": [
+      "Elsewhere in that same stretch of years, Player 2 reads the Old Woman’s letter for what feels like the thousandth time, the paper gone soft at its folds.",
+      "PLAYER 2: He’s close. I can feel it the way you feel weather turning. I’m done waiting to be ready. I’m going to find him before he finishes what he started.",
+      "She folds the letter away and looks, for a long moment, at the small photograph tucked beside it herself, Player 1, a life she hasn’t let herself miss out loud in longer than she can count.",
+      "PLAYER 2: I didn’t come this far through this much to let him finish quietly while I’m still catching my breath. Whatever he’s building, wherever he’s building it, I’ll be standing in front of it before he gets to turn the key."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714478/hopeless_opus/assets/phase3/story/3_46B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_47"
@@ -1209,9 +1288,6 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      "Acharya",
-      "Acharya",
       null,
       "Player 2",
       null,
@@ -1225,7 +1301,7 @@
       "PLAYER 2: Moon God Temple. Vijayanagara priests. A relic sealed away from anyone who might misuse it.",
       "PLAYER 2: If Acharya needs that relic, then I know where he's going next."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714483/hopeless_opus/assets/phase3/story/3_47.png",
     "backgroundMusic": null,
     "nextID": [
       "3_48"
@@ -1246,7 +1322,7 @@
       "PLAYER 2: She knew this place would matter. She just didn't know whether I would reach it before he did. (She looks toward the sealed entrance.)",
       "PLAYER 2: Then I had better hope she was right about everything else."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714487/hopeless_opus/assets/phase3/story/3_48.png",
     "backgroundMusic": null,
     "nextID": [
       "3_49"
@@ -1268,11 +1344,11 @@
       "PLAYER 2: The priests weren't choosing who entered. They were testing whether whoever came here understood what they were trying to protect. (She looks between the two doors.)",
       "PLAYER 2: North or South. Either way, I'm getting inside."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714490/hopeless_opus/assets/phase3/story/3_49.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_MG17A",
-      "3_MG17B"
+      "3_MG17B",
+      "3_MG17A"
     ],
     "levelEnd": true,
     "choice": [
@@ -1326,7 +1402,7 @@
       "(The final lotus symbol slides into position. The mechanism clicks, and the door slowly opens.)",
       "PLAYER 2: (looking into the darkness beyond) One lock down. If the Old Woman was telling the truth, the relic should be somewhere beyond this."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714497/hopeless_opus/assets/phase3/story/3_50C.png",
     "backgroundMusic": null,
     "nextID": [
       "3_51"
@@ -1341,11 +1417,14 @@
   {
     "storyID": "3_50B",
     "text": [
-      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it.)",
-      "PLAYER 2: Whoever built this expected people to fail eventually. They even left a way through for those who were willing to pay for it. (She activates the mechanism.)",
-      "PLAYER 2: I didn't come this far to turn around now."
+      "(The mechanism locks. Player 2 studies the sealed door, then notices the ancient emergency mechanism beside it, a small curved blade set into a stone basin shaped, unmistakably, for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They don't want courage. They want a piece of you, literally, left behind in this room.",
+      "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
+      "PLAYER 2: (low, steadying herself) A toe. For a door. I've given up more for less and called it reasonable.",
+      "(She doesn't let herself think further. The blade comes down.)",
+      "PLAYER 2: (a sharp cry through her teeth, breathing hard) I didn't cross a century to let a door decide where I stop."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714494/hopeless_opus/assets/phase3/story/3_50B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_51"
@@ -1355,6 +1434,9 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2"
     ]
   },
@@ -1365,7 +1447,7 @@
       "PLAYER 2: The symbols weren't random. They were another way of asking the same question. (She steps through.)",
       "PLAYER 2: What did the priests think was dangerous enough to hide this deeply?"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714492/hopeless_opus/assets/phase3/story/3_50A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_51"
@@ -1381,11 +1463,14 @@
   {
     "storyID": "3_50D",
     "text": [
-      "(The final tile refuses to fit. Player 2 stares at the door, then at the brutal mechanism beside it.)",
-      "PLAYER 2: Apparently, the temple wants something from everyone who enters. (She hesitates only briefly before activating it.)",
-      "PLAYER 2: Fine. Take your price. I'm still going in."
+      "(The final tile refuses to fit, once, twice, the pattern collapsing each time she's certain it's right. Player 2 stares at the door, then at the mechanism waiting beside it: the same small blade, the same basin shaped for a foot.)",
+      "PLAYER 2: \"One toe, freely given, in place of the trial.\" They want a piece of you, literally, left behind in this room.",
+      "(She sits, pulls off her sandal, and sets her bare foot into the basin, hands trembling despite herself.)",
+      "PLAYER 2: Fine. Take it. I am not standing outside this door after everything it's already cost me to reach it.",
+      "(The blade falls. The sound that follows is small, and it is enough. She doesn't look down at what's left behind.)",
+      "PLAYER 2: (through clenched teeth, forcing the door open) I'm still going in."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714499/hopeless_opus/assets/phase3/story/3_50D.png",
     "backgroundMusic": null,
     "nextID": [
       "3_51"
@@ -1395,22 +1480,25 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2"
     ]
   },
   {
     "storyID": "3_51",
     "text": [
-      "(Player 2 enters a vast inner chamber. At its centre rests an ancient lotus-shaped relic on a stone pedestal.)",
-      "PLAYER 2: So this is what he needs. (She compares the relic to the symbol drawn in the Old Woman's letter.)",
-      "PLAYER 2: The lotus wasn't just a symbol. It was the key.",
-      "ACHARYA: I was beginning to wonder how long it would take you to understand that. (Player 2 freezes.)",
-      "PLAYER 2: You followed me.",
-      "ACHARYA: No. You followed the trail I left behind. I merely waited for you to reach the end of it. (He steps out of the shadows.)",
-      "PLAYER 2: Then you already knew this was here.",
-      "ACHARYA: I knew enough to know that neither of us was going to leave this chamber with what we came for."
+      "Player 2 steps into the chamber and suddenly notices the Acharya on the other side of the mechanism.",
+      "ACHARYA: You?",
+      "PLAYER 2: You're not getting the key.",
+      "ACHARYA: Who are you?",
+      "PLAYER 2: Someone who needs it more than you do.",
+      "The Acharya stares at her, caught completely off guard.",
+      "ACHARYA: I've spent years following this trail. And now you appear at the very end of it?",
+      "PLAYER 2: Then I suppose we both know what comes next."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714502/hopeless_opus/assets/phase3/story/3_51.png",
     "backgroundMusic": null,
     "nextID": [
       "3_52"
@@ -1419,23 +1507,31 @@
     "choice": [],
     "characters": [
       null,
-      "Player 2",
-      "Player 2",
       "Acharya",
       "Player 2",
       "Acharya",
       "Player 2",
-      "Acharya"
+      null,
+      "Acharya",
+      "Player 2"
     ]
   },
   {
     "storyID": "3_52",
     "text": [
-      "(He disappears into the darkness with the relic.)",
-      "(Player 2 catches up at the next chamber. A series of concentric circles begins rotating beneath the mechanism, each covered in numbers.)",
-      "PLAYER 2: He needs the key, and this mechanism is the only thing standing between him and it."
+      "The circles beneath the mechanism begin rotating.",
+      "ACHARYA: Stay out of my way.",
+      "PLAYER 2: Get to the key first.",
+      "They both move toward the mechanism, trying to decipher the rotating symbols before the other can.",
+      "ACHARYA: I dont know how and why you are alive in this time, but you're not taking it from me.",
+      "PLAYER 2: We'll see.",
+      "The mechanism begins locking into position.",
+      "ACHARYA: Damn it.",
+      "PLAYER 2: You're running out of time.",
+      "The final sequence appears.",
+      "ACHARYA: Then let us see who reaches it first."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714504/hopeless_opus/assets/phase3/story/3_52.png",
     "backgroundMusic": null,
     "nextID": [
       "3_MG18"
@@ -1444,8 +1540,16 @@
     "choice": [],
     "characters": [
       null,
+      "Acharya",
+      "Player 2",
       null,
-      "Player 2"
+      "Acharya",
+      "Player 2",
+      null,
+      "Acharya",
+      "Player 2",
+      null,
+      "Acharya"
     ]
   },
   {
@@ -1469,12 +1573,14 @@
     "storyID": "3_53A",
     "text": [
       "(The final circle turns into position. The mechanism releases the key.)",
-      "PLAYER 2: (grabbing it) I have it. Whatever you're planning, you're not taking this one from me. (A shadow moves behind her.)",
-      "ACHARYA: I admire the confidence. (He strikes, catches the key and tears it from her hand.)",
+      "PLAYER 2: (grabbing it) I have it. Whatever you're planning, you're not taking this one from me.",
+      "(A shadow moves behind her.)",
+      "ACHARYA: I admire the confidence.",
+      "(He strikes, catches the key and tears it from her hand.)",
       "PLAYER 2: How did you-",
       "ACHARYA: You solved the mechanism. I only needed you to do it quickly."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714506/hopeless_opus/assets/phase3/story/3_53A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_53ACont1"
@@ -1484,7 +1590,9 @@
     "characters": [
       null,
       "Player 2",
+      null,
       "Acharya",
+      null,
       "Player 2",
       "Acharya"
     ]
@@ -1492,18 +1600,23 @@
   {
     "storyID": "3_53ACont1",
     "text": [
-      "The Acharya rushes toward Student Plaza, clutching the Lotus Key. The young woman already waits beside the finished machine.",
-      "YOUNG WOMAN: After all these years... we can finally finish it. The Acharya inserts the Lotus Key and begins setting the controls.",
-      "YOUNG WOMAN: What are you doing?",
-      "ACHARYA: Stand there.",
-      "YOUNG WOMAN: Why? The Yantra begins to power up.",
-      "YOUNG WOMAN: What-",
-      "ACHARYA: I need to know if it works. He activates the machine.",
-      "YOUNG WOMAN: Wait-what are you- The Yantra erupts with light. She disappears.",
-      "ACHARYA: ... He stares at the empty space before him.",
-      "ACHARYA: It works."
+      "The Acharya rushes into Kamath Circle, clutching the Lotus Key. The young woman stands beside the completed Kamal Yantra.",
+      "YOUNG WOMAN: After all these years… we can finally finish it.",
+      "The Acharya inserts the key and begins activating the mechanism.",
+      "YOUNG WOMAN: What are you doing?!",
+      "ACHARYA: Testing what we have created.",
+      "YOUNG WOMAN: We’re not ready! We don’t know what this could unleash. Your ambition must not overpower the pursuit of knowledge. If this fails, countless lives could be lost!",
+      "ACHARYA: Great discoveries demand sacrifices.",
+      "He moves toward the Yantra’s centre.",
+      "YOUNG WOMAN: No! You cannot enter it! We must understand its power first!",
+      "She blocks his path. He shoves her aside, and she stumbles into the Yantra.",
+      "YOUNG WOMAN: ACHARYA!",
+      "The machine erupts with light. She begins to fade and vanishes.",
+      "Player 2 rushes into the Student Plaza.",
+      "PLAYER 2: What have you done?!",
+      "ACHARYA: It worked."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714509/hopeless_opus/assets/phase3/story/3_53ACont1.png",
     "backgroundMusic": null,
     "nextID": [
       "3_53ACONT2"
@@ -1513,22 +1626,33 @@
     "characters": [
       null,
       "Young Woman",
-      "Young Woman",
-      "Acharya",
-      "Young Woman",
+      null,
       "Young Woman",
       "Acharya",
       "Young Woman",
       "Acharya",
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      null,
+      null,
+      "Player 2",
       "Acharya"
     ]
   },
   {
     "storyID": "3_53ACONT2",
     "text": [
-      "PLACEHOLDER"
+      "The Acharya immediately turns back to the Yantra and begins resetting the controls.",
+      "ACHARYA: 1565. If it worked once, I can follow her.",
+      "PLAYER 2: No.",
+      "She snatches the key from the Yantra.",
+      "ACHARYA: Hey!",
+      "ACHARYA: Stop!",
+      "He chases after her, but she disappears into the streets."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714511/hopeless_opus/assets/phase3/story/3_53ACONT2.png",
     "backgroundMusic": null,
     "nextID": [
       "3_53ACONT3"
@@ -1536,15 +1660,27 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
+      "Acharya",
+      "Player 2",
+      null,
+      "Acharya",
+      "Acharya",
       null
     ]
   },
   {
     "storyID": "3_53ACONT3",
     "text": [
-      "PLACEHOLDER"
+      "The Acharya chases her through the streets, but Player 2 is already far ahead.",
+      "ACHARYA: Stop!",
+      "She disappears around a corner.",
+      "He slows to a stop, breathing heavily.",
+      "ACHARYA: The key...",
+      "He looks back toward the Kamath Circle.",
+      "ACHARYA: Without it, I can’t travel...."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714513/hopeless_opus/assets/phase3/story/3_53ACONT3.png",
     "backgroundMusic": null,
     "nextID": [
       "3_54A"
@@ -1552,21 +1688,34 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Acharya",
+      null,
+      null,
+      "Acharya",
+      null,
+      "Acharya"
     ]
   },
   {
     "storyID": "3_54A",
     "text": [
-      "Player 2 runs until the ruins of the Acharya's quarters are far behind her. She finally stops, barely able to breathe. She looks down at the lotus petal clutched tightly in her hand.",
-      "PLAYER 2: The petal... She stares at it.",
-      "PLAYER 2: I've seen this before. Fragments of her memories begin returning, the clues, the poems, the hidden pieces, the places she searched.",
-      "PLAYER 2: No...",
-      "PLAYER 2: I was the one who left them. She slowly realizes the truth.",
-      "PLAYER 2: Every fragment. Every clue.",
-      "PLAYER 2: I was following the path I had already created."
+      "Player 2 runs until the ruins of the Acharya’s quarters disappear behind her. She finally stops, gasping for breath, and looks down at the lotus clenched in her trembling hand.",
+      "PLAYER 2: The lotus…",
+      "She turns it over in her palm, staring at it as fragments of forgotten memories begin to surface.",
+      "PLAYER 2: I’ve seen this before. The symbols… the poems…",
+      "Images flash through her mind the hidden fragments, the cryptic clues, the places she had searched.",
+      "PLAYER 2: No… no, that can’t be.",
+      "She takes a step back as the pieces begin to fall into place.",
+      "PLAYER 2: I left them. The clues, the fragments… all of them.",
+      "PLAYER 2: Every step I took… every mystery I unravelled… I was following a trail I had laid myself.",
+      "She stares at the lotus, horror and disbelief settling across her face.",
+      "PLAYER 2: I thought I was uncovering the past…",
+      "PLAYER 2: But I was the one who created it.",
+      "She looks up, shaken by the weight of the truth.",
+      "PLAYER 2: I wasn’t following history’s footsteps. I was the reason they existed."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714515/hopeless_opus/assets/phase3/story/3_54A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_55A"
@@ -1576,10 +1725,17 @@
     "characters": [
       null,
       "Player 2",
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null,
       "Player 2",
       "Player 2",
+      null,
       "Player 2",
       "Player 2",
+      null,
       "Player 2"
     ]
   },
@@ -1594,7 +1750,7 @@
       "PLAYER 2: The same places. The same fragments. The same words.",
       "PLAYER 2: Otherwise... the loop never begins."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714518/hopeless_opus/assets/phase3/story/3_55A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_56A"
@@ -1620,7 +1776,7 @@
       "PLAYER 2: If I was meant to find them...",
       "PLAYER 2: Then I have to be the one who leaves them for me."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714520/hopeless_opus/assets/phase3/story/3_56A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_57A"
@@ -1644,7 +1800,7 @@
       "PLAYER 2: Not yet. Her voice fades with her. Her body becomes nothing more than a dark silhouette. She reaches toward the child one last time.",
       "PLAYER 2: I was never meant to be part of this world anymore. She disappears into a mere shadow."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714536/hopeless_opus/assets/phase3/story/3_57A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_58A"
@@ -1664,7 +1820,7 @@
     "text": [
       "She is no longer fully human. She exists only as a shadow, unable to speak, unable to touch, unable to return to the life she once knew. Years pass. From a distance, she watches. She watches Player 1 and Player 2 in 2026. She watches them laugh. Argue. Search. Struggle. And every time Player 2 comes close to discovering the path she once walked, the shadow is already there. Watching. Waiting. Unable to change a thing."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714538/hopeless_opus/assets/phase3/story/3_58A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_59"
@@ -1682,7 +1838,7 @@
       "ACHARYA: The only key... gone. He searches for another way. There is none. Days become months. The work slowly gathers dust.",
       "ACHARYA: Perhaps some doors were never meant to be opened. He finally abandons the machine and returns to an ordinary life. Years pass. He grows older, quieter, until the man who once sought to conquer time becomes the librarian of MIT."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714540/hopeless_opus/assets/phase3/story/3_59.png",
     "backgroundMusic": null,
     "nextID": [
       "3_60"
@@ -1702,7 +1858,7 @@
       "ACHARYA: Let it stay here.",
       "ACHARYA: Some knowledge is better forgotten than pursued. He pushes the book deep into the shelf and closes the restricted section. He never looks for it again."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714542/hopeless_opus/assets/phase3/story/3_60.png",
     "backgroundMusic": null,
     "nextID": [
       "3_61"
@@ -1720,7 +1876,7 @@
     "text": [
       "The restricted section falls silent. Years pass. Dust settles over the forgotten shelves. The book remains exactly where the Acharya left it, waiting for the person who will eventually find it. And somewhere beyond the library, a shadow watches the world continue. The cycle has closed. And yet, it has only just begun."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714544/hopeless_opus/assets/phase3/story/3_61.png",
     "backgroundMusic": null,
     "nextID": [
       "3_62"
@@ -1734,9 +1890,9 @@
   {
     "storyID": "3_62",
     "text": [
-      "JUMP IN TIME"
+      "JUMP IN TIME from 2007 to 2026"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714550/hopeless_opus/assets/phase3/story/3_62.png",
     "backgroundMusic": null,
     "nextID": [
       "3_63"
@@ -1756,7 +1912,7 @@
       "ACHARYA: I don't need to get away. I only need to reach the place where you can no longer stop me.",
       "(He's gone before she can close the distance. She's left alone with a machine that no longer needs her permission for anything.)"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714523/hopeless_opus/assets/phase3/story/3_53B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_53BCONT1"
@@ -1774,41 +1930,23 @@
   {
     "storyID": "3_53BCONT1",
     "text": [
-      "PLACEHOLDER"
+      "The Acharya rushes into Kamath Circle, clutching the Lotus Key. The young woman stands beside the completed Kamal Yantra.",
+      "YOUNG WOMAN: After all these years… we can finally finish it.",
+      "The Acharya inserts the key and begins activating the mechanism.",
+      "YOUNG WOMAN: What are you doing?!",
+      "ACHARYA: Testing what we have created.",
+      "YOUNG WOMAN: We’re not ready! We don’t know what this could unleash. Your ambition must not overpower the pursuit of knowledge. If this fails, countless lives could be lost!",
+      "ACHARYA: Great discoveries demand sacrifices.",
+      "He moves toward the Yantra’s centre.",
+      "YOUNG WOMAN: No! You cannot enter it! We must understand its power first!",
+      "She blocks his path. He shoves her aside, and she stumbles into the Yantra.",
+      "YOUNG WOMAN: ACHARYA!",
+      "The machine erupts with light. She begins to fade and vanishes.",
+      "Player 2 rushes into the Student Plaza.",
+      "PLAYER 2: What have you done?!",
+      "ACHARYA: It worked."
     ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_53BCONT2"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_53BCONT2",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_53BCONT3"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_53BCONT3",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714525/hopeless_opus/assets/phase3/story/3_53BCONT1.png",
     "backgroundMusic": null,
     "nextID": [
       "3_54B"
@@ -1816,18 +1954,32 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      "Acharya",
+      "Young Woman",
+      "Acharya",
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      null,
+      null,
+      "Player 2",
+      "Acharya"
     ]
   },
   {
     "storyID": "3_54B",
     "text": [
-      "(He begins setting the coordinates, fingers moving with the ease of a man who has rehearsed this exact motion ten thousand times in his own head.)",
-      "ACHARYA: (not even looking at her now) Fifteen sixty-five. The exact hour everything starts to burn. I'll be standing in it long before you work out how to follow me.",
+      "He begins setting the coordinates again, fingers moving with the ease of a man who has rehearsed this exact motion ten thousand times in his own head.",
+      "ACHARYA: Fifteen sixty-five. The exact hour everything starts to burn. I'll be standing in it long before you work out how to follow me.",
       "PLAYER 2: You don't get to just walk away from this, not after everything you've already taken!",
       "ACHARYA: I'm not walking away from anything. I'm walking toward everything I was always owed."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714527/hopeless_opus/assets/phase3/story/3_54B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_55B"
@@ -1849,10 +2001,10 @@
       "(Player 2 watches it from exactly where she stands, too late to stop it, too close to look away.)",
       "PLAYER 2: What have you done!!!"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714530/hopeless_opus/assets/phase3/story/3_55B.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_56B"
+      "3_56B1"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1864,15 +2016,32 @@
     ]
   },
   {
-    "storyID": "3_56B",
+    "storyID": "3_56B1",
     "text": [
       "(Centuries earlier, the Old Woman looks up from the stepwell she has tended for decades, and sees the same fracture open directly above her, small, precise, undeniable.)",
       "OLD WOMAN: So. It's finally happening.",
-      "(In the present, Player 1 stands in Student Plaza as the same tear opens overhead, the sky he's looked at every ordinary day of his life, splitting now like old glass.)",
+      "(In the present, Player 1 stands in Student Plaza as the same tear opens overhead, the sky he's looked at every ordinary day of his life, splitting now like old glass.)"
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714532/hopeless_opus/assets/phase3/story/3_56B1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3_56B2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Old Woman",
+      null
+    ]
+  },
+  {
+    "storyID": "3_56B2",
+    "text": [
       "PLAYER 1: (stepping back, disbelieving) No. No, no, no....",
       "(In all three places, at once, the fracture widens, slowly first, almost gently, then faster, the air itself seeming to strain and tear further with every passing second, light bleeding through the seam in colors none of them have names for.)"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714534/hopeless_opus/assets/phase3/story/3_56B2.png",
     "backgroundMusic": null,
     "nextID": [
       "3_57B"
@@ -1880,9 +2049,6 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      "Old Woman",
-      null,
       "Player 1",
       null
     ]
@@ -1918,6 +2084,268 @@
     ]
   },
   {
+    "storyID": "3_L1",
+    "text": [
+      "The light erupts outward, dissolving the chamber into countless particles. For a moment, everything falls silent.",
+      "When the light fades, Player 2 finds herself standing in the middle of Student Plaza, MIT Manipal, in 2026.",
+      "The familiar buildings, trees, and pathways surround her.",
+      "PLAYER 2: No way... I'm home. I'm actually home!",
+      "Overwhelmed with relief, she looks around, almost laughing.",
+      "PLAYER 2: I made it back...",
+      "But high above the plaza, a thin crack appears across the sky."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L2",
+    "text": [
+      "A deep, unnatural rumble echoes overhead. The crack spreads across the sky, branching into jagged fractures stretching from horizon to horizon.",
+      "Students stop in their tracks. Conversations die as everyone looks upward.",
+      "Through the widening fissures, impossible images flicker into view - ancient stone towers, unfamiliar stars, and the silhouette of a city that should no longer exist.",
+      "PLAYER 2: What... what is that?",
+      "The ground trembles beneath her feet.",
+      "PLAYER 2: No. No, this can't be happening...",
+      "Suddenly, the sky splits open."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L3"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L3",
+    "text": [
+      "1565. VIJAYANAGARA.",
+      "The ancient city tears through the fractured sky, its streets and towering structures merging with the modern world.",
+      "The distant thunder of war drums grows louder.",
+      "Player 2 looks around in horror as the familiar plaza gives way to ancient stone pathways.",
+      "Beyond the city walls, an endless sea of banners rises above the horizon. Cavalry advances beneath the standards of the Deccan Sultanates.",
+      "PLAYER 2: Where am I? What happened to 2026?",
+      "Then, the first arrows blot out the sun.",
+      "The Battle of Talikota has begun."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L4"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L4",
+    "text": [
+      "The armies descend upon Vijayanagara in a merciless storm. Arrows pierce rooftops, cavalry tears through the streets, and soldiers clash beneath the crumbling city walls.",
+      "Player 2 rushes into the chaos, desperately searching for shelter.",
+      "PLAYER 2: What the hell is happening?!",
+      "Through the smoke, she catches fragments of soldiers' orders.",
+      "SOLDIER: Search every building! The Sultanates want the machine's designs! Find them before the city falls!",
+      "Player 2 freezes.",
+      "PLAYER 2: The Kamal Yantra... they're after it?",
+      "Another volley of arrows darkens the sky. She turns and runs."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L5"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Player 2",
+      null,
+      "Soldier",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3_L5",
+    "text": [
+      "Player 2 sprints through the narrow streets as buildings collapse around her.",
+      "Behind her, the thunder of hooves grows louder.",
+      "She turns a corner straight into a panicked crowd fleeing the advancing cavalry. Before she can change direction, a wave of people crashes into her.",
+      "She falls hard against the stone road.",
+      "Horses thunder past. A hoof catches her side, sending a searing bolt of pain through her body.",
+      "PLAYER 2: No... get up. Come on, get up!",
+      "She struggles to her feet, clutching her injured side.",
+      "Then she sees them - artillery crews positioning their cannons at the far end of the street."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L6"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L6",
+    "text": [
+      "SOLDIER: LOAD THE CANNON! AIM FOR THE STREET!",
+      "Player 2 looks up.",
+      "A massive cannon stands a short distance away, its barrel aimed directly towards the shattered buildings surrounding her.",
+      "Soldiers scramble aside as the fuse is lit.",
+      "PLAYER 2: No... NO! PLEASE!",
+      "The cannon erupts.",
+      "A blinding explosion tears through the street. Stone shatters, buildings collapse, and burning debris fills the air.",
+      "Player 2 disappears into the heart of the blast.",
+      "But far beyond the ruined street, the Kamal Yantra remains unfinished. Its fractured mechanism continues spinning, unable to complete the journey it began."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L7"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Soldier",
+      null,
+      null,
+      null,
+      "Player 2",
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_L7",
+    "text": [
+      "Across the fractured heavens, the boundaries between past, present, and future begin to dissolve.",
+      "The sky tears open above Student Plaza and ancient Vijayanagara alike. Entire cities flicker between centuries, appearing and vanishing in the same instant.",
+      "Oceans rise into the heavens. Mountains stretch into impossible shapes. Stars appear where the sun should be.",
+      "Amid the destruction, the old woman stands outside her modest home in Vijayanagara.",
+      "She looks towards the sky, her face filling with dread.",
+      "OLD WOMAN: No... she went back.",
+      "The earth trembles beneath her.",
+      "OLD WOMAN: The journey was never meant to happen twice."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L8"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "Old Woman",
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "3_L8",
+    "text": [
+      "The fractures spread beyond the earth, tearing through the fabric of existence itself.",
+      "Galaxies stretch into threads of light. Stars are ripped from their constellations. Entire continents shatter as past, present, and future collapse into one another.",
+      "OLD WOMAN: She has broken the circle.",
+      "Time begins to unravel. Moments repeat, overlap, and erase themselves. Civilisations rise and fall within seconds.",
+      "The old woman stares at the fractured heavens, powerless to stop what has begun.",
+      "OLD WOMAN: Time itself is collapsing."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_L9"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      "Old Woman",
+      null,
+      null,
+      "Old Woman"
+    ]
+  },
+  {
+    "storyID": "3_L9",
+    "text": [
+      "The last remnants of the universe begin collapsing towards a single point.",
+      "Galaxies twist into spirals of light. Stars extinguish one by one. Space folds inward as the fractures converge.",
+      "For one final instant, everything that has ever existed - every person, every civilisation, every moment in history - exists together.",
+      "Then, the final light grows brighter, consuming everything that remains.",
+      "The universe collapses into nothing.",
+      "No light. No darkness. No past, present, or future.",
+      "Time has ceased to exist.",
+      "THE COLLAPSE OF EXISTENCE"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "storyID": "3_63",
     "text": [
       "PLAYER 1: I know what she chose.",
@@ -1925,7 +2353,7 @@
       "PLAYER 1: If you know a way to reach her... please.",
       "PLAYER 1: Show me."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714553/hopeless_opus/assets/phase3/story/3_63.png",
     "backgroundMusic": null,
     "nextID": [
       "3_64"
@@ -1948,7 +2376,7 @@
       "PLAYER 1: I know.",
       "PLAYER 1: I'm asking you to help me anyway."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714557/hopeless_opus/assets/phase3/story/3_64.png",
     "backgroundMusic": null,
     "nextID": [
       "3_65"
@@ -1971,7 +2399,7 @@
       "LIBRARIAN: I cannot bring her back for you. At most, I can guide you through what the Acharya left behind and give you everything I know.",
       "PLAYER 1: Then give me that. I'll do the rest myself."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714560/hopeless_opus/assets/phase3/story/3_65.png",
     "backgroundMusic": null,
     "nextID": [
       "3_66"
@@ -1994,7 +2422,7 @@
       "PLAYER 1: What is this?",
       "LIBRARIAN: Something the Acharya left behind."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714562/hopeless_opus/assets/phase3/story/3_66.png",
     "backgroundMusic": null,
     "nextID": [
       "3_67"
@@ -2019,7 +2447,7 @@
       "LIBRARIAN: His work, MY work on the machine he built in the Kamath Circle.",
       "PLAYER 1: Then this is it... This is how we reach her. I will build that time machine again, I dont know how long it will take, but I will reach there."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714564/hopeless_opus/assets/phase3/story/3_67.png",
     "backgroundMusic": null,
     "nextID": [
       "3_68"
@@ -2048,7 +2476,7 @@
       "LIBRARIAN: The Acharya left instructions for every part of it. Even the core.",
       "PLAYER 1: Let's bring her back."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714567/hopeless_opus/assets/phase3/story/3_68.png",
     "backgroundMusic": null,
     "nextID": [
       "3_69"
@@ -2076,7 +2504,7 @@
       "PLAYER 1: I'm coming for you. He carefully puts the Polaroid back into his pocket.",
       "PLAYER 1: I will get you back. No matter what it takes."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714570/hopeless_opus/assets/phase3/story/3_69.png",
     "backgroundMusic": null,
     "nextID": [
       "3_70"
@@ -2100,7 +2528,7 @@
       "LIBRARIAN: It isn't simply carrying information through time.",
       "LIBRARIAN: The book itself is caught inside time."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714572/hopeless_opus/assets/phase3/story/3_70.png",
     "backgroundMusic": null,
     "nextID": [
       "3_71"
@@ -2126,7 +2554,7 @@
       "LIBRARIAN: Unless the book is temporally entangled.",
       "LIBRARIAN: Its past and present are not separate. They are part of the same loop."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714574/hopeless_opus/assets/phase3/story/3_71.png",
     "backgroundMusic": null,
     "nextID": [
       "3_72"
@@ -2153,7 +2581,7 @@
       "LIBRARIAN: For that brief moment, the book's past and present occupied the same point in time.",
       "LIBRARIAN: That's why you could read her words as she wrote them, six centuries apart."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714577/hopeless_opus/assets/phase3/story/3_72.png",
     "backgroundMusic": null,
     "nextID": [
       "3_73"
@@ -2180,7 +2608,7 @@
       "LIBRARIAN: Only... there is no beginning.",
       "LIBRARIAN: The book is passed through the cycle because it has always been passed through the cycle. Nobody can tell when and how, in what circumstance this book will return in time."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714579/hopeless_opus/assets/phase3/story/3_73.png",
     "backgroundMusic": null,
     "nextID": [
       "3_74"
@@ -2205,7 +2633,7 @@
       "LIBRARIAN: It doesn't need to be.",
       "PLAYER 1: It works. It works for atleast one travel, and thats all that I need. Player 1 stares at the machine. For the first time in years, there is hope in his eyes."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714581/hopeless_opus/assets/phase3/story/3_74.png",
     "backgroundMusic": null,
     "nextID": [
       "3_75"
@@ -2233,7 +2661,7 @@
       "LIBRARIAN: No. You don't.",
       "LIBRARIAN: Very well."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714584/hopeless_opus/assets/phase3/story/3_75.png",
     "backgroundMusic": null,
     "nextID": [
       "3_76"
@@ -2264,7 +2692,7 @@
       "LIBRARIAN: Completing the cycle. He throws the book into the machine.",
       "PLAYER 1: NOOOOOOO !!!"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714586/hopeless_opus/assets/phase3/story/3_76.png",
     "backgroundMusic": null,
     "nextID": [
       "3_77"
@@ -2289,7 +2717,7 @@
       "LIBRARIAN: The book must return with the knowledge it came with. The final traces of ink vanish. The now-empty book is hurled into the centre of the temporal field.",
       "LIBRARIAN: And now... it goes back to where it should have been."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714589/hopeless_opus/assets/phase3/story/3_77.png",
     "backgroundMusic": null,
     "nextID": [
       "3_78"
@@ -2308,7 +2736,7 @@
     "text": [
       "A blinding flash erupts. The book disappears. The machine convulses. Its mechanisms overload, sparks erupting from every joint as the entire structure begins to tear itself apart. The machine collapses into silence."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714591/hopeless_opus/assets/phase3/story/3_78.png",
     "backgroundMusic": null,
     "nextID": [
       "3_79"
@@ -2322,11 +2750,14 @@
   {
     "storyID": "3_79",
     "text": [
-      "FLASHBACK - VIJAYANAGARA, 1564 The young Player 2 crashes onto the ground. Beside her, the empty book falls into the dust. She slowly looks toward it.",
-      "PLAYER 2: ...The book. She reaches for it. The pages are blank.",
-      "PLAYER 2: Where did you come from? She opens it, unaware that the cycle has just begun."
+      "FLASHBACK - VIJAYANAGARA, 1564",
+      "The young woman crashes onto the ground. Beside her, the empty book falls into the dust. She slowly looks toward it.",
+      "YOUNG WOMAN: ...The book.",
+      "She reaches for it. The pages are blank.",
+      "YOUNG WOMAN: Where did you come from?",
+      "She opens it, unaware that the cycle has just begun."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714593/hopeless_opus/assets/phase3/story/3_79.png",
     "backgroundMusic": null,
     "nextID": [
       "3_80"
@@ -2335,8 +2766,11 @@
     "choice": [],
     "characters": [
       null,
-      "Player 2",
-      "Player 2"
+      null,
+      "Young Woman",
+      null,
+      "Young Woman",
+      null
     ]
   },
   {
@@ -2353,7 +2787,7 @@
       "LIBRARIAN: I will not let her reclaim the life she abandoned.",
       "LIBRARIAN: And I will not let this world burn merely because you cannot accept the price of her own existence."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714595/hopeless_opus/assets/phase3/story/3_80.png",
     "backgroundMusic": null,
     "nextID": [
       "3_81"
@@ -2382,7 +2816,7 @@
       "LIBRARIAN: Not if I can stop you! Player 1 tackles him to the ground. The Librarian manages to break free and strikes him hard across the head.",
       "PLAYER 1: You.. His vision blurs. The world falls silent. Everything goes black."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714597/hopeless_opus/assets/phase3/story/3_81.png",
     "backgroundMusic": null,
     "nextID": [
       "3_82"
@@ -2404,7 +2838,7 @@
       "PLAYER 1: ...What the hell? He stumbles to his feet and rushes toward the door.",
       "PLAYER 1: I need to get out of here. Now."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714599/hopeless_opus/assets/phase3/story/3_82.png",
     "backgroundMusic": null,
     "nextID": [
       "3_83"
@@ -2457,7 +2891,7 @@
       "PLAYER 1: You... The memories of everything he has seen rush back into his mind.",
       "PLAYER 1: You kept her there."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714602/hopeless_opus/assets/phase3/story/3_84A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_85A"
@@ -2479,7 +2913,7 @@
       "LIBRARIAN: If you kill me... you become no different-",
       "PLAYER 1: You don't get to say that. His grip tightens. The Librarian's struggle slowly stops. Player 1 finally lets go."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714603/hopeless_opus/assets/phase3/story/3_85A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_86A"
@@ -2503,10 +2937,10 @@
       "PLAYER 1: I killed him. He covers his face as the weight of what he has done finally settles in.",
       "PLAYER 1: What have I become...?"
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714605/hopeless_opus/assets/phase3/story/3_86A.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_90A"
+      "3_88A"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2516,6 +2950,42 @@
       "Player 1",
       "Player 1",
       "Player 1"
+    ]
+  },
+  {
+    "storyID": "3_88A",
+    "text": [
+      "Far beyond him, concealed among the trees, a lone figure watches. She sees Player 1 collapse beneath the weight of his own actions. The figure takes a step forward. Then stops. There is nothing SHE can do. They remain hidden, watching him cry alone in the distance. She is holding a polaroid - the same one with her dear friend.",
+      "She clutches the Polaroid against her chest. She knows what he has been through. She knows what he has lost. And she knows she cannot follow him.",
+      "The shadow turns away and disappears into the night."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714607/hopeless_opus/assets/phase3/story/3_88A.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3_89A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "storyID": "3_89A",
+    "text": [
+      "PLACEHOLDER"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_90A"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -2543,7 +3013,7 @@
       "LIBRARIAN: Now it's your turn to pay for what you both took from me. He picks up one of the instruments.",
       "LIBRARIAN: I'll take every last bit of pain you have left to give."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714609/hopeless_opus/assets/phase3/story/3_84B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_85B"
@@ -2565,7 +3035,7 @@
     "text": [
       "The chamber door slams shut. Player 1, in complete horror of what is about to happen to him, crawls backwards while the librarian approaches him with a tool. Time passes."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714612/hopeless_opus/assets/phase3/story/3_85B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_86B"
@@ -2581,7 +3051,7 @@
     "text": [
       "The shadowy figure stands outside, hidden in the darkness. Player 1's screams echo through the chamber. The sounds of struggle continue. Then-silence. The shadow remains frozen. A single tear slips down her face. She slowly takes the old Polaroid from her pocket. The photograph has darkened with age, but the faint outlines of the two friends can still be seen."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714614/hopeless_opus/assets/phase3/story/3_86B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_87B"
@@ -2620,8 +3090,10 @@
     "storyID": "3_88B",
     "text": [
       "Player 1 forces himself back onto his feet.",
-      "PLAYER 1: I'm not dying here. He attacks the Librarian. The two fight desperately as the already-damaged chamber begins to collapse around them. The walls crack. The ceiling gives way. Neither manages to escape. The entire structure comes crashing down. From far away, the shadow watches the building disappear beneath the rubble. She drops the Polaroid. She falls to her knees.",
-      "SHADOW FIGURE: No... She stares at the ruins. She has lost him. And this time, there is nothing left to save."
+      "PLAYER 1: I'm not dying here.",
+      "He attacks the Librarian. The two fight desperately as the already-damaged chamber begins to collapse around them. The walls crack. The ceiling gives way. Neither manages to escape. The entire structure comes crashing down. From far away, the shadow watches the building disappear beneath the rubble. She drops the Polaroid. She falls to her knees.",
+      "SHADOW FIGURE: No...",
+      "She stares at the ruins. She has lost him. And this time, there is nothing left to save."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -2633,7 +3105,9 @@
     "characters": [
       null,
       "Player 1",
-      "Shadow Figure"
+      null,
+      "Shadow Figure",
+      null
     ]
   },
   {
@@ -2670,8 +3144,8 @@
     "storyID": "3_88C",
     "text": [
       "Player 1 crawls toward the door, barely conscious. Behind him, the Librarian watches.",
-      "LIBRARIAN: Go.",
-      "LIBRARIAN: Run back to the life you came from. Player 1 forces the door open and disappears into the darkness. Outside, the shadow watches him emerge. She clutches the Polaroid against her chest. She knows what he has been through. She knows what he has lost. And she knows she cannot follow him. The shadow turns away and disappears into the night."
+      "LIBRARIAN: Go. Run back to the life you came from.",
+      "Player 1 forces the door open and disappears into the darkness. Outside, the shadow watches him emerge. She clutches the Polaroid against her chest. She knows what he has been through. She knows what he has lost. And she knows she cannot follow him. The shadow turns away and disappears into the night."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -2683,7 +3157,7 @@
     "characters": [
       null,
       "Librarian",
-      "Librarian"
+      null
     ]
   },
   {

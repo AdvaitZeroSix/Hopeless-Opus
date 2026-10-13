@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+const blacklistEntry = new Schema({
+  active: { type: Boolean, default: false },
+  reason: { type: String, default: "", maxlength: 1000 },
+  updatedAt: Date,
+  updatedBy: { type: Schema.Types.ObjectId, ref: "User" },
+}, { _id: false });
+
 const UserSchema = new Schema({
   teamId: {
     type: String,
@@ -74,9 +81,28 @@ const UserSchema = new Schema({
     default: "user",
   },
 
+  mustChangePassword: { type: Boolean, default: false },
+  blacklist: {
+    team: { type: blacklistEntry, default: () => ({}) },
+    teamLeader: { type: blacklistEntry, default: () => ({}) },
+    player2: { type: blacklistEntry, default: () => ({}) },
+  },
+
   currentStoryId: {
     type: String,
     default: "01a",
+  },
+
+  phaseAccess: {
+    2: { type: Boolean, default: false },
+    3: { type: Boolean, default: false },
+  },
+  phaseAccessRevision: { type: Number, default: 0, min: 0 },
+  phaseCompletion: { 1: Date, 2: Date },
+
+  registeredAt: {
+    type: Date,
+    default: Date.now,
   },
 
   points: {
@@ -113,6 +139,8 @@ const UserSchema = new Schema({
       {
         minigameId: { type: String, required: true },
         startedAt: { type: Date, default: null },
+        // Set once by POST /minigames/begin when the player presses Start.
+        begunAt: { type: Date, default: null },
         completedAt: { type: Date, default: null },
         timerSeconds: { type: Number, default: 300 },
         timeTakenSeconds: { type: Number, default: 0 },
@@ -129,6 +157,8 @@ const UserSchema = new Schema({
   },
 });
 
+
+UserSchema.index({ role: 1, points: -1, registeredAt: 1 });
 
 const User = mongoose.model("User", UserSchema);
 export default User;

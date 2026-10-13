@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import useMinigameOutcome from '../useMinigameOutcome.js'
+import { api } from '../lib/api.js'
 import {
   ArrowDown,
   ArrowLeft,
@@ -27,8 +29,35 @@ const {
 
 const BOARD_COLUMNS = 10
 const BOARD_ROWS = 7
-const GAME_DURATION_SECONDS = 35
+const GAME_DURATION_SECONDS = 30
 const MAX_LIVES = 3
+const STORAGE_KEY = 'm9b_forest_session'
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Ignore storage errors in private browsing or quota limits
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw) return JSON.parse(raw)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
 
 const START_POSITION = { x: 0, y: 0 }
 const FINAL_POSITION = { x: 9, y: 6 }
@@ -154,19 +183,15 @@ function GameInstructions({ compact = false }) {
     <ol className={`mx-auto max-w-xl text-left leading-snug text-stone-100/85 ${compact ? 'space-y-2 text-[clamp(11px,1.7dvh,14px)]' : 'mt-[clamp(8px,2dvh,20px)] space-y-[clamp(6px,1.5dvh,12px)] text-[clamp(11px,1.8dvh,16px)]'}`}>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">1</span>
-        <span><strong className="text-white">Move</strong> with arrow keys, WASD, or the D-pad. Avoid obstacles and dead ends.</span>
+        <span><strong className="text-white">Move</strong> with arrow keys, WASD, or the D-pad. The forest does not forgive wrong turns.</span>
       </li>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">2</span>
-        <span><strong className="text-white">Stand directly beside an elder:</strong> above, below, left, or right — not diagonally.</span>
+        <span><strong className="text-amber-200">Stand beside an elder and click their glowing portrait</strong> to call them. Walking past is not enough.</span>
       </li>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">3</span>
-        <span><strong className="text-amber-200">Click or tap their glowing portrait</strong> to add them to your chain. Moving beside them alone does not collect them.</span>
-      </li>
-      <li className="flex gap-2">
-        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">4</span>
-        <span><strong className="text-white">Collect all seven, then enter the glowing shrine square</strong> with your player before the 35-second timer ends.</span>
+        <span><strong className="text-white">Bring every elder to the shrine.</strong></span>
       </li>
     </ol>
   )
@@ -186,7 +211,7 @@ function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onCo
           {won
             ? 'All seven elders reached the forest shrine together.'
             : canRetry
-              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again with a fresh 35-second timer.`
+              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again.`
               : `${collectedCount} of 7 elders joined your group. The story will continue along the failure path.`}
         </p>
 
@@ -223,17 +248,33 @@ function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onCo
   )
 }
 
-export default function M9b({ onComplete }) {
+export default function M9b({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || 'MG9B'
   const [status, setStatus] = useState('ready')
-  const [livesRemaining, setLivesRemaining] = useState(MAX_LIVES)
+  const [livesRemaining, setLivesRemaining] = useState(
+    session?.livesLeft ?? MAX_LIVES,
+  )
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || GAME_DURATION_SECONDS,
+  )
   const [playerPosition, setPlayerPosition] = useState(START_POSITION)
   const [collectedIds, setCollectedIds] = useState([])
   const [trailPositions, setTrailPositions] = useState([])
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS)
   const [message, setMessage] = useState('Press Start Game when you are ready.')
   const [continueMessage, setContinueMessage] = useState('')
-  const [instructionsOpen, setInstructionsOpen] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(true)
   const instructionsDialogRef = useRef(null)
+  const sessionInitRef = useRef(false)
+  const handleCompleteRef = useRef(false)
+  const deadlineRef = useRef(null)
+
+  const outcome = status === 'won'
+    ? { won: true, retries: MAX_LIVES - livesRemaining }
+    : status === 'lost'
+    ? { won: false, retries: MAX_LIVES - livesRemaining }
+    : null
+  useMinigameOutcome(outcome, onComplete)
 
   const collectedSet = useMemo(() => new Set(collectedIds), [collectedIds])
 
@@ -251,20 +292,114 @@ export default function M9b({ onComplete }) {
     }
   }, [])
 
-  const beginGame = useCallback(() => {
+  const beginGame = useCallback((duration = timerDurationSeconds) => {
+    deadlineRef.current = Date.now() + duration * 1000
     setPlayerPosition(START_POSITION)
     setCollectedIds([])
     setTrailPositions([])
-    setTimeRemaining(GAME_DURATION_SECONDS)
+    setTimeRemaining(duration)
     setMessage('Find an elder, stand beside them, then click their portrait.')
     setContinueMessage('')
     setStatus('playing')
-  }, [])
+  }, [timerDurationSeconds])
 
-  const startNewGame = () => {
-    setLivesRemaining(MAX_LIVES)
-    beginGame()
+  const startNewGame = async () => {
+    let duration = timerDurationSeconds
+    let syncedLives = false
+    try {
+      const { data } = await api.post('/minigames/start', { minigameId })
+      if (data?.game) {
+        if (data.game.livesLeft !== undefined) {
+          setLivesRemaining(data.game.livesLeft)
+          syncedLives = true
+        }
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds
+          setTimerDurationSeconds(duration)
+        }
+        onSessionUpdate?.(data.game)
+      }
+    } catch (err) {
+      console.warn('Could not start minigame on server:', err)
+    }
+    if (!syncedLives) setLivesRemaining(MAX_LIVES)
+    beginGame(duration || GAME_DURATION_SECONDS)
   }
+
+  // Sync with server on mount: resume active sessions so reload keeps timer,
+  // lives, board and skips the start overlay. StrictMode-guarded: one GET hit.
+  useEffect(() => {
+    if (sessionInitRef.current) return
+    sessionInitRef.current = true
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`)
+        const game = data?.game
+        if (!game) return
+        const duration = game.timerSeconds || data.rules?.timerSeconds || GAME_DURATION_SECONDS
+        setTimerDurationSeconds(duration)
+        if (game.livesLeft !== undefined) setLivesRemaining(game.livesLeft)
+
+        if (game.completed) {
+          clearLocalSession()
+          handleCompleteRef.current = true
+          setStatus(game.won ? 'won' : 'lost')
+          return
+        }
+
+        if (game.startedAt) {
+          const saved = loadLocalSession()
+          if (saved?.deadline) {
+            const remaining = Math.max(0, Math.ceil((saved.deadline - Date.now()) / 1000))
+            deadlineRef.current = saved.deadline
+            if (Array.isArray(saved.playerPosition)) setPlayerPosition({ x: saved.playerPosition[0], y: saved.playerPosition[1] })
+            else if (saved.playerPosition) setPlayerPosition(saved.playerPosition)
+            if (Array.isArray(saved.collectedIds)) setCollectedIds(saved.collectedIds)
+            if (Array.isArray(saved.trailPositions)) setTrailPositions(saved.trailPositions)
+            setTimeRemaining(remaining)
+            setStatus('playing')
+            setMessage('Welcome back. The forest kept your place.')
+          } else {
+            beginGame(duration)
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync minigame status from server:', err)
+      }
+    }
+
+    syncSession()
+  }, [minigameId, beginGame])
+
+  // Persist board + attempt deadline locally (no backend hits while playing).
+  useEffect(() => {
+    if (status !== 'playing') return
+    saveLocalSession({
+      playerPosition,
+      collectedIds,
+      trailPositions,
+      livesRemaining,
+      deadline: deadlineRef.current,
+      timerDuration: timerDurationSeconds,
+    })
+  }, [status, playerPosition, collectedIds, trailPositions, livesRemaining, timerDurationSeconds])
+
+  // Record final loss on the server exactly once.
+  useEffect(() => {
+    if (status !== 'lost' || handleCompleteRef.current) return
+    handleCompleteRef.current = true
+    clearLocalSession()
+    api
+      .post('/minigames/complete', {
+        minigameId,
+        won: false,
+        retries: MAX_LIVES - livesRemaining,
+      })
+      .catch((err) => {
+        console.warn('Could not record loss on server:', err)
+      })
+  }, [status, minigameId, livesRemaining])
 
   useEffect(() => {
     if (status !== 'playing' || instructionsOpen) return undefined
@@ -276,13 +411,19 @@ export default function M9b({ onComplete }) {
         setLivesRemaining(nextLives)
         setStatus(nextLives > 0 ? 'retry' : 'lost')
         setMessage('Time ran out before everyone reached the meeting place.')
+        api.post('/minigames/retry-reset', { minigameId, deductLife: true }).then(({ data }) => {
+          if (data?.livesLeft !== undefined) setLivesRemaining(data.livesLeft)
+          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
+        }).catch((err) => {
+          console.warn('Could not record retry on server:', err)
+        })
       } else {
         setTimeRemaining(timeRemaining - 1)
       }
     }, 1000)
 
     return () => window.clearTimeout(timeoutId)
-  }, [status, timeRemaining, livesRemaining, instructionsOpen])
+  }, [status, timeRemaining, livesRemaining, instructionsOpen, minigameId, onSessionUpdate])
 
   const movePlayer = useCallback(
     (direction) => {
@@ -326,8 +467,18 @@ export default function M9b({ onComplete }) {
 
       if (samePosition(nextPosition, FINAL_POSITION)) {
         if (collectedIds.length === ELDERS.length) {
+          clearLocalSession()
           setStatus('won')
           setMessage('Everyone made it to the forest shrine!')
+          api
+            .post('/minigames/complete', {
+              minigameId,
+              won: true,
+              retries: MAX_LIVES - livesRemaining,
+            })
+            .catch((err) => {
+              console.warn('Could not record win on server:', err)
+            })
         } else {
           setMessage(`${ELDERS.length - collectedIds.length} elders are still waiting for you.`)
         }
@@ -335,7 +486,7 @@ export default function M9b({ onComplete }) {
         setMessage('Keep moving. Nearby elders glow when they can be collected.')
       }
     },
-    [collectedIds.length, collectedSet, playerPosition, status, instructionsOpen],
+    [collectedIds.length, collectedSet, playerPosition, status, instructionsOpen, minigameId, livesRemaining],
   )
 
   useEffect(() => {
@@ -645,7 +796,7 @@ export default function M9b({ onComplete }) {
               status={status}
               livesRemaining={livesRemaining}
               collectedCount={collectedIds.length}
-              onRestart={beginGame}
+              onRestart={() => beginGame()}
               onContinue={continueGame}
               continueMessage={continueMessage}
             />

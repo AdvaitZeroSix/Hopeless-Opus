@@ -1,7 +1,7 @@
 # M9E — The Missing Relic (Case Investigation)
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-12
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A detective-style investigation puzzle. Rebuild the case board section by section (Timeline →
@@ -16,6 +16,14 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9e`, `MG9E`)
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — solving opens a "Case solved" dialog (wrong attempts, hints, time) with Continue,
+>   auto-advancing after 8s; Skip asks for confirmation first (it costs 5 points); taking a hint is recorded on
+>   the server (`POST /minigames/hint`) so it counts toward the score, and taken hints persist across reloads;
+>   briefing mentions hints and Skip.
+> - 2026-10-11 AdvaitZeroSix — three stage-based hints (Timeline / Locations / Contradiction / Method / Final
+>   Deduction) with an offer popup, an animated hint view and a rereadable hint scroll; hint use added to the
+>   payload. GSAP motion: panel entrance, flickering lamplight, wrong-counter shake, Guard line slide-in, tray
+>   deal-in, card settle, Reveal/Solved pops, accusation stagger, solved glow, breathing hint button.
 > - 2026-10-08 — board slot card type up (titles/bodies 13px, headings untouched); Soma/Varda/Devan sketch
 >   portraits wired into the suspect panel as medallions.
 > - 2026-10-08 — tray card type up (titles/bodies 14px), tray widened into the gutter (34.1%), helper line removed,
@@ -48,7 +56,8 @@ no score, local React state only.
 ## 3. Core loop and progression
 
 Read cards → place on board → Guard feedback → complete all four sections → accusation → method → solved →
-main storyline. Sections gate strictly in order (Timeline → Locations → Contradiction → Methods); locked
+main storyline. Solving opens a "Case solved" dialog with Continue (auto-advances after 8s). Skip asks for
+confirmation first and costs 5 points. Sections gate strictly in order (Timeline → Locations → Contradiction → Methods); locked
 slots reject drops with "Not yet. Finish the earlier sections first." Solved sections freeze their cards
 in place. Placed cards can otherwise be tapped/activated to return them to the tray.
 
@@ -119,12 +128,59 @@ Red herrings (never required): T5, T6, E3, E4, L4, L5. The tray keeps showing un
   `wrongAttempts`. No other penalty.
 - A How-to-play briefing (goal, section order, drag/tap controls, accusation, Wrong counter) opens over the
   board on mount and blocks interaction until "Start investigating" is pressed. The Instructions button
-  (bottom-left, same dark/brass language) reopens it anytime.
+  (top-right, beside Hint, same dark/brass language) reopens it anytime.
 
-## 9. Solution payload and assets
+## 9. Hints
+
+Three hints per case (`MAX_HINTS`). There is one hint per stage, held in `HINTS`, and the stage is worked out
+from the board:
+
+| Stage (`currentStage`) | Active while |
+|---|---|
+| `timeline` | Timeline incomplete |
+| `locations` | Locations incomplete |
+| `contradiction` | Contradiction incomplete |
+| `method` | Methods incomplete |
+| `deduction` | all four sections done, case not yet solved |
+
+Hints point at the reasoning; they never name a card or the answer.
+
+- **Hint** button (top-right, with three diamond pips for hints left). Pressing it:
+  - stage hint already taken → reopens it (free);
+  - hints left → **offer** popup ("Ask for a hint?") with **Take the hint** / **Not yet**;
+  - no hints left → the hint scroll with a "No hints remain" note.
+- **Take the hint** spends one hint, records the stage in `hintsTaken` and shows the **view** popup; the text
+  fades in word by word.
+- **Hint scroll · n** (appears after the first hint) lists every hint taken; click one to reread it. Rereading
+  is always free.
+- Popups close with the close button, Escape, or a click on the backdrop.
+- Hints are a separate count from `wrongAttempts`; both go in the payload.
+- **Take the hint** first records the hint on the server (`POST /minigames/hint`); the hint is only shown once
+  that succeeds, so every hint read counts toward the score. Hints left = 3 minus the larger of the local and
+  server counts, and taken hints are saved with the board so a reload never refunds them.
+
+## 10. Motion (GSAP)
+
+All motion uses `gsap` inside `gsap.context` (reverted on cleanup) and is skipped when the player prefers
+reduced motion (`motionOK()`).
+
+- Mount: the suspects, tray and board panels (`data-m9e-panel`) rise in with a stagger; a lamplight glow over
+  the top-left lamp flickers forever (`repeatRefresh` random opacity/scale).
+- Wrong attempt: the counter shakes and its number flashes red.
+- Guard line: slides in on every change; the medallion nods.
+- Evidence tab / suspect switch: cards deal in; the dossier fades across.
+- Card placed: the slot content settles in (`Slot`).
+- Section complete: the `Reveal` banner pops in; the **Solved** stamp slams down.
+- Final deduction: culprit choices, then method choices, stagger in; on solve the card glows green.
+- Hint button breathes while a hint is available for the current stage.
+
+Tray cards, deduction buttons and the top-right buttons use `transition-[filter]` (hover only), so CSS
+transitions do not fight GSAP over `transform` / `opacity`.
+
+## 11. Solution payload and assets
 
 ```js
-onComplete?.({ game: "M9E", culprit, entryMethod, wrongAttempts,
+onComplete?.({ game: "M9E", culprit, entryMethod, wrongAttempts, hintsUsed, hintStages,
   placements: { timeline: [...], locations: {...}, contradiction: [...], method: [...] } })
 ```
 
@@ -133,7 +189,7 @@ Cloudinary URL from `cloudinaryAssetMap.json` when the `assets/M9e/*` keys exist
 `MG9E` URL list in `MINIGAME_ASSET_URLS` feeds the shared preloader. Direct testing at `/m9e`; story use
 requires an `MG9E` story node.
 
-## 10. State summary
+## 12. State summary
 
 | State | Purpose |
 |---|---|
@@ -144,9 +200,12 @@ requires an `MG9E` story node.
 | `culprit`, `culpritLocked`, `entryMethod`, `solved` | accusation flow |
 | `wrongAttempts` | incorrect placements + wrong deductions |
 | `showIntro` | briefing visibility |
-| `reportedRef` | exactly-once `onComplete` |
+| `hintsTaken` | stage keys of hints taken, in order (max 3) |
+| `hintModal` | `null`, `{ mode: "offer" }`, `{ mode: "view", stage }` or `{ mode: "scroll" }` |
+| `serverHints` | hints the server has recorded |
+| `confirmSkip` | Skip confirmation dialog visibility |
 
-## 11. Definition of done
+## 13. Definition of done
 
 Enter M9E → browse suspects/tray → place cards by drag or tap → complete all four gated sections with Guard
 feedback → accuse Varda → pick Hidden Passage → CASE SOLVED → payload (with `wrongAttempts`) → storyline

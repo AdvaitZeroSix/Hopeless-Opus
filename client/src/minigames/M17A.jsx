@@ -15,20 +15,25 @@
  *
  * This file exports only the component (keeps Vite Fast Refresh happy).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
-import bgImg from "../assets/M17A/background.png";
-import instructionsImg from "../assets/M17A/instructions.png";
-import tile1 from "../assets/M17A/tile1.png";
-import tile2 from "../assets/M17A/tile2.png";
-import tile3 from "../assets/M17A/tile3.png";
-import tile4 from "../assets/M17A/tile4.png";
-import tile5 from "../assets/M17A/tile5.png";
-import tile6 from "../assets/M17A/tile6.png";
-import tile7 from "../assets/M17A/tile7.png";
-import tile8 from "../assets/M17A/tile8.png";
-import tile9 from "../assets/M17A/tile9.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const bgImg = assetMap["assets/M17A/background.png"] || assetMap["M17A/background.png"];
+const instructionsImg = assetMap["assets/M17A/instructions.png"] || assetMap["M17A/instructions.png"];
+const tile1 = assetMap["assets/M17A/tile1.png"] || assetMap["M17A/tile1.png"];
+const tile2 = assetMap["assets/M17A/tile2.png"] || assetMap["M17A/tile2.png"];
+const tile3 = assetMap["assets/M17A/tile3.png"] || assetMap["M17A/tile3.png"];
+const tile4 = assetMap["assets/M17A/tile4.png"] || assetMap["M17A/tile4.png"];
+const tile5 = assetMap["assets/M17A/tile5.png"] || assetMap["M17A/tile5.png"];
+const tile6 = assetMap["assets/M17A/tile6.png"] || assetMap["M17A/tile6.png"];
+const tile7 = assetMap["assets/M17A/tile7.png"] || assetMap["M17A/tile7.png"];
+const tile8 = assetMap["assets/M17A/tile8.png"] || assetMap["M17A/tile8.png"];
+const tile9 = assetMap["assets/M17A/tile9.png"] || assetMap["M17A/tile9.png"];
 
 /* ----------------------------- Game data ----------------------------- */
 
@@ -69,18 +74,106 @@ const placeGhost = (el, d) => {
 
 /* ----------------------------- Hooks ----------------------------- */
 
-/** Ticks once per second while `active`. Updaters are pure (StrictMode-safe). */
+const STORAGE_KEY = "m17a_tiles_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+/** Deadline-anchored countdown: ticks while `active`, never counts inactive time.
+ * The anchor ({ at, left }) is (re)set whenever counting (re)starts and
+ * whenever setTimeLeft/reset is called, so reopening Instructions neither
+ * pauses nor restarts the clock. Ticks every 250 ms plus on visibilitychange
+ * (background-tab throttling can't drift it: each tick recomputes from the
+ * wall clock). StrictMode-safe: intervals are cleaned up, no side effects
+ * inside state updaters. API: [timeLeft, reset, setTimeLeft]. */
 function useCountdown(duration, active) {
-  const [timeLeft, setTimeLeft] = useState(duration);
+  const [timeLeft, setTimeLeftState] = useState(duration);
+  const anchor = useRef({ at: 0, left: duration });
+  const shown = useRef(duration);
+  const wasActive = useRef(active);
+
+  const setTimeLeft = useCallback((n) => {
+    const v = Math.max(0, Number(n) || 0);
+    anchor.current = { at: Date.now(), left: v };
+    const c = Math.ceil(v);
+    if (c !== shown.current) {
+      shown.current = c;
+      setTimeLeftState(c);
+    }
+  }, []);
+
+  const reset = useCallback(() => {
+    const v = Math.max(0, Number(duration) || 0);
+    anchor.current = { at: Date.now(), left: v };
+    const c = Math.ceil(v);
+    shown.current = c;
+    setTimeLeftState(c);
+  }, [duration]);
+
+  // Anchor to mount time (render-phase initializers must stay pure; every
+  // read of the anchor happens after this or after a setTimeLeft call).
+  useEffect(() => {
+    anchor.current = { at: Date.now(), left: anchor.current.left };
+  }, []);
+
+  // Freeze the remainder while inactive; re-anchor it when (re)starting.
+  useEffect(() => {
+    if (wasActive.current === active) return;
+    wasActive.current = active;
+    const now = Date.now();
+    if (active) {
+      anchor.current = { at: now, left: Math.max(0, anchor.current.left) };
+    } else {
+      const a = anchor.current;
+      anchor.current = { at: now, left: Math.max(0, a.left - (now - a.at) / 1000) };
+    }
+  }, [active]);
 
   useEffect(() => {
     if (!active) return undefined;
-    const id = setInterval(() => setTimeLeft((t) => Math.max(0, t - 1)), 1000);
-    return () => clearInterval(id);
+    const update = () => {
+      const a = anchor.current;
+      const c = Math.ceil(Math.max(0, a.left - (Date.now() - a.at) / 1000));
+      if (c !== shown.current) {
+        shown.current = c;
+        setTimeLeftState(c);
+      }
+    };
+    const id = setInterval(update, 250);
+    const onVis = () => {
+      if (!document.hidden) update();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [active]);
 
-  const reset = useCallback(() => setTimeLeft(duration), [duration]);
-  return [timeLeft, reset];
+  return [timeLeft, reset, setTimeLeft];
 }
 
 /**
@@ -240,8 +333,10 @@ function ClockIcon() {
   );
 }
 
-/** Instructions image with an invisible button over its "GOT IT" area. Portalled to <body>. */
-function InstructionsModal({ open, onClose }) {
+/** Instructions image with an invisible button over its "GOT IT" area. Portalled to <body>.
+ * Backdrop clicks only dismiss once the game has started; on the first view
+ * the player must use the hotspot or Escape. */
+function InstructionsModal({ open, onClose, dismissOnBackdrop }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -251,8 +346,8 @@ function InstructionsModal({ open, onClose }) {
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3">
-      <div role="dialog" aria-modal="true" aria-label="Instructions" className="relative w-full max-w-3xl">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3" onClick={dismissOnBackdrop ? onClose : undefined}>
+      <div role="dialog" aria-modal="true" aria-label="Instructions" className="relative w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
         <img src={instructionsImg} alt="Instructions" draggable={false} className="block w-full select-none" />
         <button
           type="button"
@@ -268,17 +363,140 @@ function InstructionsModal({ open, onClose }) {
 
 /* ----------------------------- Main component ----------------------------- */
 
-export default function TileMatchGame({ duration = 600, onWin, onLose, onComplete, className = "" }) {
+export default function TileMatchGame({ duration = 600, onWin, onLose, onComplete, session, onSessionUpdate, className = "" }) {
+  const minigameId = session?.minigameId || "MG17A";
   const [slots, setSlots] = useState(freshSlots);
-  const [status, setStatus] = useState("idle"); // idle | running | won | lost
+  const [status, setStatus] = useState("idle"); // idle | running | won | lost | skipped
   const [showHelp, setShowHelp] = useState(true); // instructions pop up on load
+  const [resets, setResets] = useState(session?.retries ?? 0);
+  const [skipped, setSkipped] = useState(false);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || duration
+  );
+
+  const sessionInitRef = useRef(false);
+  // Once-only guard: exactly one of win / lose / skip may report to the server,
+  // even if effects re-run (e.g. React StrictMode double-invoking effects).
+  const reportedRef = useRef(false);
+  // Set the moment the player presses "Got it": guards the syncSession race
+  // (a /status response arriving after the local start must not rewind it).
+  const begunRef = useRef(false);
 
   const running = status === "running";
   // Timer depends only on game status: opening Instructions never pauses it.
-  const [timeLeft] = useCountdown(duration, running);
+  const [timeLeft, , setTimeLeft] = useCountdown(timerDurationSeconds, running);
 
-  const cb = useRef({ onWin, onLose, onComplete });
-  cb.current = { onWin, onLose, onComplete };
+  const outcome = useMemo(() => {
+    if (skipped || status === "skipped") {
+      return { won: false, skipped: true, retries: resets, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (status === "won") {
+      return { won: true, retries: resets, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (status === "lost") {
+      return { won: false, retries: resets, timeTakenSeconds: timerDurationSeconds };
+    }
+    return null;
+  }, [status, skipped, resets, timerDurationSeconds, timeLeft]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  const cb = useRef({ onWin, onLose });
+  cb.current = { onWin, onLose };
+
+  // Authoritative sync once (StrictMode-safe): server timer via startedAt,
+  // retries from server, board from sessionStorage. Skips instructions on reload.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (!data?.game) return;
+        const game = data.game;
+        const total = game.timerSeconds || data.rules?.timerSeconds || duration;
+        setTimerDurationSeconds(total);
+        if (game.retries !== undefined) setResets(game.retries);
+
+        if (game.completed) {
+          clearLocalSession();
+          setShowHelp(false);
+          if (game.won) {
+            reportedRef.current = true;
+            setStatus("won");
+          } else if (game.skipped) {
+            reportedRef.current = true;
+            setSkipped(true);
+            setStatus("skipped");
+          } else {
+            reportedRef.current = true;
+            setTimeLeft(0);
+            setStatus("lost");
+          }
+          return;
+        }
+
+        // The player pressed "Got it" (or finished) while this request was in
+        // flight: local state is already authoritative. Sync retries only;
+        // never rewind timeLeft, status, or the instructions.
+        if (begunRef.current || reportedRef.current) {
+          if (game.retries !== undefined) setResets(game.retries);
+          return;
+        }
+
+        if (game.startedAt && !game.begunAt && !loadLocalSession()) {
+          // Fresh entry: the loader created the session, but play hasn't begun.
+          // Stay on instructions with a full clock; closeHelp() starts it via /begin.
+          setTimeLeft(total);
+          return;
+        }
+
+        if (game.startedAt) {
+          const offset = typeof data.serverNow === "number" ? data.serverNow - Date.now() : 0;
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() + offset - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, total - elapsed);
+          setTimeLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setShowHelp(false);
+            setStatus("lost");
+          } else {
+            const saved = loadLocalSession();
+            if (saved && Array.isArray(saved.slots) && saved.slots.length === CELLS * 2) {
+              setSlots(saved.slots);
+            }
+            // Backend says started -> skip instructions, resume timer
+            setShowHelp(false);
+            setStatus("running");
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId, duration, setTimeLeft]);
+
+  // Persist board locally (timer stays server-authoritative via startedAt)
+  useEffect(() => {
+    if (!running) return;
+    saveLocalSession({ slots });
+  }, [running, slots]);
+
+  // A finished game must never leave a board behind for a later entry to
+  // mistake for a resumable attempt. Terminal handlers clear synchronously
+  // already; this covers any path that reaches a terminal status without it.
+  // Reset is unaffected: it only runs while `running`.
+  useEffect(() => {
+    if (status === "won" || status === "lost" || status === "skipped") {
+      clearLocalSession();
+    }
+  }, [status]);
 
   const swap = useCallback((from, to) => {
     if (from === to) return;
@@ -291,36 +509,94 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, onComplet
   const { drag, over, start, ghostRef } = useTileDrag(running, swap);
 
   useEffect(() => {
-    if (running && isSolved(slots)) {
-      setStatus("won");
-      cb.current.onWin?.({ timeLeft });
-      if (cb.current.onComplete) {
-        setTimeout(() => cb.current.onComplete(true), 1200);
-      }
-    }
+    if (!running || !isSolved(slots) || reportedRef.current) return;
+    reportedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", { minigameId, won: true, retries: resets })
+      .catch((err) => {
+        console.warn("Could not record win on server:", err);
+      });
+    setStatus("won");
+    cb.current.onWin?.({ timeLeft });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slots]);
 
   useEffect(() => {
-    if (running && timeLeft === 0) {
+    if (running && timeLeft === 0 && !reportedRef.current) {
+      reportedRef.current = true;
+      clearLocalSession();
+      api
+        .post("/minigames/complete", { minigameId, won: false, retries: resets })
+        .catch((err) => {
+          console.warn("Could not record loss on server:", err);
+        });
       setStatus("lost");
       cb.current.onLose?.();
-      if (cb.current.onComplete) {
-        setTimeout(() => cb.current.onComplete(false), 1200);
-      }
     }
-  }, [running, timeLeft]);
+  }, [running, timeLeft, minigameId, resets]);
 
-  // First "Got it" starts the game; later closes just hide the dialog.
-  const closeHelp = useCallback(() => {
+  // First "Got it" starts the clock immediately with a full timer, then tells
+  // the server via /begin (M2 pattern) so scoring matches play time.
+  // Later closes just hide the dialog.
+  const closeHelp = useCallback(async () => {
     setShowHelp(false);
-    setStatus((s) => (s === "idle" ? "running" : s));
-  }, []);
+    // Terminal states (and an in-flight skip) must never (re)start the session.
+    if (status !== "idle" || skipped || reportedRef.current) return;
+    if (begunRef.current) return; // double-click / Escape double-fire
+    begunRef.current = true;
+    // Immediate local start: full clock from now; the server reconciles below.
+    setTimeLeft(timerDurationSeconds);
+    setStatus("running");
+    saveLocalSession({ slots });
+    try {
+      const game = await beginMinigame(minigameId);
+      // A skip may have landed while /begin was in flight: never revive.
+      if (reportedRef.current) return;
+      if (game) {
+        if (game.retries !== undefined) setResets(game.retries);
+        if (game.timerSeconds && game.timerSeconds !== timerDurationSeconds) {
+          setTimerDurationSeconds(game.timerSeconds);
+          setTimeLeft(game.timerSeconds);
+        }
+        onSessionUpdate?.(game);
+      }
+    } catch (err) {
+      console.warn("Could not begin minigame on server:", err);
+    }
+  }, [status, skipped, minigameId, timerDurationSeconds, setTimeLeft, onSessionUpdate, slots]);
 
   // Reset only reshuffles the tiles; the timer keeps running (or stays stopped if the game ended).
-  const reset = () => {
+  const reset = async () => {
     if (status !== "running") return;
+    const next = resets + 1;
+    setResets(next);
     setSlots(freshSlots());
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setResets(data.retries);
+      onSessionUpdate?.({ retries: data?.retries ?? next });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    if (status !== "idle" && status !== "running") return;
+    if (skipped || reportedRef.current) return;
+    reportedRef.current = true;
+    setSkipped(true);
+    setStatus("skipped");
+    setShowHelp(false);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
   };
 
   const message = {
@@ -328,6 +604,7 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, onComplet
     running: "Drag tiles onto the board. Touching sides must match.",
     won: `The way is open! Solved with ${formatTime(timeLeft)} left.`,
     lost: "Time has run out.",
+    skipped: "Skipped. Moving on...",
   }[status];
 
   return (
@@ -351,6 +628,7 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, onComplet
             </span>
           </div>
           <div className="flex gap-2">
+            <Btn onClick={handleSkip}>Skip</Btn>
             <Btn onClick={() => setShowHelp(true)}>Instructions</Btn>
             <Btn onClick={reset}>Reset</Btn>
           </div>
@@ -380,7 +658,7 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, onComplet
           document.body
         )}
 
-      <InstructionsModal open={showHelp} onClose={closeHelp} />
+      <InstructionsModal open={showHelp} onClose={closeHelp} dismissOnBackdrop={status !== "idle"} />
     </div>
   );
 }

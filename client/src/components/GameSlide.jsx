@@ -7,52 +7,21 @@ import {
   BookOpen,
 } from "lucide-react";
 import MinigameLoader from "./MinigameLoader";
+import TimeJumpScreen from "./TimeJumpScreen";
 import STORY_ASSET_MAP from "../story/storyAssetMap.json";
 import assetMap from "../story/cloudinaryAssetMap.json";
+import { useQuery } from "@tanstack/react-query";
+import { runtimeStatus } from "../features/admin/api.js";
+import { getMe } from "../lib/api.js";
 
-// Narrative resolution map for minigames between dialogues
-const MINIGAME_RESOLUTION_MAP = {
-  MG1A: { win: "1101a", fail: "1101b" },
-  M1A: { win: "1101a", fail: "1101b" },
-  MG1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1B: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  M1b: {
-    resolve: (fromId, success) => {
-      if (fromId === "0902c") return success ? "1001d" : "1001e";
-      return success ? "1401b" : "1401c";
-    },
-  },
-  MG1C: { direct: "1101b" },
-  MG2: { win: "2401a", fail: "2401b" },
-  M2: { win: "2401a", fail: "2401b" },
-  MG3: { win: "3701a", fail: "3701c" },
-  M3: { win: "3701a", fail: "3701c" },
-  MG4A: { win: "4001a", fail: "4001b" },
-  M4A: { win: "4001a", fail: "4001b" },
-  MG4B: { win: "3901c", fail: "3901c" },
-  M4B: { win: "3901c", fail: "3901c" },
-  MG4C: { win: "4001c", fail: "4001c" },
-  M4C: { win: "4001c", fail: "4001c" },
-  M4c: { win: "4001c", fail: "4001c" },
-  MG5: { win: "4301a", fail: "4301b" },
-  M5: { win: "4301a", fail: "4301b" },
-  MG6: { win: "5201", fail: "5201" },
-  M6: { win: "5201", fail: "5201" },
-  MG7: { win: "5301", fail: "5301" },
-  M7: { win: "5301", fail: "5301" },
-  WHIRLPOOL: { win: "3901c", fail: "3901c" },
-  Whirlpool: { win: "3901c", fail: "3901c" },
-};
+function readStoredPoints() {
+  try {
+    const stored = JSON.parse(localStorage.getItem("user") || "null");
+    return stored?.points ?? 0;
+  } catch {
+    return 0;
+  }
+}
 
 // Character visual definitions and themes
 const CHARACTER_CONFIGS = {
@@ -121,7 +90,9 @@ const getCharacterKey = (name) => {
 };
 
 import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory } from "../story.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
+import { preloadUpcoming } from "../story/preloadUpcoming.js";
+import { advanceStoryView } from "../story/advanceStoryView.js";
 
 /**
  * The /play visual novel.
@@ -160,6 +131,9 @@ function normalizeStoryNode(node) {
 }
 
 export default function GameSlide() {
+  const controls = useQuery({ queryKey: ["runtime-status"], queryFn: runtimeStatus, refetchInterval: 5000 });
+  const paused = Boolean(controls.data?.paused);
+  const revision = controls.data?.revision ?? 0;
   const [story, setStory] = useState(null);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState("");
@@ -169,10 +143,21 @@ export default function GameSlide() {
   const [error, setError] = useState("");
   const [isMuted, setIsMuted] = useState(true);
   const [bgTransition, setBgTransition] = useState(false);
+  const teamAccess = useQuery({ queryKey: ["team-phase-access"], queryFn: loadPhaseAccess, refetchInterval: 5000 });
+  const userQuery = useQuery({ queryKey: ["user-me"], queryFn: getMe, refetchInterval: 10000 });
+  const points = userQuery.data?.user?.points ?? readStoredPoints();
+  const refreshPhaseAccess = teamAccess.refetch;
+  const phaseAvailable = teamAccess.data?.allowed;
+  const phaseLocked = phaseAvailable === false;
+  const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
   // Opening poem (01a): 0 = left half shown, 1 = both halves shown
   const [poemStage, setPoemStage] = useState(0);
 
   const audioRef = useRef(null);
+  const loadedNodeRef = useRef(null);
+  const loadedRevisionRef = useRef(-1);
+  const loadedAllowedRef = useRef(undefined);
+  const savedStoryId = teamAccess.data?.currentStoryId;
 
   // Show a node the server returned. An MG* node is a hand-off: mount its game
   // instead. One with no game built yet (MG7) is walked straight through.
@@ -180,6 +165,7 @@ export default function GameSlide() {
     let current = next;
     while (current && isMinigame(current.storyID)) {
       if (minigameFor(current.storyID)?.Component) {
+        loadedNodeRef.current = current.storyID;
         setActiveMinigame(current.storyID);
         return;
       }
@@ -187,8 +173,10 @@ export default function GameSlide() {
       current = result.minigameId ? { storyID: result.minigameId } : result.story;
     }
 
+    loadedNodeRef.current = current?.storyID || null;
     setActiveMinigame(null);
     setStory(normalizeStoryNode(current) || null);
+    if (current?.storyID) preloadUpcoming(current.storyID);
     setCurrentLineIndex(0);
     setDisplayedText("");
     setIsLineComplete(false);
@@ -201,29 +189,45 @@ export default function GameSlide() {
 
   // Resume where the team left off.
   useEffect(() => {
+    if (phaseAvailable === undefined && !teamAccess.isError) return;
+    if (phaseAvailable && savedStoryId === loadedNodeRef.current && revision === loadedRevisionRef.current && phaseAvailable === loadedAllowedRef.current) return;
+    loadedRevisionRef.current = revision;
+    loadedAllowedRef.current = phaseAvailable;
     loadCurrentStory()
-      .then(show)
-      .catch((err) => setError(err.message))
+      .then((next) => { setError(""); return show(next); })
+      .catch((err) => setError(err.response?.data?.message || err.message))
       .finally(() => setBusy(false));
-  }, [show]);
+  }, [show, revision, phaseAvailable, teamAccess.isError, savedStoryId]);
 
   // Move forward from `fromId`: `choiceIndex` on a story node, `success` on a
-  // minigame node. The server decides where that leads.
+  // minigame node. The server decides where that leads and persists it; we
+  // preview ordinary scenes from the cached graph. Minigame entry waits for
+  // the saved checkpoint before mounting a game that starts a server session.
   const advance = useCallback(
     async (fromId, options) => {
-      if (busy) return;
+      if (busy || paused || phaseLocked) return;
       setBusy(true);
       setError("");
+
+      const previousStory = story;
+      const previousMinigame = activeMinigame;
+      const predicted = predictNext(fromId, options);
       try {
-        const result = await advanceStory(fromId, options);
-        await show(result.minigameId ? { storyID: result.minigameId } : result.story);
+        await advanceStoryView({
+          predicted,
+          previous: previousMinigame ? { storyID: previousMinigame } : previousStory,
+          advance: () => advanceStory(fromId, options),
+          show,
+        });
+        void refreshPhaseAccess();
       } catch (err) {
-        setError(err.message);
+        setError(err.response?.data?.message || err.message);
+        void refreshPhaseAccess();
       } finally {
         setBusy(false);
       }
     },
-    [busy, show]
+    [busy, show, paused, phaseLocked, refreshPhaseAccess, story, activeMinigame]
   );
 
   // Parse current line for speaker, character identity, and clean dialogue
@@ -386,34 +390,31 @@ export default function GameSlide() {
 
   // Typewriter effect driven by currentLineIndex
   useEffect(() => {
-    if (!story || !story.text || activeMinigame) return;
+    if (!story || !story.text || activeMinigame || paused) return;
 
     const targetText = currentLineData.dialogue;
-    setDisplayedText("");
-    setIsLineComplete(false);
-
-    // The opening poem (01a) fades each line in whole instead of typing it out
-    if (story.storyID === "01a") {
-      setDisplayedText(targetText);
-      setIsLineComplete(true);
-      return;
-    }
-
-    let charIndex = 0;
-    const speed = targetText.length > 100 ? 12 : 18;
-
-    const typingInterval = setInterval(() => {
-      charIndex++;
-      setDisplayedText(targetText.substring(0, charIndex));
-
-      if (charIndex >= targetText.length) {
-        clearInterval(typingInterval);
+    let typingInterval;
+    const frame = requestAnimationFrame(() => {
+      setDisplayedText("");
+      setIsLineComplete(false);
+      if (story.storyID === "01a") {
+        setDisplayedText(targetText);
         setIsLineComplete(true);
+        return;
       }
-    }, speed);
-
-    return () => clearInterval(typingInterval);
-  }, [story, currentLineIndex, currentLineData, activeMinigame]);
+      let charIndex = 0;
+      const speed = targetText.length > 100 ? 12 : 18;
+      typingInterval = setInterval(() => {
+        charIndex++;
+        setDisplayedText(targetText.substring(0, charIndex));
+        if (charIndex >= targetText.length) {
+          clearInterval(typingInterval);
+          setIsLineComplete(true);
+        }
+      }, speed);
+    });
+    return () => { cancelAnimationFrame(frame); clearInterval(typingInterval); };
+  }, [story, currentLineIndex, currentLineData, activeMinigame, paused]);
 
   // Complete current line instantly (Skip typewriter)
   const skipCurrentLine = useCallback(() => {
@@ -424,7 +425,7 @@ export default function GameSlide() {
 
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame) return;
+    if (!story || !story.text || activeMinigame || paused || phaseGate) return;
 
     // The opening poem reveals its left half, then its right half, then moves on
     if (story.storyID === "01a") {
@@ -455,13 +456,14 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, poemStage]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (activeMinigame) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.repeat) return;
       if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
         e.preventDefault();
         advanceDialogue();
@@ -480,9 +482,20 @@ export default function GameSlide() {
 
   // Minigame finished: the server picks the win or lose branch of the MG* node
   const handleMinigameComplete = useCallback(
-    (success) => {
-      const isWin = typeof success === "boolean" ? success : Boolean(success?.solved ?? success?.success ?? success);
-      advance(activeMinigame, { success: isWin });
+    (outcome) => {
+      if (typeof outcome === "object" && outcome !== null) {
+        const isWin = Boolean(outcome.solved ?? outcome.success ?? outcome.won);
+        advance(activeMinigame, {
+          success: isWin,
+          skipped: Boolean(outcome.skipped),
+          hintsUsed: outcome.hintsUsed ?? outcome.hints ?? 0,
+          retries: outcome.retries ?? 0,
+          timeTakenSeconds: outcome.timeTakenSeconds ?? outcome.timeTaken,
+        });
+      } else {
+        const isWin = typeof outcome === "boolean" ? outcome : Boolean(outcome);
+        advance(activeMinigame, { success: isWin });
+      }
     },
     [advance, activeMinigame]
   );
@@ -493,6 +506,59 @@ export default function GameSlide() {
 
   // The opening poem (node 01a) is shown without the dialogue box
   const isPoem = story?.storyID === "01a";
+
+  // Time Jump Transition detection
+  const timeJumpData = useMemo(() => {
+    if (!story) return null;
+    const isJumpId = typeof story.storyID === "string" && /jump/i.test(story.storyID);
+    const lineWithJump = (story.text || []).find(
+      (t) => typeof t === "string" && /jump\s*in\s*time/i.test(t)
+    );
+    if (!isJumpId && !lineWithJump && !story.isJumpInTime) return null;
+
+    let fromYear = "YEAR 1";
+    let toYear = "YEAR 2";
+    const text = lineWithJump || story.text?.[0] || "Jump in time";
+
+    const NODE_YEAR_MAP = {
+      "2_img_jumpin_1002c": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1003e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_1013g": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_1014e": { fromYear: "2026", toYear: "1564" },
+      "2_img_jumpin_501": { fromYear: "1564", toYear: "2026" },
+      "3_3": { fromYear: "2026", toYear: "1987" },
+      "3_37": { fromYear: "1987", toYear: "2026" },
+      "3_43a": { fromYear: "2026", toYear: "1987" },
+      "3_43A": { fromYear: "2026", toYear: "1987" },
+      "3_62": { fromYear: "2007", toYear: "2026" },
+    };
+
+    if (story.storyID && NODE_YEAR_MAP[story.storyID]) {
+      fromYear = NODE_YEAR_MAP[story.storyID].fromYear;
+      toYear = NODE_YEAR_MAP[story.storyID].toYear;
+    }
+
+    if (lineWithJump) {
+      const match = lineWithJump.match(/from\s+([A-Za-z0-9\s]+?)\s+to\s+([A-Za-z0-9\s]+)/i);
+      if (match) {
+        fromYear = match[1].trim();
+        toYear = match[2].trim();
+      }
+    }
+
+    const isVideoMedia =
+      typeof story.backgroundImg === "string" &&
+      (story.backgroundImg.toLowerCase().endsWith(".mp4") ||
+        story.backgroundImg.toLowerCase().endsWith(".webm") ||
+        story.backgroundImg.includes("/video/upload/"));
+
+    return {
+      fromYear,
+      toYear,
+      text,
+      customMedia: isVideoMedia ? story.backgroundImg : null,
+    };
+  }, [story]);
 
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
@@ -508,6 +574,24 @@ export default function GameSlide() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
+      {/* Points badge: always visible on /play, styled like the HOME/login buttons */}
+      <div
+        className="fixed top-4 right-4 z-60 flex items-center gap-2 border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-4 py-2 rounded-full font-serif text-sm font-bold leading-none tracking-wide text-[#e8b65c] [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901]"
+        title="Your team's points"
+      >
+        <span aria-hidden="true">✦</span>
+        <span>{points} pts</span>
+      </div>
+      {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
+      {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
+        <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
+        <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">{teamAccess.data.atBoundary ? `Phase ${teamAccess.data.currentPhase} complete` : `Phase ${teamAccess.data.phase} is locked`}</h2>
+        <p role="status" className="text-sm leading-6 text-amber-100/80">{teamAccess.data.message}</p>
+        <p className="mt-4 text-xs leading-5 text-amber-100/60">Your team's checkpoint is saved. This page checks for admin access changes automatically.</p>
+        {teamAccess.data.allowed && <button type="button" className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50" disabled={busy || !story} onClick={() => advance(teamAccess.data.currentStoryId, { choiceIndex: 0 })}>Continue to Phase {teamAccess.data.phase}</button>}
+        {error && teamAccess.data.allowed && <p role="alert" className="mt-4 text-sm text-rose-200">{error}</p>}
+        <a className="mt-6 block text-sm text-amber-200 underline" href="/">Back to home</a>
+      </section></div>}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video
@@ -541,9 +625,17 @@ export default function GameSlide() {
       )}
 
       {/* Top Header Bar */}
-      {/* Hidden during minigames: it sat above them and swallowed clicks on their top bar */}
-      <header hidden={!!activeMinigame} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+      {/* Hidden during minigames and time jumps */}
+      <header hidden={!!activeMinigame || !!timeJumpData} className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
         <div className="flex items-center gap-3">
+          <a
+            href="/"
+            aria-label="Return to home"
+            title="Home"
+            className="border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-[14px] pb-[7px] pt-[6px] font-serif text-sm font-bold leading-none tracking-[0.16em] text-[#e8b65c] no-underline [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901] transition-[filter,transform] duration-200 hover:-translate-y-px hover:brightness-[1.18] focus-visible:-translate-y-px focus-visible:brightness-[1.18] focus-visible:[outline:1px_solid_#e5ad4c]"
+          >
+            HOME
+          </a>
           <BookOpen className="w-5 h-5 text-amber-400" />
           <h1 className="text-sm md:text-base font-serif font-bold tracking-wide text-amber-200">
             Hopeless Opus — Visual Novel
@@ -572,7 +664,7 @@ export default function GameSlide() {
       </header>
 
       {/* Main Presentation Area: Minigame or Dialogue */}
-      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame ? "p-0" : "p-6 md:p-12"}`}>
+      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
         {activeMinigame ? (
           /* Minigame Challenge (Triggered between dialogues before next dialogue comes) */
           <div className="relative flex items-center justify-center w-full h-full animate-fade-in overflow-hidden">
@@ -618,6 +710,16 @@ export default function GameSlide() {
               {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
             </p>
           </div>
+        ) : timeJumpData ? (
+          /* Time Jump Transition Screen */
+          <TimeJumpScreen
+            key={`tj-${story.storyID}-${timeJumpData.fromYear}-${timeJumpData.toYear}`}
+            fromYear={timeJumpData.fromYear}
+            toYear={timeJumpData.toYear}
+            text={timeJumpData.text}
+            customMedia={timeJumpData.customMedia}
+            onComplete={() => advance(story.storyID, { choiceIndex: 0 })}
+          />
         ) : (
           /* Standard Dialogue Presentation */
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
@@ -643,150 +745,90 @@ export default function GameSlide() {
               </div>
             )}
 
-            {/* Character Stage: Dynamic Scene Participants */}
-            <div className="flex items-end justify-between px-4 sm:px-8 -mb-2 pointer-events-none">
-              {/* LEFT CHARACTER */}
-              {sceneParticipants.left ? (
+            {/* Visual Novel Dialogue Box */}
+            <div
+              onClick={advanceDialogue}
+              className={`group relative mt-14 cursor-pointer rounded-2xl border bg-gray-950/5 p-6 pt-16 backdrop-blur-lg backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_50px_rgba(0,0,0,0.35)] transition-all md:p-8 md:pt-20 ${
+                activeSpeakerConfig
+                  ? activeSpeakerConfig.dialogueBorder
+                  : "border-white/15 hover:border-amber-500/30"
+              }`}
+            >
+              {/* Scene portraits overlap the dialogue card's upper corners. */}
+              {sceneParticipants.left && (
                 <div
-                  className={`flex items-center gap-3 transition-all duration-300 ${
+                  className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
                     activeSpeakerSide === "left"
-                      ? "scale-105 translate-x-0 opacity-100"
+                      ? "scale-105 opacity-100"
                       : activeSpeakerSide === "right"
                         ? "scale-95 opacity-70"
                         : "scale-100 opacity-90"
                   }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                    className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 bg-gray-950 shadow-xl transition-all ${
                       activeSpeakerSide === "left"
                         ? `${sceneParticipants.left.borderColor} ${sceneParticipants.left.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
                   >
-                    <img
-                      src={assetMap[sceneParticipants.left.avatarKey]}
-                      alt={sceneParticipants.left.name}
-                      className="w-full h-full object-cover block"
-                    />
+                    <img src={assetMap[sceneParticipants.left.avatarKey]} alt={sceneParticipants.left.name} className="block h-full w-full object-cover" />
                     {activeSpeakerSide === "left" && (
-                      <span
-                        className={`absolute -top-1 -right-1 w-3 h-3 ${sceneParticipants.left.pulseColor} rounded-full animate-ping`}
-                      />
+                      <>
+                        <span className={`absolute -right-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.left.pulseColor} animate-ping`} />
+                        <span className={`absolute inset-x-1 bottom-1 rounded bg-black/70 px-1 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wide ${sceneParticipants.left.textColor}`}>
+                          {sceneParticipants.left.name}
+                        </span>
+                      </>
                     )}
                   </div>
-                  <div className="flex flex-col">
-                    <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "left"
-                          ? sceneParticipants.left.textColor
-                          : "text-gray-400"
-                      }`}
-                    >
-                      {sceneParticipants.left.name}
-                    </span>
-                  </div>
                 </div>
-              ) : (
-                <div />
               )}
 
-              {/* RIGHT CHARACTER */}
-              {sceneParticipants.right ? (
+              {sceneParticipants.right && (
                 <div
-                  className={`flex items-center gap-3 flex-row-reverse transition-all duration-300 ${
+                  className={`pointer-events-none absolute -top-12 -right-6 z-10 flex flex-row-reverse items-center gap-3 transition-all duration-300 sm:-right-10 ${
                     activeSpeakerSide === "right"
-                      ? "scale-105 translate-x-0 opacity-100"
+                      ? "scale-105 opacity-100"
                       : activeSpeakerSide === "left"
                         ? "scale-95 opacity-70"
                         : "scale-100 opacity-90"
                   }`}
                 >
                   <div
-                    className={`relative flex items-center justify-center w-14 h-14 rounded-2xl border-2 transition-all shadow-xl overflow-hidden bg-gray-950 ${
+                    className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 bg-gray-950 shadow-xl transition-all ${
                       activeSpeakerSide === "right"
                         ? `${sceneParticipants.right.borderColor} ${sceneParticipants.right.activeRing}`
                         : "border-white/30 shadow-md"
                     }`}
                   >
-                    <img
-                      src={assetMap[sceneParticipants.right.avatarKey]}
-                      alt={sceneParticipants.right.name}
-                      className="w-full h-full object-cover block"
-                    />
+                    <img src={assetMap[sceneParticipants.right.avatarKey]} alt={sceneParticipants.right.name} className="block h-full w-full object-cover" />
                     {activeSpeakerSide === "right" && (
-                      <span
-                        className={`absolute -top-1 -left-1 w-3 h-3 ${sceneParticipants.right.pulseColor} rounded-full animate-ping`}
-                      />
+                      <>
+                        <span className={`absolute -left-1 -top-1 h-3 w-3 rounded-full ${sceneParticipants.right.pulseColor} animate-ping`} />
+                        <span className={`absolute inset-x-1 bottom-1 rounded bg-black/70 px-1 py-0.5 text-center font-mono text-[10px] font-bold uppercase tracking-wide ${sceneParticipants.right.textColor}`}>
+                          {sceneParticipants.right.name}
+                        </span>
+                      </>
                     )}
                   </div>
-                  <div className="flex flex-col items-end">
-                    <span
-                      className={`font-mono text-xs uppercase font-bold tracking-wider transition-colors ${
-                        activeSpeakerSide === "right"
-                          ? sceneParticipants.right.textColor
-                          : "text-gray-400"
-                      }`}
-                    >
-                      {sceneParticipants.right.name}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div />
-              )}
-            </div>
-
-            {/* Visual Novel Dialogue Box */}
-            <div
-              onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${
-                activeSpeakerConfig
-                  ? activeSpeakerConfig.dialogueBorder
-                  : "border-white/15 hover:border-amber-500/30"
-              }`}
-            >
-              {/* Speaker Profile Badge with Photo */}
-              {activeSpeakerConfig && (
-                <div
-                  className={`absolute -top-5 flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider uppercase shadow-xl border backdrop-blur-md transition-all ${
-                    activeSpeakerConfig.tagBg
-                  } ${
-                    activeSpeakerSide === "right"
-                      ? "right-6 sm:right-8"
-                      : "left-6 sm:left-8"
-                  }`}
-                >
-                  {activeSpeakerConfig.avatarKey && assetMap[activeSpeakerConfig.avatarKey] && (
-                    <div
-                      className={`relative w-7 h-7 rounded-lg overflow-hidden border ${activeSpeakerConfig.borderColor} bg-gray-950 flex-shrink-0 shadow-md`}
-                    >
-                      <img
-                        src={assetMap[activeSpeakerConfig.avatarKey]}
-                        alt={activeSpeakerConfig.name}
-                        className="w-full h-full object-cover block"
-                      />
-                    </div>
-                  )}
-                  <span>{currentLineData.speaker || activeSpeakerConfig.name}</span>
                 </div>
               )}
 
               {/* Dialogue Text with Typewriter */}
               <div
-                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${
-                  currentLineData.isAction
-                    ? "italic text-amber-200/80"
-                    : activeSpeakerConfig
-                      ? activeSpeakerConfig.dialogueTextColor
-                      : "text-gray-200"
-                }`}
+                className={`min-h-[72px] text-base md:text-lg leading-relaxed font-serif ${currentLineData.isAction
+                  ? "italic text-amber-200/80"
+                  : activeSpeakerConfig
+                    ? activeSpeakerConfig.dialogueTextColor
+                    : "text-gray-200"
+                  }`}
               >
                 {displayedText}
                 {!isLineComplete && (
                   <span
-                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${
-                      activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
-                    }`}
+                    className={`inline-block w-2 h-4 ml-1 animate-pulse ${activeSpeakerConfig ? activeSpeakerConfig.cursorColor : "bg-white"
+                      }`}
                   />
                 )}
               </div>

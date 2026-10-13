@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M9E_ASSETS } from "./minigameAssets.js";
-import somaImg from "../assets/M9E/MG_9f_soma.png";
-import vardaImg from "../assets/M9E/MG_9f_varda.png";
-import devanImg from "../assets/M9E/MG_9f_devan.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const somaImg = assetMap["assets/M9E/MG_9f_soma.png"] || assetMap["M9E/MG_9f_soma.png"];
+const vardaImg = assetMap["assets/M9E/MG_9f_varda.png"] || assetMap["M9E/MG_9f_varda.png"];
+const devanImg = assetMap["assets/M9E/MG_9f_devan.png"] || assetMap["M9E/MG_9f_devan.png"];
 
 const {
   background: backgroundImage,
@@ -110,12 +115,77 @@ const METHOD_OPTIONS = [
   { id: "HIDDEN_PASSAGE", label: "Hidden Passage" },
 ];
 
+// Three hints per case. Each investigation stage has one hint that points at the
+// reasoning, never at a specific card or answer. A hint, once taken, can be
+// reread for free from the hint scroll.
+const MAX_HINTS = 3;
+const HINTS = {
+  timeline: {
+    title: "Timeline",
+    text: "The temple keeps its own clock. Read each card for the hour it names, not only for what it describes.",
+  },
+  locations: {
+    title: "Locations",
+    text: "A claim is only a claim. Look for what someone was seen doing, and where it was done.",
+  },
+  contradiction: {
+    title: "Contradiction",
+    text: "Words can be tested. Set what was said beside what was seen.",
+  },
+  method: {
+    title: "Method",
+    text: "Even a sealed door has something to tell you.",
+  },
+  deduction: {
+    title: "Final Deduction",
+    text: "Your board already holds the answer. Read back over what you pinned.",
+  },
+};
+
+const motionOK = () =>
+  typeof window === "undefined" ||
+  !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 const emptyPlacements = () => ({
   timeline: [null, null, null, null],
   locations: { Soma: null, Varda: null, Devan: null },
   contradiction: [null, null],
   method: [null, null],
 });
+
+// MG9E rules: timerSeconds 0 (no limit), maxLives null, maxHints 0,
+// allowSkip true, trackResets true — retries sync via /retry-reset,
+// elapsed time derives from backend startedAt so reloads stay consistent.
+const STORAGE_KEY = "m9e_relic_session";
+// How long the solved screen stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000;
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 function placedIdSet(placements) {
   const ids = new Set();
@@ -153,24 +223,129 @@ function isCorrectPlacement(cardId, section, slot) {
   return false;
 }
 
-export default function M9E({ onComplete }) {
-  const [placements, setPlacements] = useState(emptyPlacements);
+export default function M9E({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9E";
+  const [placements, setPlacements] = useState(() => loadLocalSession()?.placements || emptyPlacements());
   // Shuffled on mount so cards never appear in solution order (T1→T2…, L1→L2…).
-  // Fixed for the session; trayByCat filters out placed cards.
-  const [trayOrder] = useState(() => shuffleIds(TRAY_IDS));
+  // Fixed for the session; trayByCat filters out placed cards. Persisted so a
+  // reload keeps the same tray order.
+  const [trayOrder] = useState(() => loadLocalSession()?.trayOrder || shuffleIds(TRAY_IDS));
   const [selectedId, setSelectedId] = useState(null);
   const [suspectIdx, setSuspectIdx] = useState(0);
   const [activeCat, setActiveCat] = useState(0);
   const [guard, setGuard] = useState(
     "Start with the timeline. Drag each card onto its slot, or tap a card then tap a slot.",
   );
-  const [culprit, setCulprit] = useState(null);
-  const [culpritLocked, setCulpritLocked] = useState(false);
+  const [culprit, setCulprit] = useState(() => loadLocalSession()?.culprit ?? null);
+  const [culpritLocked, setCulpritLocked] = useState(() => loadLocalSession()?.culpritLocked ?? false);
   const [entryMethod, setEntryMethod] = useState(null);
   const [solved, setSolved] = useState(false);
-  const [wrongAttempts, setWrongAttempts] = useState(0);
-  const [showIntro, setShowIntro] = useState(true);
-  const reportedRef = useRef(false);
+  const [skipped, setSkipped] = useState(false);
+  const [wrongAttempts, setWrongAttempts] = useState(
+    () => session?.retries ?? loadLocalSession()?.wrongAttempts ?? 0,
+  );
+  // Intro shows only on first visit: backend session (startedAt) or a saved
+  // local board means the player already began — skip the briefing on reload.
+  const [showIntro, setShowIntro] = useState(() => !loadLocalSession());
+  // Elapsed count-up (no countdown: MG9E timerSeconds is 0). Anchored to the
+  // backend startedAt so reloads resume the same value with zero extra hits.
+  const [elapsed, setElapsed] = useState(0);
+  const sessionInitRef = useRef(false);
+  // Hint state. `hintModal` is null, { mode: "offer" }, { mode: "view", stage }
+  // or { mode: "scroll" }. Hints are recorded on the server (POST /hint) so they
+  // count toward the score; the server's count also survives a lost local save.
+  const [hintsTaken, setHintsTaken] = useState(() => loadLocalSession()?.hintsTaken ?? []);
+  const [serverHints, setServerHints] = useState(session?.hintsUsed ?? 0);
+  const [hintModal, setHintModal] = useState(null);
+  const hintRequestRef = useRef(false);
+  const [confirmSkip, setConfirmSkip] = useState(false);
+
+  // One-time sync from the backend session owned by MinigameLoader (it already
+  // POSTed /start on mount, so no extra status/start call here).
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+    if (session?.retries !== undefined) {
+      setWrongAttempts((prev) => Math.max(prev, session.retries));
+    }
+    if (session?.completed) {
+      clearLocalSession();
+      if (session.won) setSolved(true);
+      else if (session.skipped) setSkipped(true);
+    }
+    if (session?.startedAt) {
+      setElapsed(
+        Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000)),
+      );
+    }
+    const saved = loadLocalSession();
+    if (saved && session?.startedAt) setShowIntro(false);
+  }, [session]);
+
+  // Local count-up timer; resumes from startedAt after reload.
+  useEffect(() => {
+    if (solved || skipped) return undefined;
+    const interval = window.setInterval(() => setElapsed((n) => n + 1), 1000);
+    return () => window.clearInterval(interval);
+  }, [solved, skipped]);
+
+  // Persist frontend board state so reloads restore placements/retries.
+  useEffect(() => {
+    if (solved || skipped) return;
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
+  }, [placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken, solved, skipped]);
+
+  const recordRetry = async (nextRetries) => {
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) {
+        setWrongAttempts(Math.max(nextRetries, data.retries));
+        onSessionUpdate?.({ retries: Math.max(nextRetries, data.retries) });
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    onSessionUpdate?.({ retries: nextRetries });
+  };
+
+  const hintsUsed = Math.max(hintsTaken.length, serverHints);
+
+  const outcome = skipped
+    ? { won: false, skipped: true, retries: wrongAttempts, hintsUsed, timeTakenSeconds: elapsed }
+    : solved
+    ? {
+        won: true,
+        retries: wrongAttempts,
+        hintsUsed,
+        hintStages: [...hintsTaken],
+        timeTakenSeconds: elapsed,
+        culprit,
+        entryMethod,
+        placements: {
+          timeline: [...placements.timeline],
+          locations: { ...placements.locations },
+          contradiction: [...placements.contradiction],
+          method: [...placements.method],
+        },
+      }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete, END_SCREEN_MS);
+
+  const rootRef = useRef(null);
+  const glowRef = useRef(null);
+  const counterRef = useRef(null);
+  const counterNumberRef = useRef(null);
+  const guardAvatarRef = useRef(null);
+  const guardTextRef = useRef(null);
+  const trayGridRef = useRef(null);
+  const suspectRef = useRef(null);
+  const finalRef = useRef(null);
+  const hintButtonRef = useRef(null);
 
   const status = useMemo(() => checkSections(placements), [placements]);
   const placed = useMemo(() => placedIdSet(placements), [placements]);
@@ -196,23 +371,172 @@ export default function M9E({ onComplete }) {
     status.contradictionComplete &&
     status.methodComplete;
 
-  useEffect(() => {
-    if (solved && !reportedRef.current) {
-      reportedRef.current = true;
-      onComplete?.({
-        game: "M9E",
-        culprit,
-        entryMethod,
-        wrongAttempts,
-        placements: {
-          timeline: [...placements.timeline],
-          locations: { ...placements.locations },
-          contradiction: [...placements.contradiction],
-          method: [...placements.method],
-        },
-      });
+  // The stage the player is working on decides which hint they get.
+  const currentStage = solved
+    ? null
+    : !status.timelineComplete
+      ? "timeline"
+      : !status.locationsComplete
+        ? "locations"
+        : !status.contradictionComplete
+          ? "contradiction"
+          : !status.methodComplete
+            ? "method"
+            : "deduction";
+  const hintsLeft = Math.max(0, MAX_HINTS - hintsUsed);
+  const stageHintTaken = currentStage !== null && hintsTaken.includes(currentStage);
+  const canTakeHint = currentStage !== null && !stageHintTaken && hintsLeft > 0;
+
+  const openHint = () => {
+    if (stageHintTaken) setHintModal({ mode: "view", stage: currentStage });
+    else if (canTakeHint) setHintModal({ mode: "offer" });
+    else setHintModal({ mode: "scroll" });
+  };
+
+  const takeHint = async () => {
+    if (!canTakeHint || hintRequestRef.current) return;
+    hintRequestRef.current = true;
+    const stage = currentStage;
+    try {
+      const { data } = await api.post("/minigames/hint", { minigameId });
+      if (data?.hintsUsed !== undefined) {
+        setServerHints(data.hintsUsed);
+        onSessionUpdate?.({ hintsUsed: data.hintsUsed });
+      }
+    } catch {
+      // Not recorded, so not shown: an unrecorded hint would be a free one.
+      setHintModal(null);
+      setGuard("The Guard is called away. Ask for your hint again in a moment.");
+      return;
+    } finally {
+      hintRequestRef.current = false;
     }
-  }, [solved, culprit, entryMethod, placements, wrongAttempts, onComplete]);
+    setHintsTaken((prev) => [...prev, stage]);
+    setHintModal({ mode: "view", stage });
+    setGuard("The Guard leans in and lowers his voice. Read his counsel carefully.");
+  };
+
+  /* ------------------------------ GSAP motion ------------------------------ */
+
+  // Entrance: the board panels rise in one after another; the lamp glow flickers.
+  useLayoutEffect(() => {
+    if (!motionOK()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from("[data-m9e-panel]", {
+        opacity: 0,
+        y: 28,
+        scale: 0.97,
+        duration: 0.7,
+        stagger: 0.12,
+        ease: "power3.out",
+        delay: 0.1,
+      });
+      gsap.to(glowRef.current, {
+        opacity: () => gsap.utils.random(0.55, 1),
+        scale: () => gsap.utils.random(0.94, 1.06),
+        duration: () => gsap.utils.random(0.08, 0.4),
+        ease: "sine.inOut",
+        repeat: -1,
+        repeatRefresh: true,
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
+
+  // Wrong attempt: the counter shakes and its number flashes red.
+  const lastWrong = useRef(wrongAttempts);
+  useEffect(() => {
+    if (wrongAttempts === lastWrong.current) return undefined;
+    lastWrong.current = wrongAttempts;
+    if (!motionOK()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(counterRef.current, { x: 0 }, { x: -6, duration: 0.05, repeat: 5, yoyo: true, ease: "none" });
+      gsap.fromTo(
+        counterNumberRef.current,
+        { scale: 1.7, color: "#ff8f7a" },
+        { scale: 1, color: "#f0d49a", duration: 0.6, ease: "back.out(3)" },
+      );
+    });
+    return () => ctx.revert();
+  }, [wrongAttempts]);
+
+  // Guard speaks: the line slides in and the medallion nods.
+  const firstGuard = useRef(true);
+  useEffect(() => {
+    if (firstGuard.current) {
+      firstGuard.current = false;
+      return undefined;
+    }
+    if (!motionOK()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(guardTextRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" });
+      gsap.fromTo(guardAvatarRef.current, { rotation: -14, scale: 0.85 }, { rotation: 0, scale: 1, duration: 0.55, ease: "back.out(3)" });
+    });
+    return () => ctx.revert();
+  }, [guard]);
+
+  // Evidence tab switch: the cards deal in.
+  useLayoutEffect(() => {
+    if (!motionOK() || !trayGridRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from(trayGridRef.current.children, { opacity: 0, y: 14, duration: 0.35, stagger: 0.05, ease: "power2.out" });
+    });
+    return () => ctx.revert();
+  }, [activeCat]);
+
+  // Suspect switch: the dossier fades across.
+  useLayoutEffect(() => {
+    if (!motionOK() || !suspectRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from(suspectRef.current, { opacity: 0, y: 10, duration: 0.35, ease: "power2.out" });
+    });
+    return () => ctx.revert();
+  }, [suspectIdx]);
+
+  // Case solved: the final deduction card glows a few times.
+  useEffect(() => {
+    if (!solved || !motionOK()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        finalRef.current,
+        { boxShadow: "0 0 0px rgba(168,208,141,0)" },
+        {
+          boxShadow: "0 0 42px rgba(168,208,141,0.8)",
+          duration: 0.5,
+          repeat: 5,
+          yoyo: true,
+          ease: "sine.inOut",
+          clearProps: "boxShadow",
+        },
+      );
+    });
+    return () => ctx.revert();
+  }, [solved]);
+
+  // Accusation choices deal in: suspects first, then entry methods.
+  useLayoutEffect(() => {
+    if (!accusationUnlocked || solved || !motionOK() || !finalRef.current) return undefined;
+    const group = culpritLocked ? "method" : "culprit";
+    const ctx = gsap.context(() => {
+      gsap.from(`[data-m9e-choice="${group}"]`, { opacity: 0, y: 8, scale: 0.9, duration: 0.35, stagger: 0.07, ease: "back.out(2)" });
+    }, finalRef);
+    return () => ctx.revert();
+  }, [accusationUnlocked, culpritLocked, solved]);
+
+  // A hint is waiting for this stage: the hint button breathes.
+  useEffect(() => {
+    if (!canTakeHint || !motionOK() || !hintButtonRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.to(hintButtonRef.current, {
+        boxShadow: "0 0 26px rgba(240,212,154,0.6)",
+        duration: 1.1,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+    });
+    return () => ctx.revert();
+  }, [canTakeHint, showIntro]);
 
   const removeFromSlots = (prev, cardId) => {
     const next = {
@@ -235,7 +559,9 @@ export default function M9E({ onComplete }) {
       return;
     }
     if (!isCorrectPlacement(cardId, section, slot)) {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
     }
     setPlacements((prev) => {
       const cleared = removeFromSlots(prev, cardId);
@@ -298,21 +624,54 @@ export default function M9E({ onComplete }) {
       setCulpritLocked(true);
       setGuard("Varda. The Guard nods grimly. Now, how did he enter?");
     } else {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
       setGuard(`${name}? The evidence refuses to fit. Reconsider: whose alibi broke?`);
     }
   };
 
-  const handleMethod = (id) => {
+  const handleMethod = async (id) => {
     if (solved || !culpritLocked) return;
     if (id === "HIDDEN_PASSAGE") {
       setEntryMethod(id);
+      clearLocalSession();
+      try {
+        await api.post("/minigames/complete", {
+          minigameId,
+          won: true,
+          retries: wrongAttempts,
+          hintsUsed,
+          timeTakenSeconds: elapsed,
+        });
+      } catch {
+        // Ignore storage errors
+      }
       setSolved(true);
       setGuard("Case solved. The Guard clasps your shoulder. The Acharya lead is revealed.");
     } else {
-      setWrongAttempts((n) => n + 1);
+      const next = wrongAttempts + 1;
+      setWrongAttempts(next);
+      recordRetry(next);
       setGuard("No. The sanctum was sealed and unforced. Think: what path needs no key?");
     }
+  };
+
+  const handleSkip = async () => {
+    if (solved || skipped) return;
+    setConfirmSkip(false);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch {
+      // Ignore storage errors
+    }
+    setSkipped(true);
+  };
+
+  const dismissIntro = () => {
+    setShowIntro(false);
+    saveLocalSession({ placements, trayOrder, wrongAttempts, culprit, culpritLocked, hintsTaken });
   };
 
   const activeCards = trayByCat[EVIDENCE_CATS[activeCat].key];
@@ -329,7 +688,7 @@ export default function M9E({ onComplete }) {
   });
 
   return (
-    <main className={`relative flex h-screen overflow-auto bg-[#1d130b] font-cinzel text-[#f0e2c4] ${SCROLL}`}>
+    <main ref={rootRef} className={`relative flex h-screen overflow-auto bg-[#1d130b] font-cinzel text-[#f0e2c4] ${SCROLL}`}>
       <img
         src={backgroundImage}
         alt=""
@@ -344,24 +703,48 @@ export default function M9E({ onComplete }) {
         draggable={false}
         className="pointer-events-none fixed left-0 top-0 z-30 w-[10vw] min-w-[110px] drop-shadow-[0_10px_40px_rgba(255,190,90,0.55)]"
       />
+      {/* Flickering lamplight over the top-left corner */}
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed -left-[6vw] -top-[6vw] z-20 h-[30vw] min-h-[320px] w-[30vw] min-w-[320px] rounded-full bg-[radial-gradient(circle,rgba(255,190,90,0.32)_0%,rgba(255,170,70,0.12)_40%,transparent_70%)] mix-blend-screen"
+      />
 
       {/* Board: the frame PNG sits on top; panel offsets are measured from its 721x346 interior. */}
       <div className="relative m-auto aspect-[721/346] w-[min(96vw,calc(90vh*2.0838))] min-w-[1080px] shrink-0">
-        {/* Wrong-attempt counter: top right */}
-        <div
-          aria-live="polite"
-          aria-label={`Wrong attempts: ${wrongAttempts}`}
-          className="absolute right-[0.5%] top-[4%] z-20 flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
-        >
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
-          <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+        {/* Controls: top right */}
+        <div className="absolute right-[0.5%] top-[4%] z-20 flex flex-col items-end gap-1.5">
+          <div
+            aria-live="polite"
+            aria-label={`Elapsed time: ${elapsed} seconds`}
+            className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Time</span>
+            <span className="font-serif text-3xl font-bold leading-none text-[#f0d49a]">{`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`}</span>
+          </div>
+          <div
+            aria-live="polite"
+            ref={counterRef}
+            aria-label={`Wrong attempts: ${wrongAttempts}`}
+            className="flex items-center gap-2.5 border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(240,212,154,0.15)]"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#e3c684]">Wrong</span>
+            <span ref={counterNumberRef} className="inline-block font-serif text-3xl font-bold leading-none text-[#f0d49a]">{wrongAttempts}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => !solved && setConfirmSkip(true)}
+            className="border-2 border-[#8a6a3d] bg-[#2a1c12] px-3 py-1 font-serif text-xs font-bold uppercase tracking-wider text-[#e3c684] shadow-[0_4px_10px_rgba(0,0,0,0.6)] transition hover:bg-[#3d2a1b] active:scale-95"
+          >
+            ⏭ Skip
+          </button>
         </div>
         {/* ------------------------- Suspects (top left) ------------------------- */}
-        <section aria-label="Suspects" className={`absolute left-[2.64%] top-[4%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-2 pt-[2%] ${DARK_PANEL}`}>
+        <section data-m9e-panel aria-label="Suspects" className={`absolute left-[2.64%] top-[4%] flex h-[38.73%] w-[32.6%] flex-col px-[4%] pb-2 pt-[2%] ${DARK_PANEL}`}>
           <HeadingBar className="mx-auto w-[72%]">Suspects</HeadingBar>
           <div className="mt-3 flex min-h-0 flex-1 items-center gap-2">
             <PagerButton direction="prev" label="Previous suspect" onClick={() => setSuspectIdx((i) => (i + SUSPECTS.length - 1) % SUSPECTS.length)} />
-            <article key={suspect.id} className={`h-full min-h-0 flex-1 overflow-y-auto pr-1 text-center ${SCROLL}`}>
+            <article ref={suspectRef} key={suspect.id} className={`h-full min-h-0 flex-1 overflow-y-auto pr-1 text-center ${SCROLL}`}>
               <img
                 src={SUSPECT_ART[suspect.id]}
                 alt=""
@@ -381,13 +764,13 @@ export default function M9E({ onComplete }) {
         </section>
 
         {/* ----------------------- Evidence tray (bottom left) ---------------------- */}
-        <section aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[34.1%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
+        <section data-m9e-panel aria-label="Evidence tray" className={`absolute left-[2.64%] top-[45.66%] flex h-[48.84%] w-[34.1%] flex-col px-[4%] pb-3 pt-[3%] ${DARK_PANEL}`}>
           <div className="flex items-center gap-2">
             <PagerButton direction="prev" label="Previous evidence section" onClick={() => setActiveCat((i) => (i + EVIDENCE_CATS.length - 1) % EVIDENCE_CATS.length)} />
             <HeadingBar className="flex-1">{EVIDENCE_CATS[activeCat].title}</HeadingBar>
             <PagerButton direction="next" label="Next evidence section" onClick={() => setActiveCat((i) => (i + 1) % EVIDENCE_CATS.length)} />
           </div>
-          <div key={EVIDENCE_CATS[activeCat].key} className={`mt-2 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto pb-1 pr-1 ${SCROLL}`}>
+          <div ref={trayGridRef} key={EVIDENCE_CATS[activeCat].key} className={`mt-2 grid min-h-0 flex-1 grid-cols-2 content-start gap-2 overflow-y-auto pb-1 pr-1 ${SCROLL}`}>
             {activeCards.map((card) => (
               <TrayCard key={card.id} card={card} selected={selectedId === card.id} onSelect={handleSelect} />
             ))}
@@ -398,7 +781,7 @@ export default function M9E({ onComplete }) {
         </section>
 
         {/* ---------------------- Investigation board (right) ---------------------- */}
-        <section aria-label="Investigation board" className="absolute left-[37.73%] top-[5.49%] flex h-[89%] w-[60.19%] flex-col overflow-hidden bg-[#3d3027] px-[3%] pb-[2.5%] pt-[2%] text-[#241708] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]">
+        <section data-m9e-panel aria-label="Investigation board" className="absolute left-[37.73%] top-[5.49%] flex h-[89%] w-[60.19%] flex-col overflow-hidden bg-[#3d3027] px-[3%] pb-[2.5%] pt-[2%] text-[#241708] shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]">
           <Grain />
           <RedStrings />
 
@@ -429,7 +812,7 @@ export default function M9E({ onComplete }) {
 
             <div className="grid min-h-0 grid-rows-[1.3fr_1fr] gap-4">
               {/* Final accusation sits where the temple picture is pinned */}
-              <section aria-label="Final accusation" className="relative min-h-0 border-[5px] border-[#e6d3a6] bg-[radial-gradient(ellipse_at_center,#5a4330,#2a1c12)] p-2 text-[#f0e2c4] shadow-[0_6px_14px_rgba(0,0,0,0.6)]">
+              <section ref={finalRef} aria-label="Final accusation" className="relative min-h-0 border-[5px] border-[#e6d3a6] bg-[radial-gradient(ellipse_at_center,#5a4330,#2a1c12)] p-2 text-[#f0e2c4] shadow-[0_6px_14px_rgba(0,0,0,0.6)]">
                 <Pin className="-left-1.5 -top-1.5" />
                 <Pin className="-right-1.5 -top-1.5" />
                 <Pin className="-bottom-1.5 -left-1.5" />
@@ -444,7 +827,7 @@ export default function M9E({ onComplete }) {
                       <p className="m-0 mt-1.5 text-[11px] font-bold">WHO STOLE THE RELIC?</p>
                       <div className="mt-1 flex flex-wrap justify-center gap-1">
                         {CULPRIT_OPTIONS.map((name) => (
-                          <DeductionButton key={name} active={culprit === name} onClick={() => handleAccuse(name)}>
+                          <DeductionButton key={name} group="culprit" active={culprit === name} onClick={() => handleAccuse(name)}>
                             {name}
                           </DeductionButton>
                         ))}
@@ -454,7 +837,7 @@ export default function M9E({ onComplete }) {
                           <p className="m-0 mt-2 text-[11px] font-bold">HOW DID HE ENTER?</p>
                           <div className="mt-1 flex flex-wrap justify-center gap-1">
                             {METHOD_OPTIONS.map((option) => (
-                              <DeductionButton key={option.id} onClick={() => handleMethod(option.id)}>
+                              <DeductionButton key={option.id} group="method" onClick={() => handleMethod(option.id)}>
                                 {option.label}
                               </DeductionButton>
                             ))}
@@ -536,10 +919,10 @@ export default function M9E({ onComplete }) {
         aria-live="polite"
         className={`fixed bottom-4 right-4 z-40 flex w-[min(50vw,calc(100vw-2rem))] items-start gap-3 rounded-md border-2 border-[#8a6a3d] p-4 shadow-[0_12px_32px_rgba(0,0,0,.7),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
       >
-        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-lg font-bold text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+        <span ref={guardAvatarRef} aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-lg font-bold text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
           G
         </span>
-        <div className="min-w-0">
+        <div ref={guardTextRef} className="min-w-0">
           <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Guard</p>
           <p className="m-0 mt-1 font-serif text-base leading-snug text-[#eed9ab]">{guard}</p>
         </div>
@@ -551,25 +934,15 @@ export default function M9E({ onComplete }) {
             <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Temple Guard briefing</p>
             <h2 id="m9e-how-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">How to play</h2>
             <ul className="m-0 mt-3 list-disc space-y-2 pl-5 font-serif text-[15px] leading-snug text-[#eed9ab] marker:text-[#8a6a3d]">
-              <li>Examine the suspects, timeline, locations, evidence, and method clues provided.</li>
-              <li>
-                Arrange the relevant cards in the four investigation sections:
-                <ul className="m-0 mt-1.5 list-disc space-y-1.5 pl-5 marker:text-[#8a6a3d]">
-                  <li><strong>Timeline</strong> — place the events in the correct order.</li>
-                  <li><strong>Who Was Where?</strong> — match each suspect to their location.</li>
-                  <li><strong>Find the Contradiction</strong> — identify the suspect whose statement conflicts with the evidence.</li>
-                  <li><strong>How Was It Done?</strong> — determine how the relic could have been stolen.</li>
-                </ul>
-              </li>
-              <li>Not every card is required. Some cards are distractions or red herrings.</li>
-              <li>Use the evidence carefully to uncover the truth behind the missing relic.</li>
-              <li>Once all four sections are correctly completed, identify the culprit and how they entered the sanctum.</li>
-              <li>Every wrong attempt is counted — there is no timer, so reason carefully to keep the count low.</li>
-              <li>Drag a card onto a slot, or tap a card and then tap a slot. Tap a placed card to send it back to the tray.</li>
+              <li>The relic is gone. The answer is somewhere in the cards; build the case in the four sections of the board.</li>
+              <li>Prove the case, then name the thief and how they entered the sanctum.</li>
+              <li>Every wrong attempt is remembered.</li>
+              <li><strong>Hint</strong> lends a clue, at a cost to your score. <strong>Skip</strong> abandons the case and costs 5 points.</li>
+              <li>Drag a card onto a slot, or tap a card and then a slot. Tap a placed card to return it.</li>
             </ul>
             <button
               type="button"
-              onClick={() => setShowIntro(false)}
+              onClick={dismissIntro}
               className="mt-5 w-full cursor-pointer border-2 border-[#8a6a3d] bg-[#33220f] px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition hover:brightness-125"
             >
               Start investigating
@@ -579,14 +952,135 @@ export default function M9E({ onComplete }) {
       )}
 
       {!showIntro && (
-        <button
-          type="button"
-          onClick={() => setShowIntro(true)}
-          aria-label="Show instructions"
-          className="fixed right-4 top-4 z-40 cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition hover:brightness-125"
+        <div className="fixed left-4 top-4 z-40 flex items-center gap-2">
+          {!solved && (
+            <button
+              ref={hintButtonRef}
+              type="button"
+              onClick={openHint}
+              aria-label={
+                stageHintTaken
+                  ? `Reread the ${HINTS[currentStage].title} hint`
+                  : `Ask the Guard for a hint. ${hintsLeft} of ${MAX_HINTS} left`
+              }
+              className={`flex cursor-pointer items-center gap-2 border-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition-[filter] hover:brightness-125 ${
+                canTakeHint || stageHintTaken
+                  ? "border-[#d9b96a] bg-[#33220f] text-[#f0d49a]"
+                  : "border-[#5a4630] bg-[#171411] text-[#8f7752]"
+              }`}
+            >
+              <LampIcon />
+              Hint
+              <span className="flex gap-1" aria-hidden="true">
+                {Array.from({ length: MAX_HINTS }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`h-2 w-2 rotate-45 border border-[#d9b96a] ${i < hintsLeft ? "bg-[#f0d49a]" : "bg-transparent opacity-50"}`}
+                  />
+                ))}
+              </span>
+            </button>
+          )}
+          {hintsTaken.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setHintModal({ mode: "scroll" })}
+              aria-label={`Open the hint scroll (${hintsTaken.length} saved)`}
+              className="cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition-[filter] hover:brightness-125"
+            >
+              Hint scroll · {hintsTaken.length}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowIntro(true)}
+            aria-label="Show instructions"
+            className="cursor-pointer border-2 border-[#8a6a3d] bg-[#171411] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684] shadow-[0_12px_32px_rgba(0,0,0,0.7)] transition-[filter] hover:brightness-125"
+          >
+            Instructions
+          </button>
+        </div>
+      )}
+
+      {hintModal && (
+        <HintModal
+          modal={hintModal}
+          currentStage={currentStage}
+          hintsLeft={hintsLeft}
+          hintsTaken={hintsTaken}
+          onTake={takeHint}
+          onView={(stage) => setHintModal({ mode: "view", stage })}
+          onScroll={() => setHintModal({ mode: "scroll" })}
+          onClose={() => setHintModal(null)}
+        />
+      )}
+
+      {confirmSkip && !solved && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="m9e-skip-title"
+          onClick={() => setConfirmSkip(false)}
+          onKeyDown={(event) => event.key === "Escape" && setConfirmSkip(false)}
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
         >
-          Instructions
-        </button>
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className={`w-[min(30rem,calc(100vw-2rem))] border-2 border-[#8a6a3d] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
+          >
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">Abandon the case?</p>
+            <h2 id="m9e-skip-title" className="m-0 mt-1 font-serif text-2xl font-bold text-[#f0d49a]">Skip the investigation</h2>
+            <p className="m-0 mt-3 font-serif text-[15px] leading-snug text-[#eed9ab]">
+              Skipping ends the case right now and <strong className="text-[#f0d49a]">costs 5 points</strong>. You cannot come back to it.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmSkip(false)}
+                className="cursor-pointer border-2 border-[#d9b96a] bg-[#33220f] px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition-[filter] hover:brightness-125"
+              >
+                Keep investigating
+              </button>
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="cursor-pointer border-2 border-[#8e1f2a] bg-[#2a1210] px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#e8b4a6] transition-[filter] hover:brightness-125"
+              >
+                Skip the case
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {solved && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="m9e-solved-title"
+          className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+        >
+          <div className={`w-[min(34rem,calc(100vw-2rem))] border-2 border-[#a8d08d]/70 p-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.25em] text-[#a8d08d]">Case closed</p>
+            <h2 id="m9e-solved-title" className="m-0 mt-1 font-serif text-3xl font-bold text-[#f0d49a]">Case solved</h2>
+            <p className="m-0 mt-3 font-serif text-[15px] leading-snug text-[#eed9ab]">
+              Varda slipped into the sealed sanctum through the hidden passage behind the eastern shrine. The Guard trusts
+              you now, and the Acharya lead is revealed.
+            </p>
+            <p className="m-0 mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[#e3c684]">
+              Wrong attempts {wrongAttempts} · Hints {hintsUsed} · Time {`${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`}
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => onComplete?.(outcome)}
+              className="mt-5 cursor-pointer border-2 border-[#d9b96a] bg-[#33220f] px-6 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-[#f0d49a] transition-[filter] hover:brightness-125"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );
@@ -640,9 +1134,7 @@ function HeadingBar({ children, className, solved, compact }) {
       <h2 className={`m-0 min-w-0 text-center font-semibold leading-tight text-[#f0d9a6] [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] ${compact ? "text-[clamp(0.5rem,0.68vw,0.8rem)] tracking-normal" : "text-[clamp(0.75rem,1.3vw,1.4rem)] tracking-wide"}`}>
         {children}
       </h2>
-      {solved && (
-        <span className="absolute -bottom-2 right-[6%] rotate-[-4deg] rounded-sm bg-[#4b7a3d] px-1.5 text-[9px] font-bold uppercase text-white shadow">Solved</span>
-      )}
+      {solved && <SolvedStamp />}
     </div>
   );
 }
@@ -682,20 +1174,27 @@ function LocationNote({ row, tilt, className, showPhoto, ...slotProps }) {
 }
 
 function Reveal({ text, className }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    if (!text || !motionOK()) return undefined;
+    const tween = gsap.fromTo(ref.current, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" });
+    return () => tween.revert();
+  }, [text]);
   if (!text) return null;
   return (
-    <p className={`m-0 rounded-[2px] bg-[#241708] px-3 py-1 text-center text-[11px] font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)] ${className ?? ""}`}>
+    <p ref={ref} className={`m-0 rounded-[2px] bg-[#241708] px-3 py-1 text-center text-[11px] font-bold tracking-[0.06em] text-[#f5dfae] shadow-[0_3px_8px_rgba(0,0,0,0.5)] ${className ?? ""}`}>
       {text}
     </p>
   );
 }
 
-function DeductionButton({ active, onClick, children }) {
+function DeductionButton({ active, group, onClick, children }) {
   return (
     <button
       type="button"
+      data-m9e-choice={group}
       onClick={onClick}
-      className={`cursor-pointer rounded-sm border px-2 py-1 text-[11px] font-bold uppercase tracking-[0.06em] transition hover:brightness-110 ${
+      className={`cursor-pointer rounded-sm border px-2 py-1 text-[11px] font-bold uppercase tracking-[0.06em] transition-[filter] hover:brightness-110 ${
         active ? "border-[#f0d49a] bg-[#f0d49a] text-[#241708]" : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
       }`}
     >
@@ -729,7 +1228,7 @@ function TrayCard({ card, selected, onSelect }) {
       }}
       onClick={() => onSelect(card.id)}
       aria-pressed={selected}
-      className={`block w-full cursor-grab rounded-[2px] border p-2 text-left shadow-[0_3px_7px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.4)] transition hover:brightness-110 active:cursor-grabbing ${
+      className={`block w-full cursor-grab rounded-[2px] border p-2 text-left shadow-[0_3px_7px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.4)] transition-[filter] hover:brightness-110 active:cursor-grabbing ${
         selected
           ? "border-[#f5dfae] bg-[#efdcaa] text-[#241708] ring-2 ring-[#f0d49a]"
           : "border-[#8a6a3d] bg-[#e5d3a9] text-[#241708]"
@@ -753,6 +1252,17 @@ function Pin({ className }) {
 function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onClick, onReturn }) {
   const card = cardId ? CARDS[cardId] : null;
   const inert = locked || frozen;
+  const contentRef = useRef(null);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return undefined;
+    }
+    if (!cardId || !motionOK()) return undefined;
+    const tween = gsap.fromTo(contentRef.current, { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" });
+    return () => tween.revert();
+  }, [cardId]);
   return (
     <div
       role="button"
@@ -792,7 +1302,7 @@ function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onCl
       } ${locked ? "cursor-not-allowed opacity-55" : frozen ? "cursor-default" : "cursor-pointer"} ${className ?? ""}`}
       style={bare ? undefined : { backgroundImage: `url(${paperImage})` }}
     >
-      <div className={`h-full overflow-y-auto pr-0.5 ${SCROLL}`}>
+      <div ref={contentRef} className={`h-full overflow-y-auto pr-0.5 ${SCROLL}`}>
         {card ? (
           <>
             <span className="block text-[13px] font-bold leading-tight text-[#1f1206]">{card.title}</span>
@@ -801,6 +1311,168 @@ function Slot({ label, cardId, locked, frozen, bare, className, onDropCard, onCl
         ) : (
           <span className="block text-[11px] italic text-[#8a6a3d]">{locked ? "Locked" : "Drop a card here"}</span>
         )}
+      </div>
+    </div>
+  );
+}
+
+function SolvedStamp() {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    if (!motionOK()) return undefined;
+    const tween = gsap.fromTo(ref.current, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.in" });
+    return () => tween.revert();
+  }, []);
+  return (
+    <span ref={ref} className="absolute -bottom-2 right-[6%] rotate-[-4deg] rounded-sm bg-[#4b7a3d] px-1.5 text-[9px] font-bold uppercase text-white shadow">
+      Solved
+    </span>
+  );
+}
+
+function LampIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="currentColor">
+      <path d="M12 2c1.6 2.2 2.4 3.8 2.4 5a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2.8 2.4-5z" />
+      <path d="M3 12h18c0 3.9-4 7-9 7s-9-3.1-9-7z" />
+      <rect x="9" y="19.5" width="6" height="2" rx="1" />
+    </svg>
+  );
+}
+
+// Hint popup in three modes: "offer" (spend one of the three hints on the current
+// stage), "view" (read one hint) and "scroll" (every hint taken so far).
+function HintModal({ modal, currentStage, hintsLeft, hintsTaken, onTake, onView, onScroll, onClose }) {
+  const panelRef = useRef(null);
+  const animKey = modal.mode === "view" ? `view-${modal.stage}` : modal.mode;
+
+  useEffect(() => {
+    const onKey = (event) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  useLayoutEffect(() => {
+    if (!motionOK()) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(panelRef.current, { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" });
+      gsap.from("[data-hint-word]", { opacity: 0, y: 6, filter: "blur(3px)", duration: 0.4, stagger: 0.025, ease: "power2.out", delay: 0.15 });
+      gsap.from("[data-hint-entry]", { opacity: 0, x: -12, duration: 0.35, stagger: 0.08, ease: "power2.out", delay: 0.1 });
+    }, panelRef);
+    return () => ctx.revert();
+  }, [animKey]);
+
+  const stageTitle = currentStage ? HINTS[currentStage].title : null;
+  const button =
+    "cursor-pointer border-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] transition-[filter] hover:brightness-125";
+  const primary = `${button} border-[#d9b96a] bg-[#33220f] text-[#f0d49a]`;
+  const secondary = `${button} border-[#8a6a3d] bg-[#171411] text-[#e3c684]`;
+
+  let eyebrow;
+  let title;
+  let body;
+  let actions;
+
+  if (modal.mode === "offer") {
+    eyebrow = "Temple Guard's counsel";
+    title = "Ask for a hint?";
+    body = (
+      <p className="m-0 font-serif text-[15px] leading-snug text-[#eed9ab]">
+        The Guard can point your reasoning for the <strong className="text-[#f0d49a]">{stageTitle}</strong> section. He will
+        not hand you the answer, and each hint lowers your score. You have{" "}
+        <strong className="text-[#f0d49a]">{hintsLeft}</strong> of {MAX_HINTS} hints left, and each one stays in your
+        hint scroll to reread later.
+      </p>
+    );
+    actions = (
+      <>
+        <button type="button" onClick={onTake} className={primary}>Take the hint</button>
+        <button type="button" onClick={onClose} className={secondary}>Not yet</button>
+      </>
+    );
+  } else if (modal.mode === "view") {
+    const hint = HINTS[modal.stage];
+    eyebrow = `Hint · ${hint.title}`;
+    title = "The Guard whispers";
+    body = (
+      <p className="m-0 font-serif text-[16px] italic leading-relaxed text-[#eed9ab]">
+        {hint.text.split(" ").map((word, index) => (
+          <span key={index}>
+            <span data-hint-word className="inline-block">{word}</span>{" "}
+          </span>
+        ))}
+      </p>
+    );
+    actions = (
+      <>
+        <button type="button" onClick={onClose} className={primary}>Back to the board</button>
+        {hintsTaken.length > 1 && (
+          <button type="button" onClick={onScroll} className={secondary}>Hint scroll</button>
+        )}
+      </>
+    );
+  } else {
+    const outOfHints = currentStage && !hintsTaken.includes(currentStage) && hintsLeft === 0;
+    eyebrow = `${hintsLeft} of ${MAX_HINTS} hints left`;
+    title = "Hint scroll";
+    body = (
+      <>
+        {outOfHints && (
+          <p className="m-0 mb-3 border border-[#8e1f2a]/60 bg-[#2a1210]/60 px-3 py-2 font-serif text-sm text-[#e8b4a6]">
+            No hints remain for the {stageTitle} section. Trust the evidence.
+          </p>
+        )}
+        {hintsTaken.length === 0 ? (
+          <p className="m-0 font-serif text-[15px] text-[#cbb58a]">No hints taken yet.</p>
+        ) : (
+          <ol className="m-0 list-none space-y-2 p-0">
+            {hintsTaken.map((stage, index) => (
+              <li key={stage} data-hint-entry>
+                <button
+                  type="button"
+                  onClick={() => onView(stage)}
+                  className="w-full cursor-pointer border border-[#8a6a3d] bg-[#e5d3a9] p-3 text-left text-[#241708] shadow-[0_3px_7px_rgba(0,0,0,0.5),inset_0_0_14px_rgba(120,72,15,0.4)] transition-[filter] hover:brightness-110"
+                >
+                  <span className="block text-xs font-bold uppercase tracking-[0.15em] text-[#6b4c2a]">
+                    Hint {index + 1} · {HINTS[stage].title}
+                  </span>
+                  <span className="mt-1 block font-serif text-sm leading-snug">{HINTS[stage].text}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </>
+    );
+    actions = (
+      <button type="button" onClick={onClose} className={primary}>Back to the board</button>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="m9e-hint-title"
+      onClick={onClose}
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4"
+    >
+      <div
+        ref={panelRef}
+        onClick={(event) => event.stopPropagation()}
+        className={`relative w-[min(34rem,calc(100vw-2rem))] border-2 border-[#8a6a3d] p-6 shadow-[0_16px_48px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(240,212,154,0.15)] ${DARK_PANEL}`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[#b98d4e] bg-[radial-gradient(circle_at_35%_35%,#5a4330,#2a1c12)] text-[#f0d49a] shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+            <LampIcon />
+          </span>
+          <div>
+            <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-[#e3c684]">{eyebrow}</p>
+            <h2 id="m9e-hint-title" className="m-0 font-serif text-2xl font-bold text-[#f0d49a]">{title}</h2>
+          </div>
+        </div>
+        <div className={`mt-4 max-h-[55vh] overflow-y-auto pr-1 ${SCROLL}`}>{body}</div>
+        <div className="mt-5 flex flex-wrap gap-2">{actions}</div>
       </div>
     </div>
   );

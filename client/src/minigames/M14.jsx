@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M14_ASSETS } from "./minigameAssets.js";
-// backgroundNew.png and the rest below aren't in cloudinaryAssetMap.json yet,
-// so they stay as local imports until a follow-up upload migrates them too.
-import backgroundImage from "../assets/M14/backgroundNew.png";
-import amethystFlaskImg from "../assets/M14/Amethyst_Flask.png";
-import saffronAlembicImg from "../assets/M14/Saffron_Alembic.png";
-import lapisMortarImg from "../assets/M14/Lapis_Mortar.png";
-import verdigrisRetortImg from "../assets/M14/Verdigris_Retort.png";
-import amethystCrucibleImg from "../assets/M14/Amethyst_Crucible.png";
-import cinnabarFlaskImg from "../assets/M14/Cinnabar_Flask.png";
-import verdigrisAlembicImg from "../assets/M14/Verdigris_Alembic.png";
-import rivalHandImg from "../assets/M14/alchemisthand.png";
-import playerHandImg from "../assets/M14/playerhand.png";
+const backgroundImage = M14_ASSETS.backgroundNew || M14_ASSETS.background;
+const amethystFlaskImg = M14_ASSETS.amethystFlask;
+const saffronAlembicImg = M14_ASSETS.saffronAlembic;
+const lapisMortarImg = M14_ASSETS.lapisMortar;
+const verdigrisRetortImg = M14_ASSETS.verdigrisRetort;
+const amethystCrucibleImg = M14_ASSETS.amethystCrucible;
+const cinnabarFlaskImg = M14_ASSETS.cinnabarFlask;
+const verdigrisAlembicImg = M14_ASSETS.verdigrisAlembic;
+const rivalHandImg = M14_ASSETS.rivalHand;
+const playerHandImg = M14_ASSETS.playerHand;
 
 const saffronFlaskImg = M14_ASSETS.saffronFlask;
 const lapisAlembicImg = M14_ASSETS.lapisAlembic;
@@ -49,9 +48,44 @@ const COLOURS = [
 const ROUNDS_PER_MATCH = 9;
 const WINS_NEEDED = 5;
 const ROUND_SECONDS = 8;
+// MG14 rules: timerSeconds 0 (no global clock), maxLives 5, maxHints 0.
+// Match progress (round/scores) lives in sessionStorage; elapsed time derives
+// from backend startedAt so reloads stay consistent with minimal hits:
+// 1 GET status on mount, 1 POST start, POST retry-reset only on lost rounds,
+// 1 POST complete at match end.
+const STORAGE_KEY = "m14_duel_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 const RIVAL_MIN_DELAY = 3.5;
 const RIVAL_MAX_DELAY = 6.5;
 const REVEAL_MS = 1600;
+// How long the result card stays up before the story moves on by itself;
+// Continue moves on immediately.
+const END_SCREEN_MS = 8000;
 const DEAL_MS = 600;
 
 function shuffled(ids) {
@@ -158,6 +192,14 @@ function PlayerHand({ x, y }) {
   );
 }
 
+function HeartIcon({ alive }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`h-4 w-4 ${alive ? "text-[#c1272d]" : "text-[#e8c87e]/25"}`} aria-hidden="true" fill="currentColor">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+  );
+}
+
 function VesselCard({ vessel, onPick, disabled, state, index, mini }) {
   const ring =
     state === "correct"
@@ -201,7 +243,8 @@ function VesselCard({ vessel, onPick, disabled, state, index, mini }) {
   );
 }
 
-export default function M14({ onComplete }) {
+export default function M14({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG14";
   const [stage, setStage] = useState("briefing");
   const [round, setRound] = useState(1);
   const [playerScore, setPlayerScore] = useState(0);
@@ -214,6 +257,7 @@ export default function M14({ onComplete }) {
   const [lastResult, setLastResult] = useState(null);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [matchWon, setMatchWon] = useState(null);
+  const [timeTakenSeconds, setTimeTakenSeconds] = useState(0);
 
   const [tap, setTap] = useState(null);
 
@@ -222,10 +266,116 @@ export default function M14({ onComplete }) {
   const rivalAtRef = useRef(null);
   const revealTimerRef = useRef(null);
   const strikeTimerRef = useRef(null);
+  const sessionInitRef = useRef(false);
+  const startedAtRef = useRef(null);
+  const completeRef = useRef(false);
 
-  useMinigameOutcome(matchWon, onComplete);
+  const elapsedSeconds = useCallback(() => {
+    if (!startedAtRef.current) return 0;
+    return Math.max(0, Math.round((Date.now() - new Date(startedAtRef.current).getTime()) / 1000));
+  }, []);
 
-  const startMatch = useCallback(() => {
+  const outcome = useMemo(() => {
+    if (matchWon == null) return null;
+    // retries = rounds lost (rivalScore); MG14 has maxHints 0.
+    return { won: matchWon, retries: rivalScore, hintsUsed: 0, timeTakenSeconds };
+  }, [matchWon, rivalScore, timeTakenSeconds]);
+
+  useMinigameOutcome(outcome, onComplete, END_SCREEN_MS);
+
+  // Every lost round costs one of the server's MG14 lives (maxLives 5), so
+  // lives left mirror the rival's score.
+  const livesLeft = Math.max(0, WINS_NEEDED - rivalScore);
+
+  // Mount sync (1 GET): skip briefing when backend session exists, restore
+  // match progress from sessionStorage, resume global elapsed from startedAt.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+    async function syncSession() {
+      // Prefer loader-provided session (zero extra hits) when available.
+      const preloaded = session?.startedAt ? session : null;
+      const game = preloaded || (await api.get(`/minigames/status/${minigameId}`).then(({ data }) => data?.game).catch((err) => {
+        console.warn("Could not sync minigame status from server:", err);
+        return null;
+      }));
+      if (!game?.startedAt) return;
+      startedAtRef.current = game.startedAt;
+      onSessionUpdate?.(game);
+      if (game.completed) {
+        clearLocalSession();
+        completeRef.current = true;
+        setTimeTakenSeconds(game.timeTakenSeconds ?? elapsedSeconds());
+        setPlayerScore(game.won ? WINS_NEEDED : 0);
+        setRivalScore(game.retries ?? 0);
+        setMatchWon(Boolean(game.won));
+        setStage(game.won ? "won" : "lost");
+        setRound(ROUNDS_PER_MATCH);
+        return;
+      }
+      const saved = loadLocalSession();
+      if (saved) {
+        // Briefing already seen (backend startedAt exists) — resume directly.
+        if (typeof saved.round === "number") setRound(saved.round);
+        if (typeof saved.playerScore === "number") setPlayerScore(saved.playerScore);
+        if (typeof saved.rivalScore === "number") setRivalScore(saved.rivalScore);
+        if (saved.puzzle?.solutionIndex !== undefined && Array.isArray(saved.puzzle?.centre)) {
+          setPuzzle(saved.puzzle);
+        } else {
+          setPuzzle(dealRound());
+        }
+        setSecondsLeft(ROUND_SECONDS);
+        setStage("dealing");
+        window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
+      } else if (game.retries > 0 || game.hintsUsed > 0) {
+        // Backend session exists but no local snapshot (e.g. other device):
+        // skip briefing, resume scores from server, deal fresh round.
+        setRivalScore(game.retries ?? 0);
+        setPuzzle(dealRound());
+        setSecondsLeft(ROUND_SECONDS);
+        setStage("dealing");
+        window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
+      }
+      // Else: fresh backend row but Start never pressed locally — keep briefing.
+    }
+    syncSession();
+  }, [minigameId, session, elapsedSeconds, onSessionUpdate]);
+
+  // Persist frontend match state every change (no backend hits while playing).
+  useEffect(() => {
+    if (stage === "briefing" || stage === "won" || stage === "lost") return;
+    saveLocalSession({ round, playerScore, rivalScore, puzzle });
+  }, [stage, round, playerScore, rivalScore, puzzle]);
+
+  const finishMatch = useCallback(async (pScore, rScore) => {
+    if (completeRef.current) return;
+    completeRef.current = true;
+    const won = pScore > rScore;
+    const taken = elapsedSeconds();
+    setTimeTakenSeconds(taken);
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/complete", {
+        minigameId,
+        won,
+        retries: rScore,
+        hintsUsed: 0,
+        timeTakenSeconds: taken,
+      });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not record match result on server:", err);
+    }
+    setMatchWon(won);
+    setStage(won ? "won" : "lost");
+  }, [elapsedSeconds, minigameId, onSessionUpdate]);
+
+  const startMatch = useCallback(async () => {
+    // One attempt per game: a finished match (won or lost) is already
+    // recorded on the server, and a replay could never count. The session
+    // check covers the mount race before async sync resolves.
+    if (matchWon != null) return;
+    if (session?.completed) return;
     window.clearTimeout(strikeTimerRef.current);
     setStrike(null);
     setTap(null);
@@ -233,14 +383,25 @@ export default function M14({ onComplete }) {
     setPlayerScore(0);
     setRivalScore(0);
     setMatchWon(null);
+    completeRef.current = false;
     setLastResult(null);
     setSelection(null);
     setRivalStruck(false);
     setPuzzle(dealRound());
     setSecondsLeft(ROUND_SECONDS);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game?.startedAt) startedAtRef.current = data.game.startedAt;
+      else if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
+      if (data?.game) onSessionUpdate?.(data.game);
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+      if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
+    }
+    saveLocalSession({ round: 1, playerScore: 0, rivalScore: 0, puzzle: null });
     setStage("dealing");
     window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
-  }, []);
+  }, [minigameId, onSessionUpdate, matchWon, session]);
 
   const resolveRound = useCallback(
     (result, picked) => {
@@ -248,6 +409,12 @@ export default function M14({ onComplete }) {
         setPlayerScore((v) => v + 1);
       } else {
         setRivalScore((v) => v + 1);
+        // Lost round = 1 retry + 1 life (fire-and-forget, minimal hits).
+        api.post("/minigames/retry-reset", { minigameId, deductLife: true }).then(({ data }) => {
+          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+        }).catch((err) => {
+          console.warn("Could not record retry on server:", err);
+        });
       }
       setLastResult(result);
       if (picked != null) setSelection(picked);
@@ -255,27 +422,24 @@ export default function M14({ onComplete }) {
       setStage("reveal");
       window.clearTimeout(revealTimerRef.current);
       revealTimerRef.current = window.setTimeout(() => {
-        setRound((r) => {
-          const pScore = result === "player-correct" ? playerScore + 1 : playerScore;
-          const rScore = result === "player-correct" ? rivalScore : rivalScore + 1;
-          if (pScore >= WINS_NEEDED || rScore >= WINS_NEEDED || r >= ROUNDS_PER_MATCH) {
-            setMatchWon(pScore > rScore);
-            setStage(pScore > rScore ? "won" : "lost");
-            return r;
-          }
-          setPuzzle(dealRound(puzzle?.key));
-          setSecondsLeft(ROUND_SECONDS);
-          setSelection(null);
-          setTap(null);
-          setRivalStruck(false);
-          setLastResult(null);
-          setStage("dealing");
-          window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
-          return r + 1;
-        });
+        const pScore = result === "player-correct" ? playerScore + 1 : playerScore;
+        const rScore = result === "player-correct" ? rivalScore : rivalScore + 1;
+        if (pScore >= WINS_NEEDED || rScore >= WINS_NEEDED || round >= ROUNDS_PER_MATCH) {
+          finishMatch(pScore, rScore);
+          return;
+        }
+        setRound(round + 1);
+        setPuzzle(dealRound(puzzle?.key));
+        setSecondsLeft(ROUND_SECONDS);
+        setSelection(null);
+        setTap(null);
+        setRivalStruck(false);
+        setLastResult(null);
+        setStage("dealing");
+        window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
       }, REVEAL_MS);
     },
-    [playerScore, rivalScore, puzzle],
+    [playerScore, rivalScore, round, puzzle, finishMatch, minigameId, onSessionUpdate],
   );
 
   // Rival strike: lock input, drop the rival hand from the top of the screen
@@ -347,20 +511,33 @@ export default function M14({ onComplete }) {
   // instructions overlay (which tears the interval down) inherently pauses
   // both the hidden timer and the rival deadline.
 
+  // Closing the rules mid-round deals a fresh puzzle: the hidden timer paused
+  // while the rules were open, so keeping the old vessels would let a player
+  // pause to solve them at leisure.
+  const closeRules = useCallback(() => {
+    setInstructionsOpen(false);
+    if (stage !== "answering" || !puzzle) return;
+    setPuzzle(dealRound(puzzle.key));
+    setSecondsLeft(ROUND_SECONDS);
+    setStage("dealing");
+    window.setTimeout(() => setStage((s) => (s === "dealing" ? "answering" : s)), DEAL_MS);
+  }, [stage, puzzle]);
+
   // Keyboard: 1-5 pick, Enter starts, Esc toggles instructions.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
-        setInstructionsOpen((o) => (stage === "briefing" ? o : !o));
-      } else if (e.key === "Enter" && (stage === "briefing" || stage === "won" || stage === "lost")) {
+        if (instructionsOpen) closeRules();
+        else if (stage !== "briefing" && stage !== "won" && stage !== "lost") setInstructionsOpen(true);
+      } else if (e.key === "Enter" && stage === "briefing") {
         startMatch();
-      } else if (stage === "answering" && ["1", "2", "3", "4", "5"].includes(e.key)) {
+      } else if (stage === "answering" && !instructionsOpen && ["1", "2", "3", "4", "5"].includes(e.key)) {
         pick(Number(e.key) - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stage, pick, startMatch]);
+  }, [stage, pick, startMatch, instructionsOpen, closeRules]);
 
   useEffect(
     () => () => {
@@ -376,6 +553,10 @@ export default function M14({ onComplete }) {
     if (i === selection) return "wrong";
     return "dim";
   };
+
+  // Synchronous lock for the briefing screen: covers the async mount-sync
+  // window where matchWon is still null but the loader session already ended.
+  const finishedLocked = matchWon != null || session?.completed;
 
   return (
     <main className="relative h-svh overflow-hidden bg-[#241407] font-serif text-[#2a1c10]">
@@ -393,12 +574,19 @@ export default function M14({ onComplete }) {
           <p className="text-sm font-bold tracking-[0.15em] text-[#e8c87e]">
             Duel {Math.min(round, ROUNDS_PER_MATCH)} · First to {WINS_NEEDED}
           </p>
-          <p className="text-sm font-bold text-[#c9a86a]">
-            You {playerScore} — {rivalScore} Rival
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-sm font-bold text-[#c9a86a]">
+              You {playerScore} — {rivalScore} Rival
+            </p>
+            <div className="flex items-center gap-0.5" role="img" aria-label={`${livesLeft} of ${WINS_NEEDED} lives left`}>
+              {Array.from({ length: WINS_NEEDED }, (_, i) => (
+                <HeartIcon key={i} alive={i < livesLeft} />
+              ))}
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => stage !== "briefing" && setInstructionsOpen(true)}
+            onClick={() => stage !== "briefing" && stage !== "won" && stage !== "lost" && setInstructionsOpen(true)}
             className="border border-[#e8c87e] bg-[#1c1108] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#e8c87e] hover:bg-[#2a1a0c]"
           >
             Rules
@@ -491,9 +679,9 @@ export default function M14({ onComplete }) {
               {stage === "dealing" && "Dealing the vessels…"}
               {stage === "strike" && "The rival's hand descends…"}
               {stage === "reveal" && lastResult === "player-correct" && "Your tincture is pure. Round won."}
-              {stage === "reveal" && lastResult === "player-wrong" && "A flawed mixture! The round slips away."}
-              {stage === "reveal" && lastResult === "rival-first" && "The rival alchemist struck first."}
-              {stage === "reveal" && lastResult === "timeout" && "Too slow — the vapours escape."}
+              {stage === "reveal" && lastResult === "player-wrong" && "A flawed mixture! The round slips away — you lose a life."}
+              {stage === "reveal" && lastResult === "rival-first" && "The rival alchemist struck first — you lose a life."}
+              {stage === "reveal" && lastResult === "timeout" && "Too slow — the vapours escape, and you lose a life."}
               {(stage === "won" || stage === "lost") &&
                 (matchWon ? "The guild bows to your craft. Victory!" : "The rival claims the philosopher's favour.")}
             </p>
@@ -530,15 +718,16 @@ export default function M14({ onComplete }) {
               <li>Two vessels appear on the <strong>shared workbench</strong> in the middle.</li>
               <li>Find the <strong>one</strong> vessel on your shelf sharing <strong>neither shape nor colour</strong> with either workbench vessel.</li>
               <li>Strike first: the rival answers <strong>swiftly and without warning</strong> — hesitate and their hand takes your prize. A wrong pick loses the round at once.</li>
-              <li><strong>First to 5</strong> claims the duel.</li>
+              <li><strong>First to 5</strong> claims the duel. Each round you lose costs one of your <strong>5 lives</strong> (the hearts in the top bar).</li>
+              <li>Reopen the rules any time with <strong>Rules</strong> or <strong>Esc</strong>. The rival waits while they are open, but closing them deals a fresh round.</li>
             </ol>
             <div className="mt-4 border border-[#7a5a30] bg-[#e8d5a8] p-3 text-xs leading-relaxed">
               <p className="font-bold uppercase tracking-widest">Worked example</p>
               <p className="mt-1">
-                Workbench shows a <strong>Cinnabar Retort</strong> and a <strong>Verdigris Flask</strong>. Your shelf
-                holds Flask, Alembic, Mortar, Retort, Crucible — the Retort and Flask are tainted by shape, the
-                Cinnabar and Verdigris vessels by colour. Only the vessel with a third shape <em>and</em> a third
-                colour survives: that is your pick.
+                Workbench shows a <strong>Cinnabar Flask</strong> and a <strong>Verdigris Alembic</strong>. On your
+                shelf the Amethyst Flask and Saffron Alembic are out by shape, and the Cinnabar Crucible and
+                Verdigris Retort are out by colour. Only the <strong>Lapis Mortar</strong> shares neither shape nor
+                colour with the workbench: that is your pick.
               </p>
             </div>
             <p className="mt-3 text-xs text-[#5a3d22]">
@@ -548,7 +737,8 @@ export default function M14({ onComplete }) {
               type="button"
               onClick={startMatch}
               autoFocus
-              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px"
+              disabled={Boolean(finishedLocked)}
+              className="mt-5 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-6 py-3 text-lg font-bold uppercase tracking-[0.2em] shadow-[0_4px_0_#2a1c10] transition hover:bg-[#e5b52a] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
             >
               Start Duel
             </button>
@@ -557,7 +747,7 @@ export default function M14({ onComplete }) {
 
         {/* mid-game rules overlay (pauses timer) */}
         {instructionsOpen && stage !== "briefing" && (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="presentation" onMouseDown={() => setInstructionsOpen(false)}>
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-4 backdrop-blur-md" role="presentation" onMouseDown={closeRules}>
             <section
               className="max-h-full w-full max-w-md overflow-y-auto border-2 border-[#2a1c10] bg-[#f3e6c3] p-5"
               role="dialog"
@@ -570,12 +760,13 @@ export default function M14({ onComplete }) {
                 <li>Both shelves hold the same 5 vessels.</li>
                 <li>The workbench shows 2 vessels.</li>
                 <li>Pick the one shelf vessel sharing neither shape nor colour with either of them.</li>
-                <li>Beat the rival — wrong picks and slow hands lose the round.</li>
+                <li>Beat the rival — wrong picks and slow hands lose the round and one of your 5 lives.</li>
                 <li>First to 5 rounds wins.</li>
               </ol>
+              <p className="mt-2 text-xs italic text-[#5a3d22]">The rival waits while these rules are open. Closing them deals a fresh round.</p>
               <button
                 type="button"
-                onClick={() => setInstructionsOpen(false)}
+                onClick={closeRules}
                 className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
               >
                 Back to the duel (Esc)
@@ -602,17 +793,13 @@ export default function M14({ onComplete }) {
               <p className="mt-1 text-sm">
                 Final: you {playerScore} — {rivalScore} rival.
               </p>
-              {!onComplete && (
-                <p className="mt-2 text-xs italic text-[#5a3d22]">
-                  Standalone practice table — the story will call this duel MG14.
-                </p>
-              )}
               <button
                 type="button"
-                onClick={startMatch}
+                autoFocus
+                onClick={() => onComplete?.(outcome)}
                 className="mt-4 w-full border-2 border-[#2a1c10] bg-[#d4a017] px-4 py-2 text-sm font-bold uppercase tracking-widest shadow-[0_3px_0_#2a1c10]"
               >
-                Duel again (Enter)
+                Continue
               </button>
             </section>
           </div>

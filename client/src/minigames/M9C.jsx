@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 
 import { M9C_ASSETS } from "./minigameAssets.js";
 
@@ -19,6 +20,34 @@ const {
 const STARTING_COINS = 2;
 const MAX_EXCHANGES = 10;
 const TARGET_COINS = 7;
+const DEFAULT_DURATION = 900;
+const STORAGE_KEY = "m9c_merchant_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const ITEMS = [
   {
@@ -156,7 +185,7 @@ function Instructions({ onStart }) {
             <p className="mt-2 text-sm leading-6 text-[#ddd0b9]">
               Start with <b>2 coins</b>. Make exactly{" "}
               <b>10 exchanges</b> and finish with exactly{" "}
-              <b>7 coins</b>.
+              <b>7 coins</b>. The timer starts when you press <b>Enter the Market</b>.
             </p>
           </div>
 
@@ -358,9 +387,14 @@ function StallCard({
   );
 }
 
-export default function M9C({ onComplete }) {
+export default function M9C({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9C";
 
-  const [showInstructions, setShowInstructions] = useState(true);
+  // begunAt (set when Start is pressed) or a saved board means "already playing";
+  // a session that was only created on mount must still show the instructions.
+  const [alreadyBegun] = useState(() => Boolean(session?.begunAt || loadLocalSession()));
+  const [showInstructions, setShowInstructions] = useState(!alreadyBegun);
+  const [started, setStarted] = useState(alreadyBegun);
 
   const [coins, setCoins] = useState(STARTING_COINS);
 
@@ -371,19 +405,177 @@ export default function M9C({ onComplete }) {
   const [history, setHistory] = useState([]);
 
   const [result, setResult] = useState(null);
+  const [resets, setResets] = useState(0);
+  const [skipped, setSkipped] = useState(false);
+  const [timerDuration, setTimerDuration] = useState(DEFAULT_DURATION);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_DURATION);
+  const [timeUp, setTimeUp] = useState(false);
+
+  const sessionInitRef = useRef(false);
+  const finishRef = useRef(false);
+  // Wall-clock anchor for the countdown so throttled tabs never drift.
+  const startedAtMsRef = useRef(
+    alreadyBegun && session?.startedAt ? new Date(session.startedAt).getTime() : null,
+  );
 
   const exchangesUsed = history.length;
 
   const isGameOver = result !== null;
 
-  useMinigameOutcome(
-    result === "won"
-      ? true
-      : result === "lost"
-        ? false
-        : null,
-    onComplete
-  );
+  const finishGame = async (won, taken) => {
+    if (finishRef.current) return;
+    finishRef.current = true;
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/complete", {
+        minigameId,
+        won,
+        retries: resets,
+        timeTakenSeconds: taken,
+      });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not record result on server:", err);
+    }
+    setResult(won ? "won" : "lost");
+  };
+
+  // Mount sync: timer from server startedAt, restore board from sessionStorage.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration = game.timerSeconds || data.rules?.timerSeconds || DEFAULT_DURATION;
+          setTimerDuration(duration);
+          if (game.retries !== undefined) setResets(game.retries);
+
+          if (game.completed) {
+            clearLocalSession();
+            finishRef.current = true;
+            setStarted(true);
+            setShowInstructions(false);
+            if (game.skipped) setSkipped(true);
+            else setResult(game.won ? "won" : "lost");
+            return;
+          }
+
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
+            startedAtMsRef.current = new Date(game.startedAt).getTime();
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - startedAtMsRef.current) / 1000),
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSecondsLeft(remaining);
+            if (remaining <= 0) {
+              setStarted(true);
+              setShowInstructions(false);
+              setTimeUp(true);
+              finishGame(false, 0);
+            } else {
+              const saved = loadLocalSession();
+              if (saved) {
+                if (typeof saved.coins === "number") setCoins(saved.coins);
+                if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+                if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+                if (Array.isArray(saved.history)) setHistory(saved.history);
+                setStarted(true);
+                setShowInstructions(false);
+              } else {
+                // Started on backend but no local board: skip instructions on reload.
+                setStarted(true);
+                setShowInstructions(true);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [minigameId]);
+
+  useEffect(() => {
+    if (!started || showInstructions || isGameOver || timeUp || skipped) return;
+    if (startedAtMsRef.current === null) startedAtMsRef.current = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAtMsRef.current) / 1000);
+      const remaining = Math.max(0, timerDuration - elapsed);
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        setTimeUp(true);
+        finishGame(false, 0);
+      }
+    }, 500);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, showInstructions, isGameOver, timeUp, skipped, timerDuration]);
+
+  const timeTakenSeconds = Math.max(0, timerDuration - secondsLeft);
+
+  const outcome = skipped
+    ? { won: false, skipped: true, retries: resets, timeTakenSeconds }
+    : result === "won"
+    ? { won: true, retries: resets, timeTakenSeconds }
+    : result === "lost" || timeUp
+    ? { won: false, retries: resets, timeTakenSeconds }
+    : null;
+
+  useMinigameOutcome(outcome, onComplete);
+
+  const handleStart = async () => {
+    let duration = timerDuration;
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        if (data.game.retries !== undefined) setResets(data.game.retries);
+        if (data.game.timerSeconds) {
+          duration = data.game.timerSeconds;
+          setTimerDuration(duration);
+        }
+        onSessionUpdate?.(data.game);
+        if (data.game.startedAt) {
+          startedAtMsRef.current = new Date(data.game.startedAt).getTime();
+        }
+        // Returning player with live session: resume remaining time + board.
+        if (data.game.startedAt && !data.game.completed) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          const saved = loadLocalSession();
+          if (saved && (saved.history?.length || saved.coins !== STARTING_COINS)) {
+            if (typeof saved.coins === "number") setCoins(saved.coins);
+            if (Array.isArray(saved.inventory)) setInventory(saved.inventory);
+            if (Array.isArray(saved.usedBargains)) setUsedBargains(saved.usedBargains);
+            if (Array.isArray(saved.history)) setHistory(saved.history);
+            setSecondsLeft(remaining);
+            setStarted(true);
+            setShowInstructions(false);
+            return;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+
+    if (startedAtMsRef.current === null) startedAtMsRef.current = Date.now();
+    setSecondsLeft(duration);
+    setStarted(true);
+    setShowInstructions(false);
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+  };
 
   const performExchange = ({
     nextCoins,
@@ -405,20 +597,15 @@ export default function M9C({ onComplete }) {
     setInventory(nextInventory);
     setHistory(nextHistory);
 
+    const nextUsed = bargainId ? [...usedBargains, bargainId] : usedBargains;
     if (bargainId) {
-      setUsedBargains((previous) => [
-        ...previous,
-        bargainId,
-      ]);
+      setUsedBargains(nextUsed);
     }
+    saveLocalSession({ coins: nextCoins, inventory: nextInventory, usedBargains: nextUsed, history: nextHistory });
 
     if (nextHistory.length === MAX_EXCHANGES) {
-
-      if (nextCoins === TARGET_COINS) {
-        setResult("won");
-      } else {
-        setResult("lost");
-      }
+      const won = nextCoins === TARGET_COINS;
+      finishGame(won, Math.max(0, timerDuration - secondsLeft));
     }
   };
 
@@ -497,19 +684,47 @@ export default function M9C({ onComplete }) {
     });
   };
 
-  const restartGame = () => {
-
+  const restartGame = async () => {
+    const wasFinished = result !== null || finishRef.current;
+    const nextResets = resets + 1;
+    setResets(nextResets);
     setCoins(STARTING_COINS);
     setInventory([]);
     setUsedBargains([]);
     setHistory([]);
     setResult(null);
+    setTimeUp(false);
+    finishRef.current = false;
+    saveLocalSession({ coins: STARTING_COINS, inventory: [], usedBargains: [], history: [] });
+
+    if (wasFinished) return;
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setResets(data.retries);
+      onSessionUpdate?.({ retries: data?.retries });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
+    }
+  };
+
+  const handleSkip = async () => {
+    clearLocalSession();
+    try {
+      const { data } = await api.post("/minigames/skip", { minigameId });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
+    setSkipped(true);
   };
 
   if (showInstructions) {
     return (
       <Instructions
-        onStart={() => setShowInstructions(false)}
+        onStart={handleStart}
       />
     );
   }
@@ -571,34 +786,40 @@ export default function M9C({ onComplete }) {
 
           <div className="shrink-0 border-[3px] border-[#60411f] bg-[#2c2119] p-2 shadow-[3px_3px_0_#4a321b]">
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
 
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
                   PURSE
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
+                <div className="mt-1 font-mono text-lg font-black text-white">
                   🪙 {coins}
                 </div>
 
               </div>
 
-              <div className="border-2 border-[#806039] bg-[#211914] p-2">
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
 
-                <div className="font-mono text-[8px] font-bold tracking-wider text-[#c5a96f]">
-                  EXCHANGES
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  DEALS
                 </div>
 
-                <div className="mt-1 font-mono text-2xl font-black text-white">
-                  {exchangesUsed}
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {exchangesUsed}/{MAX_EXCHANGES}
+                </div>
 
-                  <span className="mx-1 text-[#776247]">
-                    /
-                  </span>
+              </div>
 
-                  {MAX_EXCHANGES}
+              <div className="border-2 border-[#806039] bg-[#211914] p-1.5 text-center">
+
+                <div className="font-mono text-[7px] font-bold tracking-wider text-[#c5a96f]">
+                  TIME
+                </div>
+
+                <div className="mt-1 font-mono text-lg font-black text-white">
+                  {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
                 </div>
 
               </div>
@@ -756,12 +977,20 @@ export default function M9C({ onComplete }) {
 
           </div>
 
-          <button
-            onClick={restartGame}
-            className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-sm font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
-          >
-            ↻ &nbsp; START OVER
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={restartGame}
+              className="shrink-0 border-[3px] border-[#5e2020] bg-[#bc3939] py-2 font-mono text-xs font-black tracking-wider text-white shadow-[3px_3px_0_#4d2020] transition hover:bg-[#d34a4a] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ↻ START OVER
+            </button>
+            <button
+              onClick={handleSkip}
+              className="shrink-0 border-[3px] border-[#594025] bg-[#755938] py-2 font-mono text-xs font-black tracking-wider text-[#f1cf85] shadow-[3px_3px_0_#4a321b] transition hover:bg-[#856540] active:translate-x-[1px] active:translate-y-[1px]"
+            >
+              ⏭ SKIP
+            </button>
+          </div>
 
           <button
             onClick={() => setShowInstructions(true)}

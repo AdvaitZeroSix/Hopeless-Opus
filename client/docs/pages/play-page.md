@@ -1,7 +1,7 @@
 # Play Page — Visual Novel & Minigame Hand-off
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-05
+> **Date modified**: 2026-10-12
 > **Status**: Implemented
 > **Classification**: client page reference
 > **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
@@ -19,6 +19,12 @@
 > - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
 >
 > **Change log:**
+> - 2026-10-12 sashamakam — wait for the saved checkpoint before mounting a predicted minigame, preventing premature session-start 403 errors.
+> - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
+> - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
+> - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
+> - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
+> - 2026-10-06 sashamakam — protected route, pause/revision polling and no public fallback.
 > - 2026-09-17 sparrow7559 — created the story page, the navbar Play button, and the `MG*` minigame hand-off.
 > - 2026-09-17 sparrow7559 — minigames now mount inside the story page and report
 >   through an `onComplete(success)` prop, replacing the redirect + `localStorage`
@@ -57,14 +63,15 @@
 ## 1. Overview
 
 The navbar's **Play** button links to `/play` for a logged-in team and to
-`/login` otherwise; `App.jsx` also bounces a token-less visit to `/play` to
-`/login`. The page asks the server where the team left off, types the node out
+`/login` otherwise; `ProtectedRoute` displays a sign-in prompt and checks the current server identity. The page asks the server where the team left off, types the node out
 line by line, and advances through the graph via the API. Progress is the team's
 `User.currentStoryId` in Mongo, so closing the tab and coming back resumes the
 exact checkpoint — including a minigame the team was part-way into.
 
-The client never holds the story graph and never picks the next node: it sends a
-choice index or a minigame result, and the server maps it through `nextID`.
+The client caches the graph to preload assets and preview ordinary scenes. It sends
+a choice index or minigame result, and the server maps it through `nextID` and
+saves the checkpoint. A minigame mounts only after that response, so its session
+request cannot overtake the progress save. Failed scene predictions roll back.
 
 ## 2. Working principle
 
@@ -87,19 +94,11 @@ choice index or a minigame result, and the server maps it through `nextID`.
    `nextID[0]` on a win and `nextID[1] || nextID[0]` on a loss, saves it, and the
    page types out the branch the result earned.
 
-### 2.1 Expired tokens and the public fallback
+### 2.1 Authentication and global controls
 
-`story.js` sends every request through the shared axios instance in
-`src/lib/api.js`. When the 15-minute access token has expired, the server
-answers 401; the instance refreshes the token once (`POST /api/users/refresh`,
-using the refresh cookie) and retries the request, so progress keeps saving. If
-the refresh fails too, the token is cleared and the team is sent to `/login`
-rather than silently playing on without saving.
+The shared axios client refreshes expired access tokens once and retries. Revoked sessions clear credentials and return to login. Other failures are shown; they never fall back to public previews.
 
-Any other failure of an authenticated call still falls back to the public routes
-(`GET /api/story/node/:storyID`, `POST /api/story/advance`) with the checkpoint
-kept in `localStorage.storyId`. That fallback predates real login and is marked
-`ponytail:` in `src/story.js` for removal.
+The page polls `/api/story/status` every 5 seconds. Pause immediately blocks server progression and shows an overlay at the next poll; individual timers continue. An event-availability revision reloads the saved checkpoint and may restart an open minigame, losing unsaved local state. An admin checkpoint move ends the team’s session; after sign-in it loads the new node. Points and inventory are preserved. See [Admin dashboard](../admin.md).
 
 ## 3. Minigame nodes
 
@@ -158,3 +157,13 @@ fires with a payload on a solve; those were renamed `onSolved` so
 every node is reachable from `01a`, that each `MG*` node is in the client registry and
 at most a win/lose pair, and that a node leading into a minigame points at
 exactly one. Run it after editing `storyreal.json` or the registry.
+
+## Phase-ending waiting screen
+
+The authenticated phase-access query polls every five seconds. At Phase 1 node 55 or Phase 2 ending nodes 2_519a, 2_519b, 2_519d and 2_520c, a waiting screen preserves the team's checkpoint and explains whether it is waiting for selection, opening or missing content. Once selected and opened, Continue to Phase 2 uses the normal server-authoritative story advance. A phase that is closed while a team is already inside also blocks reading/advancing it. A minigame's local timer is not paused by this gate; an in-progress completion may need a retry or reload after access is restored. The server returns PHASE_LOCKED (423) for disallowed reads or advances; gameplay never falls back to the public preview endpoints. Phase 3 story content is retained from staging, but admission remains unavailable until leaderboard qualification and release controls are integrated. The minigame scoring routes also reject requests while the event is paused or the current phase is closed/unselected.
+
+Admin group Change phase can move qualified teams directly from the ending to the next start. The phase-access response's currentStoryId triggers a reload only when the server checkpoint differs from the locally loaded section, or gate/revision changes require it. Normal story advances do not restart a scene on each poll. An immediate phase move updates a waiting page within the polling interval and persists across reloads.
+
+Missing saved story IDs recover to 01a through the authenticated current-story endpoint, retaining points, inventory, minigame history and phase selection/completion. Recovery checks event/Phase 1 access and compares the checkpoint, session and selection revision before writing; it cannot overwrite a concurrent admin move. The client surfaces authenticated failures instead of falling back to public previews.
+
+Regression check: `node --test client/tests/advanceStoryView.test.mjs` covers delayed saves, rejected transitions, and server correction of a predicted scene.

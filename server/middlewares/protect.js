@@ -1,6 +1,7 @@
 import "dotenv/config";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
+import { isBlocked } from "../services/accountAccess.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -24,12 +25,17 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ message: "Invalid or expired token" });
     }
 
-    const user = await User.findById(decoded.userId).select("-password");
+    const user = await User.findById(decoded.userId).select("-password -resetPasswordToken -resetPasswordExpires");
     if (!user || decoded.sessionId !== user.sessionId) {
       return res.status(401).json({ message: "Invalid or expired token" });
     }
 
+    if (isBlocked(user, decoded.member)) return res.status(403).json({ message: "This member or team is blacklisted. Contact an administrator.", code: "ACCOUNT_BLACKLISTED" });
+    const canChangePassword = req.baseUrl === "/api/users" && ["/me", "/change-password"].includes(req.path);
+    if (user.mustChangePassword && !canChangePassword) return res.status(403).json({ message: "Change the shared team password before continuing", code: "PASSWORD_CHANGE_REQUIRED" });
+
     req.user = user;
+    req.member = decoded.member || "team";
     next();
   } catch (error) {
     return res.status(401).json({ message: "Invalid or expired token" });

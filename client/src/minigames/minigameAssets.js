@@ -1,37 +1,41 @@
 import assetMap from '../story/cloudinaryAssetMap.json'
-import m19Room from '../assets/M19/m19_room.png'
-import m19Radio from '../assets/M19/m19_radio.png'
-import m19ClockVideo from '../assets/M19/m19_clock.mp4'
-import m19HowBoxLooks from '../assets/M19/m19_how_box_looks.png'
-import m19BoxOpen from '../assets/M19/m19_box.png'
-import m19RadioAudio from '../assets/M19/radio_audio.mpeg'
-import m19BgAudio from '../assets/M19/m19_bg_audio.mpeg'
-import m19Moon from '../assets/M19/symbols/moon.png'
-import m19Trident from '../assets/M19/symbols/trident.png'
-import m19Wave from '../assets/M19/symbols/wave.png'
-import m19Peacock from '../assets/M19/symbols/peacock.png'
-import m19Elephant from '../assets/M19/symbols/elephant.png'
-import m19Knot from '../assets/M19/symbols/knot.png'
-import m19Tree from '../assets/M19/symbols/tree.png'
-import m19Bow from '../assets/M19/symbols/bow.png'
-import m19Star from '../assets/M19/symbols/star.png'
-import m19Flame from '../assets/M19/symbols/flame.png'
-import m19Sun from '../assets/M19/symbols/sun.png'
-import m19Lotus from '../assets/M19/symbols/lotus.png'
-import m16StartScreen from '../assets/M16/start_screen.png'
-import m16LevelBackground from '../assets/M16/lvl_bg.png'
-import m16WallTextureH from '../assets/M16/wall_texture_h.png'
-import m16WallTextureV from '../assets/M16/wall_texture_v.png'
-import m16LoseVideo from '../assets/M16/m16_loose_scenario.mp4'
-import m12FloodMeterEmpty from '../assets/M12/m12_floodmeter_empty.png'
 import loadingBg from '../assets/loading/loading_bg.jpg'
 import gearLeft from '../assets/loading/gear_left.png'
 import gearRight from '../assets/loading/gear_right.png'
 import catError from '../assets/error404/404cat.png'
-import ancientForest from '../assets/M9b/ancient-forest.jpg'
-import ancientGround from '../assets/M9b/ancient-ground.jpg'
-import ancientProps from '../assets/M9b/ancient-props.png'
-import ancientElders from '../assets/M9b/ancient-elders.png'
+
+const m19Room = assetMap['assets/M19/m19_room.png'] || assetMap['M19/m19_room.png']
+const m19Radio = assetMap['assets/M19/m19_radio.png'] || assetMap['M19/m19_radio.png']
+const m19ClockVideo = assetMap['assets/M19/m19_clock.mp4'] || assetMap['M19/m19_clock.mp4']
+const m19HowBoxLooks = assetMap['assets/M19/m19_how_box_looks.png'] || assetMap['M19/m19_how_box_looks.png']
+const m19BoxOpen = assetMap['assets/M19/m19_box.png'] || assetMap['M19/m19_box.png']
+const m19RadioAudio = assetMap['assets/M19/radio_audio.mpeg'] || assetMap['M19/radio_audio.mpeg']
+const m19BgAudio = assetMap['assets/M19/m19_bg_audio.mpeg'] || assetMap['M19/m19_bg_audio.mpeg']
+const m19Moon = assetMap['assets/M19/symbols/moon.png'] || assetMap['M19/symbols/moon.png']
+const m19Trident = assetMap['assets/M19/symbols/trident.png'] || assetMap['M19/symbols/trident.png']
+const m19Wave = assetMap['assets/M19/symbols/wave.png'] || assetMap['M19/symbols/wave.png']
+const m19Peacock = assetMap['assets/M19/symbols/peacock.png'] || assetMap['M19/symbols/peacock.png']
+const m19Elephant = assetMap['assets/M19/symbols/elephant.png'] || assetMap['M19/symbols/elephant.png']
+const m19Knot = assetMap['assets/M19/symbols/knot.png'] || assetMap['M19/symbols/knot.png']
+const m19Tree = assetMap['assets/M19/symbols/tree.png'] || assetMap['M19/symbols/tree.png']
+const m19Bow = assetMap['assets/M19/symbols/bow.png'] || assetMap['M19/symbols/bow.png']
+const m19Star = assetMap['assets/M19/symbols/star.png'] || assetMap['M19/symbols/star.png']
+const m19Flame = assetMap['assets/M19/symbols/flame.png'] || assetMap['M19/symbols/flame.png']
+const m19Sun = assetMap['assets/M19/symbols/sun.png'] || assetMap['M19/symbols/sun.png']
+const m19Lotus = assetMap['assets/M19/symbols/lotus.png'] || assetMap['M19/symbols/lotus.png']
+
+const m16StartScreen = assetMap['assets/M16/start_screen.png'] || assetMap['M16/start_screen.png']
+const m16LevelBackground = assetMap['assets/M16/lvl_bg.png'] || assetMap['M16/lvl_bg.png']
+const m16WallTextureH = assetMap['assets/M16/wall_texture_h.png'] || assetMap['M16/wall_texture_h.png']
+const m16WallTextureV = assetMap['assets/M16/wall_texture_v.png'] || assetMap['M16/wall_texture_v.png']
+const m16LoseVideo = assetMap['assets/M16/m16_loose_scenario.mp4'] || assetMap['M16/m16_loose_scenario.mp4']
+
+const m12FloodMeterEmpty = assetMap['assets/M12/m12_floodmeter_empty.png'] || assetMap['M12/m12_floodmeter_empty.png']
+
+const ancientForest = assetMap['assets/M9b/ancient-forest.jpg'] || assetMap['M9b/ancient-forest.jpg']
+const ancientGround = assetMap['assets/M9b/ancient-ground.jpg'] || assetMap['M9b/ancient-ground.jpg']
+const ancientProps = assetMap['assets/M9b/ancient-props.png'] || assetMap['M9b/ancient-props.png']
+const ancientElders = assetMap['assets/M9b/ancient-elders.png'] || assetMap['M9b/ancient-elders.png']
 
 export const M1A_ASSETS = {
   background: assetMap['assets/M1A/M1A_bg.jpg'] || assetMap['M1A/M1A_bg.jpg'],
@@ -229,11 +233,21 @@ export const M12_ASSETS = {
 
 export const M14_ASSETS = {
   background: assetMap['assets/M14/Background.png'] || assetMap['M14/Background.png'] || assetMap['assets/M14/background.png'] || assetMap['M14/background.png'],
+  backgroundNew: assetMap['assets/M14/backgroundNew.png'] || assetMap['M14/backgroundNew.png'],
   saffronFlask: assetMap['assets/M14/Saffron_flask.png'] || assetMap['M14/Saffron_flask.png'],
   lapisAlembic: assetMap['assets/M14/Lapis_Alembic.png'] || assetMap['M14/Lapis_Alembic.png'],
   verdigrisMortar: assetMap['assets/M14/Verdigris_Mortar.png'] || assetMap['M14/Verdigris_Mortar.png'],
   amethystRetort: assetMap['assets/M14/Amethyst_Retort.png'] || assetMap['M14/Amethyst_Retort.png'],
   cinnabarCrucible: assetMap['assets/M14/Cinnabar_Crucible.png'] || assetMap['M14/Cinnabar_Crucible.png'],
+  amethystFlask: assetMap['assets/M14/Amethyst_Flask.png'] || assetMap['M14/Amethyst_Flask.png'],
+  saffronAlembic: assetMap['assets/M14/Saffron_Alembic.png'] || assetMap['M14/Saffron_Alembic.png'],
+  lapisMortar: assetMap['assets/M14/Lapis_Mortar.png'] || assetMap['M14/Lapis_Mortar.png'],
+  verdigrisRetort: assetMap['assets/M14/Verdigris_Retort.png'] || assetMap['M14/Verdigris_Retort.png'],
+  amethystCrucible: assetMap['assets/M14/Amethyst_Crucible.png'] || assetMap['M14/Amethyst_Crucible.png'],
+  cinnabarFlask: assetMap['assets/M14/Cinnabar_Flask.png'] || assetMap['M14/Cinnabar_Flask.png'],
+  verdigrisAlembic: assetMap['assets/M14/Verdigris_Alembic.png'] || assetMap['M14/Verdigris_Alembic.png'],
+  rivalHand: assetMap['assets/M14/alchemisthand.png'] || assetMap['M14/alchemisthand.png'],
+  playerHand: assetMap['assets/M14/playerhand.png'] || assetMap['M14/playerhand.png'],
 }
 
 export const M19_ASSETS = {
@@ -271,11 +285,17 @@ export const M10_ASSETS = {
 }
 
 export const M11_ASSETS = {
-  fireflyImg: assetMap['assets/M11/MG_11_firefly.png'],
-  stoneImg: assetMap['assets/M11/MG_11_stone.png'],
-  starImg: assetMap['assets/M11/MG_11_star.png'],
-  stargazerImg: assetMap['assets/M11/MG_11_stargazer.png'],
-  navigationImg: assetMap['assets/M11/MG_11_navigation.png'],
+  fireflyImg: assetMap['assets/M11/MG_11_firefly.png'] || assetMap['M11/MG_11_firefly.png'],
+  stoneImg: assetMap['assets/M11/MG_11_stone.png'] || assetMap['M11/MG_11_stone.png'],
+  starImg: assetMap['assets/M11/MG_11_star.png'] || assetMap['M11/MG_11_star.png'],
+  stargazerImg: assetMap['assets/M11/MG_11_stargazer.png'] || assetMap['M11/MG_11_stargazer.png'],
+  navigationImg: assetMap['assets/M11/MG_11_navigation.png'] || assetMap['M11/MG_11_navigation.png'],
+  lightImg: assetMap['assets/M11/MG_11_light.png'] || assetMap['M11/MG_11_light.png'],
+  energyImg: assetMap['assets/M11/MG_11_energy.png'] || assetMap['M11/MG_11_energy.png'],
+  lanternImg: assetMap['assets/M11/MG_11_lantern.png'] || assetMap['M11/MG_11_lantern.png'],
+  telescopeImg: assetMap['assets/M11/MG_11_telescope.png'] || assetMap['M11/MG_11_telescope.png'],
+  compassImg: assetMap['assets/M11/MG_11_compass.png'] || assetMap['M11/MG_11_compass.png'],
+  workbenchBg: assetMap['assets/M11/WorkbenchBG.png'] || assetMap['M11/WorkbenchBG.png'],
 }
 
 export const M13_ASSETS = {
@@ -297,6 +317,8 @@ export const M13_ASSETS = {
   gearImage11: assetMap['assets/M13/assets/gear11.png'] || assetMap['assets/M13/gear11.png'] || assetMap['gear11.png'],
   lotus: assetMap['assets/M13/assets/lotus.png'] || assetMap['assets/M13/lotus.png'] || assetMap['M13/lotus.png'],
   hero: assetMap['assets/M13/assets/hero.png'] || assetMap['assets/M13/hero.png'] || assetMap['M13/hero.png'],
+  transitionVideo: assetMap['assets/M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4'] || assetMap['M13/assets/gemini_generated_video_d8f027d0 (online-video-cutter.com).mp4'],
+  finalVideo: assetMap['assets/M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4'] || assetMap['M13/assets/gemini_generated_video_877b5e0c (1) (online-video-cutter.com) (1).mp4'],
 }
 
 export const ERROR_ASSETS = {

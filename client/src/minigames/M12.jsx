@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M12_ASSETS } from "./minigameAssets.js";
 
 const { mazeBackground, floodMeter, gameStartVideo, background } = M12_ASSETS;
+
+const MINIGAME_ID = "MG12";
 
 // The maze is rendered from the real artwork (`FINAL MAZE.png`) rather than
 // procedural shapes. Collision still never touches that image at runtime --
@@ -75,14 +80,79 @@ function furthestOpenPoint(from, to) {
   return lastGood;
 }
 
+// A small reachable neighbourhood lets the tip slide around a corner when
+// the pointer grazes a wall. Every step still passes the same collision mask.
+const CORNER_RADIUS = 6;
+function cornerRoute(from, pointer) {
+  if (distance(from, pointer) > CORNER_RADIUS * 2) return [];
+  const start = { x: Math.round(from.x), y: Math.round(from.y), parent: -1 };
+  const queue = [start];
+  const visited = new Set([start.y * GRID_WIDTH + start.x]);
+  let bestIndex = 0;
+  let bestDistance = distance(from, pointer);
+  for (let head = 0; head < queue.length; head += 1) {
+    const node = queue[head];
+    const remaining = distance(node, pointer);
+    if (remaining < bestDistance - 0.05) {
+      bestDistance = remaining;
+      bestIndex = head;
+    }
+    for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+      const next = { x: node.x + dx, y: node.y + dy, parent: head };
+      const key = next.y * GRID_WIDTH + next.x;
+      if (visited.has(key) || distance(next, from) > CORNER_RADIUS ||
+          !isOpenAt(next.x, next.y)) continue;
+      visited.add(key);
+      queue.push(next);
+    }
+  }
+  if (bestDistance >= distance(from, pointer) - 0.75) return [];
+  const route = [];
+  for (let index = bestIndex; index > 0; index = queue[index].parent) {
+    route.push({ x: queue[index].x, y: queue[index].y });
+  }
+  return route.reverse();
+}
+
+function advanceTrail(trail, pointer) {
+  // Retreat only along the nearby tail, avoiding accidental jumps to an
+  // earlier corridor that happens to run next to the current one.
+  const tip = trail[trail.length - 1];
+  let nearest = trail.length - 1;
+  let nearestDistance = distance(tip, pointer);
+  let tailLength = 0;
+  for (let index = trail.length - 2; index >= 0; index -= 1) {
+    tailLength += distance(trail[index], trail[index + 1]);
+    if (tailLength > 24) break;
+    const d = distance(trail[index], pointer);
+    if (d <= 2.5 && d < nearestDistance - 0.3) {
+      nearest = index;
+      nearestDistance = d;
+    }
+  }
+  trail.length = nearest + 1;
+  const from = trail[trail.length - 1];
+  const target = furthestOpenPoint(from, pointer);
+  if (distance(from, target) >= 0.35) trail.push(target);
+  const last = trail[trail.length - 1];
+  if (distance(target, pointer) > 0.75) {
+    for (const point of cornerRoute(last, pointer)) {
+      // Check the fractional-to-grid first step as well as grid neighbours.
+      const previous = trail[trail.length - 1];
+      const next = furthestOpenPoint(previous, point);
+      if (distance(next, point) > 0.01) break;
+      if (distance(previous, next) >= 0.35) trail.push(next);
+    }
+  }
+  return trail[trail.length - 1];
+}
+
 const formatTime = (seconds) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(
     seconds % 60,
   ).padStart(2, "0")}`;
 
-function WaterfallIntro({ onStart }) {
-  const [videoEnded, setVideoEnded] = useState(false);
-
+function WaterfallIntro({ onStart, duration = GAME_SECONDS, starting, error }) {
   return (
     <main className="relative h-screen overflow-hidden bg-[#050b10] font-serif text-[#eaf3f6]">
       <video
@@ -90,68 +160,14 @@ function WaterfallIntro({ onStart }) {
         autoPlay
         muted
         playsInline
-        onEnded={() => setVideoEnded(true)}
         className="absolute inset-0 h-full w-full object-cover"
       />
-
-      {videoEnded && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
-          role="presentation"
-        >
-          <section
-            className="w-full max-w-[430px] border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_2px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="m12-briefing-title"
-          >
-            <h2
-              id="m12-briefing-title"
-              className="mb-3 text-lg font-bold uppercase tracking-[0.1em] text-[#f0d495]"
-            >
-              Race the Flood
-            </h2>
-
-            <p className="font-bold leading-relaxed">
-              The mechanism is open and the river is already moving. Water
-              enters where the upper arrow points. Trace its path through the
-              stone drains to the stepwell at the centre, marked by the lower
-              arrow, before it reaches the settlements.
-            </p>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <p className="font-bold">
-              Press and hold at the entrance, then drag through open
-              channels. The walls are solid stone&mdash;the flow cannot cross
-              them. Lifting your finger or mouse before reaching the centre
-              resets the flow.
-            </p>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <dl className="mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-2 text-left font-bold">
-              <dt>Time</dt>
-              <dd className="text-right">{formatTime(GAME_SECONDS)}</dd>
-            </dl>
-
-            <div className="my-4 h-px bg-[#caa35c]/40" />
-
-            <button
-              className="border border-[#caa35c] bg-[#0f2026] px-6 py-3 font-bold text-[#f0d495] shadow-[inset_0_1px_#f0d49533,0_2px_#000] transition hover:bg-[#1a3038]"
-              type="button"
-              onClick={onStart}
-            >
-              Start Game
-            </button>
-          </section>
-        </div>
-      )}
+      <Instructions onStart={onStart} duration={duration} starting={starting} error={error} />
     </main>
   );
 }
 
-function Instructions({ onClose }) {
+function Instructions({ onClose, onStart, duration = GAME_SECONDS, starting = false, error }) {
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
@@ -159,20 +175,21 @@ function Instructions({ onClose }) {
       onMouseDown={onClose}
     >
       <section
-        className="relative w-full max-w-[430px] border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_1px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
+        className="relative max-h-[calc(100dvh-40px)] w-full max-w-[430px] overflow-y-auto border-4 border-[#caa35c] bg-[#152e35] p-7 text-center text-[#ead9a7] shadow-[0_0_0_1px_#0f2026,0_18px_44px_#000d,inset_0_0_0_1px_#f0d49533]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="m12-instructions-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button
+        {onClose && <button
           className="absolute right-2.5 top-2.5 h-7 w-7 border border-[#caa35c]/60 bg-[#0f2026] text-xl font-bold leading-none text-[#f0d495]"
           type="button"
           aria-label="Close instructions"
+          autoFocus
           onClick={onClose}
         >
           ×
-        </button>
+        </button>}
 
         <h2
           id="m12-instructions-title"
@@ -182,39 +199,174 @@ function Instructions({ onClose }) {
         </h2>
 
         <p className="font-bold leading-relaxed">
-          Press down on the arrow above the maze to seize the flood, then
-          drag through the open channels toward the centre&mdash;the stone
-          walls are a fixed boundary and cannot be crossed. Drag back over
-          your own trail to retreat and try another branch. Reach the
-          stepwell, marked by the lower arrow, before the settlements flood.
+          Press and hold at the entrance at the top of the maze, then drag
+          through the open channels toward the central stepwell. The stone
+          walls block the water. Drag back over your trail to retreat and try
+          another direction. Releasing your mouse or finger before reaching
+          the centre resets the flow. Reach the stepwell before the settlements flood.
         </p>
+
+        {onStart && <>
+          <div className="my-4 h-px bg-[#caa35c]/40" />
+          <p className="font-bold">Time: {formatTime(duration)}</p>
+          {error && <p role="alert" className="mt-3 text-sm text-red-200">{error}</p>}
+          <button
+            type="button"
+            autoFocus
+            disabled={starting}
+            onClick={onStart}
+            className="mt-5 w-full border border-[#caa35c] bg-[#0f2026] px-6 py-3 font-bold text-[#f0d495] transition hover:bg-[#1a3038] disabled:cursor-wait disabled:opacity-60"
+          >
+            {starting ? "Starting…" : "Start Game"}
+          </button>
+        </>}
       </section>
     </div>
   );
 }
 
-function M12({ globalTimer = null, onComplete }) {
-  const [stage, setStage] = useState("waterfall");
-  const [seconds, setSeconds] = useState(GAME_SECONDS);
+function M12({ globalTimer = null, onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || MINIGAME_ID;
+  const initialDuration = session?.timerSeconds || GAME_SECONDS;
+
+  const [timerDurationSeconds, setTimerDurationSeconds] =
+    useState(initialDuration);
+  const [seconds, setSeconds] = useState(initialDuration);
+  // The loader's startedAt only allocates a session. begunAt means the
+  // player has acknowledged instructions and actually started the clock.
+  const [stage, setStage] = useState(() => {
+    if (session?.completed) return session.won ? "won" : "lost";
+    return session?.begunAt ? "playing" : "waterfall";
+  });
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
+  const startInFlightRef = useRef(false);
+  const [skipped, setSkipped] = useState(Boolean(session?.skipped));
   const [instructionsOpen, setInstructionsOpen] = useState(false);
-  const [path, setPath] = useState([]);
 
   const wrapperRef = useRef(null);
   const pathRef = useRef([]);
   const draggingRef = useRef(false);
+  const pointerIdRef = useRef(null);
+  const pointerRectRef = useRef(null);
+  const trailLayerRef = useRef(null);
+  const trailFrameRef = useRef(null);
+
+  useEffect(() => () => {
+    if (trailFrameRef.current !== null) cancelAnimationFrame(trailFrameRef.current);
+  }, []);
+
+  const paintTrail = () => {
+    trailFrameRef.current = null;
+    const layer = trailLayerRef.current;
+    if (!layer) return;
+    const points = pathRef.current.map(({ x, y }) =>
+      `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    for (const line of layer.querySelectorAll("polyline")) {
+      line.setAttribute("points", points);
+    }
+    layer.style.visibility = pathRef.current.length > 1 ? "visible" : "hidden";
+  };
+
+  const queueTrailPaint = () => {
+    if (trailFrameRef.current === null) {
+      trailFrameRef.current = requestAnimationFrame(paintTrail);
+    }
+  };
+
+  const sessionInitRef = useRef(false);
+  const handleLoseRef = useRef(false);
+  const handleWinRef = useRef(false);
+  const handleSkipRef = useRef(false);
 
   const timeUp = stage === "playing" && seconds === 0;
   const lost = stage === "lost" || timeUp;
 
+  const timeTaken = Math.max(0, timerDurationSeconds - seconds);
+  const outcome = useMemo(() => {
+    if (skipped) return { skipped: true, won: false, retries: 0, timeTakenSeconds: timeTaken };
+    if (stage === "won") return { won: true, retries: 0, timeTakenSeconds: timeTaken };
+    if (lost) return { won: false, retries: 0, timeTakenSeconds: timeTaken };
+    return null;
+  }, [skipped, stage, lost, timeTaken]);
+
+  useMinigameOutcome(outcome, onComplete);
+
+  // Sync timer and session directly from backend (no local storage)
   useEffect(() => {
-    if (stage !== "playing" || seconds === 0) return undefined;
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (data?.game) {
+          const game = data.game;
+          const duration =
+            game.timerSeconds || data.rules?.timerSeconds || GAME_SECONDS;
+          setTimerDurationSeconds(duration);
+
+          if (game.completed) {
+            if (game.skipped) setSkipped(true);
+            else if (game.won) setStage("won");
+            else {
+              handleLoseRef.current = true;
+              setStage("lost");
+            }
+            return;
+          }
+
+          if (game.startedAt && game.begunAt) {
+            const elapsed = Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(game.startedAt).getTime()) / 1000
+              )
+            );
+            const remaining = Math.max(0, duration - elapsed);
+            setSeconds(remaining);
+
+            if (remaining <= 0) {
+              setStage("lost");
+              handleLoseRef.current = true;
+            } else {
+              setStage("playing");
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId]);
+
+  // Local timer tick
+  useEffect(() => {
+    if (stage !== "playing" || seconds === 0 || lost || skipped) return undefined;
 
     const timer = window.setInterval(() => {
       setSeconds((current) => Math.max(0, current - 1));
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [stage, seconds]);
+  }, [stage, seconds, lost, skipped]);
+
+  // Record loss on server when time expires
+  useEffect(() => {
+    if (!lost || stage === "won" || skipped || handleLoseRef.current) return;
+    handleLoseRef.current = true;
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: 0,
+        timeTakenSeconds: timerDurationSeconds,
+      })
+      .then((res) => onSessionUpdate?.(res.data?.game))
+      .catch((err) => console.warn("Could not record loss on server:", err));
+  }, [lost, stage, skipped, timerDurationSeconds, minigameId, onSessionUpdate]);
 
   useEffect(() => {
     if (!instructionsOpen) return undefined;
@@ -228,7 +380,7 @@ function M12({ globalTimer = null, onComplete }) {
   }, [instructionsOpen]);
 
   const toGridCoords = (event) => {
-    const rect = wrapperRef.current.getBoundingClientRect();
+    const rect = pointerRectRef.current || wrapperRef.current.getBoundingClientRect();
     const scale = GRID_WIDTH / rect.width;
 
     return {
@@ -246,83 +398,153 @@ function M12({ globalTimer = null, onComplete }) {
   const resetAttempt = () => {
     draggingRef.current = false;
     pathRef.current = [];
-    setPath([]);
+    pointerIdRef.current = null;
+    pointerRectRef.current = null;
+    queueTrailPaint();
   };
 
   const retry = () => {
-    setSeconds(GAME_SECONDS);
+    setSeconds(timerDurationSeconds);
+    setSkipped(false);
+    handleLoseRef.current = false;
+    handleWinRef.current = false;
     resetAttempt();
     setStage("playing");
   };
 
-  const onPointerDown = (event) => {
-    if (stage !== "playing" || lost) return;
+  const handleStart = async () => {
+    if (startInFlightRef.current) return;
+    startInFlightRef.current = true;
+    setStarting(true);
+    setStartError("");
+    try {
+      const game = await beginMinigame(minigameId);
+      if (!game) {
+        setStartError("Could not start the game. Please try again.");
+        return;
+      }
+      const duration = game.timerSeconds || timerDurationSeconds;
+      setTimerDurationSeconds(duration);
+      onSessionUpdate?.(game);
+      if (game.completed) {
+        if (game.skipped) setSkipped(true);
+        else {
+          handleLoseRef.current = !game.won;
+          setStage(game.won ? "won" : "lost");
+        }
+        return;
+      }
+      const elapsed = game.startedAt
+        ? Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+        : 0;
+      setSeconds(Math.max(0, duration - elapsed));
+      setStage("playing");
+    } finally {
+      startInFlightRef.current = false;
+      setStarting(false);
+    }
+  };
 
+  const handleSkip = async () => {
+    if (skipped || handleSkipRef.current) return;
+    handleSkipRef.current = true;
+    setSkipped(true);
+    try {
+      const { data } = await api.post("/minigames/skip", { minigameId });
+      onSessionUpdate?.(data?.game);
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
+  };
+
+  const onPointerDown = (event) => {
+    if (stage !== "playing" || lost || skipped || instructionsOpen ||
+        draggingRef.current || (event.pointerType === "mouse" && event.button !== 0)) return;
+
+    pointerRectRef.current = wrapperRef.current.getBoundingClientRect();
     const point = toGridCoords(event);
     if (distance(point, ENTRY_POINT) > ENTRY_CAPTURE_RADIUS) return;
 
     event.currentTarget.setPointerCapture(event.pointerId);
     draggingRef.current = true;
+    pointerIdRef.current = event.pointerId;
     pathRef.current = [ENTRY_POINT];
-    setPath(pathRef.current);
+    queueTrailPaint();
   };
 
   const onPointerMove = (event) => {
-    if (!draggingRef.current || lost) return;
+    if (!draggingRef.current || event.pointerId !== pointerIdRef.current ||
+        stage !== "playing" || lost || skipped || instructionsOpen) return;
 
-    const point = toGridCoords(event);
-    let current = pathRef.current;
-
-    // Dragging back over an already-flooded stretch retreats the water so
-    // the player can try a different branch instead of getting stuck.
-    while (current.length > 1) {
-      const last = current[current.length - 1];
-      const prev = current[current.length - 2];
-
-      if (distance(point, prev) < distance(point, last) - 2) {
-        current = current.slice(0, -1);
-      } else {
-        break;
-      }
+    // Browser coalescing preserves intermediate positions during fast turns.
+    const native = event.nativeEvent;
+    const samples = native.getCoalescedEvents?.() || [];
+    if (!samples.length) samples.push(native);
+    let target;
+    let changed = false;
+    for (const sample of samples) {
+      const trail = pathRef.current;
+      const previousTip = trail[trail.length - 1];
+      const previousLength = trail.length;
+      target = advanceTrail(trail, toGridCoords(sample));
+      changed ||= target !== previousTip || trail.length !== previousLength;
+      if (distance(target, CENTER) <= INNER_RADIUS) break;
     }
-
-    const last = current[current.length - 1];
-    const target = furthestOpenPoint(last, point);
-
-    if (target.x !== last.x || target.y !== last.y) {
-      current = [...current, target];
-    }
-
-    pathRef.current = current;
-    setPath(current);
+    if (changed) queueTrailPaint();
 
     if (distance(target, CENTER) <= INNER_RADIUS) {
       draggingRef.current = false;
       setStage("won");
-      onComplete?.(true);
+      if (!handleWinRef.current) {
+        handleWinRef.current = true;
+        const timeElapsed = Math.max(0, timerDurationSeconds - seconds);
+        api
+          .post("/minigames/complete", {
+            minigameId,
+            won: true,
+            retries: 0,
+            timeTakenSeconds: timeElapsed,
+          })
+          .then((res) => onSessionUpdate?.(res.data?.game))
+          .catch((err) => console.warn("Could not complete minigame on server:", err));
+      }
     }
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (event) => {
+    if (event.pointerId !== pointerIdRef.current) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    pointerIdRef.current = null;
+    pointerRectRef.current = null;
     if (!draggingRef.current) return;
     draggingRef.current = false;
-    if (stage === "playing") resetAttempt();
+    if (stage === "playing") {
+      resetAttempt();
+    }
   };
 
-  const trailPoints = path.map((point) => `${point.x},${point.y}`).join(" ");
-
   if (stage === "waterfall") {
-    return <WaterfallIntro onStart={() => setStage("playing")} />;
+    return <WaterfallIntro onStart={handleStart} duration={timerDurationSeconds}
+      starting={starting} error={startError} />;
   }
 
   return (
     <main
-      className="relative flex h-screen w-full flex-col overflow-hidden bg-[#0f2026] bg-cover bg-center font-serif text-[#ead9a7]"
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#0f2026] bg-cover bg-center font-serif text-[#ead9a7]"
       style={{ backgroundImage: `url("${background}")` }}
       aria-label="Circular stepwell maze"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/40 bg-[#152e35] px-4 py-3 sm:px-6">
-        <div className="flex flex-wrap gap-2">
+      <style>{`
+        @keyframes m12-water-flow { to { stroke-dashoffset: -15; } }
+        .m12-water-ripples { animation: m12-water-flow .7s linear infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .m12-water-ripples { animation: none; }
+        }
+      `}</style>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#caa35c]/20 bg-[#152e35]/60 px-4 py-3 backdrop-blur-sm sm:px-6">
+        <div className="flex flex-wrap items-center gap-2">
           {globalTimer && (
             <span className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow">
               {globalTimer}
@@ -334,30 +556,54 @@ function M12({ globalTimer = null, onComplete }) {
           </span>
         </div>
 
-        <button
-          className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
-          type="button"
-          onClick={() => setInstructionsOpen(true)}
-        >
-          Instructions
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
+            type="button"
+            onClick={handleSkip}
+          >
+            Skip
+          </button>
+          <button
+            className="rounded border border-[#caa35c]/60 bg-[#0f2026] px-3 py-2 text-sm font-bold text-[#f0d495] shadow transition hover:brightness-110"
+            type="button"
+            onClick={() => setInstructionsOpen(true)}
+          >
+            Instructions
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center gap-4 p-4 sm:gap-10 sm:p-8">
+      <div className="flex min-h-0 flex-1 items-center justify-center gap-2 px-1 py-3 sm:gap-6 sm:px-5">
         <div
           ref={wrapperRef}
-          className="relative h-auto w-[min(90vw,72vh)] touch-none select-none sm:w-[min(60vw,76vh)]"
+          className="relative aspect-square w-[min(96vw,calc(100dvh-100px))] shrink-0 touch-none select-none sm:w-[min(78vw,calc(100dvh-100px))]"
           style={{ aspectRatio: `${GRID_WIDTH} / ${GRID_HEIGHT}` }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
+          onLostPointerCapture={onPointerUp}
         >
           <svg
             viewBox={`0 0 ${GRID_WIDTH} ${GRID_HEIGHT}`}
             className="h-full w-full overflow-visible"
           >
             <defs>
+              {/* Fade only the surrounding stonework. All maze walls inside
+                  the outer ring stay opaque and aligned with collision. */}
+              <radialGradient id="m12-stone-edge">
+                <stop offset="0%" stopColor="white" />
+                <stop offset="82%" stopColor="white" />
+                <stop offset="90%" stopColor="white" stopOpacity={0.82} />
+                <stop offset="96%" stopColor="white" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="white" stopOpacity={0} />
+              </radialGradient>
+              <mask id="m12-stone-blend" maskUnits="userSpaceOnUse"
+                x={0} y={0} width={GRID_WIDTH} height={GRID_HEIGHT}>
+                <circle cx={GRID_WIDTH / 2} cy={GRID_HEIGHT / 2}
+                  r={GRID_WIDTH / 2} fill="url(#m12-stone-edge)" />
+              </mask>
               <linearGradient
                 id="m12-water"
                 x1="0%"
@@ -365,16 +611,18 @@ function M12({ globalTimer = null, onComplete }) {
                 x2="100%"
                 y2="0%"
               >
-                <stop offset="0%" stopColor="#1793ac" />
-                <stop offset="50%" stopColor="#8fe9fb" />
-                <stop offset="100%" stopColor="#1793ac" />
+                <stop offset="0%" stopColor="#123b9c" />
+                <stop offset="50%" stopColor="#256bdd" />
+                <stop offset="100%" stopColor="#164cba" />
               </linearGradient>
             </defs>
 
-            {/* the maze artwork itself, rendered exactly as designed --
-                a solid, fixed boundary the flood cannot cross */}
+            {/* Keep the original artwork geometry; soften the perimeter so
+                it sits in the courtyard rather than on a square card. */}
             <image
               href={mazeBackground}
+              mask="url(#m12-stone-blend)"
+              className="brightness-90 saturate-[.85]"
               x={0}
               y={0}
               width={GRID_WIDTH}
@@ -382,29 +630,18 @@ function M12({ globalTimer = null, onComplete }) {
               preserveAspectRatio="none"
             />
 
-            {/* the flood: a static shining line (no per-frame animation,
-                so dragging stays smooth) tracing the open channel */}
-            {path.length > 1 && (
-              <>
-                <polyline
-                  points={trailPoints}
-                  fill="none"
-                  stroke="#8fe9fb"
-                  strokeOpacity={0.4}
-                  strokeWidth={7}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polyline
-                  points={trailPoints}
-                  fill="none"
-                  stroke="url(#m12-water)"
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </>
-            )}
+            {/* Only this small SVG layer updates during drag, once per frame.
+                Native SVG animation carries ripples toward the advancing tip. */}
+            <g ref={trailLayerRef} visibility="hidden" pointerEvents="none">
+              <polyline points="" fill="none" stroke="#1a53bd"
+                strokeOpacity={0.3} strokeWidth={7}
+                strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points="" fill="none" stroke="url(#m12-water)"
+                strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+              <polyline className="m12-water-ripples" points="" fill="none" stroke="#7baeff"
+                strokeOpacity={0.75} strokeWidth={1.2} strokeDasharray="3 12"
+                strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           </svg>
         </div>
 
@@ -428,7 +665,7 @@ function M12({ globalTimer = null, onComplete }) {
             }}
           >
             <div
-              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1793ac] via-[#5fd0e8] to-[#8fe9fbcc] shadow-[0_0_12px_4px_rgba(143,233,251,0.55)] transition-[height] duration-1000 ease-linear"
+              className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#123b9c] via-[#256bdd] to-[#7baeffcc] shadow-[0_0_12px_4px_rgba(37,107,221,0.4)] transition-[height] duration-1000 ease-linear"
               style={{
                 height: `${((GAME_SECONDS - seconds) / GAME_SECONDS) * 100}%`,
               }}

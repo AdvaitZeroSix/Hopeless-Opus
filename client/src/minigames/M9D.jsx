@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { api } from "../lib/api.js";
 import { M9D_ASSETS } from "./minigameAssets.js";
 
 const {
@@ -47,7 +48,7 @@ const TOTAL_T = 3;
 const CAP = 2;
 const SAIL_MS = 700;
 const MAX_LIVES = 3;
-const GAME_DURATION_SECONDS = 600;
+const GAME_DURATION_SECONDS = 300;
 
 // ---- Visual tuning values (positions/sizes only, no logic) ----
 // The scene lives in a fixed-aspect "stage" that is letterboxed inside the
@@ -225,21 +226,9 @@ function InstructionsModal({ firstTime, onClose }) {
           </li>
           <li>
             <b>Danger:</b> if tribals outnumber the priests on the bank you are
-            leaving, they attack! You lose a life and everyone goes back to the
-            last safe position.
-          </li>
-          <li>
-            <b>Limits:</b> you have {MAX_LIVES} lives and{" "}
-            {GAME_DURATION_SECONDS / 60} minutes. Run out of either and the
-            game is over.
+            leaving, they attack, and it costs you a life.
           </li>
         </ul>
-
-        <p className="mt-4 text-xs font-bold text-[#4a3f33]">
-          {firstTime
-            ? "The timer starts when you press Begin."
-            : "The timer is still running while you read this."}
-        </p>
 
         <div className="mt-5 flex justify-end">
           <TabletButton tone="moss" onClick={onClose}>
@@ -329,6 +318,30 @@ function GameOverModal({ reason, onComplete, onRestart }) {
   );
 }
 
+function WinModal() {
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-black/80 p-4 backdrop-blur-sm">
+      <section
+        role="status"
+        aria-live="assertive"
+        aria-label="River crossing complete"
+        className="w-full max-w-md rounded-sm border-4 border-[#8d9b67] bg-[linear-gradient(#4d5a3d,#20291c)] p-8 text-center font-serif text-stone-100 shadow-[inset_0_0_0_3px_rgba(255,255,255,0.1),0_20px_60px_rgba(0,0,0,0.9)]"
+      >
+        <span className="block text-5xl text-[#d8cf85]">✦</span>
+        <p className="my-2 text-xs font-black uppercase tracking-[0.3em] text-[#c5ce9a]">
+          The crossing is complete
+        </p>
+        <h2 className="text-3xl font-black uppercase tracking-[0.08em]">
+          The temple welcomes you
+        </h2>
+        <p className="mt-4 text-sm text-stone-300">
+          All have reached the far bank. Continuing the story…
+        </p>
+      </section>
+    </div>
+  );
+}
+
 function Priest({ onClick, imgClass }) {
   return (
     <button
@@ -411,7 +424,38 @@ const START_MESSAGE = {
   tone: "info",
 };
 
-export default function M9D({ onComplete }) {
+// Anti-wipe frontend persistence: board restores on reload, but the timer and
+// lives stay server-authoritative (synced from startedAt / livesLeft).
+const STORAGE_KEY = "m9d_river_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+export default function M9D({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG9D";
   // Canonical state: left bank + boat only; right bank is derived.
   const [left, setLeft] = useState(START_LEFT);
   const [boat, setBoat] = useState(START_BOAT);
@@ -423,12 +467,28 @@ export default function M9D({ onComplete }) {
   const [crossingTo, setCrossingTo] = useState(null);
   const [trips, setTrips] = useState(0);
   const [message, setMessage] = useState(START_MESSAGE);
-  // Lives + 10 min clock. The clock only starts after the intro popup.
+  // Lives + clock. Duration comes from the server rules; the countdown only
+  // starts after the intro popup (Begin = POST /start).
   const [lives, setLives] = useState(MAX_LIVES);
+  const [resets, setResets] = useState(0);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    GAME_DURATION_SECONDS
+  );
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS);
   const [started, setStarted] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(true);
+  const [instructionsAcknowledged, setInstructionsAcknowledged] = useState(
+    () => Boolean(loadLocalSession()?.instructionsAcknowledged)
+  );
+  const [showInstructions, setShowInstructions] = useState(
+    () => !loadLocalSession()?.instructionsAcknowledged
+  );
   const [attackOpen, setAttackOpen] = useState(false);
+  // StrictMode-safe guards: one status sync, one win post, one loss post.
+  const sessionInitRef = useRef(false);
+  const serverStartedRef = useRef(false);
+  const serverStartedAtRef = useRef(null);
+  const winPostedRef = useRef(false);
+  const losePostedRef = useRef(false);
   // Last safe position, saved every time the boat docks. An attack snaps
   // the board back to this. Starts as the very beginning of the game.
   const checkpointRef = useRef({
@@ -478,9 +538,127 @@ export default function M9D({ onComplete }) {
   const live = phase === "docked" && !blocked && !lost;
   const boardable = live && seats < CAP;
 
-  // Win reports true, losing (lives or time) reports false. Standalone
-  // /m9d (no onComplete) just stays put and shows Play Again.
-  useMinigameOutcome(won ? true : lost ? false : null, onComplete);
+  const timeTakenSeconds = timerDurationSeconds - timeRemaining;
+
+  useMinigameOutcome(
+    won
+      ? { won: true, retries: resets, timeTakenSeconds }
+      : lost
+        ? { won: false, retries: resets, timeTakenSeconds }
+        : null,
+    onComplete
+  );
+
+  // Mount sync (StrictMode-safe, one backend hit): timer derives from
+  // server startedAt so reload never resets the clock; lives/retries sync
+  // from the session; instructions only show when never started server-side.
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        const game = data?.game;
+        if (!game) return;
+        const duration =
+          game.timerSeconds || data.rules?.timerSeconds || GAME_DURATION_SECONDS;
+        setTimerDurationSeconds(duration);
+        if (game.retries !== undefined) setResets(game.retries);
+        if (game.livesLeft !== undefined) setLives(game.livesLeft);
+        if (game.completed) {
+          clearLocalSession();
+          setStarted(true);
+          setInstructionsAcknowledged(true);
+          setShowInstructions(false);
+          if (game.won) setPhase("won");
+          else {
+            losePostedRef.current = true;
+            setPhase("lost");
+          }
+          setTimeRemaining(0);
+          return;
+        }
+        if (game.startedAt) {
+          serverStartedRef.current = true;
+          serverStartedAtRef.current = game.startedAt;
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, duration - elapsed);
+          setTimeRemaining(remaining);
+          const saved = loadLocalSession();
+          // Only a player who explicitly pressed Begin has acknowledged the
+          // briefing. A server session alone must not dismiss it.
+          const hasAcknowledgedInstructions = Boolean(
+            saved?.instructionsAcknowledged
+          );
+          setStarted(hasAcknowledgedInstructions);
+          setInstructionsAcknowledged(hasAcknowledgedInstructions);
+          setShowInstructions(!hasAcknowledgedInstructions);
+          if (saved) {
+            if (saved.left) setLeft(saved.left);
+            if (saved.boat) setBoat(saved.boat);
+            if (saved.boatSide) setBoatSide(saved.boatSide);
+            if (typeof saved.trips === "number") setTrips(saved.trips);
+            if (typeof saved.lives === "number") setLives(saved.lives);
+            if (saved.checkpoint) checkpointRef.current = saved.checkpoint;
+          }
+          if (remaining <= 0) {
+            clearLocalSession();
+            setPhase((p) => (p === "won" ? p : "lost"));
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId]);
+
+  // Persist frontend board (lives/trips/positions) every move; timer itself
+  // is never trusted from here — it recomputes from server startedAt.
+  useEffect(() => {
+    if (!started || won || lost) return;
+    saveLocalSession({
+      left,
+      boat,
+      boatSide,
+      trips,
+      lives,
+      checkpoint: checkpointRef.current,
+      instructionsAcknowledged,
+    });
+  }, [
+    started,
+    won,
+    lost,
+    left,
+    boat,
+    boatSide,
+    trips,
+    lives,
+    instructionsAcknowledged,
+  ]);
+
+  // Loss post: exactly one POST /complete (won:false) on timeout or wipe-out.
+  useEffect(() => {
+    if (!lost || losePostedRef.current) return;
+    losePostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", {
+        minigameId,
+        won: false,
+        retries: resets,
+        timeTakenSeconds,
+      })
+      .catch((err) => {
+        console.warn("Could not record loss on server:", err);
+      });
+  }, [lost, minigameId, resets, timeTakenSeconds]);
 
   // The countdown. Only runs after the intro popup, and stops once the game
   // is over. Depends on `over` (not phase) so sailing doesn't restart it.
@@ -493,9 +671,20 @@ export default function M9D({ onComplete }) {
     return () => clearInterval(id);
   }, [started, over]);
 
-  // Board reset only. Lives and the clock are NOT touched, otherwise
-  // pressing reset would be a free way around losing lives.
+  // Board reset only. Lives and the clock are NOT touched; the reset itself
+  // is tracked as a retry (no life deducted).
   function reset() {
+    const nextRetries = resets + 1;
+    setResets(nextRetries);
+    api
+      .post("/minigames/retry-reset", { minigameId, deductLife: false })
+      .then(({ data }) => {
+        if (data?.retries !== undefined) setResets(data.retries);
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries });
+      })
+      .catch((err) => {
+        console.warn("Could not record reset on server:", err);
+      });
     setLeft(START_LEFT);
     setBoat(START_BOAT);
     setBoatSide("right");
@@ -514,11 +703,67 @@ export default function M9D({ onComplete }) {
   function restart() {
     reset();
     setLives(MAX_LIVES);
-    setTimeRemaining(GAME_DURATION_SECONDS);
+    setTimeRemaining(timerDurationSeconds);
     setAttackOpen(false);
   }
 
-  function closeInstructions() {
+  // Begin creates/acknowledges the initial session. Reopening the rules is
+  // informational only: it must never alter the already-running clock.
+  async function closeInstructions() {
+    if (instructionsAcknowledged) {
+      setShowInstructions(false);
+      return;
+    }
+
+    let duration = timerDurationSeconds;
+    if (!serverStartedRef.current) {
+      serverStartedRef.current = true;
+      try {
+        const { data } = await api.post("/minigames/start", { minigameId });
+        if (data?.game) {
+          if (data.game.timerSeconds) {
+            duration = data.game.timerSeconds;
+            setTimerDurationSeconds(duration);
+          }
+          // A session can already have been created before this component
+          // mounts. In that case preserve its real elapsed time instead of
+          // presenting a fresh full-duration clock after the briefing.
+          if (data.game.startedAt) {
+            serverStartedAtRef.current = data.game.startedAt;
+          }
+          if (data.game.retries !== undefined) setResets(data.game.retries);
+          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft);
+          onSessionUpdate?.(data.game);
+        }
+      } catch (err) {
+        serverStartedRef.current = false;
+        console.warn("Could not start minigame on server:", err);
+        return;
+      }
+    }
+
+    const remaining = serverStartedAtRef.current
+      ? Math.max(
+          0,
+          duration -
+            Math.floor(
+              (Date.now() - new Date(serverStartedAtRef.current).getTime()) /
+                1000
+            )
+        )
+      : duration;
+
+    setInstructionsAcknowledged(true);
+    saveLocalSession({
+      left,
+      boat,
+      boatSide,
+      trips,
+      lives,
+      checkpoint: checkpointRef.current,
+      instructionsAcknowledged: true,
+    });
+    setTimeRemaining(remaining);
     setShowInstructions(false);
     setStarted(true);
   }
@@ -545,7 +790,8 @@ export default function M9D({ onComplete }) {
   }
 
   // Disembarking: no safety check. Win checked here (empty boat on temple).
-  function disembark(kind) {
+  // Score is awaited on the server BEFORE flipping to won (avoids 403 race).
+  async function disembark(kind) {
     if (!live) return;
     if (kind === "p" && boat.p === 0) return;
     if (kind === "t" && boat.t === 0) return;
@@ -563,6 +809,20 @@ export default function M9D({ onComplete }) {
     setBoat(nextBoat);
     if (boatSide === "left") setLeft(nextLeft);
     if (isWon(nextLeft, nextBoat)) {
+      if (!winPostedRef.current) {
+        winPostedRef.current = true;
+        clearLocalSession();
+        try {
+          await api.post("/minigames/complete", {
+            minigameId,
+            won: true,
+            retries: resets,
+            timeTakenSeconds,
+          });
+        } catch (err) {
+          console.warn("Could not record win on server:", err);
+        }
+      }
       setPhase("won");
       setMessage({
         text: `All six reached the temple in ${trips} trips.`,
@@ -581,7 +841,7 @@ export default function M9D({ onComplete }) {
 
   // Crossing: the ONLY safety gate — leaving bank only, destination ignored.
   // Unsafe leaving bank used to just block the trip, now the tribals attack.
-  function cross() {
+  async function cross() {
     if (!live) return;
     const check = canCross(left, boat, boatSide);
     if (!check.ok) {
@@ -594,10 +854,30 @@ export default function M9D({ onComplete }) {
       }
       if (check.reason !== "leaving-unsafe") return;
 
-      // Attack! Costs a life. Trips is NOT touched (no crossing happened).
+      // Attack! Costs a life + one retry on the server. Trips is NOT touched.
+      // Record the retry on the server BEFORE declaring a loss: setting
+      // phase to "lost" synchronously here would let the loss effect fire
+      // /minigames/complete while this retry-reset call (which may be the
+      // one deducting the final life) is still in flight — a race that can
+      // 500 and leave the session's retries/livesLeft out of sync.
       const nextLives = lives - 1;
-      setLives(nextLives);
-      if (nextLives <= 0) {
+      const nextRetries = resets + 1;
+      let settledLives = nextLives;
+      let settledRetries = nextRetries;
+      try {
+        const { data } = await api.post("/minigames/retry-reset", {
+          minigameId,
+          deductLife: true,
+        });
+        settledRetries = data?.retries ?? nextRetries;
+        settledLives = data?.livesLeft ?? nextLives;
+        onSessionUpdate?.({ retries: settledRetries, livesLeft: settledLives });
+      } catch (err) {
+        console.warn("Could not record retry on server:", err);
+      }
+      setLives(settledLives);
+      setResets(settledRetries);
+      if (settledLives <= 0) {
         setPhase("lost");
         return;
       }
@@ -777,7 +1057,7 @@ export default function M9D({ onComplete }) {
             </span>
           </div>
 
-          <TabletButton onClick={reset} disabled={lost || blocked} tone="clay">
+          <TabletButton onClick={reset} disabled={over || blocked} tone="clay">
             RESET
           </TabletButton>
         </div>
@@ -804,6 +1084,8 @@ export default function M9D({ onComplete }) {
           onRestart={restart}
         />
       )}
+
+      {won && <WinModal />}
     </div>
   );
 }

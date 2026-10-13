@@ -12,9 +12,17 @@
 
 | Doc | Covers |
 |---|---|
+| [`admin.md`](./admin.md) | Protected dashboard, moderation and analytics coverage |
 | [`client-overview.md`](./client-overview.md) | The `client/` folder as it stands today — stack, structure, entry point, how a minigame is currently rendered, what is still scaffold |
+| [`api-documentation.md`](./api-documentation.md) | Minigame Backend API & Score Tracking Integration Guide — session sync, blackboard formula, anti-wipe persistence, retries, and MongoDB `user.minigames[]` array tracking |
+| [`api-implementation.md`](./api-implementation.md) | Alias / standard reference for minigame API implementation patterns |
 | [`auth.md`](./auth.md) | Login, signup, and three-step password recovery UI |
+| [`pages/about-page.md`](./pages/about-page.md) | The `/about` page (single file `AboutUs.jsx`) — editing copy and team names/facts, carousels, pinned scroll sequences, reduced-motion behaviour |
+| [`pages/home-page.md`](./pages/home-page.md) | The landing page — fixed background video, decrypting hero copy, PLAY button, FAQ carousel |
+| [`site-music.md`](./site-music.md) | Site-wide background music mounted by the Navbar — off by default, resume across pages, on/off memory |
 | [`pages/play-page.md`](./pages/play-page.md) | The `/play` visual novel — Play button, checkpoint resume, branch choices, and the `MG*` minigame hand-off |
+| [`pages/minigame-entry-incident.md`](./pages/minigame-entry-incident.md) | Why story-to-minigame entry showed a progression error, the local fix, and verification |
+| [`time-jump-screen.md`](./time-jump-screen.md) | Fullscreen temporal leap transition screen (`TimeJumpScreen.jsx`) for story era shifts — vintage parchment map, Bodoni Moda cartouche typography, keyboard/click advance, and smooth fade animations |
 | [`minigames/`](./minigames/) | One doc per minigame: brief description, controls, full working principle, and a reference to the source file |
 
 ## Rule: new game or feature ⇒ new doc

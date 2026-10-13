@@ -1,11 +1,44 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMinigameOutcome } from "../useMinigameOutcome";
+import { api } from "../lib/api.js";
 
-import backgroundImage from "../assets/M17B/M17B_background.png";
-import boardImage from "../assets/M17B/M17B_board.png";
-import lotusImage from "../assets/M17B/M17B_lotus.png";
-import swordsImage from "../assets/M17B/M17B_swords.png";
+import assetMap from "../story/cloudinaryAssetMap.json";
+
+const backgroundImage = assetMap["assets/M17B/M17B_background.png"] || assetMap["M17B/M17B_background.png"];
+const boardImage = assetMap["assets/M17B/M17B_board.png"] || assetMap["M17B/M17B_board.png"];
+const lotusImage = assetMap["assets/M17B/M17B_lotus.png"] || assetMap["M17B/M17B_lotus.png"];
+const swordsImage = assetMap["assets/M17B/M17B_swords.png"] || assetMap["M17B/M17B_swords.png"];
 
 const SIZE = 7;
+const TIMER_SECONDS = 5 * 60;
+
+const STORAGE_KEY = "m17b_lotus_session";
+
+function saveLocalSession(state) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLocalSession() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadLocalSession() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 const board = [
   ["P", "P", "P", "O", "O", "O", "O"],
@@ -69,7 +102,8 @@ function getCellBorders(row, col) {
   return borders;
 }
 
-export default function M17B({ onComplete }) {
+export default function M17B({ onComplete, session, onSessionUpdate }) {
+  const minigameId = session?.minigameId || "MG17B";
   /*
     0 = Empty
     1 = Swords
@@ -81,11 +115,108 @@ export default function M17B({ onComplete }) {
   );
 
   const [gameStarted, setGameStarted] = useState(false);
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [timerDurationSeconds, setTimerDurationSeconds] = useState(
+    session?.timerSeconds || TIMER_SECONDS
+  );
+  const [timeLeft, setTimeLeft] = useState(
+    session?.timerSeconds || TIMER_SECONDS
+  );
   const [gameComplete, setGameComplete] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retries, setRetries] = useState(session?.retries ?? 0);
+  const [skipped, setSkipped] = useState(false);
   const [showInvalidPopup, setShowInvalidPopup] = useState(false);
 
+  const outcome = useMemo(() => {
+    if (skipped) {
+      return { won: false, skipped: true, retries, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (gameComplete) {
+      return { won: true, retries, timeTakenSeconds: timerDurationSeconds - timeLeft };
+    }
+    if (failed) {
+      return { won: false, retries, timeTakenSeconds: timerDurationSeconds };
+    }
+    return null;
+  }, [skipped, gameComplete, failed, retries, timeLeft, timerDurationSeconds]);
+
+  useMinigameOutcome(outcome, onComplete);
+
   const popupTimerRef = useRef(null);
+  const sessionInitRef = useRef(false);
+  const endPostedRef = useRef(false);
+
+  /* Authoritative sync once (StrictMode-safe): server timer via startedAt,
+     retries from server, board from sessionStorage. Skips instructions on reload. */
+  useEffect(() => {
+    if (sessionInitRef.current) return;
+    sessionInitRef.current = true;
+
+    async function syncSession() {
+      try {
+        const { data } = await api.get(`/minigames/status/${minigameId}`);
+        if (!data?.game) return;
+        const game = data.game;
+        const total = game.timerSeconds || data.rules?.timerSeconds || TIMER_SECONDS;
+        setTimerDurationSeconds(total);
+        if (game.retries !== undefined) setRetries(game.retries);
+
+        if (game.completed) {
+          clearLocalSession();
+          setGameStarted(true);
+          endPostedRef.current = true;
+          if (game.won) setGameComplete(true);
+          else if (game.skipped) setSkipped(true);
+          else setFailed(true);
+          return;
+        }
+
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          const remaining = Math.max(0, total - elapsed);
+          setTimeLeft(remaining);
+          if (remaining <= 0) {
+            clearLocalSession();
+            setGameStarted(true);
+            setFailed(true);
+          } else {
+            const saved = loadLocalSession();
+            if (saved && Array.isArray(saved.cells) && saved.cells.length === SIZE) {
+              setCells(saved.cells);
+            }
+            if (typeof saved?.retries === "number") setRetries(game.retries ?? saved.retries);
+            // Backend says started -> skip instructions, resume timer
+            setGameStarted(true);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not sync minigame status from server:", err);
+      }
+    }
+
+    syncSession();
+  }, [minigameId]);
+
+  /* Persist board locally (timer stays server-authoritative via startedAt) */
+  useEffect(() => {
+    if (!gameStarted || gameComplete || failed || skipped) return;
+    saveLocalSession({ cells, retries });
+  }, [gameStarted, gameComplete, failed, skipped, cells, retries]);
+
+  /* Loss: timer expiry posts once */
+  useEffect(() => {
+    if (!failed || endPostedRef.current) return;
+    endPostedRef.current = true;
+    clearLocalSession();
+    api
+      .post("/minigames/complete", { minigameId, won: false, retries })
+      .catch((err) => {
+        console.warn("Could not record loss on server:", err);
+      });
+  }, [failed, minigameId, retries]);
 
   useEffect(() => {
     if (gameComplete && onComplete) {
@@ -121,14 +252,21 @@ export default function M17B({ onComplete }) {
      ========================================================= */
 
   useEffect(() => {
-    if (!gameStarted || gameComplete) return;
+    if (!gameStarted || gameComplete || failed || skipped) return;
 
     const timer = setInterval(() => {
-      setElapsedTime((previous) => previous + 1);
+      setTimeLeft((previous) => {
+        if (previous <= 1) {
+          clearInterval(timer);
+          setFailed(true);
+          return 0;
+        }
+        return previous - 1;
+      });
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameStarted, gameComplete]);
+  }, [gameStarted, gameComplete, failed, skipped]);
 
   /* =========================================================
      CLEANUP
@@ -142,8 +280,40 @@ export default function M17B({ onComplete }) {
     };
   }, []);
 
-  const startGame = () => {
+  const startGame = async () => {
     setGameStarted(true);
+    try {
+      const { data } = await api.post("/minigames/start", { minigameId });
+      if (data?.game) {
+        const total = data.game.timerSeconds || timerDurationSeconds;
+        setTimerDurationSeconds(total);
+        if (data.game.retries !== undefined) setRetries(data.game.retries);
+        if (data.game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
+          );
+          setTimeLeft(Math.max(0, total - elapsed));
+        } else {
+          setTimeLeft(total);
+        }
+        onSessionUpdate?.(data.game);
+      }
+    } catch (err) {
+      console.warn("Could not start minigame on server:", err);
+    }
+    saveLocalSession({ cells, retries });
+  };
+
+  const handleSkip = async () => {
+    if (gameComplete || failed || skipped) return;
+    setSkipped(true);
+    clearLocalSession();
+    try {
+      await api.post("/minigames/skip", { minigameId });
+    } catch (err) {
+      console.warn("Could not skip minigame on server:", err);
+    }
   };
 
   /* =========================================================
@@ -324,7 +494,10 @@ export default function M17B({ onComplete }) {
      ========================================================= */
 
   const handleCellClick = (row, col) => {
-    if (!gameStarted || gameComplete) return;
+    // `failed` must also block clicks: once the timer reaches 0 the loss is
+    // already posted (see the TIMER effect below), so letting the board stay
+    // clickable lets a late move post a win that overrides the recorded loss.
+    if (!gameStarted || gameComplete || failed) return;
 
     const current = cells[row][col];
 
@@ -353,6 +526,14 @@ export default function M17B({ onComplete }) {
       setCells(updated);
 
       if (checkComplete(updated)) {
+        clearLocalSession();
+        const timeTaken = timerDurationSeconds - timeLeft;
+        api
+          .post("/minigames/complete", { minigameId, won: true, retries, timeTakenSeconds: timeTaken })
+          .catch((err) => {
+            console.warn("Could not record win on server:", err);
+          });
+        endPostedRef.current = true;
         setGameComplete(true);
       }
 
@@ -374,21 +555,32 @@ export default function M17B({ onComplete }) {
      RESET
      ========================================================= */
 
-  const resetGame = () => {
-    setCells(
-      Array.from(
-        { length: SIZE },
-        () => Array(SIZE).fill(0)
-      )
+  const resetGame = async () => {
+    if (!gameStarted || gameComplete || failed || skipped) return;
+    const empty = Array.from(
+      { length: SIZE },
+      () => Array(SIZE).fill(0)
     );
+    setCells(empty);
 
-    setElapsedTime(0);
+    const next = retries + 1;
+    setRetries(next);
     setGameComplete(false);
-    setGameStarted(false);
     setShowInvalidPopup(false);
 
     if (popupTimerRef.current) {
       clearTimeout(popupTimerRef.current);
+    }
+
+    try {
+      const { data } = await api.post("/minigames/retry-reset", {
+        minigameId,
+        deductLife: false,
+      });
+      if (data?.retries !== undefined) setRetries(data.retries);
+      onSessionUpdate?.({ retries: data?.retries ?? next });
+    } catch (err) {
+      console.warn("Could not record reset on server:", err);
     }
   };
 
@@ -843,42 +1035,67 @@ export default function M17B({ onComplete }) {
             </span>
 
             <span
-              className="
+              className={`
                 text-[16px]
                 sm:text-[18px]
                 font-serif
                 font-bold
                 tracking-wider
-                text-[#E3C88F]
-              "
+                ${timeLeft <= 30 ? "text-red-500 animate-pulse" : "text-[#E3C88F]"}
+              `}
             >
-              {formatTime(elapsedTime)}
+              {formatTime(timeLeft)}
             </span>
           </div>
 
-          <button
-            onClick={resetGame}
-            type="button"
-            className="
-              border
-              border-[#A67A3F]
-              rounded-[4px]
-              px-4
-              py-1
-              bg-[#704D28]
-              text-[#EBD4A4]
-              text-[12px]
-              sm:text-[13px]
-              font-serif
-              font-semibold
-              tracking-wide
-              hover:bg-[#866036]
-              active:scale-95
-              transition
-            "
-          >
-            Reset
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={handleSkip}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-3
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Skip
+            </button>
+            <button
+              onClick={resetGame}
+              type="button"
+              className="
+                border
+                border-[#A67A3F]
+                rounded-[4px]
+                px-4
+                py-1
+                bg-[#704D28]
+                text-[#EBD4A4]
+                text-[12px]
+                sm:text-[13px]
+                font-serif
+                font-semibold
+                tracking-wide
+                hover:bg-[#866036]
+                active:scale-95
+                transition
+              "
+            >
+              Reset
+            </button>
+          </div>
         </div>
 
         {/* =====================================================

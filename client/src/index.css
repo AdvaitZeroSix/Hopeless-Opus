@@ -1,8 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Cinzel:wght@400;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
   --font-cinzel: 'Cinzel', serif;
+  --font-vintage: 'Bodoni Moda', 'Playfair Display', 'Prata', serif;
+  --font-admin-display: 'Georgia', 'Times New Roman', serif;
+  --color-admin-bg: #f6f2eb;
+  --color-admin-paper: #fffdf8;
+  --color-admin-sidebar: #33251f;
+  --color-admin-ink: #3b2a21;
+  --color-admin-muted: #796653;
+  --color-admin-line: #e5ddd0;
+  --color-admin-accent: #80512f;
+  --color-admin-soft: #eee5d8;
+  --color-admin-gold: #e4c69b;
+  --color-admin-sidebar-muted: #c6b298;
+  --color-admin-danger: #a03e31;
+  --color-admin-warn: #885d23;
   --color-m19-brass: #d6b46d;
   --color-m19-bronze: #4b321d;
   --color-m19-wood: #987039;
@@ -52,10 +65,61 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+/* Local typography: Cinzel */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/fonts/cinzel-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  src: url('/fonts/cinzel-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Local typography: Vintage Didone / Editorial */
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('/fonts/bodoni-moda-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/playfair-display-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Prata';
+  src: url('/fonts/prata-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Story text: brush-calligraphy face (Monzana, free personal-use licence; see docs) */
 @font-face {
   font-family: 'Monzana Cursive Brush Script';
   src: url('/fonts/MonzanaCursiveBrushScript.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* Fallback brush face for .ink-font (Google Font, self-hosted) */
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  src: url('/fonts/ma-shan-zheng-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -86,4 +150,23 @@ button:focus-visible {
   .ink-line {
     animation: none;
   }
+}
+
+
+@layer components {
+  .admin-workspace {
+    background-image: radial-gradient(ellipse at top right, var(--color-admin-soft), transparent 65%);
+  }
+  .admin-workspace h1, .admin-workspace h2, .admin-workspace h3, .admin-dialog h2 {
+    font-family: var(--font-admin-display);
+  }
+  .admin-workspace h1 { letter-spacing: -0.025em; }
+  .admin-panel {
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--color-admin-sidebar) 4%, transparent);
+  }
+  .admin-workspace th { white-space: nowrap; }
+  .admin-workspace td { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .admin-workspace tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-admin-soft) 22%, transparent); }
+  .admin-workspace button, .admin-dialog button { min-height: 2.5rem; }
+  .admin-workspace input, .admin-workspace select, .admin-dialog input, .admin-dialog textarea, .admin-dialog select { background-color: var(--color-admin-paper); }
 }
