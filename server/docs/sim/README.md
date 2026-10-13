@@ -21,11 +21,16 @@ team's branching matched the actual win/lose rules).
 | Doc | Script |
 |---|---|
 | [login-load-test.md](./phase2-login-load-test.md) | `sim/phase2/login-load-test.js` |
+| [minigames-load-test.md](./phase2-minigames-load-test.md) | `sim/phase2/minigames-load-test.js` |
 
 Phase 2 has elimination — only 15% of Phase 1 teams advance — and no
 registration step of its own, so its load-test concern mirrors Phase 1's
 but for **login** instead of registration: can the server absorb every
-surviving team logging back in at once when Phase 2 opens.
+surviving team logging back in at once when Phase 2 opens. The minigames
+script covers MG8-MG13 the same way Phase 1's covers MG1-MG7, with one
+extra wrinkle: since a fresh team starts at Phase 1, not Phase 2, it seeds
+`currentStoryId` directly in MongoDB to isolate the test to Phase 2 —
+see that doc for why.
 
 ## Cross-cutting
 

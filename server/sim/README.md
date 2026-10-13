@@ -38,6 +38,10 @@ Each has a matching `cleanup-*.js` script and its own doc under
 | Script | What it tests |
 |---|---|
 | `phase2/login-load-test.js` | N teams registering (setup), then logging in simultaneously — Phase 2 has no registration step of its own, so login is its equivalent "everyone hits auth at once" moment |
+| `phase2/minigames-load-test.js` | N teams registering, seeded to Phase 2's start directly in MongoDB (setup), then playing through minigames 8-13 simultaneously, with randomized win/lose and branch choices |
+
+`phase2/minigames-load-test.js` needs DB write access (`MONGO_URI`), not
+just HTTP access to the server — see its doc for why.
 
 ## Running a script
 
