@@ -657,7 +657,7 @@ export default function M4A({ onComplete }) {
             <p className="mt-4 text-[10px] uppercase tracking-[.24em] text-[#e99a82]">Beware.</p>
             <p className="mt-1 text-sm leading-relaxed text-[#c9b895]">
               The temple is crumbling.
-              You have 2 minutes before its secrets are buried forever.
+              Complete the rite before its secrets are buried forever.
             </p>
             <button
               type="button"

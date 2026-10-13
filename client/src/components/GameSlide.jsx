@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   Volume2,
   VolumeX,
-  FastForward,
   Play,
   BookOpen,
 } from "lucide-react";
@@ -78,6 +77,10 @@ const CHARACTER_CONFIGS = {
     cursorColor: "bg-emerald-400",
   },
 };
+
+// "POTTER" -> "Potter": label for a speaker who has no portrait
+const formatSpeakerName = (name) =>
+  name.trim().toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
 const getCharacterKey = (name) => {
   if (!name || typeof name !== "string") return null;
@@ -423,12 +426,43 @@ export default function GameSlide() {
     setIsLineComplete(true);
   }, [currentLineData]);
 
+  // Background and cutscene video resolver from storyAssetMap
+  const currentMedia =
+    story?.backgroundImg ||
+    STORY_ASSET_MAP[story?.storyID] ||
+    assetMap["Library.png"] ||
+    "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png";
+
+  const isVideo = Boolean(
+    currentMedia &&
+      (currentMedia.toLowerCase().includes(".mp4") ||
+        currentMedia.toLowerCase().includes("/video/upload/") ||
+        currentMedia.toLowerCase().includes(".webm"))
+  );
+
+  // The opening poem (node 01a) is shown without the dialogue box
+  const isPoem = story?.storyID === "01a";
+
+  const isCutscene = Boolean(
+    story?.isCutscene ||
+    story?.dialogueBox === false ||
+    (isVideo && (!story?.text || story.text.length === 0 || (story.text.length === 1 && !story.text[0]?.trim())))
+  );
+
   // Advance to next line or next node / minigame
   const advanceDialogue = useCallback(() => {
-    if (!story || !story.text || activeMinigame || paused || phaseGate) return;
+    if (!story || activeMinigame || paused || phaseGate) return;
+
+    // Pure video cutscene with no dialogue box
+    if (isCutscene) {
+      advance(story.storyID, { choiceIndex: 0 });
+      return;
+    }
+
+    if (!story.text) return;
 
     // The opening poem reveals its left half, then its right half, then moves on
-    if (story.storyID === "01a") {
+    if (isPoem) {
       if (poemStage === 0) {
         setPoemStage(1);
         return;
@@ -456,7 +490,7 @@ export default function GameSlide() {
 
     // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -503,9 +537,6 @@ export default function GameSlide() {
   // The <audio>/<video> `muted` props follow this; no story node has music yet,
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
-
-  // The opening poem (node 01a) is shown without the dialogue box
-  const isPoem = story?.storyID === "01a";
 
   // Time Jump Transition detection
   const timeJumpData = useMemo(() => {
@@ -559,18 +590,8 @@ export default function GameSlide() {
       customMedia: isVideoMedia ? story.backgroundImg : null,
     };
   }, [story]);
-
   const isLastLine = story?.text && currentLineIndex >= story.text.length - 1;
   const hasChoices = isLastLine && story?.choice && story.choice.length > 1;
-
-  // Background and cutscene video resolver from storyAssetMap
-  const currentMedia =
-    story?.backgroundImg ||
-    STORY_ASSET_MAP[story?.storyID] ||
-    assetMap["Library.png"] ||
-    "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033447/hopeless_opus/story/Library.png";
-
-  const isVideo = currentMedia.toLowerCase().endsWith(".mp4");
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
@@ -598,10 +619,12 @@ export default function GameSlide() {
           key={currentMedia}
           src={currentMedia}
           autoPlay
-          loop
+          loop={!isCutscene}
+          onEnded={isCutscene ? () => advance(story.storyID, { choiceIndex: 0 }) : undefined}
           muted={isMuted}
           playsInline
-          className="absolute inset-0 w-full h-full object-cover"
+          className={`absolute inset-0 w-full h-full object-cover ${isCutscene ? "cursor-pointer" : ""}`}
+          onClick={isCutscene ? advanceDialogue : undefined}
         />
       ) : (
         <div
@@ -664,7 +687,7 @@ export default function GameSlide() {
       </header>
 
       {/* Main Presentation Area: Minigame or Dialogue */}
-      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || timeJumpData ? "p-0" : "p-6 md:p-12"}`}>
+      <main className={`relative z-20 flex flex-col justify-end w-full h-full ${activeMinigame || isCutscene || timeJumpData ? "p-0" : "p-6 md:p-12 md:pb-5"}`}>
         {activeMinigame ? (
           /* Minigame Challenge (Triggered between dialogues before next dialogue comes) */
           <div className="relative flex items-center justify-center w-full h-full animate-fade-in overflow-hidden">
@@ -706,9 +729,6 @@ export default function GameSlide() {
                 </div>
               ))}
             </div>
-            <p className="mt-6 font-mono text-[11px] text-[#5a4630]">
-              {poemStage < 1 ? "Click or Press Space to continue ▼" : "Click or Press Space to advance ▼"}
-            </p>
           </div>
         ) : timeJumpData ? (
           /* Time Jump Transition Screen */
@@ -720,6 +740,13 @@ export default function GameSlide() {
             customMedia={timeJumpData.customMedia}
             onComplete={() => advance(story.storyID, { choiceIndex: 0 })}
           />
+        ) : isCutscene ? (
+          /* Fullscreen Video Cutscene without dialogue box */
+          <div
+            onClick={advanceDialogue}
+            className="absolute inset-0 cursor-pointer flex flex-col justify-end p-8 pointer-events-auto select-none"
+          >
+          </div>
         ) : (
           /* Standard Dialogue Presentation */
           <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
@@ -748,14 +775,14 @@ export default function GameSlide() {
             {/* Visual Novel Dialogue Box */}
             <div
               onClick={advanceDialogue}
-              className={`group relative mt-14 cursor-pointer rounded-2xl border bg-gray-950/5 p-6 pt-16 backdrop-blur-lg backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_50px_rgba(0,0,0,0.35)] transition-all md:p-8 md:pt-20 ${
+              className={`group relative mt-14 cursor-pointer rounded-2xl border bg-gray-950/5 p-6 pt-16 backdrop-blur-[2px] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_50px_rgba(0,0,0,0.35)] transition-all md:p-8 md:pt-20 ${
                 activeSpeakerConfig
                   ? activeSpeakerConfig.dialogueBorder
                   : "border-white/15 hover:border-amber-500/30"
               }`}
             >
-              {/* Scene portraits overlap the dialogue card's upper corners. */}
-              {sceneParticipants.left && (
+              {/* Only the character who is speaking shows a portrait, overlapping the dialogue card's upper corner. */}
+              {sceneParticipants.left && activeSpeakerSide === "left" && !currentLineData.isAction && (
                 <div
                   className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
                     activeSpeakerSide === "left"
@@ -785,7 +812,7 @@ export default function GameSlide() {
                 </div>
               )}
 
-              {sceneParticipants.right && (
+              {sceneParticipants.right && activeSpeakerSide === "right" && !currentLineData.isAction && (
                 <div
                   className={`pointer-events-none absolute -top-12 -right-6 z-10 flex flex-row-reverse items-center gap-3 transition-all duration-300 sm:-right-10 ${
                     activeSpeakerSide === "right"
@@ -824,6 +851,11 @@ export default function GameSlide() {
                     : "text-gray-200"
                   }`}
               >
+                {currentLineData.speaker && !currentLineData.characterKey && (
+                  <span className="mr-2 font-bold text-amber-300">
+                    {formatSpeakerName(currentLineData.speaker)}:
+                  </span>
+                )}
                 {displayedText}
                 {!isLineComplete && (
                   <span
@@ -831,36 +863,6 @@ export default function GameSlide() {
                       }`}
                   />
                 )}
-              </div>
-
-              {/* Bottom Controls Bar */}
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/10 text-xs text-gray-400">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-gray-400">
-                    Line {currentLineIndex + 1} / {story?.text?.length || 1}
-                  </span>
-                  {!isLineComplete && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        skipCurrentLine();
-                      }}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-amber-300 transition-all"
-                    >
-                      <FastForward className="w-3 h-3" />
-                      <span>Skip</span>
-                    </button>
-                  )}
-                </div>
-
-                <span className="flex items-center gap-1 font-mono text-[11px] text-amber-400/90 group-hover:text-amber-300">
-                  {hasChoices
-                    ? "Choose an option above ▲"
-                    : isLineComplete
-                      ? "Click or Press Space to advance ▼"
-                      : "Typing..."}
-                </span>
               </div>
             </div>
           </div>

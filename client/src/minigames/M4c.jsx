@@ -1122,9 +1122,6 @@ function M4c({
 
               <span>Hints</span>
               <strong>2</strong>
-
-              <span>Time</span>
-              <strong>4:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />

@@ -29,13 +29,12 @@ const content = {
   play: 'Play',
   runes: ['Strategy', 'Puzzles', 'Possibilities', 'Choices', 'Consequences', 'Mythos', 'Mystery'],
 
-  // The event starts on 14 Oct 2026. The 6:00 PM time is a PLACEHOLDER until
-  // the real start time is confirmed (keep the +05:30 IST offset). Once it
-  // passes, the section switches to `started`.
+  // The event starts on 14 Oct 2026 at 12:00 PM IST. Once it passes, the
+  // section switches to `started`.
   countdown: {
     kicker: 'The Countdown',
     label: 'The Opus Begins In',
-    startsAt: '2026-10-14T18:00:00+05:30',
+    startsAt: '2026-10-14T12:00:00+05:30',
     started: { title: 'The Opus Has Begun', text: 'The story is open. Step in.' },
   },
 
@@ -54,13 +53,14 @@ const content = {
     socials: [],
   },
 
-  // Answers marked "Placeholder" need the real rules before launch
+  // FAQ content displayed by the carousel
   faq: [
     { q: 'Can I play on my phone?', a: 'No. Hopeless Opus is built for a laptop or desktop: its puzzles need a keyboard, a mouse and a full-size screen, so phones and tablets are shown a notice instead.' },
-    { q: 'How many people can be on a team?', a: 'Placeholder: add the team size rules here.' },
-    { q: 'When does each phase open?', a: 'Placeholder: add the phase schedule here.' },
-    { q: 'What happens if I fail a minigame?', a: 'Placeholder: explain retries and hints here.' },
-    { q: 'How is the leaderboard decided?', a: 'Placeholder: explain how points are scored here.' },
+    { q: 'How many people can be on a team?', a: 'A team can have either 1 or 2 players.' },
+    { q: 'When does each phase open?', a: 'Phase 1 opens on 14 October from 12 PM to 12 AM.\nPhase 2 opens on 15 October from 12 PM to 12 AM.\nPhase 3 opens on 17 October from 12 PM to 6 PM' },
+    { q: 'What happens if I fail a minigame?', a: "If you fail a minigame, you don't get the points." },
+    { q: 'How is the leaderboard decided?', a: 'The leaderboard is based on the points you accumulate from games.' },
+    { q: 'What should I do if the game shows Forbidden Access?', a: 'Refresh the page once.' },
   ],
 }
 
@@ -331,20 +331,23 @@ function Hero({ token }) {
       <div className="home-content flex flex-1 items-center px-[clamp(28px,5.2vw,72px)] pb-28 pt-6 max-[780px]:justify-center max-[780px]:text-center">
         <div className="w-[min(880px,100%)]">
           {/* Translucent black tint behind the title and description */}
-          <div className="rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+          <div className="w-fit max-w-full rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] max-[780px]:mx-auto shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+            {/* w-fit: the heading sets the width and the description matches it */}
+            <div className="w-fit max-w-full max-[780px]:mx-auto">
             <div className="[perspective:900px]">
               <h1
                 id="home-title"
-                className={`home-title ${goldTextOutlined} m-0 font-cinzel text-[clamp(52px,8.4vw,132px)] font-bold uppercase leading-[0.95] tracking-[.02em]`}
+                className={`home-title ${goldTextOutlined} m-0 font-cinzel text-[clamp(44px,6.8vw,104px)] font-bold leading-[0.95] tracking-[.02em]`}
               >
                 {content.title.map((line) => <span key={line} className="block">{line}</span>)}
               </h1>
             </div>
             <Ornament className="home-hero-ornament max-[780px]:mx-auto" />
 
-            <p className="home-copy m-0 mt-7 max-w-[760px] font-cinzel text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
+            <p className="home-copy m-0 mt-7 w-0 min-w-full font-cinzel text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
               {content.copy}
             </p>
+            </div>
           </div>
 
           <div className="mt-10 flex max-[780px]:justify-center max-[620px]:mt-8">
@@ -547,7 +550,7 @@ function FaqCarousel() {
                 </p>
                 <h3 className="m-0 mt-4 font-cinzel text-[clamp(20px,2.2vw,30px)] font-bold leading-[1.2] text-[#ecd08a]">{item.q}</h3>
                 <span className="my-6 block h-px w-24 bg-[#d6ae67]/50" aria-hidden="true" />
-                <p className="m-0 text-[clamp(15px,1.4vw,19px)] leading-[1.65] text-[#ece2d1]">{item.a}</p>
+                <p className="m-0 whitespace-pre-line text-[clamp(15px,1.4vw,19px)] leading-[1.65] text-[#ece2d1]">{item.a}</p>
               </div>
             </li>
           ))}

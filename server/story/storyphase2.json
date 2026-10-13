@@ -2,7 +2,7 @@
   {
     "storyID": "2_1001",
     "text": [
-      "The portal does not close so much as it unstitches, a single bright seam tearing along its length, and in the space of a heartbeat, the two of them are no longer standing in the same century, let alone the same room"
+      "The portal does not close so much as it unstitches, a single bright seam tearing along its length, and in the space of a heartbeat, the two of them are no longer standing in the same century, let alone the same room."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306722/hopeless_opus/story/phase2/2_1001ab.png",
     "backgroundMusic": null,
@@ -18,8 +18,8 @@
   {
     "storyID": "2_1001a",
     "text": [
-      "(Player 2 wakes to the smell of wet earth and something green and untamed. Ahead of her, a step-well descends into the ground in a slow spiral of stone, its lower steps swallowed by shadow long before they reach the water. Nearby, a cluster of figures move through the motions of a ritual unhurried, exact, the kind of precision that comes only from repetition across lifetimes. And carefully, deliberately, they keep their distance from one particular stretch of the steps.)",
-      "PLAYER 2: (disoriented, taking in the step-well and the sheer wrongness of it all) Where in god's name have I ended up?"
+      "Player 2 wakes to the smell of wet earth and something green and untamed. Ahead of her, a step-well descends into the ground in a slow spiral of stone, its lower steps swallowed by shadow long before they reach the water. Nearby, a cluster of figures move through the motions of a ritual unhurried, exact, the kind of precision that comes only from repetition across lifetimes. And carefully, deliberately, they keep their distance from one particular stretch of the steps.",
+      "PLAYER 2: Where in god's name have I ended up?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306722/hopeless_opus/story/phase2/2_1001ab.png",
     "backgroundMusic": null,
@@ -52,9 +52,8 @@
   {
     "storyID": "2_1001c",
     "text": [
-      "(An old woman peels away from the gathering and crosses toward her—not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.)",
-      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask—the way you stand, the way your eyes won't settle on any one thing for long.",
-      "(Her gaze lingers, cataloguing something Player 2 can't guess at.)",
+      "An old woman peels away from the gathering and crosses toward her- not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.",
+      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask the way you stand, the way your eyes won't settle on any one thing for long.",
       "OLD WOMAN: There is a stretch of this well that no one here will meet eyes with. Not from fear. From a habit worn smooth over years of looking away.",
       "PLAYER 2: And you're telling me this because you think I'll do something about it?",
       "OLD WOMAN: Because you are the one who will finally look. I've simply been waiting to see which day it would be."
@@ -69,7 +68,6 @@
     "characters": [
       null,
       "Old Woman",
-      null,
       "Old Woman",
       "Player 2",
       "Old Woman"
@@ -95,8 +93,16 @@
   {
     "storyID": "2_1002a",
     "text": [
-      "(The clue draws her past the ritual's fading edges, into the hush of the stepwell's forgotten reach, the section no one else would enter. Wedged into a crack in the stone, half-swallowed by damp, she finds it: a book, its leather gone soft with age, unmistakably someone's, unmistakably kept.)",
-      "PLAYER 2: A journal, someone's whole life pressed into these pages, and left here for exactly no one to find. \"...seek the Acharya...\" Whoever you are, you clearly wanted somebody to come looking."
+      "The clue draws her past the ritual's fading edges, into the hush of the stepwell's forgotten reach, the section no one else would enter. Wedged into a crack in the stone, half-swallowed by damp, she finds it: a book, its leather gone soft with age, unmistakably someone's, unmistakably kept.",
+      "PLAYER 2: What… what is this?",
+      "PLAYER 2: No, wait. This book… I've seen it before. I'm sure of it.",
+      "PLAYER 2: The leather, these markings… where have I seen them?",
+      "PLAYER 2: These aren't ordinary writings. It's a message, hidden behind a code. Someone desperately wanted its secrets buried.",
+      "PLAYER 2: But why hide it here, in the forgotten depths of this stepwell? I have to decode it. Whatever secrets lie within these pages, I'm going to uncover them.",
+      "PLAYER 2: Vijayanagara… 1564? Is that where I am?",
+      "PLAYER 2: The stepwell… the people… everything. This isn't a set or some historical reconstruction. This is real. Am I actually… here? In the past?",
+      "PLAYER 2: Wait… this looks like a journal. And-hold on. There's a translation system in here. English to some ancient language? Whoever made this must have anticipated the language barrier. If I can figure this out, I might actually be able to communicate with people here.",
+      "PLAYER 2: Kamal Yantra… why does this keep coming up? It's mentioned on almost every other page. What exactly is it? And who is this Acharya everyone keeps talking about? Everyone seems to believe he has all the answers I'm looking for."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306727/hopeless_opus/story/phase2/2_1002a_MG8_.png",
     "backgroundMusic": null,
@@ -107,13 +113,21 @@
     "choice": [],
     "characters": [
       null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
       "Player 2"
     ]
   },
   {
     "storyID": "2_1002b",
     "text": [
-      "(The name repeats, page after page, the Acharya , tangled among fragments she can only half assemble. Without quite deciding to, she lifts a stub of charcoal from the journal's spine and writes into its margin herself, as though the book had been waiting for her hand all along. Writing, voice barely above a whisper, then staring at the words a moment too long, as if daring them to be untrue)",
+      "The name repeats, page after page, the Acharya, tangled among fragments she can only half assemble. Without quite deciding to, she lifts a stub of charcoal from the journal's spine and writes into its margin herself, as though the book had been waiting for her hand all along. Writing, voice barely above a whisper, then staring at the words a moment too long, as if daring them to be untrue",
       "PLAYER 2: Vijayanagara... fifteen-sixty-four. If that's really where I am, then whatever I'm looking for starts with this Acharya, and I don't have the first idea who that is."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306729/hopeless_opus/story/phase2/2_1002b_MG8_.png",
@@ -163,9 +177,9 @@
   {
     "storyID": "2_1002d",
     "text": [
-      "OLD WOMAN: You looked for the answer in the wrong place.",
-      "PLAYER 2: Then where am I supposed to look?",
-      "OLD WOMAN: Somewhere people stopped looking long ago."
+      "OLD WOMAN: What you seek to solve is Vijayanagara…1564.",
+      "PLAYER 2: Vijayanagara? 1564? What are you talking about? How can a place from centuries ago hold the answers I seek?",
+      "OLD WOMAN: Some truths can only be found by stepping into the past."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306734/hopeless_opus/story/phase2/2_1002d_MG8_.png",
     "backgroundMusic": null,
@@ -183,8 +197,9 @@
   {
     "storyID": "2_1002e",
     "text": [
-      "(The old woman looks toward the outskirts of the city.)",
-      "OLD WOMAN: Follow the road where the stones grow old. You will find what remains beneath them."
+      "OLD WOMAN: What you seek is there, waiting beneath the forgotten stones. This book it your guide. It will lead you where you must go.",
+      "PLAYER 2: Wait! Who are you? How do you know what I'm looking for?",
+      "The old woman walks into the gathering darkness, her silhouette fading into the shadows until she vanishes without a trace."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306736/hopeless_opus/story/phase2/2_1002e_MG8_.png",
     "backgroundMusic": null,
@@ -194,8 +209,9 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
-      "Old Woman"
+      "Old Woman",
+      "Player 2",
+      null
     ]
   },
   {
@@ -255,8 +271,8 @@
   {
     "storyID": "2_1003b",
     "text": [
-      "(Player 1 hesitates at the threshold, every instinct telling him to turn back toward the surface, toward something that still makes sense. But there's nothing up there either, just an empty plaza and a girl who isn't in it anymore.)",
-      "PLAYER 1: (steadying himself, stepping down into the dark) If there's even a chance this leads somewhere near her, I don't really have the luxury of being careful about it."
+      "Player 1 hesitates at the threshold, every instinct telling him to turn back toward the surface, toward something that still makes sense. But there's nothing up there either, just an empty plaza and a girl who isn't in it anymore.",
+      "PLAYER 1: If there's even a chance this leads somewhere near her, I don't really have the luxury of being careful about it."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -273,7 +289,7 @@
   {
     "storyID": "2_1003c",
     "text": [
-      "(Player 1 panics, backing away from the rising fragments before his hands find something more familiar - the book. He flips through it desperately, searching for anything that makes sense, and stops cold on a page that wasn't blank a moment ago.)",
+      "Player 1 trips from the stairs and all his belongings scatter around. Scurrying around for his stuff, his hands find something more familiar - the book from the library. He flips through it desperately, searching for anything that makes sense, and stops cold on a page that wasn't blank a moment ago.",
       "PLAYER 1: (staring at the ink, disbelieving) This wasn't here - none of this was here five minutes ago. \"Vijayanagara... fifteen-sixty-four.\" Whatever's happening to her, it's happening right now, somewhere I can't follow, and I have absolutely no idea how to reach her."
     ],
     "backgroundImg": null,
@@ -291,8 +307,8 @@
   {
     "storyID": "2_1003d",
     "text": [
-      "(He reads the line again, and again, as though repetition might make it explain itself. It doesn't. All it does is confirm that whatever this book has become, it's still listening to her even from wherever she's landed.)",
-      "PLAYER 1: (frustrated, more scared than he'll admit) Vijayanagara. That's-that's centuries. That's not a place I can just walk to and find her at the end of."
+      "He reads the line again, and again, as though repetition might make it explain itself. It doesn't. All it does is confirm that whatever this book has become, it's still listening to her even from wherever she's landed.",
+      "PLAYER 1: Vijayanagara. That's-that's centuries. That's not a place I can just walk to and find her at the end of."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -309,9 +325,9 @@
   {
     "storyID": "2_1003e",
     "text": [
-      "(As if in answer, the drifting fragments pull together against the far wall, assembling themselves into the unmistakable shape of a lotus in full bloom. Light floods the chamber, sudden and total.)",
-      "PLAYER 1: (shielding his eyes, voice rising) Wha....?!",
-      "(The light swallows the rest of the sentence. Player 1 crumples to the chamber floor, unconscious, the lotus glowing quietly above him as though it has all the time in the world to wait for him to wake.)"
+      "Light floods the chamber, sudden and total.",
+      "PLAYER 1: Wha....?!",
+      "The light swallows the rest of the sentence. Player 1 crumples to the chamber floor, unconscious."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
@@ -347,9 +363,7 @@
     "text": [
       "Player 2 climbs out of the stepwell and back into the streets. The noise of the city slowly returns around her, temple bells mixing with the voices of traders, pilgrims and people moving through the evening streets.",
       "PLAYER 2: Acharya...",
-      "She looks around, trying to make sense of the unfamiliar city.",
       "PLAYER 2: Great. One name. No face. No idea where he is.",
-      "She takes a breath and starts walking.",
       "PLAYER 2: Someone here has to know him."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306739/hopeless_opus/story/phase2/2_1004ab.png",
@@ -362,9 +376,7 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2",
-      null,
       "Player 2"
     ]
   },
@@ -373,9 +385,7 @@
     "text": [
       "She moves deeper into the city, watching the people around her. The streets are busy despite the unease hanging over the city.",
       "PLAYER 2: Everyone seems to know something.",
-      "She notices priests, traders and guards moving through the streets.",
       "PLAYER 2: So I just need to find the right person to ask.",
-      "She pauses.",
       "PLAYER 2: And preferably someone who won't think I'm completely insane.",
       "PLAYER 2: Alright. Let's find this Acharya."
     ],
@@ -389,9 +399,7 @@
     "characters": [
       null,
       "Player 2",
-      null,
       "Player 2",
-      null,
       "Player 2",
       "Player 2"
     ]
@@ -401,9 +409,7 @@
     "text": [
       "Player 2 slows down, watching the streets split in different directions. Somewhere in this city is the man from the journal.",
       "PLAYER 2: I could just find the Acharya and ask him myself.",
-      "She looks toward the temple quarter.",
-      "PLAYER 2: Or I could spend some time figuring out what kind of man I'm actually walking toward.",
-      "PLAYER 2: Either way, I need to find him."
+      "PLAYER 2: Or I could spend some time figuring out what kind of man I'm actually walking toward."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306742/hopeless_opus/story/phase2/2_1004c.png",
     "backgroundMusic": null,
@@ -417,8 +423,6 @@
       "Explore the City"
     ],
     "characters": [
-      null,
-      "Player 2",
       null,
       "Player 2",
       "Player 2"
@@ -459,8 +463,12 @@
   {
     "storyID": "2_1005a",
     "text": [
-      "(A guard stands at the entrance, arms folded, watching her approach with the flat patience of someone who has turned away far more determined visitors than her.)",
-      "GUARD: The Acharya does not receive strangers, and stranger still is a woman who arrives from nowhere, dressed for no century I recognize, so before you ask me anything, understand that I will be asking you something first, and what you choose not to say will matter more than what you do."
+      "A guard stands at the entrance, arms folded, watching her approach with the flat patience of someone who has turned away far more determined visitors than her.",
+      "GUARD: The Acharya does not entertain strangers. State your purpose.",
+      "PLAYER 2: I didn't come this far to be turned away by a door.",
+      "GUARD: Then you should have come with a name worth opening it for.",
+      "PLAYER 2: I have one. Whether you believe it is worth hearing is another matter.",
+      "GUARD: You want an audience with the Acharya? Earn the right to ask for one."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306745/hopeless_opus/story/phase2/2_1005a.png",
     "backgroundMusic": null,
@@ -471,14 +479,22 @@
     "choice": [],
     "characters": [
       null,
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
   {
     "storyID": "2_1005b",
     "text": [
-      "PLAYER 2: \"I'm not here to cause trouble. I've come all this way because I need to speak to the Acharya. If there is something I need to prove before I can see him, then tell me what it is. I'd rather face it than stand here arguing with a man who has clearly decided not to make this easy for me.\"",
-      "GUARD: \"You speak as though reaching these doors was the difficult part. It is not. Many have travelled farther than you, endured more than you, and still found themselves turned away. The Acharya does not receive people simply because they have come seeking him. If you truly wish to stand before him, you will have to show that you are worth the trouble of letting through.\""
+      "PLAYER 2: I've crossed centuries to get here. If the Acharya has answers, I need to hear them.",
+      "GUARD: Everyone who comes here believes their cause is worth the Acharya's time.",
+      "PLAYER 2: Then let him decide whether mine is.",
+      "GUARD: The Acharya does not meet those who demand his attention. He meets those who prove they deserve it.",
+      "PLAYER 2: And how exactly am I supposed to prove that?",
+      "GUARD: Three trials. Three questions. Your choices will tell me more than your words ever could. Pass them, and I'll take you to him. Fail, and the gates remain closed."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306747/hopeless_opus/story/phase2/2_1005bc.png",
     "backgroundMusic": null,
@@ -489,14 +505,21 @@
     "choice": [],
     "characters": [
       "Player 2",
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
   {
     "storyID": "2_1005c",
     "text": [
-      "PLAYER 2: \"And how exactly am I supposed to show you that? You've barely spoken to me, and you already seem to have made up your mind about who I am.\"",
-      "GUARD: \"I have made up no such thing. That is why you are still standing here. There are things a person cannot prove by speaking about themselves, no matter how convincing their words may be. So you will be given a chance to prove them another way. Three things will be asked of you. How you face them will tell me far more than anything you could say to my face.\""
+      "PLAYER 2: Three trials? What exactly am I being tested on?",
+      "GUARD: Wisdom, responsibility, and the courage to choose when neither path is clean.",
+      "PLAYER 2: And passing them gets me to the Acharya?",
+      "GUARD: Pass, and I'll take you to him myself. But understand this: the trials won't test what you know. They'll test what you do when knowledge isn't enough.",
+      "PLAYER 2: Fine. Let's get this over with."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306747/hopeless_opus/story/phase2/2_1005bc.png",
     "backgroundMusic": null,
@@ -507,7 +530,10 @@
     "choice": [],
     "characters": [
       "Player 2",
-      "Guard"
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2"
     ]
   },
   {
@@ -530,8 +556,9 @@
   {
     "storyID": "2_1007a",
     "text": [
-      "GUARD: \"Understanding is only the beginning. Many can see what is placed before them, but few think to question what they see. The Acharya was much the same. Years ago, there were… whispers about the work he had taken up. I would not repeat them to just anyone. People said he was attempting something that no man had any business attempting.\"",
-      "PLAYER 2: \"What was he trying to do?\""
+      "GUARD: Understanding is only the beginning. The Acharya spent years pursuing something most men would have dismissed as impossible. Rumours followed his work, but few dared question him.",
+      "PLAYER 2: What was he trying to do?",
+      "GUARD: Something that could challenge the very order of things. Time, matter... perhaps reality itself. I cannot say for certain."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306764/hopeless_opus/story/phase2/2_1007abc_MG9_.png",
     "backgroundMusic": null,
@@ -542,14 +569,16 @@
     "choice": [],
     "characters": [
       "Guard",
-      "Player 2"
+      "Player 2",
+      "Guard"
     ]
   },
   {
     "storyID": "2_1007b",
     "text": [
-      "GUARD: \"I was never told. And I learned long ago not to ask too many questions about the Acharya's work. But I saw enough to know that the stories were not entirely made up. There was something he had been building… something that seemed to go against the very order of things. Time, matter, perhaps something beyond either. I cannot say for certain.\"",
-      "GUARD: Now you take the next step. What comes after this will not ask what you know, but what you are willing to do with it."
+      "GUARD: I was never told the whole truth. And I learned long ago not to ask questions I wasn't meant to ask.",
+      "PLAYER 2: Then why tell me any of this?",
+      "GUARD: Because you're about to take the next step. What comes after this will not ask what you know, but what you're willing to do with it."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306764/hopeless_opus/story/phase2/2_1007abc_MG9_.png",
     "backgroundMusic": null,
@@ -560,6 +589,7 @@
     "choice": [],
     "characters": [
       "Guard",
+      "Player 2",
       "Guard"
     ]
   },
@@ -599,8 +629,8 @@
   {
     "storyID": "2_1007d",
     "text": [
-      "PLAYER 2: \"I couldn't do it. I thought I understood what was being asked of me, but somewhere along the way, I lost sight of what I was actually looking for.\"",
-      "GUARD: \"It matters. Every choice matters, even the ones you wish you had made differently. But perhaps that is the point of these trials. The Acharya was never interested in whether a person could simply find an answer. He wanted to know what they would do when the answer was not so easily found.\"",
+      "PLAYER 2: I couldn't do it. I thought I understood what was being asked of me, but somewhere along the way, I lost sight of what I was actually looking for.",
+      "GUARD: Every choice matters, even the ones you wish you'd made differently. Perhaps that is precisely what these trials were meant to teach you.",
       "PLAYER 2: So failing doesn't matter?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306766/hopeless_opus/story/phase2/2_1007d.png",
@@ -619,8 +649,8 @@
   {
     "storyID": "2_1007e",
     "text": [
-      "GUARD: \"It matters. But not in the way you think. The Acharya spent years pursuing something that many believed could not be done. If the first failure had been enough to make him stop, I doubt those old stories would still be whispered about today.\"",
-      "GUARD: \"What matters is whether you understand why you failed, and whether you are willing to continue knowing that you might fail again.\"",
+      "GUARD: It matters. But not in the way you think. The Acharya spent years pursuing something that many believed could not be done. If the first failure had been enough to make him stop, I doubt those old stories would still be whispered about today.",
+      "GUARD: What matters is whether you understand why you failed, and whether you are willing to continue knowing that you might fail again.",
       "PLAYER 2: Then what am I supposed to take from this?",
       "GUARD: Take the knowledge that you were mistaken, and carry it without shame. The path ahead does not require you to have been perfect. It requires you to understand that your actions still have consequences, whether you were prepared for them or not."
     ],
@@ -642,7 +672,7 @@
     "storyID": "2_1007f",
     "text": [
       "PLAYER 2: What lies ahead?",
-      "GUARD: A different kind of trial. One where knowing the right path will not be enough. You will have to decide what you are willing to carry once you choose it."
+      "GUARD: A different kind of trial. Knowing the right path won't be enough. You'll have to decide what you're willing to carry once you've chosen it."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306768/hopeless_opus/story/phase2/2_1007e.png",
     "backgroundMusic": null,
@@ -659,9 +689,11 @@
   {
     "storyID": "2_1009a",
     "text": [
-      "GUARD: \"The burden was yours. You carried it without complaint. The final trial awaits.\"",
-      "PLAYER: \"Final? You say that as though I should be relieved.\"",
-      "GUARD: \"Relief is for those who have finished their journey. You have only come closer to its end. The Acharya has spent years following a path much the same way. There were times when even he had little more than an idea to guide him.\""
+      "GUARD: The burden was yours, and you carried it. You've earned the right to face the final trial.",
+      "PLAYER 2: You say that as though I should be relieved.",
+      "GUARD: Don't mistake progress for victory. The Acharya spent years pursuing what others called impossible. Even he had moments when all he possessed was a question and the will to keep searching.",
+      "PLAYER 2: And you think I'm anything like him?",
+      "GUARD: That is what the final trial will reveal."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
     "backgroundMusic": null,
@@ -672,15 +704,21 @@
     "choice": [],
     "characters": [
       "Guard",
-      "Player 1",
+      "Player 2",
+      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
   {
     "storyID": "2_1009b",
     "text": [
-      "PLAYER: \"And what waits for me this time?\"",
-      "GUARD: \"Something that cannot be handed to you. You will have to make your own way with what you find.\""
+      "PLAYER 2: And what awaits me this time?",
+      "GUARD: Something no trial can prepare you for.",
+      "PLAYER 2: That's reassuring.",
+      "GUARD: You have come this far seeking the Acharya. But finding him is not the same as understanding him.",
+      "PLAYER 2: Then I'll find out for myself.",
+      "GUARD: Very well. Proceed to the final test."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
     "backgroundMusic": null,
@@ -690,14 +728,22 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Player 1",
+      "Player 2",
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
   {
     "storyID": "2_1009c",
     "text": [
-      "GUARD: \"You shall proceed to the final test\""
+      "GUARD: You shall proceed to the final trial. This time, there will be no simple right or wrong answer.",
+      "PLAYER 2: And what exactly am I supposed to prove?",
+      "GUARD: That you can recognise the cost of what you seek, and choose with your eyes open.",
+      "PLAYER 2: I've come too far to turn back now.",
+      "GUARD: Then let us see how far you're willing to go."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306778/hopeless_opus/story/phase2/2_1009_MG9B_.png",
     "backgroundMusic": null,
@@ -707,6 +753,10 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
+      "Guard",
+      "Player 2",
+      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
@@ -730,7 +780,7 @@
   {
     "storyID": "2_1010a",
     "text": [
-      "GUARD: \"You have failed to fulfil your responsibilies. You may attempt one final test to be deemed worthy enough to talk to the acharya\""
+      "GUARD: You have fallen short of what was asked of you. Still, you may attempt one final trial to prove yourself worthy of meeting the Acharya."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
     "backgroundMusic": null,
@@ -746,11 +796,11 @@
   {
     "storyID": "2_1010b",
     "text": [
-      "PLAYER: \"So I still have a chance?\"",
-      "GUARD: \"A chance, yes. But do not mistake it for mercy.\"",
-      "PLAYER: \"And why does the Acharya care whether I can do that?\"",
-      "GUARD: \"Because what he was trying to accomplish required the same thing. Years ago, he began working on something that even the scholars here could scarcely understand. He believed he could reach beyond the limits that govern us… beyond what a man is meant to touch.\"",
-      "PLAYER: \"What happened?\""
+      "PLAYER 2: So there's still a chance?",
+      "GUARD: A chance, yes. But don't mistake it for forgiveness.",
+      "PLAYER 2: Why does the Acharya care whether I succeed or fail?",
+      "GUARD: Because he once pursued a goal much like yours. Years ago, he began studying things even the greatest scholars struggled to comprehend. He believed there were boundaries to this world that no man had ever dared cross.",
+      "PLAYER 2: What happened?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
     "backgroundMusic": null,
@@ -760,17 +810,17 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      "Player 1",
+      "Player 2",
       "Guard",
-      "Player 1",
+      "Player 2",
       "Guard",
-      "Player 1"
+      "Player 2"
     ]
   },
   {
     "storyID": "2_1010c",
     "text": [
-      "GUARD: \"For a while, nothing. Then the rumours began. That he was meddling with things that should remain untouched.\""
+      "GUARD: For years, nothing. Then the rumours began. They said the Acharya was tampering with forces that were never meant to be disturbed. Things that should have remained beyond mankind's reach."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306780/hopeless_opus/story/phase2/2_1010.png",
     "backgroundMusic": null,
@@ -786,10 +836,14 @@
   {
     "storyID": "2_1011a",
     "text": [
-      "ACHARYA: \"You found a way where there was none.\"",
-      "PLAYER: \"There was always a way. I just had to see it.\"",
-      "ACHARYA: \"Now you understand.\"",
-      "ACHARYA: \"Come. The path ahead awaits.\""
+      "The Acharya looks up as Player 2 enters, studying her with curiosity.",
+      "ACHARYA: So you're the one who passed the trials. I must admit, I wasn't expecting much.",
+      "PLAYER 2: Should I take that as a compliment?",
+      "ACHARYA: Not yet. Tell me, what did you learn?",
+      "PLAYER 2: That the answer isn't always where you expect it to be. Sometimes, you have to change the way you look.",
+      "ACHARYA: Most people defend what they know. You had the sense to question it.",
+      "PLAYER 2: Does that mean you'll help me?",
+      "ACHARYA: It means you've earned a conversation. Come, let us see if your curiosity matches your courage."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306782/hopeless_opus/story/phase2/2_1011a_MG9C_.png",
     "backgroundMusic": null,
@@ -799,17 +853,23 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
+      null,
       "Acharya",
-      "Player 1",
+      "Player 2",
       "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
       "Acharya"
     ]
   },
   {
     "storyID": "2_1011b",
     "text": [
-      "GUARD: \"You searched for what you needed, but overlooked what you already had.\"",
-      "PLAYER: \"So I was looking in the wrong place.\""
+      "GUARD: You searched far and wide, yet overlooked what was right before you.",
+      "PLAYER 2: So I was looking in the wrong place all along.",
+      "GUARD: Perhaps. The ability to recognise your mistake matters more than pretending you never made one.",
+      "PLAYER 2: Then what now?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -820,15 +880,17 @@
     "choice": [],
     "characters": [
       "Guard",
-      "Player 1"
+      "Player 2",
+      "Guard",
+      "Player 2"
     ]
   },
   {
     "storyID": "2_1011c",
     "text": [
-      "GUARD: \"Perhaps. Resourcefulness is not the art of having many things. It is the art of seeing many possibilities in the few things before you.\"",
-      "GUARD: \"You may not have found the way today. But you have found where you must look next.\"",
-      "GUARD: \"Come, you may meet the Acharya now\""
+      "GUARD: Resourcefulness isn't about having every answer. It's about seeing possibilities where others see none.",
+      "PLAYER 2: And if I still can't find what I'm looking for?",
+      "GUARD: Then you keep searching. The Acharya will hear you now. What you do with that opportunity is up to you."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -839,15 +901,19 @@
     "choice": [],
     "characters": [
       "Guard",
-      "Guard",
+      "Player 2",
       "Guard"
     ]
   },
   {
     "storyID": "2_1011d",
     "text": [
-      "Player 2 meets acharya",
-      "ACHARYA: \"Come. Your journey continues.\""
+      "The Acharya looks up as Player 2 enters, studying the unfamiliar face before him.",
+      "ACHARYA: So, you're the one who's been causing a stir at my doorstep.",
+      "PLAYER 2: I hope the guard hasn't made me sound worse than I am.",
+      "ACHARYA: Quite the contrary. He says you know how to find your way through a difficult problem. That is worth my attention.",
+      "PLAYER 2: Then perhaps you can help me find what I'm looking for.",
+      "ACHARYA: Perhaps. Tell me, what brings you to my laboratory?"
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -858,16 +924,20 @@
     "choice": [],
     "characters": [
       null,
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2",
       "Acharya"
     ]
   },
   {
     "storyID": "2_1011e",
     "text": [
-      "(He leads her to a half-finished instrument of brass and lotus-shaped petals, dominating the room like something caught mid-breath.)",
-      "ACHARYA: The Kamala Yantra. I've spent longer on this than anything else in my life.",
+      "The Acharya leads Player 2 to a half-finished brass mechanism, its five lotus-shaped petals surrounded by gears and scattered tools.",
+      "ACHARYA: The Kamal Yantra. Years of my life, and still it remains unfinished.",
       "PLAYER 2: What does it do?",
-      "ACHARYA: You shall see soon enough. You might want to take note of what I'm about to tell you."
+      "ACHARYA: That, I hope, is what we are about to discover."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -886,10 +956,10 @@
   {
     "storyID": "2_1011f",
     "text": [
-      "(She writes as he speaks, the conjunction it's built for, the theory behind the reflection, years of failure behind this version.)",
-      "ACHARYA: Five petals. One alignment. A crystal, not a door if the theory holds.",
+      "The Acharya gestures toward the five petals and the crystal suspended within the mechanism.",
+      "ACHARYA: Five petals. One alignment. A crystal at the centre, if my theory holds.",
       "PLAYER 2: And if it doesn't?",
-      "ACHARYA: Then I've built something neither of us understands."
+      "ACHARYA: Then we may have built something neither of us understands."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -908,10 +978,10 @@
   {
     "storyID": "2_1011g",
     "text": [
-      "(Her hand meets the brass alongside his. The vision takes them both at once fire, towers folding into smoke, an empire ending in one unbroken scream.)",
-      "ACHARYA: (breaking away, shaking) That's not a warning. That's what's coming.",
-      "PLAYER 2: (shaken) What do we do?",
-      "ACHARYA: I don't know. I can't unsee it."
+      "Player 2 touches the brass beside the Acharya's hand. A vision overwhelms them: towers engulfed in flames, an empire crumbling beneath a blood-red sky.",
+      "ACHARYA: That's not a possibility. That's what's coming.",
+      "PLAYER 2: What do we do?",
+      "ACHARYA: I don't know. But now we know what this machine might unleash."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -930,14 +1000,12 @@
   {
     "storyID": "2_1011h",
     "text": [
-      "ACHARYA: This isn't a shield. It's the blade already falling. Whatever we build with the Kamal Yantra won't protect us. It will only bring what I saw closer. I won't build something that could bring that destruction into this world.",
+      "ACHARYA: This isn't a shield. It's the blade already falling. Whatever I built, this Kamal Yantra won't protect us. It will only bring what I saw closer. I won't build something that could bring that destruction into this world.",
       "ACHARYA: Whatever knowledge led to this must end here. The Kamal Yantra must never be completed.",
-      "(She looks toward the Yantra, shaken.)",
-      "(That night, Player 2 gathers the manuscripts by lamplight, hands unsteady.)",
+      "That night, Player 2 gathers the manuscripts by lamplight, hands unsteady.",
       "PLAYER 2: But if I don't build it, I don't get another chance. I won't reach home without it.",
-      "ACHARYA: And if you build it, you may make sure there is no home left to return to.",
       "PLAYER 2: I'm sorry. This is the only way home I have left.",
-      "(She takes them and runs.)"
+      "She takes the manuscripts, all the work of the acharya, written over years, and runs."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306784/hopeless_opus/story/phase2/2_1011bc_MG9C_.png",
     "backgroundMusic": null,
@@ -950,9 +1018,7 @@
       "Acharya",
       "Acharya",
       null,
-      null,
       "Player 2",
-      "Acharya",
       "Player 2",
       null
     ]
@@ -960,10 +1026,10 @@
   {
     "storyID": "2_1006a",
     "text": [
-      "(Player 2 moves from stall to stall, testing the name like a key that might not fit any of these particular locks.)",
+      "Player 2 moves from stall to stall, testing the name like a key that might not fit any of these particular locks.",
       "PLAYER 2: I'm looking for a scholar. They call him the Acharya. Do you know of him or of something called the Kamala Yantra?",
-      "SHOPKEEPER: (hands stilling over her wares just slightly too long) That's not a name spoken carelessly in this market.",
-      "CITIZEN: (overhearing, not quite meeting her eyes) Ask elsewhere. Or better, don't ask at all."
+      "SHOPKEEPER: That's not a name spoken carelessly in this market.",
+      "CITIZEN: Ask elsewhere. Or better, don't ask at all."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306755/hopeless_opus/story/phase2/2_1006a.png",
     "backgroundMusic": null,
@@ -982,9 +1048,9 @@
   {
     "storyID": "2_1006b",
     "text": [
-      "(The pattern repeats wherever she turns, polite deflection, sudden business elsewhere, doors that were open a moment ago quietly closing.)",
-      "PLAYER 2: (half to herself, frustration creeping in) Everyone knows the name. Nobody's willing to finish a sentence about it.",
-      "CITIZEN: (pausing just long enough to answer) Some names are like storms, stranger. We don't speak of them plainly here not because we don't know what they are, but because saying them aloud has a way of calling them closer."
+      "The pattern repeats wherever she turns, polite deflection, sudden business elsewhere, doors that were open a moment ago quietly closing.",
+      "PLAYER 2: Everyone knows the name. Nobody's willing to finish a sentence about it.",
+      "CITIZEN: Some names are like storms, stranger. We don't speak of them plainly here not because we don't know what they are, but because saying them aloud has a way of calling them closer."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306758/hopeless_opus/story/phase2/2_1006b.png",
     "backgroundMusic": null,
@@ -1002,10 +1068,10 @@
   {
     "storyID": "2_1006c",
     "text": [
-      "(Word of her questions moves faster than she does. By the time she circles back through the square, she's being watched not with hostility exactly, but with the careful attention of people deciding what to do about her.)",
-      "PRIEST: (stepping into her path, unhurried) You've been asking after things that are not freely given, girl. Word travels quickly in a city this small, and yours has reached ears that don't forgive carelessly.",
+      "Word of her questions moves faster than she does. By the time she circles back through the square, she's being watched not with hostility exactly, but with the careful attention of people deciding what to do about her.",
+      "PRIEST: You've been asking after things that are not freely given, girl. Word travels quickly in a city this small, and yours has reached ears that don't forgive carelessly.",
       "PLAYER 2: Then tell me what it costs to be trusted, and I'll pay it.",
-      "PRIEST: (a faint, assessing smile) Trust isn't purchased. It's tested. Come we'll see what you're made of before we decide what you're owed."
+      "PRIEST: (a faint, assessing smile) Trust isn't purchased. It's tested. Come, we'll see what you're made of before we decide what you're owed."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306760/hopeless_opus/story/phase2/2_1006c.png",
     "backgroundMusic": null,
@@ -1059,14 +1125,11 @@
   {
     "storyID": "2_1008a",
     "text": [
-      "(The priest watches the last crossing complete without incident. Something in his posture eases — not warmth exactly, but the relief of a man who expected to be disappointed and yet, was not.)",
-      "PRIEST: (quiet, genuinely surprised) Not everyone manages that with a clear conscience and a clear head both. You've earned something today, stranger — though perhaps not everything.",
-      "(The priest looks toward the distant city, his expression turning thoughtful.)",
+      "The priest watches the last crossing complete without incident. Something in his posture eases- not warmth exactly, but the relief of a man who expected to be disappointed and yet, was not.",
+      "PRIEST: Not everyone manages that with a clear conscience and a clear head both. You've earned something today, stranger, though perhaps not everything.",
       "PRIEST: There are whispers of the Acharya still moving through this city. They say he is building something unlike anything that has stood before.",
       "PRIEST: Something meant to outlive kings, outlast generations... to make a kingdom that does not fade when its people do.",
-      "(A pause.)",
       "PRIEST: I don't know whether such a thing can truly be built. But if it can, the answer may lie with the man who has been watching what remains of the Acharya's work.",
-      "(The priest looks back at Player 2.)",
       "PRIEST: Find the guard investigating the temple's missing relic. He tests differently than we do.",
       "PRIEST: If he trusts you, he may show you the path the rest of us cannot."
     ],
@@ -1080,12 +1143,9 @@
     "characters": [
       null,
       "Priest",
-      null,
       "Priest",
       "Priest",
-      null,
       "Priest",
-      null,
       "Priest",
       "Priest"
     ]
@@ -1093,14 +1153,11 @@
   {
     "storyID": "2_1008b",
     "text": [
-      "(Midway through the trial, the river begins to rise unnaturally. Its current turns violent without warning. The priests exchange uneasy glances — this river has never flooded, not even during the fiercest monsoons.)",
-      "PRIEST: (shaken) This river has never answered to such a sign...",
-      "(The trial is stopped. The priests watch the raging water in uneasy silence.)",
+      "Midway through the trial, the river begins to rise unnaturally. Its current turns violent without warning. The priests exchange uneasy glances- this river has never flooded, not even during the fiercest monsoons.",
+      "PRIEST: This river has never answered to such a sign...",
       "PRIEST: Perhaps the Moon God has brought you here for a purpose far greater than our ritual.",
-      "(The priest looks toward the distant city.)",
       "PRIEST: There are old whispers about the Acharya. That he was building something meant to defy the nature of kingdoms themselves.",
       "PRIEST: Something that would make this kingdom endure beyond its rulers... beyond its people... perhaps even beyond time.",
-      "(He pauses, as though uncertain whether he should have said this much.)",
       "PRIEST: If you truly wish to understand what he was searching for, find the guard investigating the temple's missing relic.",
       "PRIEST: He has been following the traces left behind. If he trusts you, he may lead you closer to the truth."
     ],
@@ -1114,12 +1171,9 @@
     "characters": [
       null,
       "Priest",
-      null,
-      "Priest",
-      null,
       "Priest",
       "Priest",
-      null,
+      "Priest",
       "Priest",
       "Priest"
     ]
@@ -1127,12 +1181,11 @@
   {
     "storyID": "2_1008c",
     "text": [
-      "(She finds the guard exactly where the priest directed her, pacing before a stripped-bare shrine, frustration written plainly across a face that clearly hasn't slept in pursuit of an answer.)",
-      "GUARD: (barely glancing up) If the priest sent you, I assume you're here about the Acharya.",
-      "(He finally looks at her.)",
+      "She finds the guard exactly where the priest directed her, pacing before a stripped-bare shrine, frustration written plainly across a face that clearly hasn't slept in pursuit of an answer.",
+      "GUARD: If the priest sent you, I assume you're here about the Acharya.",
       "GUARD: You've picked a difficult trail. I have a relic missing, three suspects who all swear they're innocent, and now questions about a scholar who seems to have left more behind than anyone realised.",
       "PLAYER 2: Then let me earn the answers. Give me the case. If I solve it, you tell me what you know about the Acharya.",
-      "GUARD: (studying her) Bold offer from someone who doesn't yet know what they're asking for.",
+      "GUARD: Bold offer from someone who doesn't yet know what they're asking for.",
       "GUARD: Fine. Prove me wrong, then. I'd honestly welcome it."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306776/hopeless_opus/story/phase2/2_1008c_MG9D_.png",
@@ -1145,7 +1198,6 @@
     "characters": [
       null,
       "Guard",
-      null,
       "Guard",
       "Player 2",
       "Guard",
@@ -1172,9 +1224,8 @@
   {
     "storyID": "2_1012a",
     "text": [
-      "(The guard studies her conclusion for a long moment, running back through the evidence in his own head before finally, grudgingly, nodding.)",
-      "GUARD: (exhaling, half relief and half disbelief) You actually saw it. Everyone else who looked at this board saw what they expected to see. You saw what was actually there.",
-      "(A beat, softening.)",
+      "The guard studies her conclusion for a long moment, running back through the evidence in his own head before finally, grudgingly, nodding.",
+      "GUARD: You actually saw it. Everyone else who looked at this board saw what they expected to see. You saw what was actually there.",
       "GUARD: All right. You've earned your answer.",
       "PLAYER 2: Then tell me about the Acharya. What was he really looking for?",
       "GUARD: That's the trouble. I never understood what he was trying to build."
@@ -1189,7 +1240,6 @@
     "characters": [
       null,
       "Guard",
-      null,
       "Guard",
       "Player 2",
       "Guard"
