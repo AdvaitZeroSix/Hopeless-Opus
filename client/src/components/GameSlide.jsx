@@ -78,6 +78,10 @@ const CHARACTER_CONFIGS = {
   },
 };
 
+// "POTTER" -> "Potter": label for a speaker who has no portrait
+const formatSpeakerName = (name) =>
+  name.trim().toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
 const getCharacterKey = (name) => {
   if (!name || typeof name !== "string") return null;
   const upper = name.trim().toUpperCase();
@@ -847,6 +851,11 @@ export default function GameSlide() {
                     : "text-gray-200"
                   }`}
               >
+                {currentLineData.speaker && !currentLineData.characterKey && (
+                  <span className="mr-2 font-bold text-amber-300">
+                    {formatSpeakerName(currentLineData.speaker)}:
+                  </span>
+                )}
                 {displayedText}
                 {!isLineComplete && (
                   <span
