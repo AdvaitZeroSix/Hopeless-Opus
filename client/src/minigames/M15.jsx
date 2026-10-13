@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -540,15 +541,16 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
     // Single backend hit: open the server session so the timer survives reloads
     if (!startPostedRef.current) {
       startPostedRef.current = true;
-      try {
-        const { data } = await api.post("/minigames/start", { minigameId });
-        if (data?.game?.timerSeconds) {
-          setTimerDurationSeconds(data.game.timerSeconds);
-          setTimeLeft((prev) => (started ? prev : data.game.timerSeconds));
+      // Starts the server clock now (once per session), so reloads and the
+      // elapsed-time score exclude the time spent on the instructions.
+      const game = await beginMinigame(minigameId);
+      if (game) {
+        if (game.timerSeconds) {
+          setTimerDurationSeconds(game.timerSeconds);
+          setTimeLeft((prev) => (started ? prev : game.timerSeconds));
         }
-        onSessionUpdate?.(data.game);
-      } catch (err) {
-        console.warn("Could not start minigame on server:", err);
+        onSessionUpdate?.(game);
+      } else {
         startPostedRef.current = false;
       }
     }
