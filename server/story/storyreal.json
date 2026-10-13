@@ -447,7 +447,7 @@
       "PLAYER 1: There. That's the one he put the key in.",
       "PLAYER 2: It's massive. And definitely not a normal book."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033246/hopeless_opus/story/09a_and10a.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
     "backgroundMusic": null,
     "nextID": [
       "1002a"
@@ -465,7 +465,7 @@
       "PLAYER 1: Wait, there's a lock on it.",
       "PLAYER 2: A symbol lock. So of course we can't just open it."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033246/hopeless_opus/story/09a_and10a.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
     "backgroundMusic": null,
     "nextID": [
       "1003a"
@@ -483,7 +483,7 @@
       "PLAYER 1: Alright, let's figure it out.",
       "PLAYER 2: Or we give up and try the backdoor."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033246/hopeless_opus/story/09a_and10a.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875031/hopeless_opus/story/1001a_1002a_1003a.png",
     "backgroundMusic": null,
     "nextID": [
       "MG1A"
@@ -610,7 +610,7 @@
     "text": [
       "They watch the Librarian from behind a bookshelf, his desk visible through a gap in the stacks the ledger open, a small brass key resting untouched beside it, catching the low light."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791033262/hopeless_opus/story/11_book_animation.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791874679/hopeless_opus/story/12b.png",
     "backgroundMusic": null,
     "nextID": [
       "1301b"
@@ -662,7 +662,7 @@
     "text": [
       "PLAYER 2: It's locked. So what's the plan now?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033269/hopeless_opus/story/13_restricted.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875029/hopeless_opus/story/1303band1304b.png",
     "backgroundMusic": null,
     "nextID": [
       "1304b"
@@ -680,7 +680,7 @@
       "PLAYER 1: Same as before, solve the problem.",
       "PLAYER 2: That's just improvising with confidence."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033269/hopeless_opus/story/13_restricted.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875029/hopeless_opus/story/1303band1304b.png",
     "backgroundMusic": null,
     "nextID": [
       "MG1B"
@@ -700,7 +700,7 @@
       "The door gives way, swinging open on its own weight.",
       "PLAYER 2: It opened. We're actually in, after all that."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033273/hopeless_opus/story/1702.png",
     "backgroundMusic": null,
     "nextID": [
       "1402b"
@@ -721,7 +721,7 @@
       "PLAYER 2: Don't say that, I have a survival instinct, unlike some people.",
       "(The door slowly opens further, darkness waiting beyond it.)"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033273/hopeless_opus/story/1702.png",
     "backgroundMusic": null,
     "nextID": [
       "1701"
@@ -1164,7 +1164,7 @@
       "PLAYER 1: Well... we're here.",
       "PLAYER 2: Yeah. Now let's figure out what we just got ourselves into."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033273/hopeless_opus/story/1702.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869352/hopeless_opus/assets/phase1/library/1701and2.png",
     "backgroundMusic": null,
     "nextID": [
       "1702"
@@ -1182,7 +1182,7 @@
     "text": [
       "They look around the endless rows of old shelves, their footsteps echoing through the room."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033273/hopeless_opus/story/1702.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869352/hopeless_opus/assets/phase1/library/1701and2.png",
     "backgroundMusic": null,
     "nextID": [
       "1801"
@@ -1238,7 +1238,7 @@
     "text": [
       "They walk slowly between the shelves, the air thick and still, heavy with the particular silence of a room untouched by time, though not by care. Strangely, the floor beneath them is spotless, free of the dust that coats everything else in sight."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869353/hopeless_opus/assets/phase1/library/19_library.png",
     "backgroundMusic": null,
     "nextID": [
       "2001"
@@ -1255,7 +1255,7 @@
       "PLAYER 2: There's no dust on the floor... but look at everything else. These books look ancient.",
       "PLAYER 1: Some of them probably are."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
     "backgroundMusic": null,
     "nextID": [
       "2002"
@@ -1274,7 +1274,7 @@
       "PLAYER 1: Maybe that's why it's restricted.",
       "Player 2 lifts an old manuscript from the shelf, turning it over, studying the brittle pages."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555668/hopeless_opus/assets/phase1/restricted_section/6c2.png",
     "backgroundMusic": null,
     "nextID": [
       "2003"
@@ -1293,7 +1293,7 @@
       "PLAYER 2: I can't even recognize the script.",
       "PLAYER 1: Neither can I."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555668/hopeless_opus/assets/phase1/restricted_section/6c2.png",
     "backgroundMusic": null,
     "nextID": [
       "2101"
@@ -1311,7 +1311,7 @@
       "PLAYER 1: We should split up, cover more ground.",
       "PLAYER 2: Absolutely not. Five minutes ago a mysterious stranger opened a locked door for us and vanished into thin air, we stick together."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
     "backgroundMusic": null,
     "nextID": [
       "2102"
@@ -1331,7 +1331,7 @@
       "They continue searching the shelves in silence for a moment.",
       "PLAYER 2: Wait... this shelf."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555665/hopeless_opus/assets/phase1/restricted_section/6b_6d.png",
     "backgroundMusic": null,
     "nextID": [
       "2201"
@@ -1352,7 +1352,7 @@
       "PLAYER 1:  So either someone's touched it recently, or something moved it.",
       "Player 1 pulls it out carefully, the binding is falling apart at the edges."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555667/hopeless_opus/assets/phase1/restricted_section/6c1.png",
     "backgroundMusic": null,
     "nextID": [
       "2202"
@@ -1372,7 +1372,7 @@
       "PLAYER 1: I can't even make out the title... wait. There's an emblem here.",
       "A faded royal insignia is pressed into the leather."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555670/hopeless_opus/assets/phase1/restricted_section/6e2.png",
     "backgroundMusic": null,
     "nextID": [
       "2203"
@@ -1391,7 +1391,7 @@
       "PLAYER 1: (studying it) That's a royal insignia... the script, the style, I think this is Vijayanagara.",
       "PLAYER 2: You're telling me we're holding a book from the Vijayanagara period. In MIT Manipal. In a room nobody's supposed to enter."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555670/hopeless_opus/assets/phase1/restricted_section/6e2.png",
     "backgroundMusic": null,
     "nextID": [
       "2204"
@@ -1409,7 +1409,7 @@
     "text": [
       "PLAYER 2: Open it."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555670/hopeless_opus/assets/phase1/restricted_section/6e2.png",
     "backgroundMusic": null,
     "nextID": [
       "2301"
@@ -1427,7 +1427,7 @@
       "PLAYER 1: There's writing everywhere.",
       "Before Player 2 can respond, the pages begin fluttering violently, as if caught in a wind that isn't there."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555672/hopeless_opus/assets/phase1/restricted_section/6f.png",
     "backgroundMusic": null,
     "nextID": [
       "2302"
@@ -1447,7 +1447,7 @@
       "PLAYER 1: I can't, I can't do either!",
       "The pages tear free from the spine entirely, spiraling around them in a chaotic storm of paper."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869355/hopeless_opus/assets/phase1/restricted_section/2302and2303_new.mp4",
     "backgroundMusic": null,
     "nextID": [
       "2302_video"
@@ -1481,7 +1481,7 @@
       "PLAYER 1: Just get whatever you can!",
       "The book splits apart in Player 1's hands with a sound like breaking bone. Player 2 shouts their name. Then, just as suddenly, the pages fall still, drifting to the floor or settling into their hands."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869355/hopeless_opus/assets/phase1/restricted_section/2302and2303_new.mp4",
     "backgroundMusic": null,
     "nextID": [
       "2304"
@@ -1502,7 +1502,7 @@
       "PLAYER 2: I think so... but I don't know what just happened.",
       "Player 2 looks down at the fragments in their hands."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869357/hopeless_opus/assets/phase1/restricted_section/2304.png",
     "backgroundMusic": null,
     "nextID": [
       "2305"
@@ -1521,7 +1521,7 @@
     "text": [
       "PLAYER 2: I think the book just... broke itself apart."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869357/hopeless_opus/assets/phase1/restricted_section/2304.png",
     "backgroundMusic": null,
     "nextID": [
       "2401"
@@ -1539,7 +1539,7 @@
       "PLAYER 1: These aren't random pages, look at the edges. They fit together.",
       "PLAYER 2: And there's writing across the gaps... it's a poem. A fragmented one."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869359/hopeless_opus/assets/phase1/restricted_section/2401_and_2402.png",
     "backgroundMusic": null,
     "nextID": [
       "2402"
@@ -1558,7 +1558,7 @@
       "PLAYER 1: So the book literally throws itself apart and leaves us a puzzle.",
       "PLAYER 2: That's becoming a very strange evening. Let's put it back together, and maybe don't touch anything else that looks ancient, cursed, magical."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033497/hopeless_opus/story/MG2_shadow_figure_through_the_eye.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869359/hopeless_opus/assets/phase1/restricted_section/2401_and_2402.png",
     "backgroundMusic": null,
     "nextID": [
       "MG2"
@@ -1618,7 +1618,7 @@
       "PLAYER 1: It's whole again... and the poem?",
       "PLAYER 2: Still there. I think it wants us to read it."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033499/hopeless_opus/story/MG2_shadow_solved_the_shit.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791555672/hopeless_opus/assets/phase1/restricted_section/6f.png",
     "backgroundMusic": null,
     "nextID": [
       "2701"
@@ -1767,7 +1767,7 @@
       "PLAYER 2: Whoa.. what is that?",
       "Player 1 picks it up, turning it over in their hand, it catches the light, revealing a shape neither of them expected."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697219/hopeless_opus/assets/phase1/restricted_section/2602b_and_2701.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869360/hopeless_opus/assets/phase1/library/2602b_and_2701.png",
     "backgroundMusic": null,
     "nextID": [
       "2702"
@@ -1787,7 +1787,7 @@
       "PLAYER 2: Maybe it's not a bookmark at all.",
       "Player 1 turns it toward the light, and there, etched into the brass, is the same symbol from the manuscript."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697223/hopeless_opus/assets/phase1/restricted_section/2702.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869362/hopeless_opus/assets/phase1/library/2702_2703_2704.png",
     "backgroundMusic": null,
     "nextID": [
       "2703"
@@ -1806,7 +1806,7 @@
       "PLAYER 1: Look, there's an engraving on it. That's the same symbol from the book.",
       "PLAYER 2: So this wasn't just marking a page."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697228/hopeless_opus/assets/phase1/restricted_section/2703_and_2704.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869362/hopeless_opus/assets/phase1/library/2702_2703_2704.png",
     "backgroundMusic": null,
     "nextID": [
       "2704"
@@ -1823,7 +1823,7 @@
     "text": [
       "PLAYER 1: No. The book didn't just tell us something, it left us something."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791697228/hopeless_opus/assets/phase1/restricted_section/2703_and_2704.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869362/hopeless_opus/assets/phase1/library/2702_2703_2704.png",
     "backgroundMusic": null,
     "nextID": [
       "2801"
@@ -1913,7 +1913,7 @@
       "PLAYER 1: Yeah. The clue brought us here for a reason, but I don't think we're supposed to just stare at every wall until one of them starts talking to us.",
       "PLAYER 2: Knowing our luck, that's probably exactly what will happen."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033284/hopeless_opus/story/2901.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869366/hopeless_opus/assets/phase1/hasta_shilpa/2901_hastashilpa.png",
     "backgroundMusic": null,
     "nextID": [
       "2902"
@@ -2027,7 +2027,7 @@
     "text": [
       "PLAYER 1: Okay, that's actually pretty nice."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033306/hopeless_opus/story/3001-2.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791876382/hopeless_opus/story/3002.jpg",
     "backgroundMusic": null,
     "nextID": [
       "3003"
@@ -2097,7 +2097,7 @@
       "PLAYER 2: “If we're looking for the lotus, this feels like a good place to start. Symbols tend to show up in paintings for a reason.”",
       "PLAYER 1: “Then let's see if we can find ours.”"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033312/hopeless_opus/story/31.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869369/hopeless_opus/assets/phase1/hasta_shilpa/32a.png",
     "backgroundMusic": null,
     "nextID": [
       "33"
@@ -2117,7 +2117,7 @@
       "PLAYER 1: “Maybe the lotus isn't just a symbol. It could be connected to an actual object.”",
       "PLAYER 2: “Guess we start looking.”"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033312/hopeless_opus/story/31.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869371/hopeless_opus/assets/phase1/hasta_shilpa/32b.png",
     "backgroundMusic": null,
     "nextID": [
       "33"
@@ -2137,7 +2137,7 @@
       "PLAYER 2: “If the symbol came from somewhere old, these structures might be our best shot.”",
       "PLAYER 1: “Alright. Eyes open.”"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033312/hopeless_opus/story/31.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869374/hopeless_opus/assets/phase1/hasta_shilpa/32c.png",
     "backgroundMusic": null,
     "nextID": [
       "33"
@@ -2178,7 +2178,7 @@
       "PLAYER 2: “Finally. Let's see what all this praise around it is about.”",
       "They walk towards Kamal Mahal."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033312/hopeless_opus/story/31.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869377/hopeless_opus/assets/phase1/hasta_shilpa/33.png",
     "backgroundMusic": null,
     "nextID": [
       "3401"
@@ -2359,7 +2359,7 @@
       "PLAYER 1: These walls look ancient. I don't think this passage was built with Kamal Mahal. It might have been here long before the palace.",
       "PLAYER 2: Yeah, and look at these carvings. They're worn down, but someone clearly wanted this path remembered."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033332/hopeless_opus/story/3801a.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869379/hopeless_opus/assets/phase1/jaswanth/3801a.png",
     "backgroundMusic": null,
     "nextID": [
       "3802a"
@@ -2378,7 +2378,7 @@
       "PLAYER 1: Or hidden. Either way, we're getting pretty far from the safety of the palace.",
       "PLAYER 2: And we're getting closer to whatever they were hiding. Keep moving."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033454/hopeless_opus/story/location3.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869379/hopeless_opus/assets/phase1/jaswanth/3801a.png",
     "backgroundMusic": null,
     "nextID": [
       "3901a"
@@ -2397,7 +2397,7 @@
       "PLAYER 1: Oh… that's a temple. How has something that big been hidden out here all this time?",
       "PLAYER 2: Probably because whoever built it wanted it hidden. Look above the entrance, there's a lotus carved into the stone."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033454/hopeless_opus/story/location3.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869382/hopeless_opus/assets/phase1/jaswanth/3901a_3903c_3905d.png",
     "backgroundMusic": null,
     "nextID": [
       "3902a"
@@ -2416,7 +2416,7 @@
       "PLAYER 1: The same symbol we saw back in Kamal Mahal. So the puzzle was actually pointing us here.",
       "PLAYER 2: Which means there's a reason this place was worth hiding. Let's find out what it is."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033454/hopeless_opus/story/location3.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869382/hopeless_opus/assets/phase1/jaswanth/3901a_3903c_3905d.png",
     "backgroundMusic": null,
     "nextID": [
       "MG4A"
@@ -3036,7 +3036,7 @@
       "PLAYER 2: There it is, the lighthouse. Library, manuscript, Hasta Shilpa, Kamal Mahal, a temple... and now this.",
       "PLAYER 1: And now this."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033431/hopeless_opus/story/IMG_0438_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869384/hopeless_opus/assets/phase1/telescope_beach/4101.png",
     "backgroundMusic": null,
     "nextID": [
       "4102"
@@ -3055,7 +3055,7 @@
       "PLAYER 2: Three petal fragments in our hands, and somehow I feel like we're nowhere near the end.",
       "PLAYER 1: We're not."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033431/hopeless_opus/story/IMG_0438_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869386/hopeless_opus/assets/phase1/telescope_beach/4102_4103_4201_4202.png",
     "backgroundMusic": null,
     "nextID": [
       "4103"
@@ -3074,7 +3074,7 @@
       "The lighthouse beam sweeps slowly across them, casting long shadows before vanishing again.",
       "PLAYER 1: Because I don't think we're following the clues anymore, I think the clues are leading us somewhere."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033431/hopeless_opus/story/IMG_0438_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869386/hopeless_opus/assets/phase1/telescope_beach/4102_4103_4201_4202.png",
     "backgroundMusic": null,
     "nextID": [
       "4201"
@@ -3094,7 +3094,7 @@
       "PLAYER 2: That's not random.",
       "PLAYER 1: The light is beaming in a sequence.. it might be sort some of message"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033431/hopeless_opus/story/IMG_0438_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869386/hopeless_opus/assets/phase1/telescope_beach/4102_4103_4201_4202.png",
     "backgroundMusic": null,
     "nextID": [
       "4202"
@@ -3113,7 +3113,7 @@
       "PLAYER 2: Can we decode it?",
       "PLAYER 1: no other choice"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033431/hopeless_opus/story/IMG_0438_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869386/hopeless_opus/assets/phase1/telescope_beach/4102_4103_4201_4202.png",
     "backgroundMusic": null,
     "nextID": [
       "MG5"
@@ -3131,7 +3131,7 @@
       "PLAYER 1: Got it.",
       "PLAYER 2: What does it say?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033433/hopeless_opus/story/IMG_0440_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869392/hopeless_opus/assets/phase1/kapu_beach_win/mg5_01.png",
     "backgroundMusic": null,
     "nextID": [
       "4302a"
@@ -3148,7 +3148,7 @@
     "text": [
       "PLAYER 1: “Where wandering paths converge beneath the open sky, And countless footsteps gather where ancient echoes lie, Where hours may fold their course and forgotten ages meet, Seek the circle where all scattered threads converge and complete..”"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033433/hopeless_opus/story/IMG_0440_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869392/hopeless_opus/assets/phase1/kapu_beach_win/mg5_01.png",
     "backgroundMusic": null,
     "nextID": [
       "4303a"
@@ -3166,7 +3166,7 @@
       "PLAYER 1: Student Plaza.",
       "PLAYER 2: And two more petal fragments. We're almost there."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033433/hopeless_opus/story/IMG_0440_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869392/hopeless_opus/assets/phase1/kapu_beach_win/mg5_01.png",
     "backgroundMusic": null,
     "nextID": [
       "4401a"
@@ -3232,7 +3232,7 @@
       "PLAYER 2: Both look terrible.",
       "PLAYER 1: Pick one."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/f_auto,q_auto/v1791033358/hopeless_opus/story/45a_lighthouse_5s_shaky_final.mp4",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "46aa",
@@ -3258,7 +3258,7 @@
       "PLAYER 1: Hold on tight!",
       "PLAYER 2: I'm trying!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869394/hopeless_opus/assets/phase1/kapu_beach_win/mg5_03.png",
     "backgroundMusic": null,
     "nextID": [
       "46ab"
@@ -3278,7 +3278,7 @@
       "PLAYER 1: Don't say that!",
       "They begin climbing down."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869396/hopeless_opus/assets/phase1/kapu_beach_win/mg5_04.jpg",
     "backgroundMusic": null,
     "nextID": [
       "4701a"
@@ -3301,7 +3301,7 @@
       "PLAYER 2: Huff... Yeah. We're okay.",
       "They look at each other, both slowly realizing they're finally out."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869399/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05a.png",
     "backgroundMusic": null,
     "nextID": [
       "4702a"
@@ -3322,7 +3322,7 @@
       "PLAYER 1: I really thought we weren't getting out of there.",
       "PLAYER 2: Me too... but we're both here. That's what matters."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869402/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05b.png",
     "backgroundMusic": null,
     "nextID": [
       "4703a"
@@ -3345,7 +3345,7 @@
       "PLAYER 1: Wait...",
       "PLAYER 2: Oh no."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869404/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05c.png",
     "backgroundMusic": null,
     "nextID": [
       "4704a"
@@ -3368,7 +3368,7 @@
       "The ground begins collapsing around them, pieces of earth breaking away and falling into the darkness below.",
       "PLAYER 1: Move! Now!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869407/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05d.png",
     "backgroundMusic": null,
     "nextID": [
       "48a"
@@ -3388,7 +3388,7 @@
       "PLAYER 2: “Vehicles. Maybe we can use one to get out of here!”",
       "They rush towards them as the ground continues breaking apart behind them."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869411/hopeless_opus/assets/phase1/kapu_beach_win/mg5_06.png",
     "backgroundMusic": null,
     "nextID": [
       "49aa",
@@ -3412,7 +3412,7 @@
       "PLAYER 1: An old car... looks like it hasn't moved in years.",
       "PLAYER 2: Right now, I don't care. Get in!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869415/hopeless_opus/assets/phase1/kapu_beach_win/mg5_07a.png",
     "backgroundMusic": null,
     "nextID": [
       "5001a"
@@ -3430,7 +3430,7 @@
       "PLAYER 2: Is that... a scooty?",
       "PLAYER 1: It's old, but it'll do. Come on!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869418/hopeless_opus/assets/phase1/kapu_beach_win/mg5_07b.png",
     "backgroundMusic": null,
     "nextID": [
       "5001a"
@@ -3449,7 +3449,7 @@
       "PLAYER 1: Do you think we're actually getting out of this alive?",
       "PLAYER 2: Honestly? I'm starting to have doubts."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869421/hopeless_opus/assets/phase1/kapu_beach_win/mg5_08a.png",
     "backgroundMusic": null,
     "nextID": [
       "5002a"
@@ -3469,7 +3469,7 @@
       "PLAYER 1: We're alive. Somehow.",
       "PLAYER 2: Let's not test our luck again."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869421/hopeless_opus/assets/phase1/kapu_beach_win/mg5_08a.png",
     "backgroundMusic": null,
     "nextID": [
       "5101"
@@ -3488,7 +3488,7 @@
       "PLAYER 1: We're back.",
       "PLAYER 2: Let's empty out the backpack. We need to see everything we've collected."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033363/hopeless_opus/story/5101.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869424/hopeless_opus/assets/phase1/sp_game/5101.png",
     "backgroundMusic": null,
     "nextID": [
       "5102"
@@ -3509,7 +3509,7 @@
       "PLAYER 1: They can't be separate pieces. Look at them.",
       "PLAYER 2: They fit together."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033363/hopeless_opus/story/5101.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869427/hopeless_opus/assets/phase1/sp_game/5102.png",
     "backgroundMusic": null,
     "nextID": [
       "5103"
@@ -3567,7 +3567,7 @@
       "PLAYER 1: Whoa... look at the centre of the plaza.",
       "PLAYER 2: It's glowing."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033591/hopeless_opus/story/spbackground.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869430/hopeless_opus/assets/phase1/sp_game/5201.png",
     "backgroundMusic": null,
     "nextID": [
       "5202"
@@ -3590,7 +3590,7 @@
       "PLAYER 2: Wait—!",
       "The lotus is suddenly pulled toward the centre and magnetically locks into place."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033591/hopeless_opus/story/spbackground.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869433/hopeless_opus/assets/phase1/sp_game/5202.png",
     "backgroundMusic": null,
     "nextID": [
       "5203"
@@ -3666,7 +3666,7 @@
       "For a moment, nothing happens.",
       "PLAYER 1: Did we do something wrong?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869436/hopeless_opus/assets/phase1/sp_game/5301_5302.png",
     "backgroundMusic": null,
     "nextID": [
       "5302"
@@ -3687,7 +3687,7 @@
       "PLAYER 1: Why did the water stop?",
       "The surface of the fountain becomes unnaturally motionless."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869436/hopeless_opus/assets/phase1/sp_game/5301_5302.png",
     "backgroundMusic": null,
     "nextID": [
       "5303"
@@ -3707,7 +3707,7 @@
       "PLAYER 1: The water's going up.",
       "PLAYER 2: We've officially run out of explanations."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869438/hopeless_opus/assets/phase1/sp_game/5303_5304_5305.png",
     "backgroundMusic": null,
     "nextID": [
       "5304"
@@ -3726,7 +3726,7 @@
       "PLAYER 2: It's reacting to the light.",
       "PLAYER 1: No..."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869438/hopeless_opus/assets/phase1/sp_game/5303_5304_5305.png",
     "backgroundMusic": null,
     "nextID": [
       "5305"
@@ -3745,7 +3745,7 @@
       "PLAYER 1: What is happening?!",
       "PLAYER 2: I... I don't know!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869438/hopeless_opus/assets/phase1/sp_game/5303_5304_5305.png",
     "backgroundMusic": null,
     "nextID": [
       "5401"
@@ -3765,7 +3765,7 @@
       "The distortion expands, revealing a swirling space beyond the lotus.",
       "PLAYER 1: What... is that?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869440/hopeless_opus/assets/phase1/sp_game/5401_5402_5403.png",
     "backgroundMusic": null,
     "nextID": [
       "5402"
@@ -3785,7 +3785,7 @@
       "PLAYER 1: A doorway to where?",
       "The distortion suddenly tears open into a vast, swirling portal."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869440/hopeless_opus/assets/phase1/sp_game/5401_5402_5403.png",
     "backgroundMusic": null,
     "nextID": [
       "5403"
@@ -3805,7 +3805,7 @@
       "PLAYER 1: Holy that's a time portal.",
       "They stare at it, completely frozen."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869440/hopeless_opus/assets/phase1/sp_game/5401_5402_5403.png",
     "backgroundMusic": null,
     "nextID": [
       "5404"
@@ -3840,7 +3840,7 @@
       "(A portal opens at the Student Plaza.)",
       "End of phase 1"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791875033/hopeless_opus/story/55.png",
     "backgroundMusic": null,
     "nextID": [
       "55_phase2_bridge"
@@ -4009,7 +4009,7 @@
       "A deafening crash echoes across the beach.",
       "PLAYER 2: Oh no..."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "4502b"
@@ -4029,7 +4029,7 @@
       "PLAYER 1: The lighthouse is out.",
       "PLAYER 2: They can't see the shore."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "4503b"
@@ -4048,7 +4048,7 @@
       "One by one, ships begin veering towards the beach, their horns cutting through the night as the lighthouse remains completely dark.",
       "PLAYER 1: We need to get out of here!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033419/hopeless_opus/story/finalscene.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "4601b"
@@ -4066,7 +4066,7 @@
       "PLAYER 1: The whole lighthouse is shaking!",
       "PLAYER 2: Then let's get out before it comes down on us!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "4602b"
@@ -4084,7 +4084,7 @@
       "The staircase groans beneath them. Several steps collapse, leaving only a broken path towards the ground.",
       "They rush towards it."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/video/upload/v1791869388/hopeless_opus/assets/phase1/malishka/45a_lighthouse_final.mp4",
     "backgroundMusic": null,
     "nextID": [
       "4701b"
@@ -4103,7 +4103,7 @@
       "PLAYER 1: Rope or ladder?",
       "PLAYER 2: Neither looks very safe."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869390/hopeless_opus/assets/phase1/malishka/47_malishka.png",
     "backgroundMusic": null,
     "nextID": [
       "4702b"
@@ -4121,7 +4121,7 @@
     "text": [
       "PLAYER 1: We don't have much of a choice."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869390/hopeless_opus/assets/phase1/malishka/47_malishka.png",
     "backgroundMusic": null,
     "nextID": [
       "48ba",
@@ -4142,7 +4142,7 @@
       "PLAYER 1: Hold on tight!",
       "PLAYER 2: I'm trying!"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869394/hopeless_opus/assets/phase1/kapu_beach_win/mg5_03.png",
     "backgroundMusic": null,
     "nextID": [
       "4901b"
@@ -4194,7 +4194,7 @@
       "They finally reach the ground and stumble a few steps away from the lighthouse. Both are breathing heavily, exhausted from the climb down.",
       "For a few seconds, neither of them says anything."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869399/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05a.png",
     "backgroundMusic": null,
     "nextID": [
       "4902b"
@@ -4213,7 +4213,7 @@
       "PLAYER 2: Huff... Yeah. We're okay.",
       "They exchange a tired smile."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869402/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05b.png",
     "backgroundMusic": null,
     "nextID": [
       "4903b"
@@ -4232,7 +4232,7 @@
       "PLAYER 1: I really thought we weren't getting out of there.",
       "PLAYER 2: Me too. Let's just get back to campus before anything else happens."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869404/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05c.png",
     "backgroundMusic": null,
     "nextID": [
       "4904b"
@@ -4249,7 +4249,7 @@
     "text": [
       "They take one last look at the darkened lighthouse and the chaos along the beach before hurrying away."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869407/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05d.png",
     "backgroundMusic": null,
     "nextID": [
       "4905b"
@@ -4266,7 +4266,7 @@
       "PLAYER 1: Student Plaza. Then we figure out what that Shadow wanted.",
       "PLAYER 2: Deal. And preferably somewhere far away from lighthouses."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869407/hopeless_opus/assets/phase1/kapu_beach_win/mg5_05d.png",
     "backgroundMusic": null,
     "nextID": [
       "4906b"
@@ -4283,7 +4283,7 @@
     "text": [
       "They make their way towards Student Plaza, hoping the rest of the night will be considerably less eventful."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033436/hopeless_opus/story/IMG_0454_PNG.jpg",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791869411/hopeless_opus/assets/phase1/kapu_beach_win/mg5_06.png",
     "backgroundMusic": null,
     "nextID": [
       "5101"
@@ -4404,8 +4404,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3901d",
-      "3901c"
+      "3901c",
+      "3901d"
     ],
     "levelEnd": true,
     "choice": [],

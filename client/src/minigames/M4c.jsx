@@ -318,7 +318,6 @@ function M4c({
   const [hasStarted, setHasStarted] = useState(() =>
     alreadyCompleted || ((session?.begunAt != null || Boolean(loadLocalSession()?.board)) && computeInitialTime() > 0)
   )
-  const [hallwayMode, setHallwayMode] = useState('none')
   const [secondsRemaining, setSecondsRemaining] =
     useState(computeInitialTime)
   const [complete, setComplete] = useState(
@@ -326,6 +325,7 @@ function M4c({
   )
   const [skipped, setSkipped] = useState(false)
   const [message, setMessage] = useState('')
+  const [hallwayMode, setHallwayMode] = useState('none')
   const [pathRevealed, setPathRevealed] =
     useState(false)
   const [litPathCells, setLitPathCells] =
@@ -398,9 +398,7 @@ function M4c({
           return
         }
         setSecondsRemaining(remaining)
-        if (loadLocalSession()?.hallwayPassed) {
-          setHasStarted(true)
-        }
+        setHasStarted(true)
         if (game.livesLeft !== undefined) setLives(game.livesLeft)
         if (game.retries !== undefined) setRetries(game.retries)
         if (game.hintsUsed !== undefined) setHints(MAX_HINTS - game.hintsUsed)
@@ -428,9 +426,11 @@ function M4c({
   const hintsUsed = MAX_HINTS - hints
   const outcome = useMemo(() => {
     if (skipped) return { won: false, skipped: true, hintsUsed, retries }
-    // Win and loss have their own cutscenes (FAIL_VIDEO and WIN_IMAGE) with explicit continue controls
+    if (complete) return { won: true, hintsUsed, retries }
+    if (gameLost) return { won: false, hintsUsed, retries }
     return null
-  }, [skipped, hintsUsed, retries])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skipped, complete, gameLost, hints, retries])
 
   useMinigameOutcome(outcome, onComplete, ENDING_FALLBACK_MS)
 
@@ -470,7 +470,6 @@ function M4c({
   useEffect(() => {
     if (
       !hasStarted ||
-      hallwayMode !== 'none' ||
       secondsRemaining === 0 ||
       complete ||
       gameOver
@@ -488,7 +487,6 @@ function M4c({
       window.clearInterval(timer)
   }, [
     hasStarted,
-    hallwayMode,
     secondsRemaining,
     complete,
     gameOver,
@@ -1068,7 +1066,7 @@ function M4c({
 
       
 
-      {!hasStarted && hallwayMode === 'none' && (
+      {!hasStarted && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-[#17100b9c] p-5 backdrop-blur-[2px]">
 
           <section

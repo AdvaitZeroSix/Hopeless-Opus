@@ -119,8 +119,8 @@ bundle instead of eagerly imported.
 | `MG2` | `/m2` | `2401a` | `2401b` |
 | `MG3` | `/m3` | `3701a` | `3701c` |
 | `MG4A` | `/m4a` | `4001a` | `4001b` |
-| `MG4B` | `/m4b` | `3901c` | `3901c` |
-| `MG4C` | `/m4c` | `4001c` | `4001c` |
+| `MG4B` | `/m4b` | `3901c` | `3901d` |
+| `MG4C` | `/m4c` | `4001c` | `4001d` |
 | `MG5` | `/m5` | `4301a` | `4301b` |
 | `MG6` | `/m6` | `5201` | `5201` |
 | `MG7` | `/m7` | `5301` | `5301` |
@@ -132,7 +132,7 @@ depending on whether the team tried the key first.
 A node with a null component is skipped: the page advances straight through it.
 Every `MG*` node currently has a game.
 
-`MG6`, `MG4B`, `MG4C` and `MG7` have a single outcome, so win and lose lead to
+`MG6` and `MG7` have a single outcome, so win and lose lead to
 the same node. `M7` (Labyrinth of Lights) has no lose state at all — it reports a
 win once all eight rays connect.
 
