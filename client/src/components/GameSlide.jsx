@@ -777,8 +777,8 @@ export default function GameSlide() {
                   : "border-white/15 hover:border-amber-500/30"
               }`}
             >
-              {/* Scene portraits overlap the dialogue card's upper corners. */}
-              {sceneParticipants.left && (
+              {/* Only the character who is speaking shows a portrait, overlapping the dialogue card's upper corner. */}
+              {sceneParticipants.left && activeSpeakerSide === "left" && !currentLineData.isAction && (
                 <div
                   className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
                     activeSpeakerSide === "left"
@@ -808,7 +808,7 @@ export default function GameSlide() {
                 </div>
               )}
 
-              {sceneParticipants.right && (
+              {sceneParticipants.right && activeSpeakerSide === "right" && !currentLineData.isAction && (
                 <div
                   className={`pointer-events-none absolute -top-12 -right-6 z-10 flex flex-row-reverse items-center gap-3 transition-all duration-300 sm:-right-10 ${
                     activeSpeakerSide === "right"
