@@ -1505,7 +1505,7 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
         </section>
 
         {/* TIMER (from the rule) + INSTRUCTIONS BUTTON */}
-        <div className="absolute right-4 top-4 z-40 flex items-center gap-2 sm:right-6 sm:top-6 lg:right-7 lg:top-7">
+        <div className="absolute left-4 top-4 z-40 flex items-center gap-2 sm:left-6 sm:top-6 lg:left-7 lg:top-7">
           {hasTimer && (
             <div
               role="timer"
@@ -1543,7 +1543,7 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
         </div>
 
         {/* HINTS */}
-        <aside className="absolute right-4 top-18 z-30 flex w-64 flex-col gap-3 sm:right-6 sm:top-20 lg:right-7 lg:top-21">
+        <aside className="absolute left-4 top-18 z-30 flex w-64 flex-col gap-3 sm:left-6 sm:top-20 lg:left-7 lg:top-21">
           <button
             type="button"
             onClick={consultRecord}

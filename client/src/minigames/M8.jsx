@@ -1422,7 +1422,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
           onClick={() => setInstructionsOpen(true)}
           className="
             fixed
-            right-3
+            left-3
             top-3
             z-40
             flex
@@ -1442,7 +1442,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
             transition
             hover:border-amber-200/60
             hover:bg-[#382b1b]
-            sm:right-5
+            sm:left-5
             sm:top-4
           "
           aria-label="Open game instructions"
