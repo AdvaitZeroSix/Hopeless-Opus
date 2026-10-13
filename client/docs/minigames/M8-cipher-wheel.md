@@ -7,17 +7,21 @@
 > **Summary**: A three-ring decoding puzzle. The player spins a binary ring, a
 > letter ring and a symbol ring to a calibration clue from a parchment, locks
 > them, then turns the joined wheel to each binary code in turn and presses
-> Reveal to recover a letter. Three inscriptions (VIJAY, NAGAR and 1564, with some cells pre-filled) must be decoded
+> Reveal to recover a letter. Two inscriptions (VIJAYA and NAGARA; the year 1564 is printed on the parchment) must be decoded
 > within 5 minutes and 3 lives. Ancient flat styling: sharp corners, yellowed
 > paper, wooden section frames, brass dial.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M8.jsx`](../../src/minigames/M8.jsx)
-> - Parchment clue: [`client/src/assets/M8/parchment-hint.png`](../../src/assets/M8/parchment-hint.png)
+> - Parchment clue: [`client/src/assets/M8/parchment_hint.jpeg`](../../src/assets/M8/parchment_hint.jpeg)
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG8`, `/m8`)
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-14 — new parchment image (`parchment_hint.jpeg`, bundled locally): the answer is now VIJAYA / NAGARA, six
+>   codes each with no pre-filled cells, and the year 1564 is printed on the parchment, so the third (year)
+>   inscription is gone. Instructions and the win screen (VIJAYA · NAGARA · 1564) updated. Start now calls
+>   `/minigames/begin`, so the countdown and score begin when Start is pressed.
 > - 2026-10-13 AdvaitZeroSix — time limit raised from 3 to 5 minutes (`MG8` rule and `DEFAULT_DURATION`); answer changed from SURYA / VARA to VIJAY / NAGAR / 1564: three inscriptions,
 >   pre-filled (`given`) cells, and a Roman-numeral year (V, VI) in the third. The parchment image still
 >   shows the old two inscriptions and needs replacing.
@@ -46,8 +50,8 @@ Default export `M8`. One screen with three wooden-framed sections:
 - **Wheel** — the cipher wheel with a fixed pointer at the top, a brass lock in
   the centre and a **Reveal** button.
 - **Parchment** — hearts (lives), the recovered parchment image
-  (`parchment-hint.png`) showing both inscriptions' calibration clues and code
-  rows (the inactive one is dimmed), and two inscription tabs.
+  (`parchment_hint.jpeg`) showing both inscriptions' calibration clues and code
+  rows (the inactive one is dimmed) and the year 1564, and two inscription tabs.
 - **Status** — the sand timer and the decoded letters so far.
 
 An instructions dialog opens on load. **Start** begins the game, and the
@@ -75,12 +79,12 @@ An instructions dialog opens on load. **Start** begins the game, and the
 
 | Inscription | Answer | Codes | Calibration key (code / letter) | Hint |
 |---|---|---|---|---|
-| I | VIJAY | `1011 100 1111` (I, A given) | `101` / U | "The first half of an empire's name: victory." |
-| II | NAGAR | `1101 011 1001` (both A's given) | `10` / O | "The second half of an empire's name: a city." |
-| III | 1564 | `1011 1011 111` (1, 4 given; V and VI) | `11` / T | "A year, with its middle digits written as Roman numerals." |
+| I | VIJAYA | `1011 111 100 01 1111 01` | `101` / U | "The first half of an empire's name: victory." |
+| II | NAGARA | `1101 01 011 01 1001 01` | `10` / O | "The second half of an empire's name: a city." |
 
-Each word also has a `layout` of cells: `given` cells are pre-filled, `count` cells take that
-many reveals (VI takes two). `fillLayout` lays the revealed letters into it.
+The year 1564 is printed on the parchment (`GIVEN_YEAR`) and is not decoded; it is only added to
+the win screen. Each word also has a `layout` of six cells, one reveal each (`given` cells would be
+pre-filled, but none are used now). `fillLayout` lays the revealed letters into it.
 
 The calibration key deliberately pairs a code with a *different* letter (`101`
 is really E), so the clue has to be read off the parchment, not worked out.

@@ -331,20 +331,23 @@ function Hero({ token }) {
       <div className="home-content flex flex-1 items-center px-[clamp(28px,5.2vw,72px)] pb-28 pt-6 max-[780px]:justify-center max-[780px]:text-center">
         <div className="w-[min(880px,100%)]">
           {/* Translucent black tint behind the title and description */}
-          <div className="rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+          <div className="w-fit max-w-full rounded-[6px] bg-black/45 px-[clamp(28px,4vw,64px)] py-[clamp(26px,3.4vw,52px)] max-[780px]:mx-auto shadow-[0_0_60px_rgb(0_0_0/0.35)] backdrop-blur-[2px]">
+            {/* w-fit: the heading sets the width and the description matches it */}
+            <div className="w-fit max-w-full max-[780px]:mx-auto">
             <div className="[perspective:900px]">
               <h1
                 id="home-title"
-                className={`home-title ${goldTextOutlined} m-0 font-cinzel text-[clamp(52px,8.4vw,132px)] font-bold uppercase leading-[0.95] tracking-[.02em]`}
+                className={`home-title ${goldTextOutlined} m-0 font-cinzel text-[clamp(44px,6.8vw,104px)] font-bold leading-[0.95] tracking-[.02em]`}
               >
                 {content.title.map((line) => <span key={line} className="block">{line}</span>)}
               </h1>
             </div>
             <Ornament className="home-hero-ornament max-[780px]:mx-auto" />
 
-            <p className="home-copy m-0 mt-7 max-w-[760px] font-cinzel text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
+            <p className="home-copy m-0 mt-7 w-0 min-w-full font-cinzel text-[clamp(14px,1.2vw,18px)] leading-[1.8] text-[#f4ead8] [text-shadow:0_1px_2px_rgb(0_0_0),0_2px_16px_rgb(0_0_0/0.9)] max-[780px]:mx-auto max-[780px]:leading-[1.7]">
               {content.copy}
             </p>
+            </div>
           </div>
 
           <div className="mt-10 flex max-[780px]:justify-center max-[620px]:mt-8">
