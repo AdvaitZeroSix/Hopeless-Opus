@@ -814,16 +814,6 @@ export default function GameSlide() {
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Visual Novel Dialogue Box */}
-            <div
-              onClick={advanceDialogue}
-              className={`group relative cursor-pointer rounded-2xl bg-gray-950/90 backdrop-blur-xl border p-6 md:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all ${activeSpeakerConfig
-                ? activeSpeakerConfig.dialogueBorder
-                : "border-white/15 hover:border-amber-500/30"
-                }`}
-            >
 
               {/* Dialogue Text with Typewriter */}
               <div
