@@ -2,9 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
-import assetMap from '../story/cloudinaryAssetMap.json'
+import hintImage from '../assets/M8/parchment_hint.jpeg'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
-const hintImage = assetMap['assets/M8/parchment-hint.png'] || assetMap['M8/parchment-hint.png']
+// The parchment already shows this year (and the key and code row for each word),
+// so it is not an inscription the player decodes.
+const GIVEN_YEAR = '1564'
 
 const FALLBACK_MINIGAME_ID = 'MG8'
 const STORAGE_KEY = 'm8_cipher_session'
@@ -61,31 +64,22 @@ const CODE_INDEX = Object.fromEntries(
 // by that many reveals (the Roman numeral VI takes two).
 const WORDS = [
   {
-    id: 'vijay',
+    id: 'vijaya',
     label: 'Inscription I',
-    answer: 'VIJAY',
-    codes: ['1011', '100', '1111'],
-    layout: [{ count: 1 }, { given: 'I' }, { count: 1 }, { given: 'A' }, { count: 1 }],
+    answer: 'VIJAYA',
+    codes: ['1011', '111', '100', '01', '1111', '01'],
+    layout: [{ count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }],
     key: { code: '101', letter: 'U' },
     hint: "The first half of an empire's name: victory.",
   },
   {
-    id: 'nagar',
+    id: 'nagara',
     label: 'Inscription II',
-    answer: 'NAGAR',
-    codes: ['1101', '011', '1001'],
-    layout: [{ count: 1 }, { given: 'A' }, { count: 1 }, { given: 'A' }, { count: 1 }],
+    answer: 'NAGARA',
+    codes: ['1101', '01', '011', '01', '1001', '01'],
+    layout: [{ count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }],
     key: { code: '10', letter: 'O' },
     hint: "The second half of an empire's name: a city.",
-  },
-  {
-    id: 'year',
-    label: 'Inscription III',
-    answer: '1564',
-    codes: ['1011', '1011', '111'],
-    layout: [{ given: '1' }, { count: 1 }, { count: 2 }, { given: '4' }],
-    key: { code: '11', letter: 'T' },
-    hint: 'A year, with its middle digits written as Roman numerals (V and VI).',
   },
 ]
 
@@ -799,7 +793,7 @@ function InstructionsContent() {
       number: '04',
       title: 'Recover every inscription',
       description:
-        'A word is decoded when its last letter is revealed. Some letters are already given. Decode all three inscriptions to win.',
+        `A word is decoded when its last letter is revealed. Decode both inscriptions to win. The year, ${GIVEN_YEAR}, is already written on the parchment.`,
     },
   ]
 
@@ -821,7 +815,7 @@ function InstructionsContent() {
         </p>
 
         <p className="mt-1 font-serif text-xl leading-relaxed text-amber-50">
-          Three rings. Three inscriptions. One ancient mystery.
+          Three rings. Two inscriptions. One ancient mystery.
         </p>
 
       </div>
@@ -1300,29 +1294,29 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
       let duration = timerSeconds
 
-      try {
-        const { data } = await api.post('/minigames/start', { minigameId })
-        if (data?.game) {
-          if (data.game.timerSeconds) {
-            duration = data.game.timerSeconds
-            setTimerSeconds(duration)
-          }
-          if (data.game.retries !== undefined) setRetries(data.game.retries)
-          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
-          // Returning player keeps remaining time instead of a fresh clock.
-          if (data.game.startedAt) {
-            const elapsed = Math.max(
-              0,
-              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
-            )
-            setTimeLeft(Math.max(0, duration - elapsed))
-          } else {
-            setTimeLeft(duration)
-          }
-          onSessionUpdate?.(data.game)
+      // Starts the server clock now (once per session), so the countdown and the
+      // elapsed-time score exclude the time spent on the instructions.
+      const game = await beginMinigame(minigameId)
+      if (game) {
+        if (game.timerSeconds) {
+          duration = game.timerSeconds
+          setTimerSeconds(duration)
         }
-      } catch (err) {
-        console.warn('Could not start minigame on server:', err)
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+        // A repeat call keeps the original startedAt, so a returning player keeps
+        // their remaining time instead of a fresh clock.
+        if (game.startedAt && game.begunAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+          )
+          setTimeLeft(Math.max(0, duration - elapsed))
+        } else {
+          setTimeLeft(duration)
+        }
+        onSessionUpdate?.(game)
+      } else {
         setTimeLeft(duration)
       }
 
@@ -1674,17 +1668,17 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
                 <img
                   src={hintImage}
-                  alt="A parchment showing the inscriptions, each with a calibration clue and a row of binary codes"
+                  alt="A parchment showing two inscriptions, each with a calibration clue and a row of binary codes, and the year 1564"
                   className="block max-h-[52svh] w-auto max-w-full drop-shadow-[0_14px_26px_rgba(0,0,0,.75)]"
                   draggable="false"
                 />
 
                 <div
-                  className={`pointer-events-none absolute inset-x-0 h-[52%] bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
+                  className={`pointer-events-none absolute inset-x-0 bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
                     activeWord === 0
-                      ? 'bottom-0'
+                      ? 'top-[47.5%] h-[37.5%]'
                       : activeWord === 1
-                      ? 'top-0'
+                      ? 'top-0 h-[47.5%]'
                       : 'hidden'
                   }`}
                   aria-hidden="true"
@@ -1696,7 +1690,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
             {/* inscription tabs */}
 
-            <div className="relative z-10 grid w-full shrink-0 grid-cols-3 gap-2">
+            <div className="relative z-10 grid w-full shrink-0 grid-cols-2 gap-2">
 
               {WORDS.map(
                 (item, index) => (
@@ -1931,7 +1925,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
               </h2>
 
               <p className="mt-3 font-serif text-2xl tracking-[.18em] text-[#f3dfb1]">
-                {WORDS.map((item) => item.answer).join(' · ')}
+                {[...WORDS.map((item) => item.answer), GIVEN_YEAR].join(' · ')}
               </p>
 
             </div>
