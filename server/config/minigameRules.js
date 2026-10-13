@@ -1,6 +1,7 @@
 export const MINIGAME_RULES = {
   // Phase 1
   MG1A: { baseScore: 100, timerSeconds: 600, maxLives: 3, maxHints: 3, allowSkip: false, trackResets: true },
+  MG1C: { baseScore: 100, timerSeconds: 600, maxLives: 3, maxHints: 3, allowSkip: false, trackResets: true },
   // MG1BD is the same puzzle reached via an alternate story branch; normalizeMinigameId()
   // below folds it into MG1B so there is a single scoring/session entry for both.
   MG1B: { baseScore: 100, timerSeconds: 300, maxLives: 3, maxHints: 0, allowSkip: false, trackResets: false },
@@ -42,7 +43,9 @@ export const MINIGAME_RULES = {
 export const normalizeMinigameId = (id = "") => {
   const upper = String(id).toUpperCase().trim().replace(/^(?:[123]_)+/, "");
   const normalized = upper.startsWith("MG") ? upper : upper.startsWith("M") ? `MG${upper.slice(1)}` : `MG${upper}`;
-  // MG1BD is an alternate-branch alias of MG1B; fold it here so every lookup
-  // (hints, retries, completion, status) resolves to one shared session.
-  return normalized === "MG1BD" ? "MG1B" : normalized;
+  // MG1BD is an alternate-branch alias of MG1B; MG1C is an alternate-branch alias of MG1A.
+  // Fold them here so every lookup (hints, retries, completion, status) resolves to one shared session.
+  if (normalized === "MG1BD") return "MG1B";
+  if (normalized === "MG1C") return "MG1A";
+  return normalized;
 };

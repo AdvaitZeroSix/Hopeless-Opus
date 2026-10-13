@@ -9,6 +9,7 @@ import { lazy } from "react";
  */
 export const MINIGAMES = {
   MG1A: { route: '/m1a', Component: lazy(() => import('./M1A.jsx')) },
+  MG1C: { route: '/m1a', Component: lazy(() => import('./M1A.jsx')) },
   MG1B: { route: '/m1b', Component: lazy(() => import('./M1b.jsx')) },
   MG1BD: { route: '/m1b', Component: lazy(() => import('./M1b.jsx')) },
   MG2: { route: '/m2', Component: lazy(() => import('./M2.jsx')) },
@@ -43,6 +44,7 @@ export const MINIGAMES = {
 
 export const NEXT_MINIGAME_ROUTES = {
   MG1A: "/m1b",
+  MG1C: "/m2",
   MG1B: "/m2",
   MG1BD: "/m2",
   MG2: "/m3",
