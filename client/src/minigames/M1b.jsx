@@ -385,6 +385,9 @@ export default function OneB({
   const timerDurationSeconds = session?.timerSeconds || GAME_SECONDS
 
   const [started, setStarted] = useState(false)
+  // Lets the mount-time status sync know Start was already pressed, so a late
+  // response can't overwrite the running countdown.
+  const startedRef = useRef(false)
   // The loader's startedAt only allocates a session; the clock runs from begunAt
   // (set when Start is pressed), so the full time shows until then.
   const [seconds, setSeconds] = useState(() => {
@@ -428,7 +431,7 @@ export default function OneB({
           setStarted(true)
           return
         }
-        if (game.startedAt && game.begunAt) {
+        if (game.startedAt && game.begunAt && !startedRef.current) {
           const duration = game.timerSeconds || timerDurationSeconds
           const elapsed = Math.floor(
             (Date.now() - new Date(game.startedAt).getTime()) / 1000
@@ -568,10 +571,13 @@ export default function OneB({
 
   // Start game handler
   const handleStartGame = async () => {
+    startedRef.current = true
     // Starts the server clock now (once per session), so the countdown and the
     // elapsed-time score exclude the time spent on the instructions.
     const game = await beginMinigame(minigameId)
-    if (game?.startedAt) {
+    // Only a begun session carries a clock that starts at this press; a fallback
+    // /start (no begunAt) holds the loader's older startedAt, so keep full time.
+    if (game?.startedAt && game.begunAt) {
       const duration = game.timerSeconds || timerDurationSeconds
       const elapsed = Math.max(
         0,

@@ -257,7 +257,10 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   // resume the same value with zero extra hits. The countdown is derived from it.
   const [elapsed, setElapsed] = useState(0);
   const timeLeft = Math.max(0, timerDuration - elapsed);
-  const timeUp = !solved && !skipped && (timedOutOnServer || (started && timeLeft === 0));
+  // Set the moment a win or skip is sent, so a countdown reaching zero while that
+  // request is in flight can't also record a loss (one result per session).
+  const [finishing, setFinishing] = useState(false);
+  const timeUp = !solved && !skipped && !finishing && (timedOutOnServer || (started && timeLeft === 0));
   const loseRef = useRef(false);
   const sessionInitRef = useRef(false);
   // Hint state. `hintModal` is null, { mode: "offer" }, { mode: "view", stage }
@@ -296,10 +299,10 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   // Local countdown (as elapsed seconds); runs only after Start, resumes from
   // startedAt after reload, and stops once the case ends or time is up.
   useEffect(() => {
-    if (!started || solved || skipped || timeUp) return undefined;
+    if (!started || solved || skipped || finishing || timeUp) return undefined;
     const interval = window.setInterval(() => setElapsed((n) => n + 1), 1000);
     return () => window.clearInterval(interval);
-  }, [started, solved, skipped, timeUp]);
+  }, [started, solved, skipped, finishing, timeUp]);
 
   // Persist frontend board state so reloads restore placements/retries.
   useEffect(() => {
@@ -668,8 +671,9 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   };
 
   const handleMethod = async (id) => {
-    if (solved || !culpritLocked) return;
+    if (solved || finishing || timeUp || !culpritLocked) return;
     if (id === "HIDDEN_PASSAGE") {
+      setFinishing(true);
       setEntryMethod(id);
       clearLocalSession();
       try {
@@ -694,7 +698,8 @@ export default function M9E({ onComplete, session, onSessionUpdate }) {
   };
 
   const handleSkip = async () => {
-    if (solved || skipped) return;
+    if (solved || skipped || finishing || timeUp) return;
+    setFinishing(true);
     setConfirmSkip(false);
     clearLocalSession();
     try {
