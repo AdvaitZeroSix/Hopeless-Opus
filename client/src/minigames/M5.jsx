@@ -1172,7 +1172,7 @@ export default function M5({
     <>
       {!started ? (
         <LighthouseScene
-          onStart={handleStartGame}
+          onStart={handleStartGame}
         />
       ) : (
         <TelescopeScene
@@ -1187,7 +1187,7 @@ export default function M5({
           outcome={outcome}
           onMorseComplete={handleMorseComplete}
           onInstructionsClose={() => setInstructionsAcknowledged(true)}
-          showInstructionsOnLoad={!instructionsAcknowledged}
+          showInstructionsOnLoad={!instructionsAcknowledged}
         />
       )}
     </>
