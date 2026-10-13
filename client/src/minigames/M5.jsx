@@ -11,16 +11,7 @@ const MINIGAME_ID = "MG5";
 const DEFAULT_GAME_SECONDS = 180;
 const STORAGE_KEY = "m5_lighthouse_session";
 
-function formatGameDuration(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
 
-  if (seconds === 0) {
-    return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-  }
-
-  return `${minutes}m ${seconds}s`;
-}
 
 function saveLocalSession(data) {
   try {
@@ -464,7 +455,6 @@ function TelescopeScene({
   onMorseComplete,
   onInstructionsClose,
   showInstructionsOnLoad,
-  totalTimeSeconds,
 }) {
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
@@ -651,25 +641,10 @@ function TelescopeScene({
               How to read the night
             </h2>
 
-            <p className="mt-3 text-[#f5d98a]">
-              You have {formatGameDuration(totalTimeSeconds)} in total to
-              complete this game.
-            </p>
-
             <ol className="mt-4 list-decimal space-y-3 pl-5">
-              <li>
-                Drag either knob like a dial. Knob I changes the blur by 7
-                per step and Knob II changes it by 3. The lens clears only
-                when Blur reaches exactly 0.
-              </li>
-              <li>
-                After the knobs clear the lens, watch the lighthouse flashes
-                carefully and use them to decode the hidden word.
-              </li>
-              <li>
-                Enter the decoded word and press Confirm. You have only one
-                chance to submit your answer.
-              </li>
+              <li>Turn the dials until the lens runs clear.</li>
+              <li>The lighthouse is speaking. Learn its language.</li>
+              <li>Name what it says. The sea grants a single answer.</li>
             </ol>
 
             <button
@@ -723,7 +698,7 @@ function TelescopeScene({
   );
 }
 
-function LighthouseScene({ onStart, totalTimeSeconds }) {
+function LighthouseScene({ onStart }) {
   const [
     instructionsOpen,
     setInstructionsOpen,
@@ -851,42 +826,22 @@ function LighthouseScene({ onStart, totalTimeSeconds }) {
               the stone.
             </p>
 
-            <p className="mt-3 text-[#f5d98a]">
-              You have {formatGameDuration(totalTimeSeconds)} in total to
-              complete this game.
-            </p>
-
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
-                <strong>Adjust the lens:</strong>{" "}
-                drag either knob like a dial.
-                Knob I changes the blur by 7
-                per rotation step, while Knob
-                II changes it by 3. Drag
-                clockwise to add and
-                counter-clockwise to subtract.
-                The lens clears only when the
-                blur value is exactly 0.
+                <strong>The lens:</strong>{" "}
+                drag the dials like a combination lock until the
+                glass runs clear.
               </li>
 
               <li>
-                <strong>Decode the word:</strong>{" "}
-                after the knobs clear the lens,
-                watch the lighthouse flashes
-                carefully and use them to work
-                out the hidden word.
+                <strong>The signal:</strong>{" "}
+                the lighthouse is speaking. Learn its language.
               </li>
 
               <li>
-                <strong>Answer the word:</strong>{" "}
-                type the word you believe the
-                lighthouse is sending into the
-                input field and press Confirm.
-                You have only one chance to submit
-                your answer. A correct answer means
-                you win and the story continues.
-                A wrong answer means you lose,
-                and the game is skipped.
+                <strong>The answer:</strong>{" "}
+                name what it says. The sea grants a single answer;
+                a wrong one ends the game.
               </li>
             </ol>
 
@@ -1218,7 +1173,6 @@ export default function M5({
       {!started ? (
         <LighthouseScene
           onStart={handleStartGame}
-          totalTimeSeconds={timerDurationSeconds}
         />
       ) : (
         <TelescopeScene
@@ -1234,7 +1188,6 @@ export default function M5({
           onMorseComplete={handleMorseComplete}
           onInstructionsClose={() => setInstructionsAcknowledged(true)}
           showInstructionsOnLoad={!instructionsAcknowledged}
-          totalTimeSeconds={timerDurationSeconds}
         />
       )}
     </>

@@ -527,9 +527,16 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
    * =======================================================
    */
 
-  const continueToPuzzle = async () => {
+  const continueToPuzzle = () => {
     setShowParchment(false);
     setScene("puzzle");
+    // Show the rules first; the session and timer start once they are closed
+    if (!started) setShowInstructions(true);
+  };
+
+  const closeInstructions = async () => {
+    setShowInstructions(false);
+    if (started) return;
     // Single backend hit: open the server session so the timer survives reloads
     if (!startPostedRef.current) {
       startPostedRef.current = true;
@@ -921,7 +928,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
       {showInstructions && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm"
-          onClick={() => setShowInstructions(false)}
+          onClick={() => closeInstructions()}
         >
           <div
             className="w-full max-w-lg border border-[#bd8442] bg-[#1b0d05] p-8 shadow-[0_30px_100px_rgba(0,0,0,.8)]"
@@ -954,15 +961,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <p>A symbol can move only when it is directly beside the empty space.</p>
               <p>Click a symbol to slide it into the empty position.</p>
               <p>You can also use the arrow keys to control the puzzle.</p>
-              <p>You have 5 minutes to solve the puzzle.</p>
+              <p>You have 5 minutes to solve the puzzle. The timer starts when you press START.</p>
             </div>
 
             <button
               type="button"
-              onClick={() => setShowInstructions(false)}
+              onClick={() => closeInstructions()}
               className="mt-7 w-full border border-[#bd8442] bg-[#6d3f17] px-6 py-3 text-xs tracking-[.2em] text-[#f1d29b] transition hover:bg-[#8a501d]"
             >
-              CLOSE
+              {started ? "CLOSE" : "START"}
             </button>
           </div>
         </div>
