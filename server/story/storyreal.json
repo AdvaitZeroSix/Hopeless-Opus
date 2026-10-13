@@ -2740,10 +2740,72 @@
     "storyID": "3903c",
     "text": [
       "PLAYER 2: UGh..whatever we're collecting, it keeps leading us somewhere new.",
-      "PLAYER 1: Then let's find this shrine. Hopefully this time we're allowed to stay dry.",
-      "They follow the overgrown path. A massive ancient temple appears through the trees."
+      "PLAYER 1: Then let's find this shrine. Hopefully this time we're allowed to stay dry."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033338/hopeless_opus/story/3901-3cand3903d.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3904c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 2",
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "3904c",
+    "text": [
+      "They follow the overgrown path. A massive ancient temple appears through the trees.",
+      "PLAYER 1: Oh… that's a temple. How has something that big been hidden out here all this time?",
+      "PLAYER 2: Probably because whoever built it wanted it hidden. Look above the entrance, there's a lotus carved into the stone.",
+      "PLAYER 1: The same symbol we saw back in Kamal Mahal. So the puzzle was actually pointing us here.",
+      "PLAYER 2: Which means there's a reason this place was worth hiding. Let's find out what it is."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033454/hopeless_opus/story/location3.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3905c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      "Player 1",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "3905c",
+    "text": [
+      "The players enter the temple. At the end of the chamber, they find a massive sealed doorway. At its center is a circular depression shaped like a lotus petal fragment.",
+      "PLAYER 1: Wait... look at the door.",
+      "PLAYER 2: That shape... it's the same as the petal fragments we've been collecting.",
+      "Player 1 fits the petal fragment into the depression. The doorway begins to glow, and the circular mechanism slowly unlocks."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033348/hopeless_opus/story/3905c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3906c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "3906c",
+    "text": [
+      "PLAYER 2: So the petals aren't just clues. They're keys too."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791033348/hopeless_opus/story/3905c.png",
     "backgroundMusic": null,
     "nextID": [
       "MG4C"
@@ -2751,10 +2813,7 @@
     "levelEnd": true,
     "choice": [],
     "characters": [
-      "Player 2",
-      null,
-      null,
-      null
+      "Player 2"
     ]
   },
   {
