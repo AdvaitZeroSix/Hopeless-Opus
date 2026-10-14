@@ -1,13 +1,13 @@
 [
   {
-    "storyID": "1001",
+    "storyID": "2_1001",
     "text": [
       "The portal does not close so much as it unstitches, a single bright seam tearing along its length, and in the space of a heartbeat, the two of them are no longer standing in the same century, let alone the same room."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1001a"
+      "2_1001a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "storyID": "1001a",
+    "storyID": "2_1001a",
     "text": [
       "Player 2 wakes to the smell of wet earth and something green and untamed. Ahead of her, a step-well descends into the ground in a slow spiral of stone, its lower steps swallowed by shadow long before they reach the water. Nearby, a cluster of figures move through the motions of a ritual unhurried, exact, the kind of precision that comes only from repetition across lifetimes. And carefully, deliberately, they keep their distance from one particular stretch of the steps.",
       "PLAYER 2: Where in god's name have I ended up?"
@@ -24,7 +24,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1001b"
+      "2_1001b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -34,14 +34,14 @@
     ]
   },
   {
-    "storyID": "1001b",
+    "storyID": "2_1001b",
     "text": [
       "The ritual does not pause for her arrival. Hands trace old shapes in the air with the certainty of muscle memory centuries deep. Nothing here not the fabric, not the tools, not the low murmur of the chant belongs to the world she left behind."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG8"
+      "2_MG8"
     ],
     "levelEnd": false,
     "choice": [],
@@ -50,15 +50,15 @@
     ]
   },
   {
-    "storyID": "MG8",
+    "storyID": "2_MG8",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1002a",
-      "1002d"
+      "2_1002a",
+      "2_1002d"
     ],
     "levelEnd": true,
     "choice": [],
@@ -67,7 +67,7 @@
     ]
   },
   {
-    "storyID": "1002a",
+    "storyID": "2_1002a",
     "text": [
       "PLAYER 2: Vijayanagara… 1564? Is that where I am?",
       "PLAYER 2: The stepwell… the people… everything. This isn't a set or some historical reconstruction. This is real. Am I actually… here? In the past?",
@@ -77,7 +77,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1002b"
+      "2_1002b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -89,7 +89,7 @@
     ]
   },
   {
-    "storyID": "1002d",
+    "storyID": "2_1002d",
     "text": [
       "OLD WOMAN: What you seek to solve is Vijayanagara…1564.",
       "PLAYER 2: Vijayanagara? 1564? What are you talking about? How can a place from centuries ago hold the answers I seek?",
@@ -98,7 +98,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1002e"
+      "2_1002e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -109,7 +109,7 @@
     ]
   },
   {
-    "storyID": "1002e",
+    "storyID": "2_1002e",
     "text": [
       "OLD WOMAN: What you seek is there, waiting beneath the forgotten stones. This book it your guide. It will lead you where you must go.",
       "PLAYER 2: Wait! Who are you? How do you know what I'm looking for?",
@@ -118,7 +118,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1002a"
+      "2_1002a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -129,7 +129,7 @@
     ]
   },
   {
-    "storyID": "1002b",
+    "storyID": "2_1002b",
     "text": [
       "The name repeats, page after page, the Acharya, tangled among fragments she can only half assemble. Without quite deciding to, she lifts a stub of charcoal from the journal's spine and writes into its margin herself, as though the book had been waiting for her hand all along. Writing, voice barely above a whisper, then staring at the words a moment too long, as if daring them to be untrue",
       "PLAYER 2: Vijayanagara... fifteen-sixty-four. If that's really where I am, then whatever I'm looking for starts with this Acharya, and I don't have the first idea who that is."
@@ -137,7 +137,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1002c"
+      "2_1002c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -147,14 +147,14 @@
     ]
   },
   {
-    "storyID": "1002c",
+    "storyID": "2_1002c",
     "text": [
       "Centuries away, on a page that has not yet been written, the same ink begins to surface and the story, like the girl who set it in motion, splits quietly in two."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003f"
+      "2_1003f"
     ],
     "levelEnd": false,
     "choice": [],
@@ -163,14 +163,14 @@
     ]
   },
   {
-    "storyID": "1003f",
+    "storyID": "2_1003f",
     "text": [
       "Player 1 finds himself stranded, alone, exactly where the portal once stood- except the portal is gone, and Student Plaza has never felt less like a place he knows. The circle that tore them apart has left nothing behind but a scorch mark in the stone, as if the world itself flinched and never quite recovered."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003a"
+      "2_1003a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -179,7 +179,7 @@
     ]
   },
   {
-    "storyID": "1003a",
+    "storyID": "2_1003a",
     "text": [
       "He turns in a slow circle, half-expecting her to simply reappear if he looks hard enough. The plaza offers nothing back- no sound, no movement, not even the ordinary hum of campus at night.",
       "PLAYER 1: (quiet, almost to himself) Okay. Okay, think, she was right here. She was standing right here, and now there's nothing, not even the...",
@@ -188,7 +188,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003g"
+      "2_1003g"
     ],
     "levelEnd": false,
     "choice": [],
@@ -199,14 +199,14 @@
     ]
   },
   {
-    "storyID": "1003g",
+    "storyID": "2_1003g",
     "text": [
       "A door appears at the side of the plaza - low, unassuming, and entirely new. It wasn't there an hour ago, and nothing about its presence explains itself. It opens onto a secret chamber beneath the ground, the air inside colder and older than anything that should exist under a university courtyard."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003b"
+      "2_1003b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -215,7 +215,7 @@
     ]
   },
   {
-    "storyID": "1003b",
+    "storyID": "2_1003b",
     "text": [
       "Player 1 hesitates at the threshold, every instinct telling him to turn back toward the surface, toward something that still makes sense. But there's nothing up there either, just an empty plaza and a girl who isn't in it anymore.",
       "PLAYER 1: If there's even a chance this leads somewhere near her, I don't really have the luxury of being careful about it."
@@ -223,7 +223,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003d"
+      "2_1003d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -233,7 +233,7 @@
     ]
   },
   {
-    "storyID": "1003d",
+    "storyID": "2_1003d",
     "text": [
       "He reads the line again, and again, as though repetition might make it explain itself. It doesn't. All it does is confirm that whatever this book has become, it's still listening to her even from wherever she's landed.",
       "PLAYER 1: Vijayanagara. That's-that's centuries. That's not a place I can just walk to and find her at the end of."
@@ -241,7 +241,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1003e"
+      "2_1003e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -251,7 +251,7 @@
     ]
   },
   {
-    "storyID": "1003e",
+    "storyID": "2_1003e",
     "text": [
       "Light floods the chamber, sudden and total.",
       "PLAYER 1: Wha....?!",
@@ -260,7 +260,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1004a"
+      "2_1004a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -271,7 +271,7 @@
     ]
   },
   {
-    "storyID": "1004a",
+    "storyID": "2_1004a",
     "text": [
       "Player 2 climbs out of the stepwell and back into the streets. The noise of the city slowly returns around her, temple bells mixing with the voices of traders, pilgrims and people moving through the evening streets.",
       "PLAYER 2: Acharya...",
@@ -281,7 +281,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1004b"
+      "2_1004b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -293,7 +293,7 @@
     ]
   },
   {
-    "storyID": "1004b",
+    "storyID": "2_1004b",
     "text": [
       "She moves deeper into the city, watching the people around her. The streets are busy despite the unease hanging over the city.",
       "PLAYER 2: Everyone seems to know something.",
@@ -304,7 +304,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1004c"
+      "2_1004c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -317,15 +317,15 @@
     ]
   },
   {
-    "storyID": "1004c",
+    "storyID": "2_1004c",
     "text": [
       "Player 2 slows down, watching the streets split in different directions. Somewhere in this city is the man from the journal."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1005e",
-      "1006"
+      "2_1005e",
+      "2_1006"
     ],
     "levelEnd": true,
     "choice": [
@@ -337,14 +337,14 @@
     ]
   },
   {
-    "storyID": "1005e",
+    "storyID": "2_1005e",
     "text": [
       "The Acharya's lab does not announce itself with grandeur so much as with weight, a low stone building set apart from the rest of the city, ringed by instruments whose purpose she can only guess at, and a silence that feels deliberate rather than empty. Even from a distance, it is obvious this is not a place that welcomes the uninvited."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1005a"
+      "2_1005a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -353,7 +353,7 @@
     ]
   },
   {
-    "storyID": "1005a",
+    "storyID": "2_1005a",
     "text": [
       "A guard stands at the entrance, arms folded, watching her approach with the flat patience of someone who has turned away far more determined visitors than her.",
       "GUARD: The Acharya does not entertain strangers. State your purpose.",
@@ -365,7 +365,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1005b"
+      "2_1005b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -379,7 +379,7 @@
     ]
   },
   {
-    "storyID": "1005b",
+    "storyID": "2_1005b",
     "text": [
       "PLAYER 2: I've crossed centuries to get here. If the Acharya has answers, I need to hear them.",
       "GUARD: Everyone who comes here believes their cause is worth the Acharya's time.",
@@ -391,7 +391,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1005c"
+      "2_1005c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -405,7 +405,7 @@
     ]
   },
   {
-    "storyID": "1005c",
+    "storyID": "2_1005c",
     "text": [
       "PLAYER 2: Three trials? What exactly am I being tested on?",
       "GUARD: Wisdom, responsibility, and the courage to choose when neither path is clean.",
@@ -416,7 +416,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1005d"
+      "2_1005d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -429,14 +429,14 @@
     ]
   },
   {
-    "storyID": "1005d",
+    "storyID": "2_1005d",
     "text": [
       "Image change"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9A"
+      "2_MG9A"
     ],
     "levelEnd": false,
     "choice": [],
@@ -445,15 +445,15 @@
     ]
   },
   {
-    "storyID": "MG9A",
+    "storyID": "2_MG9A",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1007a",
-      "1007d"
+      "2_1007a",
+      "2_1007d"
     ],
     "levelEnd": true,
     "choice": [],
@@ -462,15 +462,15 @@
     ]
   },
   {
-    "storyID": "MG9B",
+    "storyID": "2_MG9B",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1009a",
-      "1010a"
+      "2_1009a",
+      "2_1010a"
     ],
     "levelEnd": true,
     "choice": [],
@@ -479,15 +479,15 @@
     ]
   },
   {
-    "storyID": "MG9C",
+    "storyID": "2_MG9C",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011a",
-      "1011b"
+      "2_1011a",
+      "2_1011b"
     ],
     "levelEnd": true,
     "choice": [],
@@ -496,15 +496,15 @@
     ]
   },
   {
-    "storyID": "MG9D",
+    "storyID": "2_MG9D",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1008a",
-      "1008b"
+      "2_1008a",
+      "2_1008b"
     ],
     "levelEnd": true,
     "choice": [],
@@ -513,15 +513,15 @@
     ]
   },
   {
-    "storyID": "MG9E",
+    "storyID": "2_MG9E",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012a",
-      "1012b"
+      "2_1012a",
+      "2_1012b"
     ],
     "levelEnd": true,
     "choice": [],
@@ -530,15 +530,15 @@
     ]
   },
   {
-    "storyID": "MG9F",
+    "storyID": "2_MG9F",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013a",
-      "1013b"
+      "2_1013a",
+      "2_1013b"
     ],
     "levelEnd": true,
     "choice": [],
@@ -547,15 +547,15 @@
     ]
   },
   {
-    "storyID": "MG11",
+    "storyID": "2_MG11",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3G_1",
-      "3G_2"
+      "2_3G_1",
+      "2_3G_2"
     ],
     "levelEnd": true,
     "choice": [],
@@ -564,7 +564,7 @@
     ]
   },
   {
-    "storyID": "1007a",
+    "storyID": "2_1007a",
     "text": [
       "GUARD: Understanding is only the beginning. The Acharya spent years pursuing something most men would have dismissed as impossible. Rumours followed his work, but few dared question him.",
       "PLAYER 2: What was he trying to do?",
@@ -573,7 +573,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1007b"
+      "2_1007b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -584,7 +584,7 @@
     ]
   },
   {
-    "storyID": "1007b",
+    "storyID": "2_1007b",
     "text": [
       "GUARD: I was never told the whole truth. And I learned long ago not to ask questions I wasn't meant to ask.",
       "PLAYER 2: Then why tell me any of this?",
@@ -593,7 +593,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1007c"
+      "2_1007c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -604,7 +604,7 @@
     ]
   },
   {
-    "storyID": "1007d",
+    "storyID": "2_1007d",
     "text": [
       "PLAYER 2: I couldn't do it. I thought I understood what was being asked of me, but somewhere along the way, I lost sight of what I was actually looking for.",
       "GUARD: Every choice matters, even the ones you wish you'd made differently. Perhaps that is precisely what these trials were meant to teach you.",
@@ -613,7 +613,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1007e"
+      "2_1007e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -624,7 +624,7 @@
     ]
   },
   {
-    "storyID": "1007e",
+    "storyID": "2_1007e",
     "text": [
       "GUARD: It matters. But not in the way you think. The Acharya spent years pursuing something that many believed could not be done. If the first failure had been enough to make him stop, I doubt those old stories would still be whispered about today.",
       "GUARD: What matters is whether you understand why you failed, and whether you are willing to continue knowing that you might fail again.",
@@ -634,7 +634,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1007c"
+      "2_1007c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -646,7 +646,7 @@
     ]
   },
   {
-    "storyID": "1007c",
+    "storyID": "2_1007c",
     "text": [
       "PLAYER 2: What lies ahead?",
       "GUARD: A different kind of trial. Knowing the right path won't be enough. You'll have to decide what you're willing to carry once you've chosen it."
@@ -654,7 +654,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9B"
+      "2_MG9B"
     ],
     "levelEnd": false,
     "choice": [],
@@ -664,7 +664,7 @@
     ]
   },
   {
-    "storyID": "1009a",
+    "storyID": "2_1009a",
     "text": [
       "GUARD: The burden was yours, and you carried it. You've earned the right to face the final trial.",
       "PLAYER 2: You say that as though I should be relieved.",
@@ -675,7 +675,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1009b"
+      "2_1009b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -688,7 +688,7 @@
     ]
   },
   {
-    "storyID": "1009b",
+    "storyID": "2_1009b",
     "text": [
       "PLAYER 2: And what awaits me this time?",
       "GUARD: Something no trial can prepare you for.",
@@ -700,7 +700,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1009c"
+      "2_1009c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -714,14 +714,14 @@
     ]
   },
   {
-    "storyID": "1010a",
+    "storyID": "2_1010a",
     "text": [
       "GUARD: You have fallen short of what was asked of you. Still, you may attempt one final trial to prove yourself worthy of meeting the Acharya."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1010b"
+      "2_1010b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -730,7 +730,7 @@
     ]
   },
   {
-    "storyID": "1010b",
+    "storyID": "2_1010b",
     "text": [
       "PLAYER 2: So there's still a chance?",
       "GUARD: A chance, yes. But don't mistake it for forgiveness.",
@@ -741,7 +741,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1010c"
+      "2_1010c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -754,7 +754,7 @@
     ]
   },
   {
-    "storyID": "1010c",
+    "storyID": "2_1010c",
     "text": [
       "The guard lowers his voice, glancing briefly toward the laboratory entrance.",
       "GUARD: For years, nothing. Then the rumours began. They said the Acharya was tampering with forces that were never meant to be disturbed. Things that should have remained beyond mankind's reach."
@@ -762,7 +762,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1009c"
+      "2_1009c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -772,7 +772,7 @@
     ]
   },
   {
-    "storyID": "1009c",
+    "storyID": "2_1009c",
     "text": [
       "GUARD: You shall proceed to the final trial. This time, there will be no simple right or wrong answer.",
       "PLAYER 2: And what exactly am I supposed to prove?",
@@ -783,7 +783,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9C"
+      "2_MG9C"
     ],
     "levelEnd": false,
     "choice": [],
@@ -796,7 +796,7 @@
     ]
   },
   {
-    "storyID": "1011a",
+    "storyID": "2_1011a",
     "text": [
       "The Acharya looks up as Player 2 enters, studying her with curiosity.",
       "ACHARYA: So you're the one who passed the trials. I must admit, I wasn't expecting much.",
@@ -810,7 +810,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011e"
+      "2_1011e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -826,7 +826,7 @@
     ]
   },
   {
-    "storyID": "1011b",
+    "storyID": "2_1011b",
     "text": [
       "GUARD: You searched far and wide, yet overlooked what was right before you.",
       "PLAYER 2: So I was looking in the wrong place all along.",
@@ -836,7 +836,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011c"
+      "2_1011c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -848,7 +848,7 @@
     ]
   },
   {
-    "storyID": "1011c",
+    "storyID": "2_1011c",
     "text": [
       "GUARD: Resourcefulness isn't about having every answer. It's about seeing possibilities where others see none.",
       "PLAYER 2: And if I still can't find what I'm looking for?",
@@ -857,7 +857,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011d"
+      "2_1011d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -868,7 +868,7 @@
     ]
   },
   {
-    "storyID": "1011d",
+    "storyID": "2_1011d",
     "text": [
       "The Acharya looks up as Player 2 enters, studying the unfamiliar face before him.",
       "ACHARYA: So, you're the one who's been causing a stir at my doorstep.",
@@ -880,7 +880,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011e"
+      "2_1011e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -894,7 +894,7 @@
     ]
   },
   {
-    "storyID": "1011e",
+    "storyID": "2_1011e",
     "text": [
       "The Acharya leads Player 2 to a half-finished brass mechanism, its five lotus-shaped petals surrounded by gears and scattered tools.",
       "ACHARYA: The Kamal Yantra. Years of my life, and still it remains unfinished.",
@@ -904,7 +904,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011f"
+      "2_1011f"
     ],
     "levelEnd": false,
     "choice": [],
@@ -916,7 +916,7 @@
     ]
   },
   {
-    "storyID": "1011f",
+    "storyID": "2_1011f",
     "text": [
       "The Acharya gestures toward the five petals and the crystal suspended within the mechanism.",
       "ACHARYA: Five petals. One alignment. A crystal at the centre, if my theory holds.",
@@ -926,7 +926,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011g"
+      "2_1011g"
     ],
     "levelEnd": false,
     "choice": [],
@@ -938,7 +938,7 @@
     ]
   },
   {
-    "storyID": "1011g",
+    "storyID": "2_1011g",
     "text": [
       "Player 2 touches the brass beside the Acharya's hand. A vision overwhelms them: towers engulfed in flames, an empire crumbling beneath a blood-red sky.",
       "ACHARYA: That's not a possibility. That's what's coming.",
@@ -948,7 +948,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1011h"
+      "2_1011h"
     ],
     "levelEnd": false,
     "choice": [],
@@ -960,7 +960,7 @@
     ]
   },
   {
-    "storyID": "1011h",
+    "storyID": "2_1011h",
     "text": [
       "ACHARYA: This isn't a shield. It's the blade already falling. Whatever I built, this Kamal Yantra won't protect us. It will only bring what I saw closer. I won't build something that could bring that destruction into this world.",
       "ACHARYA: Whatever knowledge led to this must end here. The Kamal Yantra must never be completed.",
@@ -972,7 +972,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014a"
+      "2_1014a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -986,14 +986,14 @@
     ]
   },
   {
-    "storyID": "1006",
+    "storyID": "2_1006",
     "text": [
       "Ancient Vijayanagara opens up around her all at once, market cries layered over temple bells, the press of a thousand ordinary lives moving through their ordinary day, entirely unaware that one of their own city's quiet questions is about to end in fire. If the Acharya's household guards its secrets behind stone, the city guards them behind something far harder to breach: the plain, stubborn unwillingness of people to speak of things that frighten them."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1006a"
+      "2_1006a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1002,7 +1002,7 @@
     ]
   },
   {
-    "storyID": "1006a",
+    "storyID": "2_1006a",
     "text": [
       "Player 2 moves from stall to stall, testing the name like a key that might not fit any of these particular locks.",
       "PLAYER 2: I'm looking for a scholar. They call him the Acharya. Do you know of him or of something called the Kamala Yantra?",
@@ -1012,7 +1012,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1006b"
+      "2_1006b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1024,7 +1024,7 @@
     ]
   },
   {
-    "storyID": "1006b",
+    "storyID": "2_1006b",
     "text": [
       "The pattern repeats wherever she turns, polite deflection, sudden business elsewhere, doors that were open a moment ago quietly closing.",
       "PLAYER 2: Everyone knows the name. Nobody's willing to finish a sentence about it.",
@@ -1033,7 +1033,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1006c"
+      "2_1006c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1044,7 +1044,7 @@
     ]
   },
   {
-    "storyID": "1006c",
+    "storyID": "2_1006c",
     "text": [
       "Word of her questions moves faster than she does. By the time she circles back through the square, she's being watched not with hostility exactly, but with the careful attention of people deciding what to do about her.",
       "PRIEST: You've been asking after things that are not freely given, girl. Word travels quickly in a city this small, and yours has reached ears that don't forgive carelessly.",
@@ -1054,7 +1054,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1006d"
+      "2_1006d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1066,7 +1066,7 @@
     ]
   },
   {
-    "storyID": "1006d",
+    "storyID": "2_1006d",
     "text": [
       "He leads her toward the edge of the city, toward a crossing she hasn't had reason to notice until now a place, she quickly gathers, where trust in this city has always been proven, never simply claimed.",
       "PRIEST: Everyone who comes to us says they can be trusted. Words are cheap that way. So instead, we'll put you somewhere it actually costs something to choose well a crossing, a boat, more people needing passage than the boat was ever built to carry at once. Get everyone across safely, and leave no one behind who shouldn't be. Fail, and we'll know that too."
@@ -1074,7 +1074,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9D"
+      "2_MG9D"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1084,7 +1084,7 @@
     ]
   },
   {
-    "storyID": "1008a",
+    "storyID": "2_1008a",
     "text": [
       "The priest watches the last crossing complete without incident. Something in his posture eases- not warmth exactly, but the relief of a man who expected to be disappointed and yet, was not.",
       "PRIEST: Not everyone manages that with a clear conscience and a clear head both. You've earned something today, stranger, though perhaps not everything.",
@@ -1097,7 +1097,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1008c"
+      "2_1008c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1112,7 +1112,7 @@
     ]
   },
   {
-    "storyID": "1008b",
+    "storyID": "2_1008b",
     "text": [
       "Midway through the trial, the river begins to rise unnaturally. Its current turns violent without warning. The priests exchange uneasy glances- this river has never flooded, not even during the fiercest monsoons.",
       "PRIEST: This river has never answered to such a sign...",
@@ -1125,7 +1125,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1008c"
+      "2_1008c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1140,7 +1140,7 @@
     ]
   },
   {
-    "storyID": "1008c",
+    "storyID": "2_1008c",
     "text": [
       "She finds the guard exactly where the priest directed her, pacing before a stripped-bare shrine, frustration written plainly across a face that clearly hasn't slept in pursuit of an answer.",
       "GUARD: If the priest sent you, I assume you're here about the Acharya.",
@@ -1152,7 +1152,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9E"
+      "2_MG9E"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1166,7 +1166,7 @@
     ]
   },
   {
-    "storyID": "1012a",
+    "storyID": "2_1012a",
     "text": [
       "The guard studies her conclusion for a long moment, running back through the evidence in his own head before finally, grudgingly, nodding.",
       "GUARD: You actually saw it. Everyone else who looked at this board saw what they expected to see. You saw what was actually there.",
@@ -1177,7 +1177,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012c"
+      "2_1012c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1190,7 +1190,7 @@
     ]
   },
   {
-    "storyID": "1012b",
+    "storyID": "2_1012b",
     "text": [
       "Before the investigation can be completed, another guard arrives with the suspected thief in custody. The thief confesses to stealing the relic, bringing the investigation to an abrupt end.",
       "GUARD: Well, it seems we've got our thief.",
@@ -1201,7 +1201,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012c"
+      "2_1012c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1214,7 +1214,7 @@
     ]
   },
   {
-    "storyID": "1012c",
+    "storyID": "2_1012c",
     "text": [
       "The guard grows thoughtful, as though deciding how much of what he knows is worth saying.",
       "GUARD: There was something peculiar about the Acharya.",
@@ -1230,7 +1230,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012d"
+      "2_1012d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1248,7 +1248,7 @@
     ]
   },
   {
-    "storyID": "1012d",
+    "storyID": "2_1012d",
     "text": [
       "GUARD: But if you really want to understand what he was building, there's someone you should speak to.",
       "PLAYER 2: Who?",
@@ -1258,7 +1258,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012e"
+      "2_1012e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1270,7 +1270,7 @@
     ]
   },
   {
-    "storyID": "1012e",
+    "storyID": "2_1012e",
     "text": [
       "Player 2 finds her exactly where the guard promised an old woman seated among rows of drying clay, unbothered by the heat, unbothered, it seems, by very much at all. She doesn't look up as Player 2 approaches.",
       "POTTERWOMAN: You'll be the one they've all been talking about. Asking after a name most people in this city have learned to swallow before it leaves their mouths.",
@@ -1280,7 +1280,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1012f"
+      "2_1012f"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1292,7 +1292,7 @@
     ]
   },
   {
-    "storyID": "1012f",
+    "storyID": "2_1012f",
     "text": [
       "She sets three ceremonial pots before Player 2, each a different size, each marked with two designs, one facing forward, one turned away.",
       "POTTERWOMAN: I won't hand you the truth the way the others handed you their tests. I'll hand you something slower. Something that asks whether you know how to be patient with a thing before you understand it. Finish this, and you'll have earned more than my answer, you'll have earned my trust in giving it."
@@ -1300,7 +1300,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG9F"
+      "2_MG9F"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1310,7 +1310,7 @@
     ]
   },
   {
-    "storyID": "1013a",
+    "storyID": "2_1013a",
     "text": [
       "The final pot settles into place. For a moment, the arrangement seems to hold its breath before the marks along its surface align into a shape Player 2 has seen before, faint and half-forgotten, pressed into brass instead of clay.",
       "PLAYER 2: These paintings... are they signalling something?",
@@ -1319,7 +1319,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013c"
+      "2_1013c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1330,7 +1330,7 @@
     ]
   },
   {
-    "storyID": "1013b",
+    "storyID": "2_1013b",
     "text": [
       "One of the pots suddenly topples from the shelf and crashes onto the floor. Player 2 kneels down and carefully gathers the broken pieces, noticing an unusual painting on the inside of the vessel.",
       "PLAYER 2: These paintings... are they signalling something?",
@@ -1340,7 +1340,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013c"
+      "2_1013c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1352,7 +1352,7 @@
     ]
   },
   {
-    "storyID": "1013c",
+    "storyID": "2_1013c",
     "text": [
       "The potterwoman sets the piece down and grows thoughtful, as though piecing together something she has spent years trying to understand.",
       "POTTERWOMAN: Those paintings have appeared in places connected to the Acharya.",
@@ -1365,7 +1365,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013d"
+      "2_1013d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1380,7 +1380,7 @@
     ]
   },
   {
-    "storyID": "1013d",
+    "storyID": "2_1013d",
     "text": [
       "POTTERWOMAN: What I know of the Acharya, I'll give you. But what you're truly looking for, you won't find in an old woman's memory.",
       "PLAYER 2: Then where?",
@@ -1392,7 +1392,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013e"
+      "2_1013e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1406,7 +1406,7 @@
     ]
   },
   {
-    "storyID": "1013e",
+    "storyID": "2_1013e",
     "text": [
       "She finds him exactly where the potter said - a young man surrounded by half-sorted scrolls, the distracted urgency of someone trying to outrun a decision he hasn't finished making.",
       "SHISHYA: The potter doesn't send just anyone to me. Whatever the priests, the guard, and now she have all decided about you, I suppose it would be foolish of me to keep doubting what three of this city's more careful people have already agreed on.",
@@ -1416,7 +1416,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013f"
+      "2_1013f"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1428,7 +1428,7 @@
     ]
   },
   {
-    "storyID": "1013f",
+    "storyID": "2_1013f",
     "text": [
       "He tells her, in the careful, grieving voice of someone repeating something he still doesn't fully believe himself: the Acharya had a vision. Saw the empire's ending in it, whole and certain. And ordered with a finality that frightened even the people who love him, that the Kamala Yantra never be finished.",
       "SHISHYA: The city doesn't know yet. They still speak of him as a man building toward something that will save them. I don't have the heart to correct them, and I don't think he has the heart to do it himself. So the part no one else wants falls to me.",
@@ -1438,7 +1438,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013g"
+      "2_1013g"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1450,7 +1450,7 @@
     ]
   },
   {
-    "storyID": "1013g",
+    "storyID": "2_1013g",
     "text": [
       "He leads her, at last, to where the final manuscripts are kept. He hesitates a moment too long at the threshold.",
       "SHISHYA: I'm meant to destroy these tonight. I've meant to for three nights running, and I haven't yet, and I don't entirely know why that is.",
@@ -1459,7 +1459,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014a"
+      "2_1014a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1470,7 +1470,7 @@
     ]
   },
   {
-    "storyID": "1014a",
+    "storyID": "2_1014a",
     "text": [
       "Player 1 slowly regains consciousness on the chamber floor. His ears ring as he looks around.",
       "PLAYER 1: ...What happened?",
@@ -1479,7 +1479,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014b"
+      "2_1014b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1490,7 +1490,7 @@
     ]
   },
   {
-    "storyID": "1014b",
+    "storyID": "2_1014b",
     "text": [
       "He stumbles to his feet and searches the chamber.",
       "PLAYER 1: No... no, no, no.",
@@ -1500,7 +1500,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014c"
+      "2_1014c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1512,7 +1512,7 @@
     ]
   },
   {
-    "storyID": "1014c",
+    "storyID": "2_1014c",
     "text": [
       "Player 1 climbs out of the chamber. The Student Plaza is almost unrecognizable in the pale light of dawn.",
       "PLAYER 1: How long was I out?",
@@ -1521,7 +1521,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014d"
+      "2_1014d"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1532,7 +1532,7 @@
     ]
   },
   {
-    "storyID": "1014d",
+    "storyID": "2_1014d",
     "text": [
       "He looks back at the book, replaying everything that happened.",
       "PLAYER 1: The book. The clues. The machine...",
@@ -1542,7 +1542,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1014e"
+      "2_1014e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1554,7 +1554,7 @@
     ]
   },
   {
-    "storyID": "1014e",
+    "storyID": "2_1014e",
     "text": [
       "Player 1 looks toward the library as the first light begins to hit its windows.",
       "PLAYER 1: I need to know what she found.",
@@ -1563,7 +1563,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013h"
+      "2_1013h"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1574,7 +1574,7 @@
     ]
   },
   {
-    "storyID": "1013h",
+    "storyID": "2_1013h",
     "text": [
       "She looks down at the manuscripts, papers and notes she's stolen.",
       "PLAYER 2: They wanted to destroy this....huff...all of this... I'm not letting them. I need to find a way to get back to my time, to hell with all this grand scheme. I WILL BUILD IT MYSELF."
@@ -1582,7 +1582,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013i"
+      "2_1013i"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1592,7 +1592,7 @@
     ]
   },
   {
-    "storyID": "1013i",
+    "storyID": "2_1013i",
     "text": [
       "She hurriedly flips through the manuscripts, scanning diagrams and notes, trying to piece everything together.",
       "PLAYER 2: Come on... come on.",
@@ -1612,7 +1612,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "1013j"
+      "2_1013j"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1634,16 +1634,16 @@
     ]
   },
   {
-    "storyID": "1013j",
+    "storyID": "2_1013j",
     "text": [
       "PLAYER 2: First, I need to figure out what I can actually do."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3A",
-      "3A",
-      "3A"
+      "2_3A",
+      "2_3A",
+      "2_3A"
     ],
     "levelEnd": true,
     "choice": [
@@ -1656,7 +1656,7 @@
     ]
   },
   {
-    "storyID": "3A",
+    "storyID": "2_3A",
     "text": [
       "Player 2 sits with the information she has gathered, trying to make sense of the diagrams and symbols.",
       "PLAYER 2: I have the instructions.",
@@ -1672,7 +1672,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3B"
+      "2_3B"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1690,7 +1690,7 @@
     ]
   },
   {
-    "storyID": "3B",
+    "storyID": "2_3B",
     "text": [
       "Player 2 moves through the city, looking for anyone who might know more about the strange ideas she's trying to understand.",
       "PLAYER 2: I'm looking for someone learned. Someone who studies things most people don't.",
@@ -1707,7 +1707,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3C"
+      "2_3C"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1726,7 +1726,7 @@
     ]
   },
   {
-    "storyID": "3C",
+    "storyID": "2_3C",
     "text": [
       "Player 2 looks between the direction of the old library and the road leading toward the outer quarter.",
       "PLAYER 2: So his work is in the library...",
@@ -1736,8 +1736,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_lib1",
-      "3D_alc1"
+      "2_3D_lib1",
+      "2_3D_alc1"
     ],
     "levelEnd": true,
     "choice": [
@@ -1752,14 +1752,14 @@
     ]
   },
   {
-    "storyID": "3D_lib1",
+    "storyID": "2_3D_lib1",
     "text": [
       "ANCIENT GRAND LIBRARY"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_lib2"
+      "2_3D_lib2"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1768,7 +1768,7 @@
     ]
   },
   {
-    "storyID": "3D_lib2",
+    "storyID": "2_3D_lib2",
     "text": [
       "Player 2 enters the ancient library. Dust hangs in the shafts of light between towering shelves, with manuscripts stacked far beyond what she expected.",
       "PLAYER 2: So this is where they kept everything nobody wanted to forget.",
@@ -1778,7 +1778,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_lib3"
+      "2_3D_lib3"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1790,7 +1790,7 @@
     ]
   },
   {
-    "storyID": "3D_lib3",
+    "storyID": "2_3D_lib3",
     "text": [
       "After searching through old astronomical and philosophical texts, she finds repeated ideas about time behaving differently under different conditions.",
       "PLAYER 2: Time isn't as simple as a straight line.",
@@ -1808,7 +1808,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_lib4"
+      "2_3D_lib4"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1828,7 +1828,7 @@
     ]
   },
   {
-    "storyID": "3D_lib4",
+    "storyID": "2_3D_lib4",
     "text": [
       "She finds the alchemist's later writings, where his ideas become less about alchemy itself and more about the possibility of manipulating time.",
       "PLAYER 2: Materials... knowledge... power.",
@@ -1845,7 +1845,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_lib5"
+      "2_3D_lib5"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1864,7 +1864,7 @@
     ]
   },
   {
-    "storyID": "3D_lib5",
+    "storyID": "2_3D_lib5",
     "text": [
       "Player 2 closes the book, still staring at the name at the bottom of the page.",
       "PLAYER 2: If he wrote all this... he must still be somewhere.",
@@ -1876,7 +1876,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3E"
+      "2_3E"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1890,14 +1890,14 @@
     ]
   },
   {
-    "storyID": "3D_alc1",
+    "storyID": "2_3D_alc1",
     "text": [
       "ALCHEMIST'S HOME"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_alc2"
+      "2_3D_alc2"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1906,7 +1906,7 @@
     ]
   },
   {
-    "storyID": "3D_alc2",
+    "storyID": "2_3D_alc2",
     "text": [
       "Player 2 reaches the alchemist's study, tucked away from the main streets. The place feels more like a workshop than a scholar's home, with strange instruments, unfinished experiments and pages of calculations scattered everywhere.",
       "PLAYER 2: So this is where he does all of it.",
@@ -1916,7 +1916,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_alc3"
+      "2_3D_alc3"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1928,7 +1928,7 @@
     ]
   },
   {
-    "storyID": "3D_alc3",
+    "storyID": "2_3D_alc3",
     "text": [
       "One of the students notices her looking around and approaches cautiously.",
       "STUDENT: You're looking for the alchemist?",
@@ -1939,7 +1939,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_alc4"
+      "2_3D_alc4"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1952,7 +1952,7 @@
     ]
   },
   {
-    "storyID": "3D_alc4",
+    "storyID": "2_3D_alc4",
     "text": [
       "The students show her some of the alchemist's unfinished work, filled with strange diagrams and observations about time.",
       "PLAYER 2: These are about time.",
@@ -1965,7 +1965,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3D_alc5"
+      "2_3D_alc5"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1980,7 +1980,7 @@
     ]
   },
   {
-    "storyID": "3D_alc5",
+    "storyID": "2_3D_alc5",
     "text": [
       "Player 2 studies the scattered notes, recognizing the same three ideas she has been chasing.",
       "PLAYER 2: Materials. Knowledge. Power.",
@@ -1993,7 +1993,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3E"
+      "2_3E"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2008,7 +2008,7 @@
     ]
   },
   {
-    "storyID": "3E",
+    "storyID": "2_3E",
     "text": [
       "The students of Alchemist lead Player 2 deeper into the study and through a narrow doorway. The laboratory beyond is crowded with glass vessels, strange instruments, dried herbs and stacks of handwritten notes. In the middle of it all sits an old man, carefully measuring a liquid while humming to himself.",
       "ALCHEMIST: Ah. Visitors.",
@@ -2020,7 +2020,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3F"
+      "2_3F"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2034,7 +2034,7 @@
     ]
   },
   {
-    "storyID": "3F",
+    "storyID": "2_3F",
     "text": [
       "The alchemist sets aside his work and looks at her with an amused curiosity.",
       "ALCHEMIST: So, what brings you here?",
@@ -2044,7 +2044,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3G"
+      "2_3G"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2056,7 +2056,7 @@
     ]
   },
   {
-    "storyID": "3G",
+    "storyID": "2_3G",
     "text": [
       "PLAYER 2: I need to understand how the Kamal Yantra works.",
       "ALCHEMIST: And why do you want to build it?",
@@ -2075,7 +2075,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG11"
+      "2_MG11"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2096,7 +2096,7 @@
     ]
   },
   {
-    "storyID": "3G_1",
+    "storyID": "2_3G_1",
     "text": [
       "The alchemist examines her completed work in silence. A small smile slowly appears on his face.",
       "ALCHEMIST: Well... you have earned this.",
@@ -2110,7 +2110,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3H"
+      "2_3H"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2126,7 +2126,7 @@
     ]
   },
   {
-    "storyID": "3G_2",
+    "storyID": "2_3G_2",
     "text": [
       "ALCHEMIST: You searched for the answer before understanding the question.",
       "PLAYER 2: So I failed.",
@@ -2140,7 +2140,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "3H"
+      "2_3H"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2156,7 +2156,7 @@
     ]
   },
   {
-    "storyID": "3H",
+    "storyID": "2_3H",
     "text": [
       "Player 2 rolls the scroll back up, finally holding the knowledge she came for.",
       "PLAYER 2: Knowledge... done.",
@@ -2167,8 +2167,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4a_p",
-      "201_m"
+      "2_4a_p",
+      "2_201_m"
     ],
     "levelEnd": true,
     "choice": [
@@ -2184,7 +2184,7 @@
     ]
   },
   {
-    "storyID": "201_m",
+    "storyID": "2_201_m",
     "text": [
       "PLAYER 2: Alright, lets try getting the materials now. I need to figure out where I can actually find the materials though.",
       "She looks down at the manuscripts again.",
@@ -2194,7 +2194,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "202_m"
+      "2_202_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2206,7 +2206,7 @@
     ]
   },
   {
-    "storyID": "202_m",
+    "storyID": "2_202_m",
     "text": [
       "PLAYER 2: Come on...",
       "She stops.",
@@ -2220,7 +2220,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "203_m"
+      "2_203_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2236,7 +2236,7 @@
     ]
   },
   {
-    "storyID": "203_m",
+    "storyID": "2_203_m",
     "text": [
       "PLAYER 2: Why these two?",
       "She studies the diagrams around them.",
@@ -2247,7 +2247,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "204_m"
+      "2_204_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2260,7 +2260,7 @@
     ]
   },
   {
-    "storyID": "204_m",
+    "storyID": "2_204_m",
     "text": [
       "PLAYER 2: So I have two leads.",
       "PLAYER 2: Either way, one of them has to lead me to what I need."
@@ -2268,8 +2268,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2001b_m",
-      "2001a_m"
+      "2_2001b_m",
+      "2_2001a_m"
     ],
     "levelEnd": true,
     "choice": [
@@ -2282,7 +2282,7 @@
     ]
   },
   {
-    "storyID": "2001a_m",
+    "storyID": "2_2001a_m",
     "text": [
       "PLAYER 2: Kudremukh...",
       "She checks the manuscript again.",
@@ -2293,7 +2293,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002a_m"
+      "2_2002a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2306,7 +2306,7 @@
     ]
   },
   {
-    "storyID": "2002a_m",
+    "storyID": "2_2002a_m",
     "text": [
       "PLAYER 2: I've been walking for hours.",
       "PLAYER 2: And I haven't seen a single person.",
@@ -2317,7 +2317,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2003a_m"
+      "2_2003a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2330,7 +2330,7 @@
     ]
   },
   {
-    "storyID": "2003a_m",
+    "storyID": "2_2003a_m",
     "text": [
       "Player 2: There it is... Kudremukh Forest.",
       "She looks at the manuscript.",
@@ -2343,7 +2343,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2004a_m"
+      "2_2004a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2358,7 +2358,7 @@
     ]
   },
   {
-    "storyID": "2004a_m",
+    "storyID": "2_2004a_m",
     "text": [
       "PLAYER 2: This path is getting narrower.",
       "PLAYER 2: And somehow, I'm still not seeing anything.",
@@ -2374,7 +2374,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2005a_m"
+      "2_2005a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2392,7 +2392,7 @@
     ]
   },
   {
-    "storyID": "2005a_m",
+    "storyID": "2_2005a_m",
     "text": [
       "She climbs toward the rocky slope and pushes aside the thick vegetation.",
       "PLAYER 2: There it is.",
@@ -2407,7 +2407,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2006a_m"
+      "2_2006a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2424,7 +2424,7 @@
     ]
   },
   {
-    "storyID": "2001b_m",
+    "storyID": "2_2001b_m",
     "text": [
       "PLAYER 2: Manmanhara Plateau...",
       "She checks the manuscript again.",
@@ -2436,7 +2436,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002b_m"
+      "2_2002b_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2450,7 +2450,7 @@
     ]
   },
   {
-    "storyID": "2002b_m",
+    "storyID": "2_2002b_m",
     "text": [
       "She finally reaches the top of the plateau.",
       "PLAYER 2: There it is...",
@@ -2464,7 +2464,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2003b_m"
+      "2_2003b_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2480,7 +2480,7 @@
     ]
   },
   {
-    "storyID": "2003b_m",
+    "storyID": "2_2003b_m",
     "text": [
       "She walks across the plateau, checking the surroundings.",
       "PLAYER 2: Come on...",
@@ -2496,7 +2496,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2004b_m"
+      "2_2004b_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2514,7 +2514,7 @@
     ]
   },
   {
-    "storyID": "2004b_m",
+    "storyID": "2_2004b_m",
     "text": [
       "She follows the stones toward the edge.",
       "PLAYER 2: There's nothing here.",
@@ -2528,7 +2528,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2005b_m"
+      "2_2005b_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2544,7 +2544,7 @@
     ]
   },
   {
-    "storyID": "2005b_m",
+    "storyID": "2_2005b_m",
     "text": [
       "She reaches the bottom of the rocky slope and pushes aside some loose vegetation.",
       "A narrow opening appears in the rock.",
@@ -2558,7 +2558,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2006a_m"
+      "2_2006a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2574,7 +2574,7 @@
     ]
   },
   {
-    "storyID": "2006a_m",
+    "storyID": "2_2006a_m",
     "text": [
       "She walks deeper into the cave.",
       "PLAYER 2: It's getting wider.",
@@ -2587,7 +2587,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2007a_m"
+      "2_2007a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2602,7 +2602,7 @@
     ]
   },
   {
-    "storyID": "2007a_m",
+    "storyID": "2_2007a_m",
     "text": [
       "She examines the balance.",
       "Several weights lie beside it, each marked with a different symbol.",
@@ -2618,7 +2618,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG10_m"
+      "2_MG10_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2636,7 +2636,7 @@
     ]
   },
   {
-    "storyID": "2008a_m",
+    "storyID": "2_2008a_m",
     "text": [
       "The beam settles perfectly into balance.",
       "PLAYER 2: ...There.",
@@ -2651,7 +2651,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2010a_m"
+      "2_2010a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2668,7 +2668,7 @@
     ]
   },
   {
-    "storyID": "2008b_m",
+    "storyID": "2_2008b_m",
     "text": [
       "The beam remains unbalanced.",
       "The mechanism tilts sharply.",
@@ -2681,7 +2681,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2009b_m"
+      "2_2009b_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2696,7 +2696,7 @@
     ]
   },
   {
-    "storyID": "2009b_m",
+    "storyID": "2_2009b_m",
     "text": [
       "Inside is a hidden compartment containing the required material sample.",
       "She notices an inscription engraved beside it.",
@@ -2711,7 +2711,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2010a_m"
+      "2_2010a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2728,7 +2728,7 @@
     ]
   },
   {
-    "storyID": "2010a_m",
+    "storyID": "2_2010a_m",
     "text": [
       "PLAYER 2: She tightens the cloth bag containing the materials.",
       "PLAYER 2: Got them.",
@@ -2745,7 +2745,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4a_m"
+      "2_4a_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2764,7 +2764,7 @@
     ]
   },
   {
-    "storyID": "4a_m",
+    "storyID": "2_4a_m",
     "text": [
       "Player 2 spreads the stolen manuscripts across the floor, flipping rapidly between diagrams, notes and old maps.",
       "PLAYER 2: There's something strange about the way they've written this.... They keep describing of the flow, not just water, but where it comes from, where it gathers, where it's made to move.",
@@ -2780,8 +2780,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e1_m",
-      "4d1_m"
+      "2_4e1_m",
+      "2_4d1_m"
     ],
     "levelEnd": true,
     "choice": [
@@ -2802,14 +2802,14 @@
     ]
   },
   {
-    "storyID": "4d1_m",
+    "storyID": "2_4d1_m",
     "text": [
       "NARASIMHA MOUNTAINS"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4d2_m"
+      "2_4d2_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2818,7 +2818,7 @@
     ]
   },
   {
-    "storyID": "4d2_m",
+    "storyID": "2_4d2_m",
     "text": [
       "Player 2 makes her way up the mountain, following the sound of water through the dense terrain. The path keeps getting steeper, forcing her to climb over rocks and uneven ground.",
       "PLAYER 2: The river's getting thinner the higher I go...",
@@ -2830,7 +2830,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4d3_m"
+      "2_4d3_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2844,7 +2844,7 @@
     ]
   },
   {
-    "storyID": "4d3_m",
+    "storyID": "2_4d3_m",
     "text": [
       "Further up, she notices a narrow stone path disappearing behind the rocks. Unlike the surrounding terrain, the stones appear deliberately placed.",
       "PLAYER 2: This wasn't made by the mountain.",
@@ -2859,7 +2859,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4f_m"
+      "2_4f_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2876,14 +2876,14 @@
     ]
   },
   {
-    "storyID": "4e1_m",
+    "storyID": "2_4e1_m",
     "text": [
       "SITA RIVER"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e2_m"
+      "2_4e2_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2892,7 +2892,7 @@
     ]
   },
   {
-    "storyID": "4e2_m",
+    "storyID": "2_4e2_m",
     "text": [
       "Player 2 reaches the Sita River and begins moving upstream, keeping the manuscripts tucked safely under her arm.",
       "PLAYER 2: If the notes are right, the answer isn't somewhere along the river.",
@@ -2903,7 +2903,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e3_m"
+      "2_4e3_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2916,7 +2916,7 @@
     ]
   },
   {
-    "storyID": "4e3_m",
+    "storyID": "2_4e3_m",
     "text": [
       "The river gradually becomes narrower as Player 2 follows it through the surrounding terrain. She occasionally checks the markings in the manuscripts against the landscape.",
       "PLAYER 2: It's getting smaller.",
@@ -2929,7 +2929,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e4_m"
+      "2_4e4_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2944,7 +2944,7 @@
     ]
   },
   {
-    "storyID": "4e4_m",
+    "storyID": "2_4e4_m",
     "text": [
       "Player 2 follows the diminishing stream up the mountainside. The river is now little more than a narrow trail of water between the rocks.",
       "PLAYER 2: How does a river just... disappear?",
@@ -2959,7 +2959,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4f_m"
+      "2_4f_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -2976,7 +2976,7 @@
     ]
   },
   {
-    "storyID": "4f_m",
+    "storyID": "2_4f_m",
     "text": [
       "Player 2 finally arrives at the secluded spring near the peak of Narasimha Mountain.",
       "A small pool sits beneath the rock, with water emerging from deep within the mountain before flowing down into the Sita River.",
@@ -2987,7 +2987,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4g_m"
+      "2_4g_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3000,7 +3000,7 @@
     ]
   },
   {
-    "storyID": "4g_m",
+    "storyID": "2_4g_m",
     "text": [
       "PLAYER 2: The source...",
       "She looks closer at the structure.",
@@ -3013,7 +3013,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4h_m"
+      "2_4h_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3028,7 +3028,7 @@
     ]
   },
   {
-    "storyID": "4h_m",
+    "storyID": "2_4h_m",
     "text": [
       "She examines the structure.",
       "PLAYER 2: If this thing controls the river...",
@@ -3042,7 +3042,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4i_m"
+      "2_4i_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3058,7 +3058,7 @@
     ]
   },
   {
-    "storyID": "4i_m",
+    "storyID": "2_4i_m",
     "text": [
       "PLAYER 2: Wait...",
       "She looks downstream as the water begins rushing rapidly toward the settlements.",
@@ -3071,7 +3071,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG12_m"
+      "2_MG12_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3086,7 +3086,7 @@
     ]
   },
   {
-    "storyID": "4j_m",
+    "storyID": "2_4j_m",
     "text": [
       "The player successfully traces the hidden channels and redirects the water.",
       "The flow changes direction, moving toward the city-centre stepwell instead of the settlements.",
@@ -3101,7 +3101,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4l_m"
+      "2_4l_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3118,7 +3118,7 @@
     ]
   },
   {
-    "storyID": "4k1_m",
+    "storyID": "2_4k1_m",
     "text": [
       "The water continues flowing rapidly toward the settlements.",
       "PLAYER 2: Damn it.",
@@ -3131,7 +3131,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4k2_m"
+      "2_4k2_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3146,7 +3146,7 @@
     ]
   },
   {
-    "storyID": "4k2_m",
+    "storyID": "2_4k2_m",
     "text": [
       "The old woman points toward the mechanism.",
       "OLD WOMAN: But I still remember the first channels.",
@@ -3159,7 +3159,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4l_m"
+      "2_4l_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3174,7 +3174,7 @@
     ]
   },
   {
-    "storyID": "4l_m",
+    "storyID": "2_4l_m",
     "text": [
       "The water finally reaches the stepwell.",
       "Player 2 rushes back to the stepwell from the top of the mountain.",
@@ -3188,7 +3188,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4m_m"
+      "2_4m_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3204,7 +3204,7 @@
     ]
   },
   {
-    "storyID": "4m_m",
+    "storyID": "2_4m_m",
     "text": [
       "She looks down at the manuscripts, then back at the flowing water.",
       "PLAYER 2: The Yantra doesn't need some mysterious source of power.",
@@ -3216,7 +3216,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4n_m"
+      "2_4n_m"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3230,7 +3230,7 @@
     ]
   },
   {
-    "storyID": "4n_m",
+    "storyID": "2_4n_m",
     "text": [
       "PLAYER 2: Materials. Knowledge. Power.",
       "PLAYER 2: I have everything now. I finally understand it.",
@@ -3240,7 +3240,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "501"
+      "2_501"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3252,7 +3252,7 @@
     ]
   },
   {
-    "storyID": "4a_p",
+    "storyID": "2_4a_p",
     "text": [
       "PLAYER 2: Knowledge... done. One part of the Yantra is already in my hands.",
       "PLAYER 2: But knowing what it needs isn't enough. I need to know how to make it run.",
@@ -3273,8 +3273,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e1_p",
-      "4d1_p"
+      "2_4e1_p",
+      "2_4d1_p"
     ],
     "levelEnd": true,
     "choice": [
@@ -3300,14 +3300,14 @@
     ]
   },
   {
-    "storyID": "4d1_p",
+    "storyID": "2_4d1_p",
     "text": [
       "NARASIMHA MOUNTAINS"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4d2_p"
+      "2_4d2_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3316,7 +3316,7 @@
     ]
   },
   {
-    "storyID": "4d2_p",
+    "storyID": "2_4d2_p",
     "text": [
       "Player 2 makes her way up the mountain, following the sound of water through the dense terrain. The path keeps getting steeper, forcing her to climb over rocks and uneven ground.",
       "PLAYER 2: The river's getting thinner the higher I go...",
@@ -3328,7 +3328,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4d3_p"
+      "2_4d3_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3342,7 +3342,7 @@
     ]
   },
   {
-    "storyID": "4d3_p",
+    "storyID": "2_4d3_p",
     "text": [
       "Further up, she notices a narrow stone path disappearing behind the rocks. Unlike the surrounding terrain, the stones appear deliberately placed.",
       "PLAYER 2: This wasn't made by the mountain.",
@@ -3357,7 +3357,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4f_p"
+      "2_4f_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3374,14 +3374,14 @@
     ]
   },
   {
-    "storyID": "4e1_p",
+    "storyID": "2_4e1_p",
     "text": [
       "SITA RIVER"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e2_p"
+      "2_4e2_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3390,7 +3390,7 @@
     ]
   },
   {
-    "storyID": "4e2_p",
+    "storyID": "2_4e2_p",
     "text": [
       "Player 2 reaches the Sita River and begins moving upstream, keeping the manuscripts tucked safely under her arm.",
       "PLAYER 2: If the notes are right, the answer isn't somewhere along the river.",
@@ -3401,7 +3401,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e3_p"
+      "2_4e3_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3414,7 +3414,7 @@
     ]
   },
   {
-    "storyID": "4e3_p",
+    "storyID": "2_4e3_p",
     "text": [
       "The river gradually becomes narrower as Player 2 follows it through the surrounding terrain. She occasionally checks the markings in the manuscripts against the landscape.",
       "PLAYER 2: It's getting smaller.",
@@ -3427,7 +3427,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4e4_p"
+      "2_4e4_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3442,7 +3442,7 @@
     ]
   },
   {
-    "storyID": "4e4_p",
+    "storyID": "2_4e4_p",
     "text": [
       "Player 2 follows the diminishing stream up the mountainside. The river is now little more than a narrow trail of water between the rocks.",
       "PLAYER 2: How does a river just... disappear?",
@@ -3457,7 +3457,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4f_p"
+      "2_4f_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3474,7 +3474,7 @@
     ]
   },
   {
-    "storyID": "4f_p",
+    "storyID": "2_4f_p",
     "text": [
       "Player 2 finally arrives at the secluded spring near the peak of Narasimha Mountain.",
       "A small pool sits beneath the rock, with water emerging from deep within the mountain before flowing down into the Sita River.",
@@ -3485,7 +3485,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4g_p"
+      "2_4g_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3498,7 +3498,7 @@
     ]
   },
   {
-    "storyID": "4g_p",
+    "storyID": "2_4g_p",
     "text": [
       "PLAYER 2: The source...",
       "She looks closer at the structure.",
@@ -3511,7 +3511,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4h_p"
+      "2_4h_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3526,7 +3526,7 @@
     ]
   },
   {
-    "storyID": "4h_p",
+    "storyID": "2_4h_p",
     "text": [
       "She examines the structure.",
       "PLAYER 2: If this thing controls the river...",
@@ -3540,7 +3540,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4i_p"
+      "2_4i_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3556,7 +3556,7 @@
     ]
   },
   {
-    "storyID": "4i_p",
+    "storyID": "2_4i_p",
     "text": [
       "PLAYER 2: Wait...",
       "She looks downstream as the water begins rushing rapidly toward the settlements.",
@@ -3569,7 +3569,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG12_p"
+      "2_MG12_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3584,7 +3584,7 @@
     ]
   },
   {
-    "storyID": "4j_p",
+    "storyID": "2_4j_p",
     "text": [
       "The player successfully traces the hidden channels and redirects the water.",
       "The flow changes direction, moving toward the city-centre stepwell instead of the settlements.",
@@ -3599,7 +3599,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4l_p"
+      "2_4l_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3616,7 +3616,7 @@
     ]
   },
   {
-    "storyID": "4k1_p",
+    "storyID": "2_4k1_p",
     "text": [
       "The water continues flowing rapidly toward the settlements.",
       "PLAYER 2: Damn it.",
@@ -3629,7 +3629,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4k2_p"
+      "2_4k2_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3644,7 +3644,7 @@
     ]
   },
   {
-    "storyID": "4k2_p",
+    "storyID": "2_4k2_p",
     "text": [
       "The old woman points toward the mechanism.",
       "OLD WOMAN: But I still remember the first channels.",
@@ -3657,7 +3657,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4l_p"
+      "2_4l_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3672,7 +3672,7 @@
     ]
   },
   {
-    "storyID": "4l_p",
+    "storyID": "2_4l_p",
     "text": [
       "The water finally reaches the stepwell.",
       "Player 2 rushes back to the stepwell from the top of the mountain.",
@@ -3686,7 +3686,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4m_p"
+      "2_4m_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3702,7 +3702,7 @@
     ]
   },
   {
-    "storyID": "4m_p",
+    "storyID": "2_4m_p",
     "text": [
       "She looks down at the manuscripts, then back at the flowing water.",
       "PLAYER 2: The Yantra doesn't need some mysterious source of power.",
@@ -3715,7 +3715,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "201_p"
+      "2_201_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3730,7 +3730,7 @@
     ]
   },
   {
-    "storyID": "201_p",
+    "storyID": "2_201_p",
     "text": [
       "PLAYER 2: Alright, lets try getting the materials now. I need to figure out where I can actually find the materials though.",
       "She looks down at the manuscripts again.",
@@ -3740,7 +3740,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "202_p"
+      "2_202_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3752,7 +3752,7 @@
     ]
   },
   {
-    "storyID": "202_p",
+    "storyID": "2_202_p",
     "text": [
       "PLAYER 2: Come on...",
       "She stops.",
@@ -3766,7 +3766,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "203_p"
+      "2_203_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3782,7 +3782,7 @@
     ]
   },
   {
-    "storyID": "203_p",
+    "storyID": "2_203_p",
     "text": [
       "PLAYER 2: Why these two?",
       "She studies the diagrams around them.",
@@ -3793,7 +3793,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "204_p"
+      "2_204_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3806,7 +3806,7 @@
     ]
   },
   {
-    "storyID": "204_p",
+    "storyID": "2_204_p",
     "text": [
       "PLAYER 2: So I have two leads.",
       "PLAYER 2: Either way, one of them has to lead me to what I need."
@@ -3814,8 +3814,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2001b_p",
-      "2001a_p"
+      "2_2001b_p",
+      "2_2001a_p"
     ],
     "levelEnd": true,
     "choice": [
@@ -3828,7 +3828,7 @@
     ]
   },
   {
-    "storyID": "2001a_p",
+    "storyID": "2_2001a_p",
     "text": [
       "PLAYER 2: Kudremukh...",
       "She checks the manuscript again.",
@@ -3839,7 +3839,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002a_p"
+      "2_2002a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3852,7 +3852,7 @@
     ]
   },
   {
-    "storyID": "2002a_p",
+    "storyID": "2_2002a_p",
     "text": [
       "PLAYER 2: I've been walking for hours.",
       "PLAYER 2: And I haven't seen a single person.",
@@ -3863,7 +3863,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2003a_p"
+      "2_2003a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3876,7 +3876,7 @@
     ]
   },
   {
-    "storyID": "2003a_p",
+    "storyID": "2_2003a_p",
     "text": [
       "Player 2: There it is... Kudremukh Forest.",
       "She looks at the manuscript.",
@@ -3889,7 +3889,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2004a_p"
+      "2_2004a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3904,7 +3904,7 @@
     ]
   },
   {
-    "storyID": "2004a_p",
+    "storyID": "2_2004a_p",
     "text": [
       "PLAYER 2: This path is getting narrower.",
       "PLAYER 2: And somehow, I'm still not seeing anything.",
@@ -3920,7 +3920,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2005a_p"
+      "2_2005a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3938,7 +3938,7 @@
     ]
   },
   {
-    "storyID": "2005a_p",
+    "storyID": "2_2005a_p",
     "text": [
       "She climbs toward the rocky slope and pushes aside the thick vegetation.",
       "PLAYER 2: There it is.",
@@ -3953,7 +3953,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2006a_p"
+      "2_2006a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3970,7 +3970,7 @@
     ]
   },
   {
-    "storyID": "2001b_p",
+    "storyID": "2_2001b_p",
     "text": [
       "PLAYER 2: Manmanhara Plateau...",
       "She checks the manuscript again.",
@@ -3982,7 +3982,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002b_p"
+      "2_2002b_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -3996,7 +3996,7 @@
     ]
   },
   {
-    "storyID": "2002b_p",
+    "storyID": "2_2002b_p",
     "text": [
       "She finally reaches the top of the plateau.",
       "PLAYER 2: There it is...",
@@ -4010,7 +4010,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002c_p"
+      "2_2002c_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4026,7 +4026,7 @@
     ]
   },
   {
-    "storyID": "2002c_p",
+    "storyID": "2_2002c_p",
     "text": [
       "She walks across the plateau, checking the surroundings.",
       "PLAYER 2: Come on...",
@@ -4042,7 +4042,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002d_p"
+      "2_2002d_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4060,7 +4060,7 @@
     ]
   },
   {
-    "storyID": "2002d_p",
+    "storyID": "2_2002d_p",
     "text": [
       "She follows the stones toward the edge.",
       "PLAYER 2: There's nothing here.",
@@ -4074,7 +4074,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2002e_p"
+      "2_2002e_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4090,7 +4090,7 @@
     ]
   },
   {
-    "storyID": "2002e_p",
+    "storyID": "2_2002e_p",
     "text": [
       "She reaches the bottom of the rocky slope and pushes aside some loose vegetation.",
       "A narrow opening appears in the rock.",
@@ -4104,7 +4104,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2006a_p"
+      "2_2006a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4120,7 +4120,7 @@
     ]
   },
   {
-    "storyID": "2006a_p",
+    "storyID": "2_2006a_p",
     "text": [
       "She walks deeper into the cave.",
       "PLAYER 2: It's getting wider.",
@@ -4134,7 +4134,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2007a_p"
+      "2_2007a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4150,7 +4150,7 @@
     ]
   },
   {
-    "storyID": "2007a_p",
+    "storyID": "2_2007a_p",
     "text": [
       "She examines the balance.",
       "Several weights lie beside it, each marked with a different symbol.",
@@ -4166,7 +4166,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG10_p"
+      "2_MG10_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4184,7 +4184,7 @@
     ]
   },
   {
-    "storyID": "2008a_p",
+    "storyID": "2_2008a_p",
     "text": [
       "The beam settles perfectly into balance.",
       "PLAYER 2: ...There.",
@@ -4199,7 +4199,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2010a_p"
+      "2_2010a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4216,7 +4216,7 @@
     ]
   },
   {
-    "storyID": "2008b_p",
+    "storyID": "2_2008b_p",
     "text": [
       "The beam remains unbalanced.",
       "The mechanism tilts sharply.",
@@ -4229,7 +4229,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2009b_p"
+      "2_2009b_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4244,7 +4244,7 @@
     ]
   },
   {
-    "storyID": "2009b_p",
+    "storyID": "2_2009b_p",
     "text": [
       "Inside is a hidden compartment containing the required material sample.",
       "She notices an inscription engraved beside it.",
@@ -4259,7 +4259,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2010a_p"
+      "2_2010a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4276,7 +4276,7 @@
     ]
   },
   {
-    "storyID": "2010a_p",
+    "storyID": "2_2010a_p",
     "text": [
       "PLAYER 2: She tightens the cloth bag containing the materials.",
       "PLAYER 2: Got them.",
@@ -4287,7 +4287,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2011a_p"
+      "2_2011a_p"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4300,7 +4300,7 @@
     ]
   },
   {
-    "storyID": "2011a_p",
+    "storyID": "2_2011a_p",
     "text": [
       "PLAYER 2: Materials. Knowledge. Power.",
       "PLAYER 2: I have everything now. I finally understand it.",
@@ -4310,7 +4310,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "501"
+      "2_501"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4322,7 +4322,7 @@
     ]
   },
   {
-    "storyID": "501",
+    "storyID": "2_501",
     "text": [
       "She lays everything she has gathered before her and studies the incomplete design of the Kamal Yantra.",
       "PLAYER 2: I've come too far to turn back now.",
@@ -4334,7 +4334,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "502"
+      "2_502"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4348,14 +4348,14 @@
     ]
   },
   {
-    "storyID": "502",
+    "storyID": "2_502",
     "text": [
       "The library at this hour belongs entirely to the Librarian, the reading lamps dimmed to a single glow at his desk, the rest of the building settled into the particular stillness of a place that has outlived its visitors for the night. Player 1 finds him exactly where he always seems to be, as though the rest of the building simply arranges itself around wherever he happens to be sitting."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "503"
+      "2_503"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4364,7 +4364,7 @@
     ]
   },
   {
-    "storyID": "503",
+    "storyID": "2_503",
     "text": [
       "Player 1 sets the book down on the desk between them, open to the page where the ink first began to move on its own.",
       "PLAYER 1: I need you to look at this and tell me I'm not losing my mind, because I've read this same line eleven times now and it still says something it shouldn't be able to say.",
@@ -4374,7 +4374,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "504"
+      "2_504"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4386,7 +4386,7 @@
     ]
   },
   {
-    "storyID": "504",
+    "storyID": "2_504",
     "text": [
       "He doesn't reach for the book. He looks at it the way a person looks at a name they were hoping never to hear again, recognition arriving faster than composure can catch up to it.",
       "PLAYER 1: You know what that means. I can see it on your face, you know exactly what that means, so please, whatever it is, I need you to stop being careful with me and just say it.",
@@ -4395,7 +4395,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "505"
+      "2_505"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4406,7 +4406,7 @@
     ]
   },
   {
-    "storyID": "505",
+    "storyID": "2_505",
     "text": [
       "He sits, slowly, the weight of what he's about to say needing somewhere steady to land.",
       "LIBRARIAN: I had a student once. A long time ago, for me at least the nineteen-eighties. I'd already lost everything I understood about my own life by then, and I was still trying to make sense of what had happened. So I did something I had no right to do.",
@@ -4416,8 +4416,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "506a",
-      "506b"
+      "2_506a",
+      "2_506b"
     ],
     "levelEnd": true,
     "choice": [
@@ -4432,7 +4432,7 @@
     ]
   },
   {
-    "storyID": "506a",
+    "storyID": "2_506a",
     "text": [
       "PLAYER 1: What exactly did you do to her?",
       "LIBRARIAN: I had built something. The Kamala Yantra or what was left of my understanding of it, by then. I told myself I only wanted to know if the Kamal Yantra still worked."
@@ -4440,7 +4440,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "507a"
+      "2_507a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4450,7 +4450,7 @@
     ]
   },
   {
-    "storyID": "507a",
+    "storyID": "2_507a",
     "text": [
       "LIBRARIAN: It worked. That was the terrible part it worked, and far more thoroughly than I knew how to control. It wasn't supposed to do anything to her. It was meant to show her something, the way it once showed me something, and then let her go.",
       "PLAYER 1: And instead?",
@@ -4459,7 +4459,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "508"
+      "2_508"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4470,7 +4470,7 @@
     ]
   },
   {
-    "storyID": "506b",
+    "storyID": "2_506b",
     "text": [
       "PLAYER 1: What happened to her?",
       "LIBRARIAN: She disappeared. I watched it happen, and I had no way of knowing where, or when, she'd gone."
@@ -4478,7 +4478,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "507b"
+      "2_507b"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4488,7 +4488,7 @@
     ]
   },
   {
-    "storyID": "507b",
+    "storyID": "2_507b",
     "text": [
       "PLAYER 1: How does someone just disappear?",
       "LIBRARIAN: Because of what I'd built. The Kamala Yantra or what remained of my understanding of it. I only meant to test whether it still worked. It did. Far more thoroughly than I ever knew how to control."
@@ -4496,7 +4496,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "508"
+      "2_508"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4506,7 +4506,7 @@
     ]
   },
   {
-    "storyID": "508",
+    "storyID": "2_508",
     "text": [
       "PLAYER 1: Your student… what really happened to her? You've spent years searching. How do you even know she's still alive?",
       "LIBRARIAN: Alive? Such a fragile word.",
@@ -4516,7 +4516,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "509"
+      "2_509"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4528,7 +4528,7 @@
     ]
   },
   {
-    "storyID": "509",
+    "storyID": "2_509",
     "text": [
       "PLAYER 1: You know more than you're telling me. Was anything you've said to me even true?",
       "LIBRARIAN: Truth is a dangerous thing to demand from someone who holds your only lead.",
@@ -4540,7 +4540,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "511"
+      "2_511"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4554,14 +4554,14 @@
     ]
   },
   {
-    "storyID": "511",
+    "storyID": "2_511",
     "text": [
       "The Librarian says nothing more, his expression unreadable as he lowers his gaze to the open book. Player 1 follows suit, and they sit in silence, studying the pages for any sign of an answer. Yet, Player 1 cannot shake the feeling that the Librarian knows far more than he lets on."
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "512"
+      "2_512"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4570,7 +4570,7 @@
     ]
   },
   {
-    "storyID": "512",
+    "storyID": "2_512",
     "text": [
       "Over the course of a year, Player 2 studies the stolen manuscripts, tests her calculations, and builds the Kamal Yantra from scratch. Countless failed designs lie scattered around her. At last, she finishes assembling its central mechanism.",
       "PLAYER 2: A whole year...",
@@ -4584,7 +4584,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "513"
+      "2_513"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4600,7 +4600,7 @@
     ]
   },
   {
-    "storyID": "513",
+    "storyID": "2_513",
     "text": [
       "Player 2 arranges the five petals and adjusts the surrounding gears according to the manuscript. The petals begin glowing, but as she turns the final gear, the mechanism grinds to a halt. The petals refuse to connect.",
       "PLAYER 2: Everything is aligned. Why won't it work?",
@@ -4611,8 +4611,8 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "514a",
-      "514b"
+      "2_514a",
+      "2_514b"
     ],
     "levelEnd": true,
     "choice": [
@@ -4628,7 +4628,7 @@
     ]
   },
   {
-    "storyID": "514a",
+    "storyID": "2_514a",
     "text": [
       "Player 2 takes a small blade and cuts her palm, letting her blood drip onto the central mechanism. The five brass petals flare with golden light. The gears begin turning on their own as the Yantra draws upon her remaining lifespan.",
       "PLAYER 2: Take what you need. Just let me go home.",
@@ -4640,7 +4640,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "517a"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4654,7 +4654,7 @@
     ]
   },
   {
-    "storyID": "514b",
+    "storyID": "2_514b",
     "text": [
       "Player 2 places her hands on the outer ring and carefully adjusts the gears. The five magnetic petals begin shifting, but the mechanism resists every correction.",
       "PLAYER 2: Alright. One last try. No sacrifice, no shortcuts. Just get the alignment right.",
@@ -4664,7 +4664,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "MG13"
+      "2_MG13"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4676,15 +4676,15 @@
     ]
   },
   {
-    "storyID": "MG13",
+    "storyID": "2_MG13",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "515b",
-      "515c"
+      "2_515b",
+      "2_515c"
     ],
     "levelEnd": true,
     "choice": [],
@@ -4693,7 +4693,7 @@
     ]
   },
   {
-    "storyID": "515b",
+    "storyID": "2_515b",
     "text": [
       "The final petal settles into place. The five petals begin rotating in perfect synchrony as a faint golden glow spreads through the Kamal Yantra. The central mechanism hums steadily.",
       "PLAYER 2: It worked...",
@@ -4706,7 +4706,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "517a"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4721,7 +4721,7 @@
     ]
   },
   {
-    "storyID": "515c",
+    "storyID": "2_515c",
     "text": [
       "The final movement comes too quickly. One magnetic petal slips out of position, and the gears grind to a halt. The golden light flickers violently before fading.",
       "PLAYER 2: No! I was so close. I can't let it end like this.",
@@ -4732,7 +4732,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "516c"
+      "2_516c"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4745,7 +4745,7 @@
     ]
   },
   {
-    "storyID": "516c",
+    "storyID": "2_516c",
     "text": [
       "Player 2 picks up the blade, hesitating as she looks at the stalled Yantra. She makes a small cut across her palm and lets her blood fall onto the central mechanism.",
       "PLAYER 2: Take the years, then. Just... please let me go home.",
@@ -4757,7 +4757,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "517a"
+      "2_517a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4771,7 +4771,7 @@
     ]
   },
   {
-    "storyID": "517a",
+    "storyID": "2_517a",
     "text": [
       "The Kamal Yantra glows gold as Player 2 adjusts the five petals and studies the markings around the central mechanism. She lays the manuscripts beside her, searching for the coordinates that will take her to 2026. The book rests among them.",
       "PLAYER 2: 2026. That's all I need.",
@@ -4782,7 +4782,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "518a"
+      "2_518a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4795,7 +4795,7 @@
     ]
   },
   {
-    "storyID": "518a",
+    "storyID": "2_518a",
     "text": [
       "The Acharya storms in with several guards behind him. He spots Player 2 with the glowing Yantra and stops dead.",
       "ACHARYA: You!",
@@ -4808,7 +4808,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "519a"
+      "2_519a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4823,7 +4823,7 @@
     ]
   },
   {
-    "storyID": "519a",
+    "storyID": "2_519a",
     "text": [
       "Player 2 turns back to the Yantra and forces the final dial into position. The golden light intensifies, spreading through the brass petals as the mechanism begins to roar.",
       "ACHARYA: Stop her! NOW!",
@@ -4834,7 +4834,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "520a"
+      "2_520a"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4847,7 +4847,7 @@
     ]
   },
   {
-    "storyID": "520a",
+    "storyID": "2_520a",
     "text": [
       "The chamber fills with blinding golden light. The guards stumble backwards. The Acharya pushes through them, reaching for Player 2 as she stands at the centre of the distortion, clutching the book and manuscripts.",
       "ACHARYA: YOU'RE NOT LEAVING!",
@@ -4875,15 +4875,15 @@
     ]
   },
   {
-    "storyID": "MG10_m",
+    "storyID": "2_MG10_m",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2008a_m",
-      "2008b_m"
+      "2_2008a_m",
+      "2_2008b_m"
     ],
     "levelEnd": true,
     "choice": [],
@@ -4892,15 +4892,15 @@
     ]
   },
   {
-    "storyID": "MG10_p",
+    "storyID": "2_MG10_p",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2008a_p",
-      "2008b_p"
+      "2_2008a_p",
+      "2_2008b_p"
     ],
     "levelEnd": true,
     "choice": [],
@@ -4909,15 +4909,15 @@
     ]
   },
   {
-    "storyID": "MG12_m",
+    "storyID": "2_MG12_m",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4j_m",
-      "4k1_m"
+      "2_4j_m",
+      "2_4k1_m"
     ],
     "levelEnd": true,
     "choice": [],
@@ -4926,15 +4926,15 @@
     ]
   },
   {
-    "storyID": "MG12_p",
+    "storyID": "2_MG12_p",
     "text": [
       "(minigame)"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "4j_p",
-      "4k1_p"
+      "2_4j_p",
+      "2_4k1_p"
     ],
     "levelEnd": true,
     "choice": [],
