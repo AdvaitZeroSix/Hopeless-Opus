@@ -4322,6 +4322,559 @@
     ]
   },
   {
+    "storyID": "501",
+    "text": [
+      "She lays everything she has gathered before her and studies the incomplete design of the Kamal Yantra.",
+      "PLAYER 2: I've come too far to turn back now.",
+      "PLAYER 2: Everything I need is finally within reach.",
+      "PLAYER 2: All that's left... is to make it real.",
+      "PLAYER 2: I've been away from home too long....",
+      "PLAYER 2: Now I only have to build it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "502"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "502",
+    "text": [
+      "The library at this hour belongs entirely to the Librarian, the reading lamps dimmed to a single glow at his desk, the rest of the building settled into the particular stillness of a place that has outlived its visitors for the night. Player 1 finds him exactly where he always seems to be, as though the rest of the building simply arranges itself around wherever he happens to be sitting."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "503"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "503",
+    "text": [
+      "Player 1 sets the book down on the desk between them, open to the page where the ink first began to move on its own.",
+      "PLAYER 1: I need you to look at this and tell me I'm not losing my mind, because I've read this same line eleven times now and it still says something it shouldn't be able to say.",
+      "The Librarian's eyes drop to the page, and something in his posture changes so completely, so instantly, that it's almost more alarming than the ink itself.",
+      "LIBRARIAN: (very quietly) Vijayanagara. Fifteen-sixty-four."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "504"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      null,
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "504",
+    "text": [
+      "He doesn't reach for the book. He looks at it the way a person looks at a name they were hoping never to hear again, recognition arriving faster than composure can catch up to it.",
+      "PLAYER 1: You know what that means. I can see it on your face, you know exactly what that means, so please, whatever it is, I need you to stop being careful with me and just say it.",
+      "LIBRARIAN: (taking a long breath) I know what it means because I have spent a very long time hoping it would never mean anything again."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "505"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "505",
+    "text": [
+      "He sits, slowly, the weight of what he's about to say needing somewhere steady to land.",
+      "LIBRARIAN: I had a student once. A long time ago, for me at least the nineteen-eighties. I'd already lost everything I understood about my own life by then, and I was still trying to make sense of what had happened. So I did something I had no right to do.",
+      "He stops there, like the next sentence is a door he needs permission to open.",
+      "LIBRARIAN: Ask me the wrong question and I'll find a way to talk around this for another hour. So ask me the one you actually want answered."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "506a",
+      "506b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "What did you do?",
+      "Tell me about your student."
+    ],
+    "characters": [
+      null,
+      "Librarian",
+      null,
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "506a",
+    "text": [
+      "PLAYER 1: What exactly did you do to her?",
+      "LIBRARIAN: I had built something. The Kamala Yantra or what was left of my understanding of it, by then. I told myself I only wanted to know if the Kamal Yantra still worked."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "507a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "507a",
+    "text": [
+      "LIBRARIAN: It worked. That was the terrible part it worked, and far more thoroughly than I knew how to control. It wasn't supposed to do anything to her. It was meant to show her something, the way it once showed me something, and then let her go.",
+      "PLAYER 1: And instead?",
+      "LIBRARIAN: Instead it took her. Somewhere. I stood in that room and watched her disappear, and I did not know. I still do not know where she went, or when."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "508"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "506b",
+    "text": [
+      "PLAYER 1: What happened to her?",
+      "LIBRARIAN: She disappeared. I watched it happen, and I had no way of knowing where, or when, she'd gone."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "507b"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "507b",
+    "text": [
+      "PLAYER 1: How does someone just disappear?",
+      "LIBRARIAN: Because of what I'd built. The Kamala Yantra or what remained of my understanding of it. I only meant to test whether it still worked. It did. Far more thoroughly than I ever knew how to control."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "508"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "508",
+    "text": [
+      "PLAYER 1: Your student… what really happened to her? You've spent years searching. How do you even know she's still alive?",
+      "LIBRARIAN: Alive? Such a fragile word.",
+      "PLAYER 1: What is the Kamal Yantra? Why does it keep appearing in all of this? What does it have to do with my friend?",
+      "LIBRARIAN: The Kamal Yantra does not reveal answers. It reveals what a person is willing to sacrifice for them. And some truths are better left buried."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "509"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "509",
+    "text": [
+      "PLAYER 1: You know more than you're telling me. Was anything you've said to me even true?",
+      "LIBRARIAN: Truth is a dangerous thing to demand from someone who holds your only lead.",
+      "PLAYER 1: Is that a threat?",
+      "LIBRARIAN: A warning. You came here searching for someone you fear you've lost. Be careful you don't give this place someone else to mourn.",
+      "PLAYER 1: What have you done?",
+      "LIBRARIAN: Not yet, my boy. Not yet."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "511"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian",
+      "Player 1",
+      "Librarian"
+    ]
+  },
+  {
+    "storyID": "511",
+    "text": [
+      "The Librarian says nothing more, his expression unreadable as he lowers his gaze to the open book. Player 1 follows suit, and they sit in silence, studying the pages for any sign of an answer. Yet, Player 1 cannot shake the feeling that the Librarian knows far more than he lets on."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "512"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "512",
+    "text": [
+      "Over the course of a year, Player 2 studies the stolen manuscripts, tests her calculations, and builds the Kamal Yantra from scratch. Countless failed designs lie scattered around her. At last, she finishes assembling its central mechanism.",
+      "PLAYER 2: A whole year...",
+      "PLAYER 2: A year of getting things wrong, tearing them apart, and starting over.",
+      "PLAYER 2: But now I understand what I couldn't understand back then.",
+      "PLAYER 2: The manuscripts gave me the theory. The rest, I had to figure out myself.",
+      "PLAYER 2: I've rebuilt this thing a hundred times in my head. Now it's finally standing in front of me.",
+      "PLAYER 2: I'm not losing another year to doubt.",
+      "PLAYER 2: Let's see if all of this was worth it."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "513"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "513",
+    "text": [
+      "Player 2 arranges the five petals and adjusts the surrounding gears according to the manuscript. The petals begin glowing, but as she turns the final gear, the mechanism grinds to a halt. The petals refuse to connect.",
+      "PLAYER 2: Everything is aligned. Why won't it work?",
+      "She checks the manuscript again and notices a passage near the bottom of the page.",
+      "The final bond demands a sacrifice of life years, freely given in blood. Only then shall the five petals unite.",
+      "PLAYER 2: Blood...? There has to be another way."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "514a",
+      "514b"
+    ],
+    "levelEnd": true,
+    "choice": [
+      "SACRIFICE - If a few years of my life are what it takes, then I'll pay the price.",
+      "PLAY - There has to be another way. I'll try aligning the petals manually one last time."
+    ],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "514a",
+    "text": [
+      "Player 2 takes a small blade and cuts her palm, letting her blood drip onto the central mechanism. The five brass petals flare with golden light. The gears begin turning on their own as the Yantra draws upon her remaining lifespan.",
+      "PLAYER 2: Take what you need. Just let me go home.",
+      "The light surges. The petals slowly draw together, locking into place around the central ring. A wave of energy ripples through the mechanism, and the entire Yantra stabilises.",
+      "Player 2 staggers, suddenly feeling the weight of the years taken from her.",
+      "PLAYER 2: It's done...",
+      "The five petals shine in perfect alignment. The Kamal Yantra is finally ready."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "517a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "514b",
+    "text": [
+      "Player 2 places her hands on the outer ring and carefully adjusts the gears. The five magnetic petals begin shifting, but the mechanism resists every correction.",
+      "PLAYER 2: Alright. One last try. No sacrifice, no shortcuts. Just get the alignment right.",
+      "PLAYER 2: Come on... let's see if I can do this myself.",
+      "The gears begin turning as Player 2 attempts the final alignment."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "MG13"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "MG13",
+    "text": [
+      "(minigame)"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "515b",
+      "515c"
+    ],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "515b",
+    "text": [
+      "The final petal settles into place. The five petals begin rotating in perfect synchrony as a faint golden glow spreads through the Kamal Yantra. The central mechanism hums steadily.",
+      "PLAYER 2: It worked...",
+      "PLAYER 2: Oh my God. It actually worked.",
+      "PLAYER 2: After everything... I'm finally going home.",
+      "PLAYER 2: I thought I'd never see home again.",
+      "PLAYER 2: I just want to see everyone again. To have one ordinary day where none of this ever happened.",
+      "PLAYER 2: I'm coming home."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "517a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "515c",
+    "text": [
+      "The final movement comes too quickly. One magnetic petal slips out of position, and the gears grind to a halt. The golden light flickers violently before fading.",
+      "PLAYER 2: No! I was so close. I can't let it end like this.",
+      "She tries to correct the alignment, but the mechanism refuses to respond. Then she remembers the manuscript's warning: the final bond demands blood, taking a portion of the traveller's remaining lifespan in exchange for completing the Yantra.",
+      "PLAYER 2: You're kidding me... After everything I've done, I still have to pay this price?",
+      "She stares at her trembling hands, knowing she has no other choice."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "516c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "516c",
+    "text": [
+      "Player 2 picks up the blade, hesitating as she looks at the stalled Yantra. She makes a small cut across her palm and lets her blood fall onto the central mechanism.",
+      "PLAYER 2: Take the years, then. Just... please let me go home.",
+      "The blood touches the metal. A golden pulse races through the gears as the five magnetic petals pull together, locking perfectly into place. The Yantra stabilises, its light filling the chamber.",
+      "Player 2 staggers, suddenly feeling the weight of the years stolen from her.",
+      "PLAYER 2: It's done...",
+      "The petals rotate in perfect synchrony. The Kamal Yantra is complete, but the cost of completing it can never be undone."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "517a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      null,
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "517a",
+    "text": [
+      "The Kamal Yantra glows gold as Player 2 adjusts the five petals and studies the markings around the central mechanism. She lays the manuscripts beside her, searching for the coordinates that will take her to 2026. The book rests among them.",
+      "PLAYER 2: 2026. That's all I need.",
+      "PLAYER 2: I've spent years trying to get home. I'm not stopping now.",
+      "Footsteps and the clatter of armour echo from outside.",
+      "PLAYER 2: No. Not now...NO..NO..NO"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "518a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 2",
+      "Player 2",
+      null,
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "518a",
+    "text": [
+      "The Acharya storms in with several guards behind him. He spots Player 2 with the glowing Yantra and stops dead.",
+      "ACHARYA: You!",
+      "ACHARYA: A year. I've spent an entire year chasing you through this city!",
+      "ACHARYA: Every time I got close, you vanished. Every lead went cold. And now I find you here, with this machine you were never supposed to know of!",
+      "PLAYER 2: Stay back!",
+      "ACHARYA: You have no idea what you've interfered with. Step away from the Kamala Yantra!",
+      "PLAYER 2: I'm done running from people who think they can decide where I belong."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "519a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      "Acharya",
+      "Acharya",
+      "Player 2",
+      "Acharya",
+      "Player 2"
+    ]
+  },
+  {
+    "storyID": "519a",
+    "text": [
+      "Player 2 turns back to the Yantra and forces the final dial into position. The golden light intensifies, spreading through the brass petals as the mechanism begins to roar.",
+      "ACHARYA: Stop her! NOW!",
+      "Player 2 gathers the manuscripts and snatches up the book, holding them tightly against herself as the space between the petals begins to distort.",
+      "PLAYER 2: 2026. Take me home!",
+      "The Yantra surges to life."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "520a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      null,
+      "Player 2",
+      null
+    ]
+  },
+  {
+    "storyID": "520a",
+    "text": [
+      "The chamber fills with blinding golden light. The guards stumble backwards. The Acharya pushes through them, reaching for Player 2 as she stands at the centre of the distortion, clutching the book and manuscripts.",
+      "ACHARYA: YOU'RE NOT LEAVING!",
+      "He lunges at player 2.",
+      "PLAYER 2: NO!",
+      "A deafening boom shakes the chamber.",
+      "Everything disappears beneath a flash of white.",
+      "Silence.",
+      "PHASE 2 ENDS."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [],
+    "levelEnd": true,
+    "choice": [],
+    "characters": [
+      null,
+      "Acharya",
+      null,
+      "Player 2",
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "storyID": "MG10_m",
     "text": [
       "(minigame)"
