@@ -154,6 +154,22 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
+      "2_img_jumpin_1002c"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1002c",
+    "text": [
+      "Jump in time from 1564 to 2026"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
       "2_1003f"
     ],
     "levelEnd": false,
@@ -260,13 +276,29 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_1004a"
+      "2_img_jumpin_1003e"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
       "Player 1",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1003e",
+    "text": [
+      "Jump in time from 2026 to 1564"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1004a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
@@ -1459,13 +1491,29 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_1014a"
+      "2_img_jumpin_1013g"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
       "Shishya",
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1013g",
+    "text": [
+      "Jump in time from 1564 to 2026"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1014a"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       null
     ]
   },
@@ -1563,7 +1611,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_1013h"
+      "2_img_jumpin_1014e"
     ],
     "levelEnd": false,
     "choice": [],
@@ -1571,6 +1619,22 @@
       null,
       "Player 1",
       "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_1014e",
+    "text": [
+      "Jump in time from 2026 to 1564"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1013h"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -4334,7 +4398,7 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_502"
+      "2_img_jumpin_501"
     ],
     "levelEnd": false,
     "choice": [],
@@ -4345,6 +4409,22 @@
       "Player 2",
       "Player 2",
       "Player 2"
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_501",
+    "text": [
+      "Jump in time from 1564 to 2026"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_502"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
     ]
   },
   {
@@ -4557,6 +4637,22 @@
     "storyID": "2_511",
     "text": [
       "The Librarian says nothing more, his expression unreadable as he lowers his gaze to the open book. Player 1 follows suit, and they sit in silence, studying the pages for any sign of an answer. Yet, Player 1 cannot shake the feeling that the Librarian knows far more than he lets on."
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "2_img_jumpin_511"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_img_jumpin_511",
+    "text": [
+      "Jump in time from 2026 to 1564"
     ],
     "backgroundImg": null,
     "backgroundMusic": null,

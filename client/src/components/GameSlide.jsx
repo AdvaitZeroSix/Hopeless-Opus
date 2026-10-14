@@ -526,6 +526,7 @@ export default function GameSlide() {
       "2_img_jumpin_1013g": { fromYear: "1564", toYear: "2026" },
       "2_img_jumpin_1014e": { fromYear: "2026", toYear: "1564" },
       "2_img_jumpin_501": { fromYear: "1564", toYear: "2026" },
+      "2_img_jumpin_511": { fromYear: "2026", toYear: "1564" },
       "3_3": { fromYear: "2026", toYear: "1987" },
       "3_37": { fromYear: "1987", toYear: "2026" },
       "3_43a": { fromYear: "2026", toYear: "1987" },
