@@ -289,12 +289,44 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1792000277/hopeless_opus/story/phase2/2_1003b.png",
     "backgroundMusic": null,
     "nextID": [
-      "2_1003d"
+      "2_1003c1"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null,
+      "Player 1"
+    ]
+  },
+  {
+    "storyID": "2_1003c1",
+    "text": [
+      "Player 1 trips from the stairs and all his belongings scatter around. Scurrying around for his stuff, his hands find something more familiar - the book from the library. He flips through it desperately, searching for anything that makes sense, and stops cold on a page that wasn't blank a moment ago."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1792000277/hopeless_opus/story/phase2/2_1003b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003c2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "2_1003c2",
+    "text": [
+      "PLAYER 1: (staring at the ink, disbelieving) This wasn't here - none of this was here five minutes ago. \"Vijayanagara... fifteen-sixty-four.\" Whatever's happening to her, it's happening right now, somewhere I can't follow, and I have absolutely no idea how to reach her."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1792000277/hopeless_opus/story/phase2/2_1003b.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_1003d"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
       "Player 1"
     ]
   },
