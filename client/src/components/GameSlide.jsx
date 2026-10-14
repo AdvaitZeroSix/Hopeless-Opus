@@ -77,6 +77,19 @@ const CHARACTER_CONFIGS = {
     pulseColor: "bg-emerald-400",
     cursorColor: "bg-emerald-400",
   },
+  OLD_WOMAN: {
+    id: "OLD_WOMAN",
+    name: "Old Woman",
+    avatarKey: "characters/old_woman.png",
+    borderColor: "border-orange-400",
+    activeRing: "ring-2 ring-orange-400/40 shadow-[0_0_20px_rgba(251,146,60,0.5)]",
+    tagBg: "bg-orange-950/95 border-orange-500 text-orange-300",
+    textColor: "text-orange-300",
+    dialogueTextColor: "text-orange-50",
+    dialogueBorder: "border-orange-500/60 shadow-[0_0_30px_rgba(251,146,60,0.15)]",
+    pulseColor: "bg-orange-400",
+    cursorColor: "bg-orange-400",
+  },
 };
 
 const getCharacterKey = (name) => {
@@ -86,6 +99,7 @@ const getCharacterKey = (name) => {
   if (upper.includes("PLAYER 2") || upper === "P2") return "PLAYER2";
   if (upper.includes("LIBRARIAN")) return "LIBRARIAN";
   if (upper.includes("SHOPKEEPER")) return "SHOPKEEPER";
+  if (upper.includes("OLD WOMAN") || upper.includes("OLD_WOMAN")) return "OLD_WOMAN";
   return null;
 };
 
