@@ -2,7 +2,7 @@ import fs from "node:fs";
 import GameControl from "../models/gameControl.js";
 import AppError from "../utils/AppError.js";
 
-const phaseFiles = ["storyreal.json", "storyphase2.json", "storyphase3.json"];
+const phaseFiles = ["storyreal.json", "storyphase2new.json", "storyphase3.json"];
 let phaseStories = [];
 export const STORY = [];
 export const STORY_PHASE = new Map();
