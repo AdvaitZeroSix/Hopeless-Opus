@@ -32,7 +32,9 @@ const authLimiter = rateLimit({
 // Public auth routes
 // Registration has no rate limiter: the event expects hundreds of teams
 // registering in the same short window, so throttling by IP would block
-// legitimate signups rather than abuse.
+// legitimate signups rather than abuse. Login keeps authLimiter — it's a
+// real brute-force target, and 20 req/15min per IP comfortably covers
+// legitimate retries when a later phase opens.
 router.post("/register", registerUser);
 router.post("/login", authLimiter, loginUser);
 router.post("/refresh", refreshtoken);
