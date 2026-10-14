@@ -189,12 +189,12 @@ const team = {
     { name: "Samyak", fact: "In ho, we believe", photo: samyakPhoto },
   ],
   organising: [
+    { name: "Advait Saxena", fact: "bhuk lagi hai", photo: advaitSaxenaPhoto },
     {
       name: "Neelesh",
       fact: "Backend by name, clueless by fame",
       photo: neeleshPhoto,
     },
-    { name: "Advait Saxena", fact: "bhuk lagi hai", photo: advaitSaxenaPhoto },
     {
       name: "Arunangshu",
       fact: "Maine churaya tere dilka chain",
