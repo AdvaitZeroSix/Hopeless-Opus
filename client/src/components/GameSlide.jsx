@@ -90,6 +90,84 @@ const CHARACTER_CONFIGS = {
     pulseColor: "bg-orange-400",
     cursorColor: "bg-orange-400",
   },
+  ACHARYA: {
+    id: "ACHARYA",
+    name: "Acharya",
+    avatarKey: "characters/acharya.jpg",
+    borderColor: "border-red-500",
+    activeRing: "ring-2 ring-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.5)]",
+    tagBg: "bg-red-950/95 border-red-500 text-red-300",
+    textColor: "text-red-300",
+    dialogueTextColor: "text-red-50",
+    dialogueBorder: "border-red-500/60 shadow-[0_0_30px_rgba(239,68,68,0.15)]",
+    pulseColor: "bg-red-400",
+    cursorColor: "bg-red-400",
+  },
+  ALCHEMIST: {
+    id: "ALCHEMIST",
+    name: "Alchemist",
+    avatarKey: "characters/alchemist.png",
+    borderColor: "border-purple-500",
+    activeRing: "ring-2 ring-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.5)]",
+    tagBg: "bg-purple-950/95 border-purple-500 text-purple-300",
+    textColor: "text-purple-300",
+    dialogueTextColor: "text-purple-50",
+    dialogueBorder: "border-purple-500/60 shadow-[0_0_30px_rgba(168,85,247,0.15)]",
+    pulseColor: "bg-purple-400",
+    cursorColor: "bg-purple-400",
+  },
+  GUARD: {
+    id: "GUARD",
+    name: "Guard",
+    avatarKey: "characters/guard.jpg",
+    borderColor: "border-rose-600",
+    activeRing: "ring-2 ring-rose-600/40 shadow-[0_0_20px_rgba(225,29,72,0.5)]",
+    tagBg: "bg-rose-950/95 border-rose-600 text-rose-300",
+    textColor: "text-rose-300",
+    dialogueTextColor: "text-rose-50",
+    dialogueBorder: "border-rose-600/60 shadow-[0_0_30px_rgba(225,29,72,0.15)]",
+    pulseColor: "bg-rose-500",
+    cursorColor: "bg-rose-500",
+  },
+  STUDENT: {
+    id: "STUDENT",
+    name: "Student",
+    avatarKey: "characters/student.png",
+    borderColor: "border-yellow-400",
+    activeRing: "ring-2 ring-yellow-400/40 shadow-[0_0_20px_rgba(250,204,21,0.5)]",
+    tagBg: "bg-yellow-950/95 border-yellow-500 text-yellow-300",
+    textColor: "text-yellow-300",
+    dialogueTextColor: "text-yellow-50",
+    dialogueBorder: "border-yellow-500/60 shadow-[0_0_30px_rgba(250,204,21,0.15)]",
+    pulseColor: "bg-yellow-400",
+    cursorColor: "bg-yellow-400",
+  },
+  PRIEST: {
+    id: "PRIEST",
+    name: "Priest",
+    avatarKey: "characters/priest.jpg",
+    borderColor: "border-amber-500",
+    activeRing: "ring-2 ring-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.5)]",
+    tagBg: "bg-amber-950/95 border-amber-600 text-amber-300",
+    textColor: "text-amber-300",
+    dialogueTextColor: "text-amber-50",
+    dialogueBorder: "border-amber-600/60 shadow-[0_0_30px_rgba(245,158,11,0.15)]",
+    pulseColor: "bg-amber-400",
+    cursorColor: "bg-amber-400",
+  },
+  CITIZEN: {
+    id: "CITIZEN",
+    name: "Citizen",
+    avatarKey: "characters/student.png",
+    borderColor: "border-sky-400",
+    activeRing: "ring-2 ring-sky-400/40 shadow-[0_0_20px_rgba(56,189,248,0.5)]",
+    tagBg: "bg-sky-950/95 border-sky-500 text-sky-300",
+    textColor: "text-sky-300",
+    dialogueTextColor: "text-sky-50",
+    dialogueBorder: "border-sky-500/60 shadow-[0_0_30px_rgba(56,189,248,0.15)]",
+    pulseColor: "bg-sky-400",
+    cursorColor: "bg-sky-400",
+  },
 };
 
 const getCharacterKey = (name) => {
@@ -97,9 +175,15 @@ const getCharacterKey = (name) => {
   const upper = name.trim().toUpperCase();
   if (upper.includes("PLAYER 1") || upper === "P1") return "PLAYER1";
   if (upper.includes("PLAYER 2") || upper === "P2") return "PLAYER2";
+  if (upper.includes("ACHARYA")) return "ACHARYA";
+  if (upper.includes("ALCHEMIST")) return "ALCHEMIST";
   if (upper.includes("LIBRARIAN")) return "LIBRARIAN";
+  if (upper.includes("GUARD") || upper.includes("SOLDIER")) return "GUARD";
+  if (upper.includes("OLD WOMAN") || upper.includes("OLD_WOMAN") || upper.includes("POTTERWOMAN") || upper.includes("POTTER")) return "OLD_WOMAN";
+  if (upper.includes("STUDENT") || upper.includes("SHISHYA") || upper.includes("DISCIPLE")) return "STUDENT";
+  if (upper.includes("PRIEST") || upper.includes("PUJARI")) return "PRIEST";
   if (upper.includes("SHOPKEEPER")) return "SHOPKEEPER";
-  if (upper.includes("OLD WOMAN") || upper.includes("OLD_WOMAN")) return "OLD_WOMAN";
+  if (upper.includes("CITIZEN")) return "CITIZEN";
   return null;
 };
 
@@ -295,7 +379,6 @@ export default function GameSlide() {
     if (!story) return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
 
     const speakerKeys = new Set();
-    const mentionedKeys = new Set();
 
     if (Array.isArray(story.characters)) {
       story.characters.forEach((c) => {
@@ -311,13 +394,6 @@ export default function GameSlide() {
           if (match) {
             const k = getCharacterKey(match[1]);
             if (k) speakerKeys.add(k);
-          } else {
-            const lower = line.toLowerCase();
-            if (lower.includes("librarian")) mentionedKeys.add("LIBRARIAN");
-            if (lower.includes("shopkeeper")) mentionedKeys.add("SHOPKEEPER");
-            if (lower.includes("old woman") || lower.includes("old_woman")) mentionedKeys.add("OLD_WOMAN");
-            if (lower.includes("player 1")) mentionedKeys.add("PLAYER1");
-            if (lower.includes("player 2")) mentionedKeys.add("PLAYER2");
           }
         }
       });
@@ -325,53 +401,30 @@ export default function GameSlide() {
 
     const hasP1 = speakerKeys.has("PLAYER1");
     const hasP2 = speakerKeys.has("PLAYER2");
-    const hasLibrarian = speakerKeys.has("LIBRARIAN") || mentionedKeys.has("LIBRARIAN");
-    const hasShopkeeper = speakerKeys.has("SHOPKEEPER") || mentionedKeys.has("SHOPKEEPER");
-    const hasOldWoman = speakerKeys.has("OLD_WOMAN") || mentionedKeys.has("OLD_WOMAN");
+
+    // All NPC speakers present on this slide
+    const npcs = [...speakerKeys].filter((k) => k !== "PLAYER1" && k !== "PLAYER2");
+    const primaryNpc = npcs[0] ? CHARACTER_CONFIGS[npcs[0]] : null;
+    const secondaryNpc = npcs[1] ? CHARACTER_CONFIGS[npcs[1]] : null;
 
     // Both players speaking -> standard P1 & P2 stage
     if (hasP1 && hasP2) {
       return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
     }
 
-    // Old Woman + Player 2 (e.g. node 2_1001c)
-    if (hasOldWoman && hasP2 && !hasP1) {
-      return { left: CHARACTER_CONFIGS.OLD_WOMAN, right: CHARACTER_CONFIGS.PLAYER2 };
+    // NPC + Player 2
+    if (primaryNpc && hasP2 && !hasP1) {
+      return { left: primaryNpc, right: CHARACTER_CONFIGS.PLAYER2 };
     }
 
-    // Old Woman + Player 1
-    if (hasOldWoman && hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.OLD_WOMAN };
+    // NPC + Player 1
+    if (primaryNpc && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: primaryNpc };
     }
 
-    // Librarian + Player 2 (e.g. nodes 0502, 0504, 0602, 0603) - Never show Player 1 here
-    if (hasLibrarian && hasP2 && !hasP1) {
-      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: CHARACTER_CONFIGS.PLAYER2 };
-    }
-
-    // Librarian + Player 1 (e.g. nodes 0501, 0503, 2_502, 2_503)
-    if (hasLibrarian && hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.LIBRARIAN };
-    }
-
-    // Shopkeeper + Player 1
-    if (hasShopkeeper && hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.SHOPKEEPER };
-    }
-
-    // Shopkeeper + Player 2
-    if (hasShopkeeper && hasP2 && !hasP1) {
-      return { left: CHARACTER_CONFIGS.SHOPKEEPER, right: CHARACTER_CONFIGS.PLAYER2 };
-    }
-
-    // Only Old Woman is present
-    if (hasOldWoman && !hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.OLD_WOMAN, right: null };
-    }
-
-    // Only Librarian is present
-    if (hasLibrarian && !hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.LIBRARIAN, right: null };
+    // Two NPCs or NPC alone
+    if (primaryNpc && !hasP1 && !hasP2) {
+      return { left: primaryNpc, right: secondaryNpc };
     }
 
     // Only Player 1
