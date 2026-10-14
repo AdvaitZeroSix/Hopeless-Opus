@@ -2462,7 +2462,7 @@
   {
     "storyID": "2_2003a_m",
     "text": [
-      "Player 2: There it is... Kudremukh Forest.",
+      "PLAYER 2: There it is... Kudremukh Forest.",
       "She looks at the manuscript.",
       "PLAYER 2: This is definitely the place.",
       "She looks toward the dense forest.",
@@ -2478,7 +2478,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
+      "Player 2",
       null,
       "Player 2",
       null,
@@ -4064,7 +4064,7 @@
   {
     "storyID": "2_2003a_p",
     "text": [
-      "Player 2: There it is... Kudremukh Forest.",
+      "PLAYER 2: There it is... Kudremukh Forest.",
       "She looks at the manuscript.",
       "PLAYER 2: This is definitely the place.",
       "She looks toward the dense forest.",
@@ -4080,7 +4080,7 @@
     "levelEnd": false,
     "choice": [],
     "characters": [
-      null,
+      "Player 2",
       null,
       "Player 2",
       null,
