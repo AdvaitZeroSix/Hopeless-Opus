@@ -21,14 +21,21 @@ export function scoreMinigameCompletion(user, rawMinigameId, { won, skipped = fa
   if (game.completed) return { score: game.score, game, alreadyCompleted: true };
 
   const isSkipped = Boolean(skipped);
-  const isWon = Boolean(won) && !isSkipped;
   const elapsedSeconds = game.startedAt
     ? Math.max(0, Math.round((Date.now() - new Date(game.startedAt).getTime()) / 1000))
     : 0;
+  const timerSeconds = game.timerSeconds || rules.timerSeconds;
+
+  // A client-reported win is never trusted on its own: if the server's own
+  // clock shows the timer had already run out, the attempt is scored as a
+  // loss regardless of what the client claims (timerSeconds of 0 means the
+  // game has no timer, so it's never time-barred).
+  const timedOut = timerSeconds > 0 && elapsedSeconds > timerSeconds;
+  const isWon = Boolean(won) && !isSkipped && !timedOut;
 
   const score = calculateScore({
     baseScore: rules.baseScore,
-    timerSeconds: game.timerSeconds || rules.timerSeconds,
+    timerSeconds,
     timeTakenSeconds: elapsedSeconds,
     hintsUsed: game.hintsUsed || 0,
     retries: game.retries || 0,
