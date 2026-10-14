@@ -158,15 +158,15 @@ const CHARACTER_CONFIGS = {
   CITIZEN: {
     id: "CITIZEN",
     name: "Citizen",
-    avatarKey: "characters/student.png",
-    borderColor: "border-sky-400",
-    activeRing: "ring-2 ring-sky-400/40 shadow-[0_0_20px_rgba(56,189,248,0.5)]",
-    tagBg: "bg-sky-950/95 border-sky-500 text-sky-300",
-    textColor: "text-sky-300",
-    dialogueTextColor: "text-sky-50",
-    dialogueBorder: "border-sky-500/60 shadow-[0_0_30px_rgba(56,189,248,0.15)]",
-    pulseColor: "bg-sky-400",
-    cursorColor: "bg-sky-400",
+    avatarKey: "characters/citizen.png",
+    borderColor: "border-amber-600",
+    activeRing: "ring-2 ring-amber-600/40 shadow-[0_0_20px_rgba(217,119,6,0.5)]",
+    tagBg: "bg-amber-950/95 border-amber-600 text-amber-300",
+    textColor: "text-amber-300",
+    dialogueTextColor: "text-amber-50",
+    dialogueBorder: "border-amber-600/60 shadow-[0_0_30px_rgba(217,119,6,0.15)]",
+    pulseColor: "bg-amber-500",
+    cursorColor: "bg-amber-500",
   },
 };
 
@@ -404,27 +404,33 @@ export default function GameSlide() {
 
     // All NPC speakers present on this slide
     const npcs = [...speakerKeys].filter((k) => k !== "PLAYER1" && k !== "PLAYER2");
-    const primaryNpc = npcs[0] ? CHARACTER_CONFIGS[npcs[0]] : null;
-    const secondaryNpc = npcs[1] ? CHARACTER_CONFIGS[npcs[1]] : null;
+
+    // Dynamic: If the currently speaking character on this line is an NPC, put that NPC on stage!
+    const activeKey = currentLineData.characterKey;
+    const isCurrentNpc = activeKey && activeKey !== "PLAYER1" && activeKey !== "PLAYER2";
+    const currentNpc = isCurrentNpc
+      ? CHARACTER_CONFIGS[activeKey]
+      : (npcs[0] ? CHARACTER_CONFIGS[npcs[0]] : null);
 
     // Both players speaking -> standard P1 & P2 stage
-    if (hasP1 && hasP2) {
+    if (hasP1 && hasP2 && !isCurrentNpc) {
       return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
     }
 
     // NPC + Player 2
-    if (primaryNpc && hasP2 && !hasP1) {
-      return { left: primaryNpc, right: CHARACTER_CONFIGS.PLAYER2 };
+    if (currentNpc && (hasP2 || isCurrentNpc) && !hasP1) {
+      return { left: currentNpc, right: CHARACTER_CONFIGS.PLAYER2 };
     }
 
     // NPC + Player 1
-    if (primaryNpc && hasP1 && !hasP2) {
-      return { left: CHARACTER_CONFIGS.PLAYER1, right: primaryNpc };
+    if (currentNpc && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: currentNpc };
     }
 
     // Two NPCs or NPC alone
-    if (primaryNpc && !hasP1 && !hasP2) {
-      return { left: primaryNpc, right: secondaryNpc };
+    if (currentNpc) {
+      const otherNpcKey = npcs.find((k) => k !== currentNpc.id);
+      return { left: currentNpc, right: otherNpcKey ? CHARACTER_CONFIGS[otherNpcKey] : null };
     }
 
     // Only Player 1
@@ -438,7 +444,7 @@ export default function GameSlide() {
     }
 
     return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
-  }, [story]);
+  }, [story, currentLineData.characterKey]);
 
   // Active speaker positioning on stage
   const activeSpeakerSide = useMemo(() => {
@@ -839,8 +845,8 @@ export default function GameSlide() {
                   : "border-white/15 hover:border-amber-500/30"
               }`}
             >
-              {/* Scene portraits overlap the dialogue card's upper corners. */}
-              {sceneParticipants.left && (
+              {/* Scene portraits overlap the dialogue card's upper corners (only if character has an avatar image) */}
+              {sceneParticipants.left && sceneParticipants.left.avatarKey && assetMap[sceneParticipants.left.avatarKey] && (
                 <div
                   className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
                     activeSpeakerSide === "left"
@@ -870,7 +876,7 @@ export default function GameSlide() {
                 </div>
               )}
 
-              {sceneParticipants.right && (
+              {sceneParticipants.right && sceneParticipants.right.avatarKey && assetMap[sceneParticipants.right.avatarKey] && (
                 <div
                   className={`pointer-events-none absolute -top-12 -right-6 z-10 flex flex-row-reverse items-center gap-3 transition-all duration-300 sm:-right-10 ${
                     activeSpeakerSide === "right"
