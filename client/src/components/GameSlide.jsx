@@ -315,6 +315,7 @@ export default function GameSlide() {
             const lower = line.toLowerCase();
             if (lower.includes("librarian")) mentionedKeys.add("LIBRARIAN");
             if (lower.includes("shopkeeper")) mentionedKeys.add("SHOPKEEPER");
+            if (lower.includes("old woman") || lower.includes("old_woman")) mentionedKeys.add("OLD_WOMAN");
             if (lower.includes("player 1")) mentionedKeys.add("PLAYER1");
             if (lower.includes("player 2")) mentionedKeys.add("PLAYER2");
           }
@@ -326,10 +327,21 @@ export default function GameSlide() {
     const hasP2 = speakerKeys.has("PLAYER2");
     const hasLibrarian = speakerKeys.has("LIBRARIAN") || mentionedKeys.has("LIBRARIAN");
     const hasShopkeeper = speakerKeys.has("SHOPKEEPER") || mentionedKeys.has("SHOPKEEPER");
+    const hasOldWoman = speakerKeys.has("OLD_WOMAN") || mentionedKeys.has("OLD_WOMAN");
 
     // Both players speaking -> standard P1 & P2 stage
     if (hasP1 && hasP2) {
       return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Old Woman + Player 2 (e.g. node 2_1001c)
+    if (hasOldWoman && hasP2 && !hasP1) {
+      return { left: CHARACTER_CONFIGS.OLD_WOMAN, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Old Woman + Player 1
+    if (hasOldWoman && hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.PLAYER1, right: CHARACTER_CONFIGS.OLD_WOMAN };
     }
 
     // Librarian + Player 2 (e.g. nodes 0502, 0504, 0602, 0603) - Never show Player 1 here
@@ -350,6 +362,11 @@ export default function GameSlide() {
     // Shopkeeper + Player 2
     if (hasShopkeeper && hasP2 && !hasP1) {
       return { left: CHARACTER_CONFIGS.SHOPKEEPER, right: CHARACTER_CONFIGS.PLAYER2 };
+    }
+
+    // Only Old Woman is present
+    if (hasOldWoman && !hasP1 && !hasP2) {
+      return { left: CHARACTER_CONFIGS.OLD_WOMAN, right: null };
     }
 
     // Only Librarian is present
