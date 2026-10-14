@@ -46,7 +46,10 @@ export function updatePillarProgress(user, currentNodeId) {
 }
 
 export function getDynamicStoryNode(story, user) {
-  if (!["2_2011a", "2_3G", "2_3G_2", "2_3H", "2_4m"].includes(story.storyID)) return story;
+  if (!story || !story.storyID) return story;
+  // If the node has no choices or is a linear minigame/dialogue transition, preserve as-is
+  if (!story.choice || story.choice.length === 0) return story;
+  if (!["2_2011a", "2_3H", "2_4m"].includes(story.storyID)) return story;
   // If the node uses explicit routes (storyphase2new: 2_4a_p, 2_201_m, etc.), preserve them as-is
   if (story.nextID?.some((id) => id.endsWith("_m") || id.endsWith("_p") || id === "2_501")) return story;
 
@@ -60,5 +63,5 @@ export function getDynamicStoryNode(story, user) {
       if (story.choice?.[index]) choice.push(story.choice[index]);
     }
   });
-  return { ...story, nextID: nextID.length ? nextID : ["2_4n"], choice: nextID.length ? choice : ["Complete the Kamal Yantra."] };
+  return { ...story, nextID: nextID.length ? nextID : ["2_501"], choice: nextID.length ? choice : ["Complete the Kamal Yantra."] };
 }
