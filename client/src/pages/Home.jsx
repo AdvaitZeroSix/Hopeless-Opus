@@ -7,8 +7,7 @@ import Navbar from '../components/Navbar.jsx'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import useAuth from '../context/useAuth.jsx'
 import backgroundVideo from '../assets/homefinal.mp4'
-import mitManipalLogo from '../assets/sponsors/mit-manipal.png'
-import partnerLogos from '../assets/sponsors/partners.jpg'
+import partnerLogos from '../assets/TTSpons.jpeg'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -618,9 +617,8 @@ function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-[1200px] flex-col items-center gap-4 border-t border-[#d6ae67]/20 pt-8">
-        <img src={mitManipalLogo} alt="Manipal Institute of Technology" className="h-10 w-auto object-contain" />
-        <img src={partnerLogos} alt="Event partners and sponsors" className="h-12 w-auto object-contain" />
+      <div className="relative left-1/2 mt-10 w-screen -translate-x-1/2 border-t border-[#d6ae67]/20 pt-8">
+        <img src={partnerLogos} alt="Event partners and sponsors" className="block w-full" />
       </div>
 
       <div className="mx-auto mt-6 flex max-w-[1200px] items-center justify-between gap-4 border-t border-[#d6ae67]/20 pt-6 max-[780px]:flex-col">
