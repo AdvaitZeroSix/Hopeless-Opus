@@ -1,11 +1,18 @@
 /**
  * Calculates score based on the blackboard formula:
- * Score = round(max(0, (x * (1 - max(0, (t_used - 60)/(t_lim - 60)))) / ((1 + hints/3) * (1 + retries/2))))
+ * Score = round(max(0, (x * (1 - max(0, (t_used - 60)/(t_lim - 60)))) / ((1 + hints/3) * (1 + retries/retryDivisorBase))))
  *
  * Special Rules:
  * - Skip: -5 points
  * - Loss/Failed: 0 points
+ * - Win floor: a win always scores at least 10% of baseScore, however long it
+ *   took or however many hints/retries were used — penalties can erode a win
+ *   down to that floor, never to zero.
  * - Grace period: first 60 seconds suffer zero time penalty
+ * - retryDivisorBase (default 2) softens the retry penalty for games where
+ *   "retries" counts something more frequent than a deliberate full reset —
+ *   e.g. MG9E counts every wrong guess, not a Reset-button press, so it uses
+ *   a higher base (see MINIGAME_RULES.MG9E.retryDivisorBase).
  */
 export function calculateScore({
   baseScore = 100,
@@ -13,6 +20,7 @@ export function calculateScore({
   timeTakenSeconds = 0,
   hintsUsed = 0,
   retries = 0,
+  retryDivisorBase = 2,
   skipped = false,
   won = true,
 }) {
@@ -32,9 +40,10 @@ export function calculateScore({
   }
 
   const hintDivisor = 1 + (Number(hintsUsed) || 0) / 3;
-  const retryDivisor = 1 + (Number(retries) || 0) / 2;
+  const retryDivisor = 1 + (Number(retries) || 0) / (Number(retryDivisorBase) || 2);
 
   const rawScore = (Number(baseScore) * timeFactor) / (hintDivisor * retryDivisor);
+  const winFloor = Number(baseScore) * 0.1;
 
-  return Math.round(Math.max(0, rawScore));
+  return Math.round(Math.max(winFloor, rawScore));
 }

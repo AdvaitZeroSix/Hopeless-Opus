@@ -148,6 +148,12 @@ export const MINIGAME_RULES = {
     maxHints: 3,
     allowSkip: true,
     trackResets: true,
+    // "Retries" here is every wrong card placement/accusation/method guess
+    // (normal trial-and-error for this deduction puzzle), not a deliberate
+    // full-board reset like other trackResets games — so it needs a much
+    // gentler divisor than the default of 2 to avoid crushing a legitimate
+    // elimination-based solve. See utils/scoringService.js.
+    retryDivisorBase: 8,
   },
   MG9F: {
     baseScore: 100,

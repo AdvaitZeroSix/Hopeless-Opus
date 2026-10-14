@@ -32,6 +32,7 @@ export function scoreMinigameCompletion(user, rawMinigameId, { won, skipped = fa
     timeTakenSeconds: elapsedSeconds,
     hintsUsed: game.hintsUsed || 0,
     retries: game.retries || 0,
+    retryDivisorBase: rules.retryDivisorBase,
     skipped: isSkipped,
     won: isWon,
   });
