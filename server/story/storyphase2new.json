@@ -41,12 +41,48 @@
     "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
-      "2_MG8"
+      "2_1001c"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null
+    ]
+  },
+  {
+    "storyID": "2_1001c",
+    "text": [
+      "An old woman peels away from the gathering and crosses toward her- not with alarm, but with the unhurried gravity of someone greeting an appointment she has kept for a very long time.",
+      "OLD WOMAN: You don't belong to this place, and it's written plainly enough on you that I hardly need to ask the way you stand, the way your eyes won't settle on any one thing for long.",
+      "There is a stretch of this well that no one here will meet eyes with. Not from fear. From a habit worn smooth over years of looking away.",
+      "PLAYER 2: And you're telling me this because you think I'll do something about it?",
+      "OLD WOMAN: Because you are the one who will finally look. I've simply been waiting to see which day it would be.",
+      "The clue draws her past the ritual's fading edges, into the hush of the stepwell's forgotten reach, the section no one else would enter. Wedged into a crack in the stone, half-swallowed by damp, she finds it: a book, its leather gone soft with age, unmistakably someone's, unmistakably kept.",
+      "PLAYER 2: What… what is this?",
+      "PLAYER 2: No, wait. This book… I've seen it before. I'm sure of it.",
+      "PLAYER 2: The leather, these markings… where have I seen them?",
+      "PLAYER 2: These aren't ordinary writings. It's a message, hidden behind a code. Someone desperately wanted its secrets buried.",
+      "PLAYER 2: But why hide it here, in the forgotten depths of this stepwell? I have to decode it. Whatever secrets lie within these pages, I'm going to uncover them."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791306725/hopeless_opus/story/phase2/2_1001c.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "2_MG8"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Old Woman",
+      null,
+      "Player 2",
+      "Old Woman",
+      null,
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2",
+      "Player 2"
     ]
   },
   {
