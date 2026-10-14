@@ -773,27 +773,27 @@ function InstructionsContent() {
   const steps = [
     {
       number: '01',
-      title: 'Wake the wheel',
+      title: 'Calibrate the wheel',
       description:
-        'Press a ring and drag to spin it. The wheel will not answer until it is set as the clue demands. The lock waits at the centre.',
+        'Drag each ring — binary, letter, symbol — to match the parchment\'s clue for this inscription, then press the centre Lock. A wrong lock costs a life.',
     },
     {
       number: '02',
       title: 'Read the parchment',
       description:
-        'Once the wheel wakes, its rings move as one. The parchment holds the way to each letter.',
+        'The parchment lists the clue and binary codes for both inscriptions. Check it before you lock.',
     },
     {
       number: '03',
-      title: 'Choose carefully',
+      title: 'Reveal, one letter at a time',
       description:
-        'Every wrong reveal costs a life.',
+        'Once locked, the three rings move together. Line up the next code and press Reveal. A wrong reveal costs a life too.',
     },
     {
       number: '04',
-      title: 'Recover every inscription',
+      title: 'Beat the clock, keep your lives',
       description:
-        `A word is decoded when its last letter is revealed. Decode both inscriptions to win. The year, ${GIVEN_YEAR}, is already written on the parchment.`,
+        `Decode both inscriptions before your 3 lives or the 5-minute timer run out. The year, ${GIVEN_YEAR}, is already written on the parchment.`,
     },
   ]
 
