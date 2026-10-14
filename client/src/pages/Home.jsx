@@ -7,6 +7,8 @@ import Navbar from '../components/Navbar.jsx'
 import assetMap from '../story/cloudinaryAssetMap.json'
 import useAuth from '../context/useAuth.jsx'
 import backgroundVideo from '../assets/homefinal.mp4'
+import mitManipalLogo from '../assets/sponsors/mit-manipal.png'
+import partnerLogos from '../assets/sponsors/partners.jpg'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -616,7 +618,12 @@ function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-[1200px] items-center justify-between gap-4 border-t border-[#d6ae67]/20 pt-6 max-[780px]:flex-col">
+      <div className="mx-auto mt-10 flex max-w-[1200px] flex-col items-center gap-4 border-t border-[#d6ae67]/20 pt-8">
+        <img src={mitManipalLogo} alt="Manipal Institute of Technology" className="h-10 w-auto object-contain" />
+        <img src={partnerLogos} alt="Event partners and sponsors" className="h-12 w-auto object-contain" />
+      </div>
+
+      <div className="mx-auto mt-6 flex max-w-[1200px] items-center justify-between gap-4 border-t border-[#d6ae67]/20 pt-6 max-[780px]:flex-col">
         <p className="m-0 text-[13px] text-[#c9b48f]">© 2026 Hopeless Opus · Acumen, Techtatva</p>
         <button type="button" onClick={toTop} className={`${glassButton} gap-2 px-4 py-2 text-[12px] tracking-[.2em]`}>
           <ArrowUp size={14} aria-hidden="true" /> Back to top
