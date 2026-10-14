@@ -1,61 +1,65 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Loader2, Sparkles, ShieldAlert, Cpu } from 'lucide-react'
-import { minigameFor } from '../minigames/registry.js'
-import { preloadMinigameAssets } from '../minigames/minigameAssets.js'
-import loadingBg from '../assets/loading/loading_bg.jpg'
-import gearLeft from '../assets/loading/gear_left.png'
-import gearRight from '../assets/loading/gear_right.png'
-import { api } from '../lib/api.js'
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Loader2, Sparkles, ShieldAlert, Cpu } from "lucide-react";
+import { minigameFor } from "../minigames/registry.js";
+import { preloadMinigameAssets } from "../minigames/minigameAssets.js";
+import loadingBg from "../assets/loading/loading_bg.jpg";
+import gearLeft from "../assets/loading/gear_left.png";
+import gearRight from "../assets/loading/gear_right.png";
+import { api } from "../lib/api.js";
 
-const sessionStartRequests = new Map()
+const sessionStartRequests = new Map();
 
 function getSessionCacheKey(minigameId) {
-  if (!minigameId) return null
+  if (!minigameId) return null;
   try {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    const identity = user._id || user.id || user.teamId || 'current-user'
-    return `minigame-session:${identity}:${minigameId}`
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const identity = user._id || user.id || user.teamId || "current-user";
+    return `minigame-session:${identity}:${minigameId}`;
   } catch {
-    return `minigame-session:current-user:${minigameId}`
+    return `minigame-session:current-user:${minigameId}`;
   }
 }
 
 function readCachedSession(minigameId) {
-  const cacheKey = getSessionCacheKey(minigameId)
-  if (!cacheKey) return null
+  const cacheKey = getSessionCacheKey(minigameId);
+  if (!cacheKey) return null;
   try {
-    const session = JSON.parse(localStorage.getItem(cacheKey) || 'null')
-    return session?.minigameId === minigameId && session?.startedAt ? session : null
+    const session = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    return session?.minigameId === minigameId && session?.startedAt
+      ? session
+      : null;
   } catch {
-    return null
+    return null;
   }
 }
 
 function writeCachedSession(minigameId, session) {
-  const cacheKey = getSessionCacheKey(minigameId)
-  if (cacheKey && session) localStorage.setItem(cacheKey, JSON.stringify(session))
+  const cacheKey = getSessionCacheKey(minigameId);
+  if (cacheKey && session)
+    localStorage.setItem(cacheKey, JSON.stringify(session));
 }
 
 function clearCachedSession(minigameId) {
-  const cacheKey = getSessionCacheKey(minigameId)
-  if (cacheKey) localStorage.removeItem(cacheKey)
+  const cacheKey = getSessionCacheKey(minigameId);
+  if (cacheKey) localStorage.removeItem(cacheKey);
 }
 
 function startMinigameSession(minigameId) {
-  let request = sessionStartRequests.get(minigameId)
+  let request = sessionStartRequests.get(minigameId);
   if (!request) {
-    request = api.post('/minigames/start', { minigameId }).finally(() => {
-      sessionStartRequests.delete(minigameId)
-    })
-    sessionStartRequests.set(minigameId, request)
+    request = api.post("/minigames/start", { minigameId }).finally(() => {
+      sessionStartRequests.delete(minigameId);
+    });
+    sessionStartRequests.set(minigameId, request);
   }
-  return request
+  return request;
 }
 
 const TITLE_MAP = {
   MG1A: "The Locked Volume",
+  MG1C: "The Locked Volume",
   MG1B: "Restricted Archive",
-  MG1BD: "Restricted Archive",
+  MG1D: "Restricted Archive",
   MG2: "Fragment Assembly",
   MG3: "Bridge Network",
   MG4A: "Moongod Sanctuary",
@@ -83,53 +87,53 @@ const TITLE_MAP = {
   MG17B: "The Lotus Trial",
   MG18: "The Summation Wheel",
   MG19: "The Clock & Radio Vault",
-}
+};
 
 const DESCRIPTIONS = {
-  MG1A: 'Align cosmic runes and unlock the ancient tome.',
-  MG1B: 'Bypass the restricted archive mathematical wards.',
-  MG1BD: 'Bypass the restricted archive mathematical wards.',
-  MG2: 'Restore the fractured parchment verses into true order.',
-  MG3: 'Navigate the guarded bridge network across celestial waters.',
-  MG4A: 'Restore divine mudras to honor the sanctuary guardian.',
-  MG4B: 'Dive beneath turbulent ocean whirlpools to recover relics.',
-  MG4C: 'Decrypt the shifting geometric matrix before stability collapses.',
-  MG5: 'Align the prism mirrors to illuminate the beacon.',
-  MG6: 'Crack the chronological frequency sequence.',
-  MG7: 'Chart the path through the blinding maze of light.',
-  MG8: 'Decipher the rotating cipher mechanism of the stepwell.',
-  M9A: 'Understand the cardinal principles and ancient philosophies.',
-  MG9A: 'Understand the cardinal principles and ancient philosophies.',
-  MG9B: 'Walk the sacred path and seek counsel of the elders.',
-  MG9C: 'Trade wisely with the merchants to acquire the relic.',
-  MG9D: 'Cross the turbulent river safely with the priests.',
-  MG9E: 'Connect the clues on the board to identify the relic thief.',
-  MG9F: 'Stack and arrange the sacred vessels into harmony.',
-  MG10: 'Balance the weights upon the celestial scales.',
-  MG11: 'Align the stars and chart your celestial navigation.',
-  MG12: 'Guide the floodwaters through the labyrinthine stepwell maze.',
-  MG13: 'Untangle and cross the sacred bridges of knots.',
-  MG14: 'Outsmart the rival alchemist and claim the true apparatus.',
-  MG15: 'Slide the sacred symbols into their rightful places before time runs out.',
-  MG16: 'Shift the walls to complete every square before your moves run out.',
-  MG17A: 'Match the ancient sacred tiles to awaken the sanctuary.',
-  MG17B: 'Conquer the sacred lotus trial and prove your mastery.',
-  MG18: 'Align the rotating concentric rings to unlock the ancient mechanism.',
-  MG19: 'Tune the frequencies and deduce the dial symbols to unlock the vault.',
-}
+  MG1A: "Align cosmic runes and unlock the ancient tome.",
+  MG1C: "Align cosmic runes and unlock the ancient tome.",
+  MG1B: "Bypass the restricted archive mathematical wards.",
+  MG1D: "Bypass the restricted archive mathematical wards.",
+  MG2: "Restore the fractured parchment verses into true order.",
+  MG3: "Navigate the guarded bridge network across celestial waters.",
+  MG4A: "Restore divine mudras to honor the sanctuary guardian.",
+  MG4B: "Dive beneath turbulent ocean whirlpools to recover relics.",
+  MG4C: "Decrypt the shifting geometric matrix before stability collapses.",
+  MG5: "Align the prism mirrors to illuminate the beacon.",
+  MG6: "Crack the chronological frequency sequence.",
+  MG7: "Chart the path through the blinding maze of light.",
+  MG8: "Decipher the rotating cipher mechanism of the stepwell.",
+  M9A: "Understand the cardinal principles and ancient philosophies.",
+  MG9A: "Understand the cardinal principles and ancient philosophies.",
+  MG9B: "Walk the sacred path and seek counsel of the elders.",
+  MG9C: "Trade wisely with the merchants to acquire the relic.",
+  MG9D: "Cross the turbulent river safely with the priests.",
+  MG9E: "Connect the clues on the board to identify the relic thief.",
+  MG9F: "Stack and arrange the sacred vessels into harmony.",
+  MG10: "Balance the weights upon the celestial scales.",
+  MG11: "Align the stars and chart your celestial navigation.",
+  MG12: "Guide the floodwaters through the labyrinthine stepwell maze.",
+  MG13: "Untangle and cross the sacred bridges of knots.",
+  MG14: "Outsmart the rival alchemist and claim the true apparatus.",
+  MG15: "Slide the sacred symbols into their rightful places before time runs out.",
+  MG16: "Shift the walls to complete every square before your moves run out.",
+  MG17A: "Match the ancient sacred tiles to awaken the sanctuary.",
+  MG17B: "Conquer the sacred lotus trial and prove your mastery.",
+  MG18: "Align the rotating concentric rings to unlock the ancient mechanism.",
+  MG19: "Tune the frequencies and deduce the dial symbols to unlock the vault.",
+};
 
 function LoadingScreen({ puzzleTitle, keyId, progress }) {
-  const description =
-    DESCRIPTIONS[keyId] || 'Reconstructing relic archives...'
+  const description = DESCRIPTIONS[keyId] || "Reconstructing relic archives...";
 
   const getStatusText = (pct) => {
-    if (pct < 28) return 'Unsealing the archive...'
-    if (pct < 62) return 'Tracing the missing sequence...'
-    if (pct < 92) return 'Aligning memory fragments...'
-    return 'The record is ready...'
-  }
+    if (pct < 28) return "Unsealing the archive...";
+    if (pct < 62) return "Tracing the missing sequence...";
+    if (pct < 92) return "Aligning memory fragments...";
+    return "The record is ready...";
+  };
 
-  const safeProgress = Math.max(4, Math.min(progress, 100))
+  const safeProgress = Math.max(4, Math.min(progress, 100));
 
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#0b0704] font-serif text-[#f7ead1] select-none">
@@ -208,7 +212,9 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
                 <span className="italic normal-case tracking-wide">
                   {getStatusText(progress)}
                 </span>
-                <span className="font-mono text-[#f5cb73]">{safeProgress}%</span>
+                <span className="font-mono text-[#f5cb73]">
+                  {safeProgress}%
+                </span>
               </div>
 
               <div className="relative h-2 border border-[#d0a55c9c] bg-[#160c06] p-[2px] shadow-[inset_0_2px_8px_rgba(0,0,0,0.9)]">
@@ -236,7 +242,7 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
           <div className="absolute left-1/2 top-1/2 h-[295px] w-[295px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e1bc704f]">
             <div
               className="absolute inset-4 rounded-full border border-[#d4a85c55]"
-              style={{ animation: 'opus-gear-ccw 18s linear infinite' }}
+              style={{ animation: "opus-gear-ccw 18s linear infinite" }}
             />
           </div>
 
@@ -245,7 +251,7 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
             alt=""
             draggable={false}
             className="absolute left-[22%] top-[22%] w-[48%] select-none opacity-95 drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)]"
-            style={{ animation: 'opus-gear-cw 18s linear infinite' }}
+            style={{ animation: "opus-gear-cw 18s linear infinite" }}
           />
 
           <img
@@ -253,14 +259,14 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
             alt=""
             draggable={false}
             className="absolute left-[56%] top-[51%] w-[34%] select-none opacity-90 drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
-            style={{ animation: 'opus-gear-ccw 15s linear infinite' }}
+            style={{ animation: "opus-gear-ccw 15s linear infinite" }}
           />
 
           {/* Central archive seal */}
           <div className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#f3cf7e] bg-[#2a1509] shadow-[0_0_40px_rgba(238,178,64,0.62)]">
             <div
               className="h-16 w-16 rounded-full border border-[#f1c166] bg-[radial-gradient(circle,#ffe5a5_0%,#c87c25_36%,#311507_72%)]"
-              style={{ animation: 'opus-pulse 2.6s ease-in-out infinite' }}
+              style={{ animation: "opus-pulse 2.6s ease-in-out infinite" }}
             />
           </div>
 
@@ -270,7 +276,7 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
         </div>
       </section>
     </main>
-  )
+  );
 }
 
 /**
@@ -278,115 +284,142 @@ function LoadingScreen({ puzzleTitle, keyId, progress }) {
  * Preloads and off-thread decodes all Cloudinary image assets before revealing the game.
  */
 export default function MinigameLoader({ id, onComplete }) {
-  const rawKey = (id || '').toUpperCase()
-  const key = rawKey.replace(/^[23]_/, '')
-  const game = minigameFor(key)
-  const Component = game?.Component
-  const puzzleTitle = TITLE_MAP[key] || key
+  const rawKey = (id || "").toUpperCase();
+  const key = rawKey.replace(/^[23]_/, "");
+  const game = minigameFor(key);
+  const Component = game?.Component;
+  const puzzleTitle = TITLE_MAP[key] || key;
 
-  const [assetsLoaded, setAssetsLoaded] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const [session, setSession] = useState(null)
-  const [sessionError, setSessionError] = useState('')
-  const completionReported = useRef(false)
+  const [assetsLoaded, setAssetsLoaded] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [session, setSession] = useState(null);
+  const [sessionError, setSessionError] = useState("");
+  const completionReported = useRef(false);
 
   useEffect(() => {
-    let cancelled = false
-    setSession(null)
-    setSessionError('')
-    completionReported.current = false
-    const cachedSession = readCachedSession(key)
+    let cancelled = false;
+    setSession(null);
+    setSessionError("");
+    completionReported.current = false;
+    const cachedSession = readCachedSession(key);
     if (cachedSession) {
-      setSession(cachedSession)
-      return () => { cancelled = true }
+      setSession(cachedSession);
+      return () => {
+        cancelled = true;
+      };
     }
     startMinigameSession(key)
       .then(({ data }) => {
         if (!cancelled) {
-          setSession(data.game)
-          writeCachedSession(key, data.game)
+          setSession(data.game);
+          writeCachedSession(key, data.game);
         }
       })
       .catch((error) => {
-        if (!cancelled) setSessionError(error.response?.data?.message || 'Could not start this minigame session.')
-      })
-    return () => { cancelled = true }
-  }, [key])
+        if (!cancelled)
+          setSessionError(
+            error.response?.data?.message ||
+              "Could not start this minigame session.",
+          );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
 
-  const updateSession = useCallback((updates) => {
-    setSession((current) => {
-      if (!current) return current
-      const updated = { ...current, ...updates }
-      if (typeof updates.retries === 'number') {
-        updated.retries = Math.max(current.retries || 0, updates.retries)
-      }
-      if (typeof updates.hintsUsed === 'number') {
-        updated.hintsUsed = Math.max(current.hintsUsed || 0, updates.hintsUsed)
-      }
-      if (typeof updates.livesLeft === 'number') {
-        updated.livesLeft = Math.min(current.livesLeft ?? updates.livesLeft, updates.livesLeft)
-      }
-      writeCachedSession(key, updated)
-      return updated
-    })
-  }, [key])
+  const updateSession = useCallback(
+    (updates) => {
+      setSession((current) => {
+        if (!current) return current;
+        const updated = { ...current, ...updates };
+        if (typeof updates.retries === "number") {
+          updated.retries = Math.max(current.retries || 0, updates.retries);
+        }
+        if (typeof updates.hintsUsed === "number") {
+          updated.hintsUsed = Math.max(
+            current.hintsUsed || 0,
+            updates.hintsUsed,
+          );
+        }
+        if (typeof updates.livesLeft === "number") {
+          updated.livesLeft = Math.min(
+            current.livesLeft ?? updates.livesLeft,
+            updates.livesLeft,
+          );
+        }
+        writeCachedSession(key, updated);
+        return updated;
+      });
+    },
+    [key],
+  );
 
-  const sessionRef = useRef(session)
+  const sessionRef = useRef(session);
   useEffect(() => {
-    sessionRef.current = session
-  }, [session])
+    sessionRef.current = session;
+  }, [session]);
 
   // Reads session via a ref instead of depending on it, so this callback's
   // identity stays stable across the hint/retry/life-loss updates that
   // replace `session` during normal play (consumers like useMinigameOutcome
   // key an effect off this identity).
-  const reportComplete = useCallback((outcome) => {
-    if (!onComplete || completionReported.current) return
-    completionReported.current = true
-    clearCachedSession(key)
-    const currentSession = sessionRef.current
-    const payload = typeof outcome === 'object' && outcome !== null
-      ? { ...outcome }
-      : { success: Boolean(outcome) }
-    const elapsed = currentSession?.startedAt
-      ? Math.max(1, Math.floor((Date.now() - new Date(currentSession.startedAt).getTime()) / 1000))
-      : undefined
-    if (elapsed !== undefined) payload.timeTakenSeconds = elapsed
-    payload.retries ??= currentSession?.retries ?? 0
-    payload.hintsUsed ??= currentSession?.hintsUsed ?? 0
-    onComplete(payload)
-  }, [key, onComplete])
+  const reportComplete = useCallback(
+    (outcome) => {
+      if (!onComplete || completionReported.current) return;
+      completionReported.current = true;
+      clearCachedSession(key);
+      const currentSession = sessionRef.current;
+      const payload =
+        typeof outcome === "object" && outcome !== null
+          ? { ...outcome }
+          : { success: Boolean(outcome) };
+      const elapsed = currentSession?.startedAt
+        ? Math.max(
+            1,
+            Math.floor(
+              (Date.now() - new Date(currentSession.startedAt).getTime()) /
+                1000,
+            ),
+          )
+        : undefined;
+      if (elapsed !== undefined) payload.timeTakenSeconds = elapsed;
+      payload.retries ??= currentSession?.retries ?? 0;
+      payload.hintsUsed ??= currentSession?.hintsUsed ?? 0;
+      onComplete(payload);
+    },
+    [key, onComplete],
+  );
 
   useEffect(() => {
-    let isCancelled = false
-    setAssetsLoaded(false)
-    setProgress(10)
+    let isCancelled = false;
+    setAssetsLoaded(false);
+    setProgress(10);
 
-    const startTime = Date.now()
+    const startTime = Date.now();
 
     preloadMinigameAssets(key, (pct) => {
       if (!isCancelled) {
-        setProgress(Math.max(10, pct))
+        setProgress(Math.max(10, pct));
       }
     }).then(() => {
-      if (isCancelled) return
-      setProgress(100)
+      if (isCancelled) return;
+      setProgress(100);
 
       // Ensure minimal display time so UI feels smooth, then mount
-      const elapsed = Date.now() - startTime
-      const remainingWait = Math.max(0, 350 - elapsed)
+      const elapsed = Date.now() - startTime;
+      const remainingWait = Math.max(0, 350 - elapsed);
 
       setTimeout(() => {
         if (!isCancelled) {
-          setAssetsLoaded(true)
+          setAssetsLoaded(true);
         }
-      }, remainingWait + 120)
-    })
+      }, remainingWait + 120);
+    });
 
     return () => {
-      isCancelled = true
-    }
-  }, [key])
+      isCancelled = true;
+    };
+  }, [key]);
 
   if (!Component) {
     return (
@@ -409,42 +442,48 @@ export default function MinigameLoader({ id, onComplete }) {
           )}
         </div>
       </div>
-    )
+    );
   }
 
   if (sessionError) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#06090e] p-6 text-center text-red-200">{sessionError}</div>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#06090e] p-6 text-center text-red-200">
+        {sessionError}
+      </div>
+    );
   }
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center">
-      {!assetsLoaded || !session ? (
-        <LoadingScreen
-          puzzleTitle={puzzleTitle}
-          keyId={key}
-          progress={progress}
-        />
-      ) : (
-        <Suspense
-          fallback={
-            <LoadingScreen
-              puzzleTitle={puzzleTitle}
-              keyId={key}
-              progress={100}
-            />
-          }
-        >
-          <div className="w-full h-full animate-fade-in">
-            {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
-            <Component
-              key={key}
-              onComplete={reportComplete}
-              session={session}
-              onSessionUpdate={updateSession}
-            />
-          </div>
-        </Suspense>
-      )}
-    </div>
-  )
+    <>
+      <div className="relative w-full h-full flex flex-col items-center justify-center">
+        {!assetsLoaded || !session ? (
+          <LoadingScreen
+            puzzleTitle={puzzleTitle}
+            keyId={key}
+            progress={progress}
+          />
+        ) : (
+          <Suspense
+            fallback={
+              <LoadingScreen
+                puzzleTitle={puzzleTitle}
+                keyId={key}
+                progress={100}
+              />
+            }
+          >
+            <div className="w-full h-full animate-fade-in">
+              {/* key: a fresh mount per node, so MG1B and MG1Bd never share state */}
+              <Component
+                key={key}
+                onComplete={reportComplete}
+                session={session}
+                onSessionUpdate={updateSession}
+              />
+            </div>
+          </Suspense>
+        )}
+      </div>
+    </>
+  );
 }

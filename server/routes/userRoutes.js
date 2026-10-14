@@ -30,14 +30,13 @@ const authLimiter = rateLimit({
 });
 
 // Public auth routes
-// Registration and login have no rate limiter: the event expects hundreds
-// of teams hitting both in the same short window (registration at Phase 1
-// start, login again when a later phase opens), so throttling by IP would
-// block legitimate bursts rather than abuse. Password-reset endpoints keep
-// authLimiter below — those are a real brute-force target with no
-// equivalent "everyone does this at once" legitimate case.
+// Registration has no rate limiter: the event expects hundreds of teams
+// registering in the same short window, so throttling by IP would block
+// legitimate signups rather than abuse. Login keeps authLimiter — it's a
+// real brute-force target, and 20 req/15min per IP comfortably covers
+// legitimate retries when a later phase opens.
 router.post("/register", registerUser);
-router.post("/login", loginUser);
+router.post("/login", authLimiter, loginUser);
 router.post("/refresh", refreshtoken);
 router.post("/logout", logout);
 // Password reset routes

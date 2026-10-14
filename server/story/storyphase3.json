@@ -7,12 +7,32 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714291/hopeless_opus/assets/phase3/story/3_1.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_2"
+      "3_1Cont1"
     ],
     "levelEnd": false,
     "choice": [],
     "characters": [
       null
+    ]
+  },
+  {
+    "storyID": "3_1Cont1",
+    "text": [
+      "The silence in the library has gone on long enough that Player 1 has stopped expecting it to break on its own.",
+      "PLAYER 1: You said she's connected to what's happening to her. You still haven't told me how.",
+      "LIBRARIAN: (quiet, resigned) Because the how isn't a sentence. It's a lifetime. Mine, mostly. Hers, by the end of it."
+    ],
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714291/hopeless_opus/assets/phase3/story/3_1.png",
+    "backgroundMusic": null,
+    "nextID": [
+      "3_2"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null,
+      "Player 1",
+      "Librarian"
     ]
   },
   {

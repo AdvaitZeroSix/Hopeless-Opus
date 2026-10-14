@@ -8,6 +8,7 @@ import {
 import gsap from "gsap";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import assetMap from "../story/cloudinaryAssetMap.json";
 
 const RINGS = 6;
@@ -771,7 +772,10 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        if (game?.startedAt) {
+        // The loader's session only allocates; begunAt (Enter pressed) or a
+        // saved board marks a run in progress. Otherwise fall through to the
+        // instructions page with the clock stopped.
+        if (game?.startedAt && (game.begunAt || loadLocalSession())) {
           startedAtRef.current = new Date(game.startedAt).getTime();
           setElapsed(secondsSince(startedAtRef.current));
 
@@ -808,16 +812,15 @@ export default function M7({ onComplete, session, onSessionUpdate }) {
     if (started) return;
 
     startedAtRef.current = Date.now();
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      applyRules(data?.rules, data?.game);
-      if (data?.game?.startedAt)
-        startedAtRef.current = new Date(data.game.startedAt).getTime();
-      if (data?.game?.retries !== undefined) setResets(data.game.retries);
-      if (data?.game?.hintsUsed !== undefined) setHints(data.game.hintsUsed);
-      onSessionUpdate?.(data?.game);
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      applyRules(null, game);
+      if (game.startedAt) startedAtRef.current = new Date(game.startedAt).getTime();
+      if (game.retries !== undefined) setResets(game.retries);
+      if (game.hintsUsed !== undefined) setHints(game.hintsUsed);
+      onSessionUpdate?.(game);
     }
     setElapsed(secondsSince(startedAtRef.current));
     setStarted(true);
@@ -1739,7 +1742,7 @@ function KeeperRules({ timerDuration = 0, maxHints = 0, itemClassName = "" }) {
     timerDuration > 0
       ? [
           "The sand.",
-          `The hourglass runs for ${formatClock(timerDuration)}. If it empties before the chamber yields, the light fades and the trial is lost.`,
+          "The hourglass begins to run when you enter. If it empties before the chamber yields, the light fades and the trial is lost.",
         ]
       : null,
     [

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M10_ASSETS } from "./minigameAssets.js";
 
 // ==========================================
@@ -359,7 +360,9 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             return;
           }
 
-          if (game.startedAt) {
+          // The loader's session only allocates; begunAt (Start pressed) or a
+          // saved board marks a returning player. Otherwise keep the instructions up.
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
             // Returning player: timer keeps running from server startedAt.
             const elapsed = Math.max(
               0,
@@ -432,22 +435,17 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
 
   const handleStart = async () => {
     let duration = timerDurationSeconds;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.timerSeconds !== undefined) {
-          duration = data.game.timerSeconds;
-          setTimerDurationSeconds(duration);
-        }
-        if (data.game.retries !== undefined) setRetries(data.game.retries);
-        if (data.game.livesLeft !== undefined) setAttemptsLeft(data.game.livesLeft);
-        onSessionUpdate?.(data.game);
-      } else if (data?.rules?.timerSeconds !== undefined) {
-        duration = data.rules.timerSeconds;
+    // Starts the server clock now (once per session), so any countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.timerSeconds !== undefined) {
+        duration = game.timerSeconds;
         setTimerDurationSeconds(duration);
       }
-    } catch {
-      // Ignore start errors — allow local play
+      if (game.retries !== undefined) setRetries(game.retries);
+      if (game.livesLeft !== undefined) setAttemptsLeft(game.livesLeft);
+      onSessionUpdate?.(game);
     }
     setSeconds(duration);
     setStarted(true);

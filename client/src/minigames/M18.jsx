@@ -1037,7 +1037,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
               <div className="flex gap-3 items-start">
                 <span className="text-amber-400 font-bold text-base sm:text-lg leading-none shrink-0 mt-0.5">✦</span>
                 <div className="font-medium">
-                  <strong className="text-[#fcefd2] font-bold">Timer & Guidance:</strong> Unlock the vault before the 5-minute sands of time run out. If you seek guidance, check the ancient inscription carved into the chamber wall.
+                  <strong className="text-[#fcefd2] font-bold">Timer & Guidance:</strong> Unlock the vault before the sands of time run out. If you seek guidance, check the ancient inscription carved into the chamber wall.
                 </div>
               </div>
             </div>

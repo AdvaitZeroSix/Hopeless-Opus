@@ -305,12 +305,11 @@ each inscription:
 
 | Inscription | Calibrate (outer / middle / inner) | Codes in order | Word |
 |---|---|---|---|
-| I | `101` / **U** / U-pictogram | `1011` `100` `1111` (I and A are given) | **VIJAY** |
-| II | `10` / **O** / O-pictogram | `1101` `011` `1001` (both A's are given) | **NAGAR** |
-| III | `11` / **T** | `1011` `1011` `111` (1 and 4 are given; V, then V + I = VI) | **1564** |
+| I | `101` / **U** / U-pictogram | `1011` `111` `100` `01` `1111` `01` | **VIJAYA** |
+| II | `10` / **O** / O-pictogram | `1101` `01` `011` `01` `1001` `01` | **NAGARA** |
 
-A wrong lock or reveal costs a life. The game is won once all three
-inscriptions are decoded.
+The year **1564** is printed on the parchment and is not decoded. A wrong lock or reveal costs a
+life. The game is won once both inscriptions are decoded.
 
 ## M9a — The Six Teachings
 
@@ -397,7 +396,7 @@ The table above is safe under the strict rule too.)
 
 ## M9E — The Missing Relic
 
-Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · no time limit (wrong placements are counted)
+Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · 15-minute countdown that starts on Start (wrong placements are counted)
 
 Fill the board section by section. Each section unlocks the next.
 

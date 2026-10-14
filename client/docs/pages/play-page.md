@@ -1,7 +1,7 @@
 # Play Page — Visual Novel & Minigame Hand-off
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-12
+> **Date modified**: 2026-10-13
 > **Status**: Implemented
 > **Classification**: client page reference
 > **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
@@ -19,6 +19,7 @@
 > - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
 >
 > **Change log:**
+> - 2026-10-13 Tellu-rium — keep a Home link available across shared minigame loading, play, and error states, including direct routes.
 > - 2026-10-12 sashamakam — wait for the saved checkpoint before mounting a predicted minigame, preventing premature session-start 403 errors.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — add individual/all-team bulk controls and immediate next-phase movement.
@@ -100,6 +101,8 @@ The shared axios client refreshes expired access tokens once and retries. Revoke
 
 The page polls `/api/story/status` every 5 seconds. Pause immediately blocks server progression and shows an overlay at the next poll; individual timers continue. An event-availability revision reloads the saved checkpoint and may restart an open minigame, losing unsaved local state. An admin checkpoint move ends the team’s session; after sign-in it loads the new node. Points and inventory are preserved. See [Admin dashboard](../admin.md).
 
+The story header is hidden while a minigame is active. The shared `MinigameLoader` keeps a fixed **Home** link visible during loading, gameplay, and loader errors, both for embedded `/play` minigames and direct `/m*` routes. Following it navigates to `/` without reporting a game result or advancing the story.
+
 ## 3. Minigame nodes
 
 `MG*` nodes are hand-offs, not scenes: they carry no narrative text, and their
@@ -119,8 +122,8 @@ bundle instead of eagerly imported.
 | `MG2` | `/m2` | `2401a` | `2401b` |
 | `MG3` | `/m3` | `3701a` | `3701c` |
 | `MG4A` | `/m4a` | `4001a` | `4001b` |
-| `MG4B` | `/m4b` | `3901c` | `3901c` |
-| `MG4C` | `/m4c` | `4001c` | `4001c` |
+| `MG4B` | `/m4b` | `3901c` | `3901d` |
+| `MG4C` | `/m4c` | `4001c` | `4001d` |
 | `MG5` | `/m5` | `4301a` | `4301b` |
 | `MG6` | `/m6` | `5201` | `5201` |
 | `MG7` | `/m7` | `5301` | `5301` |
@@ -132,7 +135,7 @@ depending on whether the team tried the key first.
 A node with a null component is skipped: the page advances straight through it.
 Every `MG*` node currently has a game.
 
-`MG6`, `MG4B`, `MG4C` and `MG7` have a single outcome, so win and lose lead to
+`MG6` and `MG7` have a single outcome, so win and lose lead to
 the same node. `M7` (Labyrinth of Lights) has no lose state at all — it reports a
 win once all eight rays connect.
 

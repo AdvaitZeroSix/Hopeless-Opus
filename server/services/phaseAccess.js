@@ -10,12 +10,15 @@ export function phaseSettings(control) {
   return (testing ? TEST_PHASES : PHASES).map((phase) => ({ ...phase, open: testing || (control.phases?.[phase.phase]?.open ?? (phase.phase === 1)) }));
 }
 
+// ponytail: single hardcoded team exception, revert by deleting this const + its use below
+const UNLOCKED_TEAM_ID = "TESTTEAM0009";
+
 export function phaseStatus(team, control, target) {
   const currentPhase = STORY_PHASE.get(team.currentStoryId) || 1;
   const atBoundary = isPhaseEnding(team.currentStoryId, currentPhase);
   const phase = target || (atBoundary && currentPhase < 3 ? currentPhase + 1 : currentPhase);
   const settings = phaseSettings(control).find((entry) => entry.phase === phase);
-  const testingAllPhasesOpen = control.testingAllPhasesOpen === true;
+  const testingAllPhasesOpen = control.testingAllPhasesOpen === true || team.teamId === UNLOCKED_TEAM_ID;
   const selected = testingAllPhasesOpen || phase === 1 || Boolean(team.phaseAccess?.[phase]);
   const eligible = phase === 1 || phaseFinished(team, phase - 1);
   // Continued play in an already-entered phase does not depend on a past

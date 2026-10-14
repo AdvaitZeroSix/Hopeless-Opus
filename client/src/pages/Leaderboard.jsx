@@ -4,9 +4,7 @@ import { useState, useEffect } from "react"
 import Navbar from "../components/Navbar"
 import useAuth from "../context/useAuth.jsx"
 import { getLeaderboard } from "../lib/api"
-import assetMap from "../story/cloudinaryAssetMap.json"
-
-const bgVideo = assetMap['assets/home-page-bg.mp4']
+import bgVideo from "../assets/homefinal.mp4"
 
 function Medallion({ rank, avatar }) {
   const isGold = rank === 1
@@ -161,10 +159,14 @@ export default function Leaderboard({ teams: propTeams }) {
 
         <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col">
 
+          <h1 className="m-0 shrink-0 text-center font-cinzel text-[clamp(26px,3vw,40px)] font-bold leading-none tracking-[.04em] text-[#e8c877] [text-shadow:0_2px_0_rgb(0_0_0/0.55),0_0_36px_rgb(255_154_61/0.22)]">
+            Leaderboard
+          </h1>
+
           {/* =================================================
               TOP 3 MEDALLIONS (PODIUM)
           ================================================== */}
-          <div className="mx-auto grid w-full max-w-md shrink-0 grid-cols-3 items-end py-6 md:max-w-xl md:py-8">
+          <div className="mx-auto grid w-full max-w-md shrink-0 grid-cols-3 items-end py-4 md:max-w-xl md:py-5">
 
             {podiumSlots.map((team, idx) => {
               if (!team) return <div key={`empty-podium-${idx}`} />
@@ -220,7 +222,7 @@ export default function Leaderboard({ teams: propTeams }) {
 
             {/* OUTER BORDER */}
             <div
-              className="h-full w-full bg-[#8c704b] p-[1.5px] md:p-[2px]"
+              className="h-full w-full bg-[#d6ae67]/70 p-[1.5px] md:p-[2px]"
               style={{
                 clipPath:
                   "polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px)",
@@ -229,7 +231,7 @@ export default function Leaderboard({ teams: propTeams }) {
 
               {/* INNER PANEL */}
               <div
-                className="flex h-full min-h-0 w-full flex-col bg-[#b29a76] px-6 pb-5 pt-7 md:px-16 md:pb-7 md:pt-9"
+                className="flex h-full min-h-0 w-full flex-col bg-[#120a05]/90 px-6 pb-5 pt-7 md:px-16 md:pb-7 md:pt-9"
                 style={{
                   clipPath:
                     "polygon(19px 0, calc(100% - 19px) 0, 100% 19px, 100% calc(100% - 19px), calc(100% - 19px) 100%, 19px 100%, 0 calc(100% - 19px), 0 19px)",
@@ -237,7 +239,7 @@ export default function Leaderboard({ teams: propTeams }) {
               >
 
                 {/* TABLE HEADER */}
-                <div className="mb-1.5 flex shrink-0 items-center border-b-2 border-[#8c704b] pb-2.5 font-serif text-[12px] tracking-widest text-[#3f2b1b] md:mb-2 md:pb-3 md:text-sm">
+                <div className="mb-1.5 flex shrink-0 items-center border-b-2 border-[#d6ae67]/40 pb-2.5 font-cinzel text-[12px] font-bold tracking-widest text-[#d6ae67] md:mb-2 md:pb-3 md:text-sm">
 
                   <span className="w-16 text-left md:w-32">
                     RANK
@@ -260,13 +262,13 @@ export default function Leaderboard({ teams: propTeams }) {
                 <div className="min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-color:#8c704b_transparent] [scrollbar-width:thin] hover:[scrollbar-color:#60482e_transparent] md:pr-5">
 
                   {loading && (
-                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#3f2b1b]">
+                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#d6ae67]">
                       LOADING RANKINGS...
                     </div>
                   )}
 
                   {!loading && teams.length === 0 && (
-                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#3f2b1b]">
+                    <div className="py-8 text-center font-serif text-sm tracking-widest text-[#d6ae67]">
                       NO TEAMS REGISTERED YET
                     </div>
                   )}
@@ -274,27 +276,28 @@ export default function Leaderboard({ teams: propTeams }) {
                   {restOfTeams.map((team, index) => {
 
                     const rank = team.rank || index + 4
+                    const isMine = Boolean(token && user && team.teamId === user.teamId)
 
                     return (
                       <div
                         key={team.teamId || team.id || rank}
-                        className="flex h-14 shrink-0 items-center border-b border-[#9d835f] text-[#2d1c0f] md:h-16"
+                        className={`flex h-14 shrink-0 items-center border-b border-[#d6ae67]/15 text-[#ece2d1] transition-colors hover:bg-[#d6ae67]/10 md:h-16 ${isMine ? "bg-[#d6ae67]/15" : ""}`}
                       >
 
                         {/* RANK */}
-                        <span className="w-16 text-left font-serif text-[16px] md:w-32 md:text-xl">
+                        <span className="w-16 text-left font-cinzel text-[16px] font-bold text-[#d6ae67] md:w-32 md:text-xl">
                           {rank}.
                         </span>
 
 
                         {/* TEAM */}
-                        <span className="flex-1 truncate px-2 text-center font-sans text-[13px] font-semibold uppercase tracking-wide md:px-4 md:text-lg">
+                        <span className="flex-1 truncate px-2 text-center font-cinzel text-[13px] font-semibold uppercase tracking-wide md:px-4 md:text-lg">
                           {team.name}
                         </span>
 
 
                         {/* SCORE */}
-                        <span className="w-20 text-right font-serif text-[16px] md:w-32 md:text-xl">
+                        <span className="w-20 text-right font-cinzel text-[16px] font-bold text-[#ecd08a] md:w-32 md:text-xl">
                           {(team.points ?? team.score ?? 0).toLocaleString()}
                         </span>
 
@@ -306,7 +309,7 @@ export default function Leaderboard({ teams: propTeams }) {
 
                 {/* OWN SCORE — fixed footer, only when logged in */}
                 {ownRow && !loading && (
-                  <div className="mx-1 mt-2 flex h-11 shrink-0 items-center rounded-lg border border-[#3f2b1b] bg-[#3f2b1b] px-3 text-[#f3ebdc] md:mx-2 md:h-12 md:px-4">
+                  <div className="mx-1 mt-2 flex h-11 shrink-0 items-center rounded-lg border border-[#e8c877]/70 bg-[#d6ae67]/15 px-3 text-[#f4ead8] md:mx-2 md:h-12 md:px-4">
                     <span className="w-16 text-left font-serif text-[16px] md:w-32 md:text-xl">
                       {ownRow.rank}.
                     </span>
