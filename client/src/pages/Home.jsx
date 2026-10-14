@@ -40,7 +40,6 @@ const content = {
 
   footer: {
     tagline: 'An Acumen event at Techtatva 2026',
-    organisedBy: 'Organised by ISTE', // PLACEHOLDER: confirm the exact credit line
     links: [
       { label: 'Play', href: '/play' },
       { label: 'About', href: '/about' },
@@ -583,7 +582,7 @@ function FaqCarousel() {
 const footerLink = 'text-[15px] text-[#ece2d1] no-underline transition-colors hover:text-[#ecd08a] focus-visible:text-[#ecd08a]'
 
 function Footer() {
-  const { tagline, organisedBy, links, socials } = content.footer
+  const { tagline, links, socials } = content.footer
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
     <footer className="relative border-t border-[#d6ae67]/40 bg-[#0d0703]/90 px-[clamp(28px,5.2vw,72px)] pb-24 pt-14 max-[620px]:pb-24 max-[620px]:pt-10">
@@ -594,7 +593,6 @@ function Footer() {
             <p className={`${goldText} m-0 font-cinzel text-[26px] font-bold uppercase leading-none`}>Hopeless Opus</p>
           </div>
           <p className="mb-0 mt-4 text-[15px] italic text-[#d9c7a6]">{tagline}</p>
-          <p className="mb-0 mt-1 text-[13px] uppercase tracking-[.25em] text-[#c9b48f]">{organisedBy}</p>
         </div>
 
         <nav aria-label="Footer">
