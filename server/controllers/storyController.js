@@ -86,12 +86,14 @@ async function advanceTeam(req, res, levelEnd = false) {
   // Score the minigame being left exactly once, from server-tracked session
   // state only (never from client-supplied hints/retries/time).
   const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
-  // A session that was already completed (e.g. a retried/duplicate level-end
-  // call) must branch on the result recorded the first time, not on whatever
-  // this request claims — otherwise a second call with success:true can walk
-  // a lost/skipped session onto the win branch.
-  const effectiveSuccess = scoring?.alreadyCompleted ? scoring.game.won : success;
-  const effectiveSkipped = scoring?.alreadyCompleted ? scoring.game.skipped : skipped;
+  // The story must branch on what scoreMinigameCompletion actually recorded,
+  // not on whatever this request claims — on a first call that's the same
+  // server-verified outcome (it can override a claimed win to a loss, e.g. a
+  // timeout), and on a replayed/duplicate level-end call it's the result
+  // recorded the first time, so a second call with success:true can't walk a
+  // lost/skipped/timed-out session onto the win branch.
+  const effectiveSuccess = scoring ? scoring.game.won : success;
+  const effectiveSkipped = scoring ? scoring.game.skipped : skipped;
 
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
   const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success: effectiveSuccess, skipped: effectiveSkipped });
