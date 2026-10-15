@@ -255,6 +255,15 @@ export const MINIGAME_RULES = {
   },
 };
 
+// Phase 2 reaches MG10 and MG12 through two story branches (materials-first "_m" and
+// power-first "_p"). normalizeMinigameId() keeps that branch suffix, so without these
+// entries the four nodes (2_MG10_m/_p, 2_MG12_m/_p) fall back to the default rules
+// (300s timer, no skipping) instead of the real MG10 / MG12 rules.
+for (const branch of ["M", "P"]) {
+  MINIGAME_RULES[`MG10_${branch}`] = { ...MINIGAME_RULES.MG10 };
+  MINIGAME_RULES[`MG12_${branch}`] = { ...MINIGAME_RULES.MG12 };
+}
+
 /**
  * Normalizes user/client passed minigame keys (e.g., "1a", "m1a", "mg1a", "2_MG8", "3_MG14") into "MG1A" / "MG8"
  */

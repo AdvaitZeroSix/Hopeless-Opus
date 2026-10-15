@@ -95,21 +95,21 @@ test("phase admission requires completion, team selection and a manual opening",
   });
 
   await t.test("Phase 2 completion and Phase 3 requires selection and opening", async () => {
-    await User.updateOne({ _id: team._id }, { $set: { currentStoryId: '2_4m', 'inventory.pillars': { materials: true, knowledge: true, power: true } } });
-    assert.equal((await advance('2_4m')).data.nextStory.storyID, '2_4n');
+    // 2_3G hands off to minigame 2_MG11; the pillar router must not rewrite that route.
+    await User.updateOne({ _id: team._id }, { $set: { currentStoryId: '2_3G' } });
+    assert.equal((await advance('2_3G')).data.minigame.id, '2_MG11');
     assert.equal((await User.findById(team._id)).phaseCompletion[2], undefined);
-    assert.equal((await advance('2_4n')).data.nextStory.storyID, '2_501');
-    const phase2Predecessor = STORY.find((node) => node.nextID[0] === '2_519a');
+    const phase2Predecessor = STORY.find((node) => node.nextID[0] === '2_520a');
     assert.ok(phase2Predecessor);
     await User.updateOne({ _id: team._id }, { $set: { currentStoryId: phase2Predecessor.storyID } });
-    assert.equal((await advance(phase2Predecessor.storyID)).data.nextStory.storyID, '2_519a');
+    assert.equal((await advance(phase2Predecessor.storyID)).data.nextStory.storyID, '2_520a');
     assert.ok((await User.findById(team._id)).phaseCompletion[2]);
     assert.equal((await adminRequest('/phases/teams?phase=3&filter=ready')).data.total, 1);
     assert.equal((await request('/story/phase-access', { token: player })).data.reason, 'not_selected');
-    assert.equal((await advance('2_519a')).status, 423);
+    assert.equal((await advance('2_520a')).status, 423);
     assert.equal((await release(true, 2, 3)).status, 409);
     assert.equal((await adminRequest(`/teams/${team._id}/phase`, { method: 'PATCH', body: { phase: 3, selected: true, revision: 2, confirmedTeamId: team.teamId, reason: 'Review day two qualifier' } })).status, 409);
-    assert.equal((await User.findById(team._id)).currentStoryId, '2_519a');
+    assert.equal((await User.findById(team._id)).currentStoryId, '2_520a');
     const history = await Audit.find({ action: /^phase\./ }).lean();
     assert.ok(history.length >= 6);
     assert.ok(history.every((entry) => entry.actorEmail === admin.teamLeader.email && entry.status === 'completed'));

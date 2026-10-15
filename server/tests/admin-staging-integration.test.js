@@ -47,7 +47,7 @@ test("staging scoring routes and story content coexist with admin gates", { time
     assert.ok(phase3Game);
     assert.equal(isMinigame(phase3Game.storyID), true);
     assert.equal((await request(`/story/node/${phase3Game.storyID}`)).status, 200);
-    assert.deepEqual(phaseEndingIds(2).sort(), ["2_519a", "2_520c", "2_520d", "2_521b"].sort());
+    assert.deepEqual([...new Set(phaseEndingIds(2))], ["2_520a"]);
     assert.equal((await request("/minigames/start", { method: "POST", body: { minigameId: "MG2" } })).status, 401);
   });
 
