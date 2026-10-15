@@ -17,7 +17,6 @@ const overallSetting = assetMap["assets/M15/overall setting.png"] || assetMap["M
 const drawerOpen = assetMap["assets/M15/drawer open.png"] || assetMap["M15/drawer open.png"];
 const emptyTopSymbolsSheet = assetMap["assets/M15/empty top w symbols sheet.png"] || assetMap["M15/empty top w symbols sheet.png"];
 const codeParchment = assetMap["assets/M15/symbolsWcorrespondingNos.png"] || assetMap["M15/symbolsWcorrespondingNos.png"];
-const finalSolution = assetMap["assets/M15/final solution.png"] || assetMap["M15/final solution.png"];
 
 const LETTER_PAGES = Array.from({ length: 18 }, (_, i) => {
   const pageNum = i + 1;
@@ -978,41 +977,34 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
         </div>
       )}
 
-      {/* WIN SCREEN — final solution backdrop + win message */}
+      {/* COMPLETION MODAL */}
       {completed && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-black">
-          <img
-            src={finalSolution}
-            alt="Restored box with symbols in place"
-            draggable="false"
-            className="absolute inset-0 h-full w-full select-none object-cover"
-          />
-
-          <div className="pointer-events-none absolute inset-0 bg-black/45" />
-
-          <div className="relative z-10 flex h-full flex-col items-center justify-center p-6 text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
+          <div className="w-full max-w-lg border border-[#cf9447] bg-[#1b0d05] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.85)]">
             <p className="text-[10px] tracking-[.35em] text-[#d29b54]">
               RESTORATION COMPLETE
             </p>
 
-            <h2 className="mt-3 font-serif text-4xl text-[#f2d49e] [text-shadow:0_2px_12px_rgba(0,0,0,.9)]">
+            <h2 className="mt-3 font-serif text-4xl text-[#f2d49e]">
               The Box Has Been Restored
             </h2>
 
-            <p className="mt-4 max-w-md text-sm leading-6 text-[#e8cfa0] [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">
+            <p className="mt-4 text-sm leading-6 text-[#c2a279]">
               The eight symbols have returned to their rightful positions.
             </p>
 
-            <div className="mt-6">
-              <p className="text-[8px] tracking-[.25em] text-[#8d6841]">TIME REMAINING</p>
-              <p className="font-mono text-2xl text-[#e4bb76] [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">{formatTime(timeLeft)}</p>
+            <div className="mt-7 flex justify-center">
+              <div>
+                <p className="text-[8px] tracking-[.25em] text-[#8d6841]">TIME REMAINING</p>
+                <p className="font-mono text-2xl text-[#e4bb76]">{formatTime(timeLeft)}</p>
+              </div>
             </div>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setShowLetter(true)}
-                className="border border-[#cf9447] bg-[#2a1508]/95 px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#633812]"
+                className="border border-[#cf9447] bg-[#2a1508] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#633812]"
               >
                 READ THE LETTER
               </button>
@@ -1020,7 +1012,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <button
                 type="button"
                 onClick={() => handleContinue(true)}
-                className="border border-[#cf9447] bg-[#704017]/95 px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
+                className="border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
               >
                 {onComplete ? "CONTINUE" : "PLAY AGAIN"}
               </button>
@@ -1029,28 +1021,19 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
         </div>
       )}
 
-      {/* LOSE SCREEN — empty box backdrop + lose message, then the fail path */}
+      {/* GAME OVER MODAL (TIME OUT) */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-black">
-          <img
-            src={emptyTopSymbolsSheet}
-            alt="Empty box with scattered symbols"
-            draggable="false"
-            className="absolute inset-0 h-full w-full select-none object-cover"
-          />
-
-          <div className="pointer-events-none absolute inset-0 bg-black/45" />
-
-          <div className="relative z-10 flex h-full flex-col items-center justify-center p-6 text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5 backdrop-blur-sm">
+          <div className="w-full max-w-lg border border-[#8a2b2b] bg-[#1a0808] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.9)]">
             <p className="text-[10px] tracking-[.35em] text-[#d25454]">
               TIME HAS EXPIRED
             </p>
 
-            <h2 className="mt-3 font-serif text-4xl text-[#f29e9e] [text-shadow:0_2px_12px_rgba(0,0,0,.9)]">
+            <h2 className="mt-3 font-serif text-4xl text-[#f29e9e]">
               Restoration Failed
             </h2>
 
-            <p className="mt-4 max-w-md text-sm leading-6 text-[#e0a3a3] [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">
+            <p className="mt-4 text-sm leading-6 text-[#c27979]">
               You ran out of time before the ancient box could be restored.
             </p>
 
@@ -1058,7 +1041,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <button
                 type="button"
                 onClick={() => setShowLetter(true)}
-                className="border border-[#a83737] bg-[#2a0d0d]/95 px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#4a1515]"
+                className="border border-[#a83737] bg-[#2a0d0d] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#4a1515]"
               >
                 READ THE LETTER
               </button>
