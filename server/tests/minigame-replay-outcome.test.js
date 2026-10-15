@@ -73,4 +73,29 @@ test("a second level-end call cannot overturn an already-recorded minigame resul
     assert.equal(saved.minigames[0].won, false);
     assert.equal(saved.minigames[0].skipped, true);
   });
+
+  // The very first /story/level-end call for a minigame — not a replay — must
+  // also branch on what scoreMinigameCompletion actually recorded, not on the
+  // client's raw success flag: a win claimed after the session's own timer
+  // expired is scored as a loss (see minigameScoring.js's timedOut check), and
+  // the story branch has to agree with that, not take the client's word for it.
+  await t.test("a timed-out win claim on the first level-end call still routes to the loss branch", async () => {
+    const team = await User.create({ teamId: "REPLAY-TIMEOUT", password: hashed, teamLeader: member("timeout-leader"), currentStoryId: "MG1A" });
+    const token = await login(team.teamLeader.email);
+    const start = await request("/minigames/start", { token, method: "POST", body: { minigameId: "MG1A" } });
+    assert.equal(start.status, 200);
+
+    // Back-date the session's startedAt past MG1A's timerSeconds (600s) so the
+    // server's own clock shows it timed out, without touching anything else.
+    await User.updateOne({ _id: team._id, "minigames.minigameId": "MG1A" }, { $set: { "minigames.$.startedAt": new Date(Date.now() - 700 * 1000) } });
+
+    const le = await request("/story/level-end", { token, method: "POST", body: { storyId: "MG1A", success: true } });
+    assert.equal(le.status, 200);
+    assert.equal(le.data.nextStory.storyID, "1101b"); // MG1A's lose branch, not 1101a (win)
+    assert.equal(le.data.score, 0);
+
+    const saved = await User.findById(team._id).lean();
+    assert.equal(saved.currentStoryId, "1101b");
+    assert.equal(saved.minigames[0].won, false);
+  });
 });

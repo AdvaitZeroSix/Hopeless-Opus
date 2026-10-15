@@ -62,7 +62,7 @@ export const getCurrentStory = asyncHandler(async (req, res) => {
 });
 
 export const getTeamPhaseAccess = asyncHandler(async (req, res) => {
-  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("teamId currentStoryId phaseAccess phaseCompletion").lean()]);
   if (!user) throw new AppError(404, "User not found");
   const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
   const status = current.allowed ? phaseStatus(user, control) : current;
@@ -86,12 +86,14 @@ async function advanceTeam(req, res, levelEnd = false) {
   // Score the minigame being left exactly once, from server-tracked session
   // state only (never from client-supplied hints/retries/time).
   const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
-  // A session that was already completed (e.g. a retried/duplicate level-end
-  // call) must branch on the result recorded the first time, not on whatever
-  // this request claims — otherwise a second call with success:true can walk
-  // a lost/skipped session onto the win branch.
-  const effectiveSuccess = scoring?.alreadyCompleted ? scoring.game.won : success;
-  const effectiveSkipped = scoring?.alreadyCompleted ? scoring.game.skipped : skipped;
+  // The story must branch on what scoreMinigameCompletion actually recorded,
+  // not on whatever this request claims — on a first call that's the same
+  // server-verified outcome (it can override a claimed win to a loss, e.g. a
+  // timeout), and on a replayed/duplicate level-end call it's the result
+  // recorded the first time, so a second call with success:true can't walk a
+  // lost/skipped/timed-out session onto the win branch.
+  const effectiveSuccess = scoring ? scoring.game.won : success;
+  const effectiveSkipped = scoring ? scoring.game.skipped : skipped;
 
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
   const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success: effectiveSuccess, skipped: effectiveSkipped });
@@ -130,23 +132,31 @@ async function advanceTeam(req, res, levelEnd = false) {
 export const makeChoice = asyncHandler((req, res) => advanceTeam(req, res));
 export const updateUserStoryOnLevelEnd = asyncHandler((req, res) => advanceTeam(req, res, true));
 
-export const getAllStories = asyncHandler(async (_req, res) => {
-  await runningControl();
-  res.json({ count: STORY.length, stories: STORY });
-});
-export const getStartingStory = asyncHandler(async (_req, res) => { await runningControl(); res.json({ story: STORY[0] }); });
-export const getStoryNode = asyncHandler(async (req, res) => { await runningControl(); res.json({ story: getStory(req.params.storyID) }); });
+// Walks forward from the team's own current node, for client-side asset
+// prefetch and next-node prediction. Bounded by `limit` and cut off at the
+// edge of the team's current phase, so it can never reveal a later phase's
+// nodes (unlike the old /all dump of the entire STORY array).
+export const getUpcomingNodes = asyncHandler(async (req, res) => {
+  const control = await runningControl();
+  const user = await User.findById(req.user._id).select("currentStoryId").lean();
+  if (!user) throw new AppError(404, "User not found");
+  const currentPhase = STORY_PHASE.get(user.currentStoryId) || 1;
+  assertPhaseAccess(user, control, currentPhase);
 
-// Public previews do not persist team progress or contribute analytics/rewards.
-export const advanceStoryNoAuth = asyncHandler(async (req, res) => {
-  await runningControl();
-  const { currentStoryId, choiceIndex, success } = req.body || {};
-  if (!currentStoryId) throw new AppError(400, "currentStoryId is required");
-  const node = getStory(currentStoryId);
-  const destination = node.nextID.length ? nextId(node, { choiceIndex, success }) : null;
-  if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true });
-  const nextStory = getStory(destination);
-  res.json({ nextStory: isMinigame(nextStory.storyID) ? null : nextStory, minigame: isMinigame(nextStory.storyID) ? { id: nextStory.storyID } : null });
+  const limit = Math.min(Number(req.query.limit) || 25, 50);
+  const seen = new Set();
+  const queue = user.currentStoryId && STORY_BY_ID.has(user.currentStoryId) ? [user.currentStoryId] : [];
+  const nodes = [];
+  while (queue.length && nodes.length < limit) {
+    const id = queue.shift();
+    if (seen.has(id) || STORY_PHASE.get(id) !== currentPhase) continue;
+    seen.add(id);
+    const node = STORY_BY_ID.get(id);
+    if (!node) continue;
+    nodes.push(node);
+    queue.push(...(node.nextID || []));
+  }
+  res.json({ nodes });
 });
 
 export const syncStoriesDirect = asyncHandler(async (_req, res) => {
