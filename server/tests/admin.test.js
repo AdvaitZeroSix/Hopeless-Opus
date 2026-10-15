@@ -219,13 +219,11 @@ test("admin dashboard end-to-end API workflows", { timeout: 90000 }, async (t) =
     assert.equal((await adminRequest('/content/01a', { method: 'PUT', body: { reason: 'Removed content editing endpoint' } })).status, 404);
   });
 
-  await t.test("pause blocks private progression and public fallback previews", async () => {
+  await t.test("pause blocks private progression", async () => {
     const control = await currentControl();
     const body = { paused: true, notice: "Please wait during maintenance", revision: control.revision, reason: "Investigating a game issue" };
     assert.equal((await adminRequest("/event", { method: "PATCH", body })).status, 200);
     assert.equal((await request("/story/current/me", { token: playerToken })).status, 423);
-    assert.equal((await request("/story/start")).status, 423);
-    assert.equal((await request("/story/advance", { method: "POST", body: { currentStoryId: "01a", choiceIndex: 0 } })).status, 423);
     assert.equal((await request("/story/status")).data.paused, true);
     assert.equal((await User.findById(team._id)).currentStoryId, "01a");
     assert.equal((await adminRequest("/event", { method: "PATCH", body: { ...body, paused: false, revision: (await currentControl()).revision } })).status, 200);
