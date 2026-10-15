@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
 /**
  * Tower of Hanoi — Color Twist (M9F)
@@ -251,17 +252,9 @@ function InstructionsModal({ onClose, buttonLabel }) {
         </button>
         <h2 className="text-xl font-extrabold text-[#6b4423] mb-3">How to play</h2>
         <ul className="text-sm text-stone-800 space-y-2 leading-relaxed list-disc pl-5">
-          <li>
-            Move all 3 pots onto Tower 3 so their colors fully alternate:{" "}
-            <b className="text-[#a35a3a]">pink / blue / pink</b> or{" "}
-            <b className="text-[#3f6b78]">blue / pink / blue</b>, bottom to top.
-          </li>
-          <li>Tap a pot to pick it up, tap a tower to set it down.</li>
-          <li>You can only pick up the top pot of a tower, and only place a pot on an empty tower or a larger pot.</li>
-          <li>Each pot has two painted sides. Same-colored pots repel — you can't stack them together. Rotate the pot in your hand to flip its color.</li>
-          <li>
-            You have <b>5 minutes</b> to solve it — the timer starts as soon as you close this.
-          </li>
+          <li>Gather every pot on the last tower, their colours alternating.</li>
+          <li>Tap a pot to lift it, tap a tower to set it down. The old law of the towers holds: never a larger pot upon a smaller one.</li>
+          <li>Each pot has two painted sides, and like colours repel. Rotate the pot in your hand to show its other side.</li>
         </ul>
         <button
           type="button"
@@ -318,7 +311,7 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
   const hintsRemaining = Math.max(0, maxHints - hintsUsed);
 
   const outcome = skipped
-    ? { skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
+    ? { won: false, skipped: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "won" || won
     ? { won: true, hintsUsed, retries: resets, timeTakenSeconds }
     : result === "lost" || timeUp
@@ -377,7 +370,9 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved board marks a returning player. Otherwise Start begins the clock.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           needsStartRef.current = false;
           const elapsed = Math.max(
             0,
@@ -447,28 +442,26 @@ export default function TowerOfHanoi({ onComplete, session, onSessionUpdate }) {
     if (!timerStarted) setTimerStarted(true);
     if (!needsStartRef.current) return;
     needsStartRef.current = false;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          setTimerDuration(data.game.timerSeconds);
-          // Fresh session: full clock; resumed session: remaining from startedAt.
-          if (data.game.startedAt) {
-            const elapsed = Math.max(
-              0,
-              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
-            );
-            setSecondsLeft(Math.max(0, data.game.timerSeconds - elapsed));
-          } else {
-            setSecondsLeft(data.game.timerSeconds);
-          }
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.timerSeconds) {
+        setTimerDuration(game.timerSeconds);
+        // Fresh clock from Start; a repeat call keeps the original startedAt.
+        if (game.startedAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+          );
+          setSecondsLeft(Math.max(0, game.timerSeconds - elapsed));
+        } else {
+          setSecondsLeft(game.timerSeconds);
         }
-        if (data.game.retries !== undefined) setResets(data.game.retries);
-        if (data.game.hintsUsed !== undefined) setHintsUsed(data.game.hintsUsed);
-        onSessionUpdate?.(data.game);
       }
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      if (game.retries !== undefined) setResets(game.retries);
+      if (game.hintsUsed !== undefined) setHintsUsed(game.hintsUsed);
+      onSessionUpdate?.(game);
     }
   }
 

@@ -1,7 +1,7 @@
 # M9a — The Six Teachings
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-11
+> **Date modified**: 2026-10-13
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A three-life logic puzzle where players choose three of six
@@ -13,6 +13,8 @@
 > - Direct route registry: `client/src/minigames/registry.js` (`/m9a`)
 >
 > **Change log:**
+> - 2026-10-13 Sasha Makam (`sashamakam`) — removed Read Again/Try Again from all ending screens; Continue retains the existing story flow after a win or loss.
+> - 2026-10-12 Sasha Makam (`sashamakam`) — made Check clickable without opening teachings; incomplete selections show a reminder without losing a life, and repeated submissions remain guarded until Redo or the current request finishes.
 > - 2026-10-11 Sasha Makam (`sashamakam`) — added three fixed card-pair nodes with exclusive two-teaching reveals, GSAP sequenced 3D flips and pointer tilt, persistent reading progress, and artwork-only chosen cards.
 > - 2026-10-11 Sasha Makam (`sashamakam`) — removed the visible minigame label and game title from the opening instructions panel, retaining a screen-reader heading.
 > - 2026-10-08 sparrow7559 — enlarged the gameplay prompt, cards, answer frame, status text, and controls; narrow screens now use a three-by-two source-card grid so the artwork stays readable while the full game remains within one viewport.
@@ -34,8 +36,8 @@ The opening instructions panel omits the visible minigame label and title; it re
 
 M9a begins with a dedicated instructions panel and then opens a card-based logic
 trial. Six cards represent Knowledge, Time, Destiny, Power, Material, and Chaos.
-The player must place exactly three cards in the answer box, reveal all three
-teachings, and check the selected combination.
+The player must place exactly three cards in the answer box and check the
+selected combination. Opening the teachings is optional, not a submission requirement.
 
 The story node `2_MG9A` and direct route `/m9a` mount this game through the minigame loader. The loader starts the authenticated server session. M9a reads its clock and lives, records retries and outcomes through the shared API, and reports completion to its parent.
 
@@ -54,7 +56,8 @@ The top bank always contains six cards in three fixed pairs:
 - **Node buttons:** click, tap, or activate with Enter/Space to reveal the preceding two teachings. Opening another node closes the previous pair first. Pressing the active node closes it. At most two teachings are rendered, including during rapid switching.
 - **Choosing cards:** drag a top card into the answer box, or click/tap it to place it immediately. Chosen cards stay in the top bank with a check marker; duplicate choices are ignored and there are three answer slots.
 - **Chosen cards:** display the principle artwork only and cannot flip, so they never reveal additional teachings.
-- **Reading progress:** opening a node marks its pair as read. Closing a node retains that history. Check requires three chosen principles whose teachings have been read; all three need not be visible simultaneously.
+- **Reading progress:** opening a node marks its pair as read. Closing a node retains that history. This is informational only; Check never requires a card or node to have been opened.
+- **Check:** always clickable. With fewer than three cards, it asks for a complete selection without spending a life. With three cards, it checks the answer regardless of reading history. Pending requests cannot submit twice.
 - **Redo:** clears the selection and wrong-answer lock without consuming a life. The open node and reading history remain available. Beginning a new trial clears both.
 - **Instructions icon:** opens the compact rules panel without resetting the current selection or reading progress.
 
@@ -95,8 +98,8 @@ winning card set.
 
 The Check control compares the three selected IDs with `WINNING_PRINCIPLES`.
 Order does not matter. A correct set opens the solved screen. A wrong set removes
-one life and locks Check until Redo. The third wrong answer opens Game Over;
-restarting there returns to the instructions panel with three restored lives.
+one life and locks further submissions until Redo; Check stays clickable and explains the lock. The third wrong answer opens Game Over.
+Winning and Game Over screens offer Continue only, with no replay or restart option.
 
 ### 2.4 Timer, scoring, and persistence
 
@@ -106,7 +109,7 @@ The local session stores `started`, `selected`, `readCards`, and `activePair` in
 
 ## 3. Notes / gotchas
 
-- Only the active top pair contains teaching text. Chosen cards never expose a teaching, and Check uses reading history rather than visible backs.
+- Only the active top pair contains teaching text. Chosen cards never expose a teaching. Check evaluates only the selected principles, not reading history or visible backs.
 - M9a is styled entirely with Tailwind utility classes inside `M9a.jsx`; it has
   no separate stylesheet.
 - The desktop gameplay screen fits the three pairs, answer frame, and controls in one viewport. On narrow screens, pairs stack and the page can scroll. Lives stay in the upper-left corner and instructions in the upper-right.

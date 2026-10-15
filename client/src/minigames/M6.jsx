@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M6_ASSETS } from "./minigameAssets.js";
 
 const backgroundImage = M6_ASSETS.backgroundImage;
@@ -734,7 +735,9 @@ function App({ onComplete, session, onSessionUpdate }) {
             return;
           }
 
-          if (game.startedAt) {
+          // The loader's session only allocates; begunAt (Start pressed) or a
+          // saved board marks a returning player. Otherwise stay on the landing screen.
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
             const elapsed = Math.max(
               0,
               Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
@@ -1061,15 +1064,13 @@ function App({ onComplete, session, onSessionUpdate }) {
   const startGame = async () => {
     resetGame();
     let duration = timerSeconds;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.timerSeconds) duration = data.game.timerSeconds;
-        if (data.game.retries !== undefined) setRetries(data.game.retries);
-        onSessionUpdate?.(data.game);
-      }
-    } catch (err) {
-      console.warn("Start failed:", err);
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the landing screen.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.timerSeconds) duration = game.timerSeconds;
+      if (game.retries !== undefined) setRetries(game.retries);
+      onSessionUpdate?.(game);
     }
     setTimerSeconds(duration);
     setSeconds(duration);
@@ -1290,8 +1291,15 @@ function App({ onComplete, session, onSessionUpdate }) {
                 <p>Now return each piece into the heart,</p>
                 <p>Let every piece find its rightful place,</p>
                 <p>And restore the forgotten form with grace.</p>
+                <p className="mt-3 not-italic opacity-80">Choose a fragment, then touch the place it remembers.</p>
               </div>
             </div>
+
+            <p className="mb-8 max-w-xl text-sm leading-7 text-[#d0c0a5]">
+              <strong className="text-[#e8d4ae]">How to play:</strong> drag each of the five fragments
+              onto the lotus outline, or pick a fragment and then touch the place where it belongs. The
+              riddle above hints at where each piece goes. Restore the whole lotus before time runs out.
+            </p>
 
             <button
               type="button"

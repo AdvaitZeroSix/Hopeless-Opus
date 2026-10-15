@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { api } from "../lib/api.js";
 
 import { M5_ASSETS } from "./minigameAssets.js";
@@ -10,16 +11,7 @@ const MINIGAME_ID = "MG5";
 const DEFAULT_GAME_SECONDS = 180;
 const STORAGE_KEY = "m5_lighthouse_session";
 
-function formatGameDuration(totalSeconds) {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
 
-  if (seconds === 0) {
-    return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
-  }
-
-  return `${minutes}m ${seconds}s`;
-}
 
 function saveLocalSession(data) {
   try {
@@ -463,7 +455,6 @@ function TelescopeScene({
   onMorseComplete,
   onInstructionsClose,
   showInstructionsOnLoad,
-  totalTimeSeconds,
 }) {
   // Current step of the light signal, reported by StoneBeamView
   const [pulse, setPulse] = useState(0);
@@ -650,25 +641,10 @@ function TelescopeScene({
               How to read the night
             </h2>
 
-            <p className="mt-3 text-[#f5d98a]">
-              You have {formatGameDuration(totalTimeSeconds)} in total to
-              complete this game.
-            </p>
-
             <ol className="mt-4 list-decimal space-y-3 pl-5">
-              <li>
-                Drag either knob like a dial. Knob I changes the blur by 7
-                per step and Knob II changes it by 3. The lens clears only
-                when Blur reaches exactly 0.
-              </li>
-              <li>
-                After the knobs clear the lens, watch the lighthouse flashes
-                carefully and use them to decode the hidden word.
-              </li>
-              <li>
-                Enter the decoded word and press Confirm. You have only one
-                chance to submit your answer.
-              </li>
+              <li>Turn the dials until the lens runs clear.</li>
+              <li>The lighthouse is speaking. Learn its language.</li>
+              <li>Name what it says. The sea grants a single answer.</li>
             </ol>
 
             <button
@@ -722,7 +698,7 @@ function TelescopeScene({
   );
 }
 
-function LighthouseScene({ onStart, totalTimeSeconds }) {
+function LighthouseScene({ onStart }) {
   const [
     instructionsOpen,
     setInstructionsOpen,
@@ -850,42 +826,22 @@ function LighthouseScene({ onStart, totalTimeSeconds }) {
               the stone.
             </p>
 
-            <p className="mt-3 text-[#f5d98a]">
-              You have {formatGameDuration(totalTimeSeconds)} in total to
-              complete this game.
-            </p>
-
             <ol className="mt-4 list-decimal space-y-3 pl-5">
               <li>
-                <strong>Adjust the lens:</strong>{" "}
-                drag either knob like a dial.
-                Knob I changes the blur by 7
-                per rotation step, while Knob
-                II changes it by 3. Drag
-                clockwise to add and
-                counter-clockwise to subtract.
-                The lens clears only when the
-                blur value is exactly 0.
+                <strong>The lens:</strong>{" "}
+                drag the dials like a combination lock until the
+                glass runs clear.
               </li>
 
               <li>
-                <strong>Decode the word:</strong>{" "}
-                after the knobs clear the lens,
-                watch the lighthouse flashes
-                carefully and use them to work
-                out the hidden word.
+                <strong>The signal:</strong>{" "}
+                the lighthouse is speaking. Learn its language.
               </li>
 
               <li>
-                <strong>Answer the word:</strong>{" "}
-                type the word you believe the
-                lighthouse is sending into the
-                input field and press Confirm.
-                You have only one chance to submit
-                your answer. A correct answer means
-                you win and the story continues.
-                A wrong answer means you lose,
-                and the game is skipped.
+                <strong>The answer:</strong>{" "}
+                name what it says. The sea grants a single answer;
+                a wrong one ends the game.
               </li>
             </ol>
 
@@ -895,7 +851,7 @@ function LighthouseScene({ onStart, totalTimeSeconds }) {
               onClick={onStart}
             >
               Begin signal {" "}
-              <span>â†’</span>
+              <span aria-hidden="true">→</span>
             </button>
           </section>
         </div>
@@ -920,8 +876,10 @@ export default function M5({
     if (saved && typeof saved.timeLeft === "number") return saved.timeLeft;
     return initialDuration;
   });
+  // MinigameLoader creates the session (startedAt) before mounting us, so only
+  // begunAt (set when Start is pressed) or saved progress means "already playing".
   const [started, setStarted] = useState(() =>
-    Boolean(saved?.started || session?.startedAt)
+    Boolean(saved?.started || session?.begunAt)
   );
   const [blur, setBlur] = useState(() =>
     typeof saved?.blur === "number" ? saved.blur : INITIAL_BLUR
@@ -934,8 +892,10 @@ export default function M5({
   const [knobReset, setKnobReset] = useState(0);
   const [morseReset, setMorseReset] = useState(0);
   const [outcome, setOutcome] = useState(null);
+  // A resumed game already went through the intro, so it doesn't reopen the
+  // in-game instructions or pause the countdown behind them.
   const [instructionsAcknowledged, setInstructionsAcknowledged] =
-    useState(false);
+    useState(() => Boolean(saved?.started || session?.begunAt));
 
   const sessionInitRef = useRef(false);
   const handleLoseRef = useRef(false);
@@ -974,7 +934,8 @@ export default function M5({
             return;
           }
 
-          if (game.startedAt) {
+          // Not begun yet (the loader's session): stay on the lighthouse intro.
+          if (game.startedAt && (game.begunAt || loadLocalSession()?.started)) {
             const elapsed = Math.max(
               0,
               Math.floor(
@@ -1003,6 +964,7 @@ export default function M5({
                   setResets(savedSession.resets);
               }
               setStarted(true);
+              setInstructionsAcknowledged(true);
             }
           }
         }
@@ -1086,28 +1048,31 @@ export default function M5({
 
   const handleStartGame = async () => {
     let duration = timerDurationSeconds;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.retries !== undefined) setResets(data.game.retries);
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds;
-          setTimerDurationSeconds(duration);
-        }
-        onSessionUpdate?.(data.game);
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the lighthouse intro.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.retries !== undefined) setResets(game.retries);
+      if (game.timerSeconds) {
+        duration = game.timerSeconds;
+        setTimerDurationSeconds(duration);
       }
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      onSessionUpdate?.(game);
     }
+    const elapsed = game?.startedAt
+      ? Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+      : 0;
+    const remaining = Math.max(0, duration - elapsed);
 
-    setTimeLeft(duration);
+    // The intro already explained the rules, so the in-game popup stays closed.
+    setTimeLeft(remaining);
     setInstructionsAcknowledged(true);
     setStarted(true);
     saveLocalSession({
       started: true,
       blur: INITIAL_BLUR,
-      resets: 0,
-      timeLeft: duration,
+      resets: game?.retries ?? 0,
+      timeLeft: remaining,
     });
   };
 
@@ -1208,7 +1173,6 @@ export default function M5({
       {!started ? (
         <LighthouseScene
           onStart={handleStartGame}
-          totalTimeSeconds={timerDurationSeconds}
         />
       ) : (
         <TelescopeScene
@@ -1224,7 +1188,6 @@ export default function M5({
           onMorseComplete={handleMorseComplete}
           onInstructionsClose={() => setInstructionsAcknowledged(true)}
           showInstructionsOnLoad={!instructionsAcknowledged}
-          totalTimeSeconds={timerDurationSeconds}
         />
       )}
     </>

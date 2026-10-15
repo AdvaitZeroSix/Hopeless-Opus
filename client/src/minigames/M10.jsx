@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 import { M10_ASSETS } from "./minigameAssets.js";
 
 // ==========================================
@@ -317,6 +318,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
 
   const timeUp = started && timerDurationSeconds > 0 && seconds <= 0;
   const isLoss = started && !hasWon && (attemptsLeft <= 0 || timeUp || gameOver);
+  const isGameEnd = hasWon || isLoss || attemptsLeft <= 0 || gameOver;
 
   // Reports a win, or failure when attempts run out.
   const outcome = hasWon
@@ -348,7 +350,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
           if (game.completed) {
             clearLocalSession();
             setStarted(true);
-            setIsInfoOpen(false);
             if (game.won) {
               setHasWon(true);
               setBalanceState("equal");
@@ -359,7 +360,9 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             return;
           }
 
-          if (game.startedAt) {
+          // The loader's session only allocates; begunAt (Start pressed) or a
+          // saved board marks a returning player. Otherwise keep the instructions up.
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
             // Returning player: timer keeps running from server startedAt.
             const elapsed = Math.max(
               0,
@@ -368,7 +371,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             const remaining = duration > 0 ? Math.max(0, duration - elapsed) : 0;
             setSeconds(remaining);
             setStarted(true);
-            setIsInfoOpen(false);
             if (duration > 0 && remaining <= 0) {
               clearLocalSession();
               setGameOver(true);
@@ -433,22 +435,17 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
 
   const handleStart = async () => {
     let duration = timerDurationSeconds;
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        if (data.game.timerSeconds !== undefined) {
-          duration = data.game.timerSeconds;
-          setTimerDurationSeconds(duration);
-        }
-        if (data.game.retries !== undefined) setRetries(data.game.retries);
-        if (data.game.livesLeft !== undefined) setAttemptsLeft(data.game.livesLeft);
-        onSessionUpdate?.(data.game);
-      } else if (data?.rules?.timerSeconds !== undefined) {
-        duration = data.rules.timerSeconds;
+    // Starts the server clock now (once per session), so any countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      if (game.timerSeconds !== undefined) {
+        duration = game.timerSeconds;
         setTimerDurationSeconds(duration);
       }
-    } catch {
-      // Ignore start errors — allow local play
+      if (game.retries !== undefined) setRetries(game.retries);
+      if (game.livesLeft !== undefined) setAttemptsLeft(game.livesLeft);
+      onSessionUpdate?.(game);
     }
     setSeconds(duration);
     setStarted(true);
@@ -492,7 +489,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
   // --- Handlers ---
   const handleWeightPointerDown = (e, weightObj) => {
     // Left mouse button (or touch / pen) only; disallow if game finished
-    if (hasWon || attemptsLeft <= 0) return;
+    if (isGameEnd) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
 
@@ -595,19 +592,25 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
       setErrorType("wrongWeight");
       const nextAttempts = Math.max(0, attemptsLeft - 1);
       const nextRetries = retries + 1;
-      setAttemptsLeft(nextAttempts);
-      setRetries(nextRetries);
 
+      // Record the retry on the server BEFORE updating local attempts:
+      // setting attemptsLeft to 0 here would flip `isLoss` immediately,
+      // firing the loss effect's /minigames/complete while this
+      // retry-reset call (which may be the one deducting the final life)
+      // is still in flight — a race that can 500 and leave the session's
+      // retries/livesLeft out of sync.
       try {
         const { data } = await api.post("/minigames/retry-reset", {
           minigameId,
           deductLife: true,
         });
-        if (data?.retries !== undefined) setRetries(data.retries);
-        if (data?.livesLeft !== undefined) setAttemptsLeft(data.livesLeft);
-        onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft });
+        setRetries(data?.retries ?? nextRetries);
+        setAttemptsLeft(data?.livesLeft ?? nextAttempts);
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextAttempts });
       } catch {
-        // Ignore retry-record errors — local state already updated
+        // Ignore retry-record errors — fall back to the optimistic values
+        setRetries(nextRetries);
+        setAttemptsLeft(nextAttempts);
       }
 
       if (totalUserWeight > TARGET_WEIGHT) {
@@ -620,6 +623,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
   };
 
   const handleReset = () => {
+    if (isGameEnd) return;
     setDrag(null);
     setIsOverBalance(false);
     setPlacedWeights([]);
@@ -628,9 +632,6 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
     setHasChecked(false);
     setCheckKey(0);
     setErrorType(null);
-    if (attemptsLeft <= 0) {
-      setAttemptsLeft(3);
-    }
   };
 
   const getCurrentBalanceImage = () => {
@@ -702,7 +703,7 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
             style={{ fontFamily: "'Cinzel', serif" }}
           >
             <li>• Check the background for equations</li>
-            <li>• Drag the weights and drop them near the balaance</li>
+            <li>• Drag the weights and drop them near the balance</li>
           </ul>
 
           <button
@@ -875,9 +876,9 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
         >
           <button
             onClick={handleCheck}
-            disabled={hasWon || attemptsLeft <= 0}
+            disabled={isGameEnd}
             className={`bg-[#78350f] hover:bg-[#92400e] text-[#fef3c7] tracking-wider font-bold rounded-sm border-2 border-[#b45309] shadow-[0_0_15px_rgba(180,83,9,0.4)] transition-all ${
-              hasWon || attemptsLeft <= 0
+              isGameEnd
                 ? "opacity-40 cursor-not-allowed pointer-events-none"
                 : "cursor-pointer"
             }`}
@@ -887,7 +888,12 @@ export default function BeamBalanceGame({ onComplete, session, onSessionUpdate }
           </button>
           <button
             onClick={handleReset}
-            className="bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all cursor-pointer"
+            disabled={isGameEnd}
+            className={`bg-[#292524] hover:bg-[#44403c] text-[#d6d3d1] tracking-wider font-bold rounded-sm border-2 border-[#57534e] shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-all ${
+              isGameEnd
+                ? "opacity-40 cursor-not-allowed pointer-events-none"
+                : "cursor-pointer"
+            }`}
             style={BUTTON_STYLE}
           >
             Reset

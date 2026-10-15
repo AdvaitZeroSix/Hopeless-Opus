@@ -1,13 +1,13 @@
 # M4B — The Drowned Bloom (Whirlpool)
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-06
+> **Date modified**: 2026-10-12
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A dive-into-the-whirlpool ring puzzle. On the ocean surface the
 > player descends; underwater they rotate four concentric rings to align a
-> scattered circular relic within a 15-second round while the screen blurs and sways.
-> Three lives, 15-minute global timer.
+> scattered circular relic within a 10-second round while the screen blurs and sways.
+> Three lives, 7-minute global timer that starts when the player presses Start.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M4B.jsx`](../../src/minigames/M4B.jsx)
@@ -16,6 +16,12 @@
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) — `MG4B`, route `/whirlpool`
 >
 > **Change log:**
+> - 2026-10-12 AdvaitZeroSix — global timer cut to 7 minutes (`minigameRules.js`
+>   MG4B `timerSeconds: 420`) and started on **Start game** via `/minigames/begin`;
+>   lives/retries always come from the server (a new tab no longer resets them);
+>   ring angles (`ringsRef`) restored so **OUT** keeps them, also saved to
+>   sessionStorage; Play again removed from both end cards; HUD uses the shared
+>   glossy `LifeHearts`; each dive (`ROUND_SECONDS`) cut from 15 to 10 seconds.
 > - 2026-10-06 sashamakam — preserve ring progress across voluntary exits,
 >   reset it after a lost life, add a narrow solved tolerance, remove replay
 >   after all lives are lost, store the four images locally under `assets/m4b/`,
@@ -27,7 +33,7 @@
 ## 1. Overview
 
 Default export `M4B`. Layout and styling use Tailwind classes directly in the
-JSX; the component uses `lucide-react` icons (`Heart`, `Info`, `Waves`). The
+JSX; the component uses `lucide-react` icons (`Info`, `Waves`) and the shared `LifeHearts` component. The
 puzzle is drawn on a `<canvas>`, not the DOM.
 
 Theme: "The Drowned Bloom" — a scattered circular relic under a whirlpool that the player
@@ -45,14 +51,14 @@ a `transition` overlay (`dive` / `surface`) animating between `ocean` and `game`
 | `instructions` | Numbered how-to card + **Start game** |
 | `ocean` | Surface scene, HUD, an **IN** button to descend |
 | `game` | Underwater; the canvas ring puzzle + round timer + **OUT** button |
-| `win` / `gameover` | End card. **Play again** remains available after a win or global timeout, but is removed after all three lives are lost. |
+| `win` / `gameover` | End card with **Continue** only; there is no replay because the server records one attempt. |
 
 ### 2.2 Timers
 
 | Constant | Value | Role |
 |---|---|---|
-| `GAME_SECONDS` | 15 × 60 | **global** countdown, runs on `ocean` and `game` |
-| `ROUND_SECONDS` | 15 | **local** countdown, runs only inside `game` |
+| `GAME_SECONDS` | 7 × 60 | **global** countdown (server value wins), runs on `ocean` and `game` from the server's `startedAt` |
+| `ROUND_SECONDS` | 10 | **local** countdown, runs only inside `game` |
 
 Both timers are deadline-based (`Date.now()` compared against a stored
 `globalDeadline` / `localDeadline` ref) and ticked by `setInterval` (200 ms
@@ -71,8 +77,8 @@ global, 100 ms local) so they stay accurate if the tab stutters.
 - `ARTWORK_PERIOD = 360` — alignment is checked across one complete rotation.
 - Pointer down inside a ring selects it (only the selected ring glows); dragging
   rotates that ring by the pointer's angular delta.
-- Ring angles are stored in the parent `ringAnglesRef`, so pressing **OUT** and
-  descending again preserves every rotation. Re-entry restarts the 15-second
+- Ring angles are stored in the parent `ringsRef` (and in sessionStorage), so pressing **OUT** and
+  descending again preserves every rotation. Re-entry restarts the 10-second
   local timer. A round timeout clears the saved angles, so the next life starts
   with a newly scrambled relic.
 - On pointer up, `finish()` checks whether every ring is within **8°** of ring 0.
@@ -96,20 +102,20 @@ green → yellow → red at 10 s and 5 s.
 | `globalSeconds` / `localSeconds` | displayed time, recomputed each tick |
 | `lives` | starts at 3 |
 | `gameOverReason` | distinguishes global-time loss from exhausting all lives |
-| `ringAnglesRef` | keeps current ring rotations across voluntary Out/In navigation |
+| `ringsRef` | keeps current ring rotations across voluntary Out/In navigation |
 | `globalDeadline` / `localDeadline` / `transitionTimer` / `localExpired` | refs for timing bookkeeping |
 
 ### 2.6 Win / lose
 
 - **Win** — align the circular relic before the round timer expires.
 - **Lose** — lose all three lives (each from a round timeout), or the global
-  15-minute timer hits 0.
+  7-minute timer hits 0.
 - Pressing **OUT** before the round ends returns to the surface safely;
   re-entering keeps the ring positions and restarts the local timer.
 - Losing a life clears the ring positions, so the next dive starts with a new
   scramble.
-- **Play again** is not shown when all three lives are gone. It remains available
-  after a win or a global-timer loss.
+- There is no **Play again**: the server records one attempt, so both end cards
+  only offer **Continue** (the story also auto-advances).
 
 ### 2.7 Scoring
 

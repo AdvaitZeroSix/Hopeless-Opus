@@ -1,3 +1,4 @@
+import { publicLeaderboard } from "../services/leaderboardService.js";
 import "dotenv/config";
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
@@ -6,7 +7,11 @@ import crypto from "crypto";
 import { sendPasswordResetEmail } from "../utils/email.js";
 import { isBlocked, loginMember } from "../services/accountAccess.js";
 import publicUser from "../utils/publicUser.js";
+import teamIdAllowlist from "../data/teamID_check.json" with { type: "json" };
 
+const ALLOWED_TEAM_IDS = new Set(
+    teamIdAllowlist.teamID_check.map((id) => id.toUpperCase())
+);
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -55,6 +60,13 @@ async function registerUser(req, res) {
         };
 
         const cleanTeamId = String(teamId).trim();
+
+        // 2b. Team ID must be on the pre-approved list (case-insensitive)
+        if (!ALLOWED_TEAM_IDS.has(cleanTeamId.toUpperCase())) {
+            return res.status(400).json({
+                message: "Registration failed: contact the admin",
+            });
+        }
 
         // 3. Check for existing Team ID
         const existingTeam = await User.findOne({ teamId: cleanTeamId });
@@ -671,17 +683,7 @@ async function resetPassword(req, res) {
 // ---------------- Get Leaderboard ----------------
 async function getLeaderboard(req, res) {
     try {
-        const teams = await User.find({ role: "user" })
-            .select("teamId teamLeader.name player2.name points registeredAt")
-            .sort({ points: -1, registeredAt: 1 })
-            .lean();
-
-        const leaderboard = teams.map((team, index) => ({
-            rank: index + 1,
-            teamId: team.teamId,
-            name: team.teamLeader?.name || team.teamId,
-            points: team.points ?? 0,
-        }));
+        const leaderboard = await publicLeaderboard();
 
         return res.status(200).json({ leaderboard });
     } catch (err) {

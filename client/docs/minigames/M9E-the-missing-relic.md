@@ -1,7 +1,7 @@
 # M9E — The Missing Relic (Case Investigation)
 
 > **Author**: Hopeless Opus team
-> **Date modified**: 2026-10-12
+> **Date modified**: 2026-10-13
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A detective-style investigation puzzle. Rebuild the case board section by section (Timeline →
@@ -16,6 +16,10 @@
 > - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`/m9e`, `MG9E`)
 >
 > **Change log:**
+> - 2026-10-13 — 15-minute countdown (`MG9E` `timerSeconds: 900`) replaces the untimed count-up. It starts only
+>   when "Start investigating" is pressed (`POST /minigames/begin`), resumes from the server `startedAt` after a
+>   reload, and at zero shows a "Time has run out" dialog and records a loss. Supersedes the 2026-10-08
+>   "no timer" note below.
 > - 2026-10-12 AdvaitZeroSix — solving opens a "Case solved" dialog (wrong attempts, hints, time) with Continue,
 >   auto-advancing after 8s; Skip asks for confirmation first (it costs 5 points); taking a hint is recorded on
 >   the server (`POST /minigames/hint`) so it counts toward the score, and taken hints persist across reloads;
@@ -28,7 +32,7 @@
 >   portraits wired into the suspect panel as medallions.
 > - 2026-10-08 — tray card type up (titles/bodies 14px), tray widened into the gutter (34.1%), helper line removed,
 >   Guard popup widened to 50vw (same low height, bottom-right).
-> - 2026-10-08 — briefing promises wrong-attempt counting with no timer (no clock exists); Instructions button
+> - 2026-10-08 — briefing promises wrong-attempt counting (no timer at the time; see 2026-10-13); Instructions button
 >   moved to top-right.
 > - 2026-10-08 — suspect portrait squares (64px) appear bottom-right of each location card once Timeline is complete.
 > - 2026-10-05 — added Wrong counter, intro briefing + Instructions button; L4/L5 moved to Contradictions tab.
@@ -127,7 +131,8 @@ Red herrings (never required): T5, T6, E3, E4, L4, L5. The tray keeps showing un
 - Displayed large at the board's top-right ("Wrong" + serif count, `aria-live`). Included in the payload as
   `wrongAttempts`. No other penalty.
 - A How-to-play briefing (goal, section order, drag/tap controls, accusation, Wrong counter) opens over the
-  board on mount and blocks interaction until "Start investigating" is pressed. The Instructions button
+  board on mount and blocks interaction until "Start investigating" is pressed; the 15-minute countdown
+  (top-right, above the Wrong counter) starts at that press. The Instructions button
   (top-right, beside Hint, same dark/brass language) reopens it anytime.
 
 ## 9. Hints

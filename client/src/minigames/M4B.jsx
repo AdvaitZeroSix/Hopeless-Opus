@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
-import { Heart, Info, Waves } from 'lucide-react'
+import { beginMinigame } from '../lib/beginMinigame.js'
+import { Info, Waves } from 'lucide-react'
+import LifeHearts from '../components/LifeHearts.jsx'
 import { M4B_ASSETS } from './minigameAssets.js'
 
 const { pregame: pregameImage, gamebg: gameBackgroundImage, gamecircle: gameCircleImage, foundclue: foundClueImage } = M4B_ASSETS
 
 const MINIGAME_ID = 'MG4B'
-const GAME_SECONDS = 15 * 60
-const ROUND_SECONDS = 15
+const GAME_SECONDS = 7 * 60 // matches minigameRules.js MG4B
+const ROUND_SECONDS = 10
 const STORAGE_KEY = 'm4b_session'
 
 // ── sessionStorage helpers ────────────────────────────────────────────────
@@ -33,14 +35,14 @@ const EYEBROW_CLASS = 'm-0 font-sans text-[0.69rem] font-semibold uppercase lead
 const PRIMARY_BUTTON_CLASS = 'inline-flex min-w-[190px] cursor-pointer items-center justify-center gap-3 rounded-full border border-[#dafff88c] bg-[linear-gradient(135deg,rgba(76,176,166,0.34),rgba(10,50,62,0.86))] px-[1.35rem] py-[0.95rem] font-bold uppercase tracking-[0.08em] text-[#eafffa] shadow-[0_14px_34px_rgba(0,0,0,0.28),inset_0_0_18px_rgba(173,255,243,0.08)] transition duration-300 hover:-translate-y-1 hover:border-[#d9fff7] hover:shadow-[0_18px_40px_rgba(0,0,0,0.35),0_0_24px_rgba(112,221,207,0.18)]'
 
 const instructions = [
-  'Start the game to begin the fifteen-minute global countdown.',
+  'Your global countdown starts when you press Start game.',
   'On the ocean surface, press IN to descend into the whirlpool.',
   'Inside, click one of the four rings. Only the selected ring will glow.',
   'Drag clockwise or anticlockwise to align the scattered pieces into one circular relic.',
-  'The local timer runs for fifteen seconds: green, then yellow, then red.',
+  'The local timer changes colour as it runs: green, then yellow, then red.',
   'As the local timer falls, the puzzle becomes blurrier and woozier.',
-  'Press OUT before time runs out to return safely. Re-entering reshuffles the circular relic.',
-  'If the local timer reaches zero, you lose one life and return to the surface.',
+  'Press OUT before time runs out to surface for air. Your rings stay exactly where you left them.',
+  'If the local timer reaches zero, you lose one life, return to the surface, and the relic is reshuffled.',
   'Restore the circular relic to win. Lose all three lives, or run out of global time, and the game ends.',
 ]
 
@@ -63,21 +65,8 @@ function GlobalTimer({ seconds }) {
 
 function Lives({ lives }) {
   return (
-    <div
-      className="absolute right-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 flex gap-1 rounded-full bg-[#02121b80] p-[0.65rem] backdrop-blur-lg sm:gap-[0.48rem] sm:px-[0.85rem] sm:py-[0.7rem]"
-      aria-label={lives + ' lives remaining'}
-    >
-      {[0, 1, 2].map((heart) => (
-        <Heart
-          key={heart}
-          aria-hidden="true"
-          className={`h-[18px] w-[18px] transition duration-300 sm:h-[22px] sm:w-[22px] ${heart < lives
-              ? 'text-[#e7c16c] drop-shadow-[0_0_6px_rgba(231,193,108,0.42)]'
-              : 'text-[#cae1de2e]'
-            }`}
-          fill="currentColor"
-        />
-      ))}
+    <div className="absolute right-[clamp(1rem,3vw,2rem)] top-[clamp(0.8rem,3vw,2rem)] z-20 rounded-full bg-[#02121b80] p-[0.65rem] backdrop-blur-lg sm:px-[0.85rem] sm:py-[0.6rem]">
+      <LifeHearts lives={lives} max={3} sizeClass="size-[22px] sm:size-[26px]" />
     </div>
   )
 }
@@ -190,7 +179,8 @@ function OceanScreen({ globalSeconds, lives, infoOpen, onInfo, onEnter }) {
 
 function LocalTimer({ seconds }) {
   const ratio = Math.max(0, seconds / ROUND_SECONDS)
-  const stage = seconds > 10 ? 'green' : seconds > 5 ? 'yellow' : 'red'
+  // Thirds of the round, matching the two marks on the bar.
+  const stage = ratio > 2 / 3 ? 'green' : ratio > 1 / 3 ? 'yellow' : 'red'
   const fillClass = {
     green: 'bg-[linear-gradient(to_top,#249760,#66e5a1)] shadow-[0_0_18px_rgba(76,225,143,0.42)]',
     yellow: 'bg-[linear-gradient(to_top,#c9921b,#f1d65c)] shadow-[0_0_18px_rgba(236,197,60,0.42)]',
@@ -213,7 +203,15 @@ function LocalTimer({ seconds }) {
   )
 }
 
-function FlowerPuzzle({ scrambleKey, onSolved }) {
+/** A fresh scramble: the four rings start a fixed spread apart from a random base. */
+function scrambledRings() {
+  const base = Math.random() * ARTWORK_PERIOD
+  return [0, 57, 143, 238].map((offset) => base + offset)
+}
+
+// `ringsRef` (owned by M4B) holds the four ring angles, so they survive the
+// puzzle unmounting when the player surfaces; null means "scramble on mount".
+function FlowerPuzzle({ ringsRef, onRingsChange, onSolved }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -223,9 +221,8 @@ function FlowerPuzzle({ scrambleKey, onSolved }) {
     const center = 200
     const artworkSize = 414
     const artwork = new Image()
-    const base = Math.random() * ARTWORK_PERIOD
-    const offsets = [0, 57, 143, 238]
-    const angles = offsets.map((offset) => base + offset)
+    if (!ringsRef.current) ringsRef.current = scrambledRings()
+    const angles = ringsRef.current
     let selected = -1
     let dragging = false
     let lastAngle = 0
@@ -341,6 +338,7 @@ function FlowerPuzzle({ scrambleKey, onSolved }) {
       if (!dragging) return
       dragging = false
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
+      onRingsChange()
       if (angles.slice(1).every((angle) => difference(angle, angles[0]) <= 4)) {
         solved = true
         selected = -1
@@ -390,7 +388,7 @@ function FlowerPuzzle({ scrambleKey, onSolved }) {
       window.removeEventListener('resize', resize)
       artwork.removeEventListener('load', resize)
     }
-  }, [scrambleKey, onSolved])
+  }, [ringsRef, onRingsChange, onSolved])
 
   return (
     <canvas
@@ -409,7 +407,8 @@ function GameScreen({
   onInfo,
   onExit,
   onSolved,
-  scrambleKey,
+  ringsRef,
+  onRingsChange,
 }) {
   const danger = 1 - localSeconds / ROUND_SECONDS
   const blur = Math.max(0, danger - 0.18) * 3.8
@@ -432,7 +431,7 @@ function GameScreen({
           }}
         >
           <div className="pointer-events-none absolute -inset-[4.5%] rounded-full border border-dashed border-[#9aebe026] motion-safe:animate-[spin_22s_linear_infinite]" aria-hidden="true" />
-          <FlowerPuzzle scrambleKey={scrambleKey} onSolved={onSolved} />
+          <FlowerPuzzle ringsRef={ringsRef} onRingsChange={onRingsChange} onSolved={onSolved} />
         </div>
         <LocalTimer seconds={localSeconds} />
       </div>
@@ -448,7 +447,7 @@ function GameScreen({
   )
 }
 
-function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
+function EndScreen({ win, onContinue }) {
   return (
     <section
       className={`${SCREEN_CLASS} flex flex-col items-center p-8 text-center ${win
@@ -482,15 +481,6 @@ function EndScreen({ win, onRestart, onContinue, showRestart = true }) {
               onClick={onContinue}
             >
               Continue
-            </button>
-          )}
-          {showRestart && (
-            <button
-              type="button"
-              className="inline-flex min-w-[140px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-gray-300 transition hover:bg-white/10 hover:text-white"
-              onClick={onRestart}
-            >
-              Play again
             </button>
           )}
         </div>
@@ -649,7 +639,14 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     else window.location.href = '/m4c'
   }
 
-  const [scrambleKey, setScrambleKey] = useState(0)
+  // Ring angles live here (not in FlowerPuzzle) so surfacing keeps them; they're
+  // saved with the screen so a reload keeps them too. null = scramble next dive.
+  const ringsRef = useRef(null)
+  const persist = useCallback((nextScreen) => {
+    saveLocalSession({ screen: nextScreen, rings: ringsRef.current })
+  }, [])
+  const handleRingsChange = useCallback(() => persist('game'), [persist])
+
   const globalDeadline = useRef(null)
   const localDeadline = useRef(null)
   const transitionTimer = useRef(null)
@@ -679,6 +676,15 @@ function M4B({ onComplete, session, onSessionUpdate }) {
           return
         }
 
+        const saved = loadLocalSession()
+        // MinigameLoader creates the session before mounting us, so a startedAt
+        // alone doesn't mean the player pressed Start: stay on the instructions
+        // and let Start begin the clock (see beginMinigame).
+        if (game.startedAt && !game.begunAt && !saved) {
+          setGlobalSeconds(duration)
+          return
+        }
+
         if (game.startedAt) {
           const elapsed = Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
           const remaining = Math.max(0, duration - elapsed)
@@ -689,10 +695,10 @@ function M4B({ onComplete, session, onSessionUpdate }) {
             return
           }
           // Restore in-progress game
-          const saved = loadLocalSession()
           globalDeadline.current = Date.now() + remaining * 1000
           setGlobalSeconds(remaining)
           setLives(game.livesLeft ?? 3)
+          if (Array.isArray(saved?.rings) && saved.rings.length === 4) ringsRef.current = saved.rings
           if (saved?.screen === 'ocean' || saved?.screen === 'game') {
             setScreen('ocean')
           }
@@ -738,28 +744,27 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     clearTransitionTimer()
     handleLoseRef.current = false
     let duration = timerDuration
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.timerSeconds) duration = data.game.timerSeconds
-        if (data.game.retries !== undefined) setRetries(data.game.retries)
-        if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
-        onSessionUpdate?.(data.game)
-      }
-    } catch (err) {
-      console.warn('Could not start M4B on server:', err)
+    // The server's lives/retries are authoritative: never reset them locally,
+    // or a new tab would hand out fresh lives.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.timerSeconds) duration = game.timerSeconds
+      if (game.retries !== undefined) setRetries(game.retries)
+      if (game.livesLeft !== undefined) setLives(game.livesLeft)
+      onSessionUpdate?.(game)
     }
+    // Count down from the server's startedAt, which it scores against.
+    const startedAtMs = game?.startedAt ? new Date(game.startedAt).getTime() : Date.now()
+    const remaining = Math.max(0, startedAtMs / 1000 + duration - Date.now() / 1000)
     setTimerDuration(duration)
-    globalDeadline.current = Date.now() + duration * 1000
+    globalDeadline.current = Date.now() + remaining * 1000
     localDeadline.current = null
     localExpired.current = false
-    setGlobalSeconds(duration)
+    setGlobalSeconds(remaining)
     setLocalSeconds(ROUND_SECONDS)
-    setLives(3)
-    setRetries(0)
     setInfoOpen(false)
     setTransition(null)
-    saveLocalSession({ screen: 'ocean' })
+    persist('ocean')
     setScreen('ocean')
   }
 
@@ -770,8 +775,7 @@ function M4B({ onComplete, session, onSessionUpdate }) {
       localDeadline.current = Date.now() + ROUND_SECONDS * 1000
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
-      setScrambleKey((key) => key + 1)
-      saveLocalSession({ screen: 'game' })
+      persist('game')
       setScreen('game')
     })
   }
@@ -783,7 +787,7 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     runTransition('surface', () => {
       localExpired.current = false
       setLocalSeconds(ROUND_SECONDS)
-      saveLocalSession({ screen: 'ocean' })
+      persist('ocean') // rings are kept: surfacing for air isn't a penalty
       setScreen('ocean')
     })
   }
@@ -841,20 +845,26 @@ function M4B({ onComplete, session, onSessionUpdate }) {
         localDeadline.current = null
         const nextLives = livesRef.current - 1
         const nextRetries = retriesRef.current + 1
+        let livesLeft = nextLives
         setLives(nextLives)
         setRetries(nextRetries)
+        // Drowning reshuffles the relic on the next dive (unlike surfacing).
+        ringsRef.current = null
 
-        // Record life loss server-side
+        // Record life loss server-side; the server's count decides game over.
         try {
           const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
-          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+          if (data?.livesLeft !== undefined) {
+            livesLeft = data.livesLeft
+            setLives(data.livesLeft)
+          }
           if (data?.retries !== undefined) setRetries(data.retries)
-          onSessionUpdate?.({ livesLeft: data?.livesLeft ?? nextLives, retries: data?.retries ?? nextRetries })
+          onSessionUpdate?.({ livesLeft, retries: data?.retries ?? nextRetries })
         } catch (err) {
           console.warn('Retry record failed:', err)
         }
 
-        if (nextLives <= 0) {
+        if (livesLeft <= 0) {
           clearTransitionTimer()
           globalDeadline.current = null
           setInfoOpen(false)
@@ -865,7 +875,7 @@ function M4B({ onComplete, session, onSessionUpdate }) {
         setInfoOpen(false)
         runTransition('surface', () => {
           setLocalSeconds(ROUND_SECONDS)
-          saveLocalSession({ screen: 'ocean' })
+          persist('ocean')
           setScreen('ocean')
           localExpired.current = false
         })
@@ -875,7 +885,7 @@ function M4B({ onComplete, session, onSessionUpdate }) {
     tick()
     const timer = window.setInterval(tick, 200)
     return () => window.clearInterval(timer)
-  }, [screen, transition, minigameId, clearTransitionTimer, runTransition, onSessionUpdate])
+  }, [screen, transition, minigameId, clearTransitionTimer, runTransition, onSessionUpdate, persist])
 
   useEffect(() => () => clearTransitionTimer(), [clearTransitionTimer])
 
@@ -901,24 +911,12 @@ function M4B({ onComplete, session, onSessionUpdate }) {
             onInfo={() => setInfoOpen((open) => !open)}
             onExit={returnToSurface}
             onSolved={solveGame}
-            scrambleKey={scrambleKey}
+            ringsRef={ringsRef}
+            onRingsChange={handleRingsChange}
           />
         )}
-        {screen === 'gameover' && (
-          <EndScreen
-            win={false}
-            onRestart={startGame}
-            showRestart={lives > 0}
-            onContinue={() => handleContinue(false)}
-          />
-        )}
-        {screen === 'win' && (
-          <EndScreen
-            win
-            onRestart={startGame}
-            onContinue={() => handleContinue(true)}
-          />
-        )}
+        {screen === 'gameover' && <EndScreen win={false} onContinue={() => handleContinue(false)} />}
+        {screen === 'win' && <EndScreen win onContinue={() => handleContinue(true)} />}
       </SceneMotion>
       <TransitionLayer type={transition} />
     </div>

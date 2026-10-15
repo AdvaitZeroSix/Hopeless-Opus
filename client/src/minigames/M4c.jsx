@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
+import LifeHearts from '../components/LifeHearts.jsx'
 
 import { M4C_ASSETS } from './minigameAssets.js'
 
@@ -15,6 +17,18 @@ const {
 const EMPTY = 'EMPTY'
 const SHAPES = ['CIRCLE', 'TRIANGLE', 'SQUARE', 'STAR', 'DIAMOND', 'HEXAGON']
 const CYCLE = [EMPTY, ...SHAPES]
+// What each internal shape id actually looks like on the board (see M4C_ASSETS.symbols).
+const SYMBOL_NAMES = {
+  CIRCLE: 'sun',
+  TRIANGLE: 'moon',
+  SQUARE: 'star',
+  STAR: 'lotus',
+  DIAMOND: 'diamond',
+  HEXAGON: 'bow',
+}
+// Both endings (path reveal + hallway, or the 10 s fail video) finish with
+// their own Continue, which reports the result; this is only a fallback.
+const ENDING_FALLBACK_MS = 20000
 
 const SOLUTION = [
   ['CIRCLE', 'TRIANGLE', 'SQUARE', 'STAR', 'DIAMOND', 'HEXAGON'],
@@ -211,7 +225,7 @@ function Shape({
         small
           ? 'h-7 w-7 scale-[1.2]'
           : 'h-[74%] w-[74%] max-h-[66px] max-w-[66px] scale-[1.08]',
-        'pointer-events-none select-none object-contain mix-blend-screen',
+        'pointer-events-none relative select-none object-contain mix-blend-screen',
         glowing
           ? 'drop-shadow-[0_0_10px_rgba(255,226,132,0.95)]'
           : 'drop-shadow-[0_1px_#f6dcaa55]',
@@ -299,8 +313,10 @@ function M4c({
   const [hinted, setHinted] = useState(new Set())
   const [instructionsOpen, setInstructionsOpen] =
     useState(false)
+  // MinigameLoader creates the session (startedAt) before mounting us, so only
+  // begunAt (set when Start is pressed) or a saved board means "already playing".
   const [hasStarted, setHasStarted] = useState(() =>
-    alreadyCompleted || (session?.startedAt != null && computeInitialTime() > 0)
+    alreadyCompleted || ((session?.begunAt != null || Boolean(loadLocalSession()?.board)) && computeInitialTime() > 0)
   )
   const [secondsRemaining, setSecondsRemaining] =
     useState(computeInitialTime)
@@ -332,7 +348,8 @@ function M4c({
     }
 
     const currentTimeRemaining = computeInitialTime()
-    if (currentTimeRemaining <= 0 && session?.startedAt) {
+    const begun = session?.begunAt != null || Boolean(loadLocalSession()?.board)
+    if (currentTimeRemaining <= 0 && session?.startedAt && begun) {
       clearLocalSession()
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setGameOver(true)
@@ -345,7 +362,7 @@ function M4c({
     if (saved?.board && session?.startedAt) {
       setBoard(saved.board)
     }
-  }, [alreadyCompleted, computeInitialTime, session?.startedAt])
+  }, [alreadyCompleted, computeInitialTime, session?.startedAt, session?.begunAt])
 
   // Refresh: re-sync authoritative server state so a reload resumes
   // instead of restarting (lives / retries / timer / completed).
@@ -366,7 +383,8 @@ function M4c({
         }
         return
       }
-      if (game.startedAt) {
+      // Not begun yet (the loader's session): stay on the briefing.
+      if (game.startedAt && (game.begunAt || loadLocalSession()?.board)) {
         const duration = game.timerSeconds ?? initialDuration
         const elapsed = Math.max(
           0,
@@ -414,7 +432,7 @@ function M4c({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipped, complete, gameLost, hints, retries])
 
-  useMinigameOutcome(outcome, onComplete)
+  useMinigameOutcome(outcome, onComplete, ENDING_FALLBACK_MS)
 
   useEffect(() => {
     if (!showPath) {
@@ -545,16 +563,19 @@ function M4c({
 
   const startGame = async () => {
     if (!hasStarted) {
-      try {
-        const { data } = await api.post('/minigames/start', { minigameId })
-        if (data?.game) {
-          if (data.game.retries !== undefined) setRetries(data.game.retries)
-          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
-          if (data.game.timerSeconds) setSecondsRemaining(data.game.timerSeconds)
-          onSessionUpdate?.(data.game)
-        }
-      } catch (err) {
-        console.warn('Could not start minigame on server:', err)
+      // Starts the server clock now (once per session), so the countdown and
+      // the elapsed-time score exclude the time spent on the briefing.
+      const game = await beginMinigame(minigameId)
+      if (game) {
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+        if (game.hintsUsed !== undefined) setHints(MAX_HINTS - game.hintsUsed)
+        const duration = game.timerSeconds ?? DEFAULT_DURATION
+        const elapsed = game.startedAt
+          ? Math.max(0, Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000))
+          : 0
+        setSecondsRemaining(Math.max(0, duration - elapsed))
+        onSessionUpdate?.(game)
       }
       setHasStarted(true)
       setHallwayMode('enter')
@@ -575,23 +596,28 @@ function M4c({
     if (conflicts.size) {
       const nextLives = Math.max(0, lives - 1)
       const nextRetries = retries + 1
-      setLives(nextLives)
-      setRetries(nextRetries)
 
       setMessage(
         'Conflicting shapes are marked in red.',
       )
 
+      // Record the retry on the server BEFORE updating local lives: setting
+      // lives to 0 here would flip `gameLost` immediately, firing the loss
+      // effect's /minigames/complete while this retry-reset call (which may
+      // be the one that deducts the final life) is still in flight — a race
+      // that can 500 and leave the session's retries/livesLeft out of sync.
       try {
         const { data } = await api.post('/minigames/retry-reset', {
           minigameId,
           deductLife: true,
         })
-        if (data?.retries !== undefined) setRetries(data.retries)
-        if (data?.livesLeft !== undefined) setLives(data.livesLeft)
+        setRetries(data?.retries ?? nextRetries)
+        setLives(data?.livesLeft ?? nextLives)
         onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
       } catch (err) {
         console.warn('Could not record retry on server:', err)
+        setRetries(nextRetries)
+        setLives(nextLives)
       }
 
       saveLocalSession({ board })
@@ -667,6 +693,10 @@ function M4c({
 
   const continueFromHallway = () => {
     setHallwayMode('exit')
+    // The same overlay is also the intro shown after Start Game; leaving that
+    // one must only reveal the board. Only the winning hallway (after the path
+    // reveal) finishes the game - otherwise Next would skip the puzzle as a win.
+    if (!complete) return
     onSolved?.({ board })
     // MinigameLoader only injects onComplete (onSolved is never passed),
     // so route explicitly — reportComplete guards double-calls.
@@ -808,8 +838,8 @@ function M4c({
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
 
-          <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold text-[#211508] shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
-            Lives: {lives}
+          <span className="flex min-w-[100px] items-center justify-center rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-1.5 shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
+            <LifeHearts lives={lives} max={MAX_LIVES} sizeClass="size-6" />
           </span>
 
           {globalTimer && (
@@ -938,13 +968,20 @@ function M4c({
                           value ===
                           EMPTY
                             ? 'empty'
-                            : value.toLowerCase()
+                            : SYMBOL_NAMES[value]
                         }, ${
                           fixed
                             ? 'fixed'
                             : 'editable'
-                        }`}
+                        }${errors.has(key) ? ', conflicting' : ''}`}
                       >
+                        {/* Clear red outline on clashing cells (the glow alone was invisible on the dark stone). */}
+                        {errors.has(key) && (
+                          <span
+                            className="pointer-events-none absolute inset-[5%] rounded-sm bg-[#a3241a]/35 shadow-[0_0_14px_rgba(255,90,70,0.65)] ring-2 ring-[#ff7a6b]"
+                            aria-hidden="true"
+                          />
+                        )}
                         <Shape
                           value={
                             value
@@ -1069,10 +1106,12 @@ function M4c({
             <div className="my-4 h-2 border-y border-[#7c572d]" />
 
             <p className="text-base font-bold">
-              Click a cell to cycle through the six temple symbols. Fill the
-              grid so every row, column, and 2&times;3 block holds each
-              symbol exactly once, then submit. A wrong submission costs a
-              life; a hint reveals one correct symbol for you.
+              Click a cell to cycle through the six temple symbols: sun, moon,
+              star, lotus, diamond and bow. Fill the grid so every row,
+              column, and 2&times;3 block holds each symbol exactly once, then
+              submit. A submission with a repeated symbol costs a life; a hint
+              reveals one correct symbol for you. The timer starts when you
+              press Start Game.
             </p>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -1083,9 +1122,6 @@ function M4c({
 
               <span>Hints</span>
               <strong>2</strong>
-
-              <span>Time</span>
-              <strong>4:00</strong>
             </div>
 
             <div className="my-4 h-2 border-y border-[#7c572d]" />
@@ -1144,14 +1180,14 @@ function M4c({
 
             <p className="font-bold">
               Click any open cell to cycle it through the six symbols&mdash;
-              circle, triangle, square, star, diamond, hexagon&mdash;and
-              click again to continue cycling, back to empty after hexagon.
+              sun, moon, star, lotus, diamond, bow&mdash;and click again to
+              continue cycling, back to empty after the bow.
               Shaded cells are already fixed and cannot be changed. Complete
               the grid so every row, every column, and every 2&times;3 block
               contains each symbol exactly once, matching the temple's true
               pattern, then press Submit. Submitting an arrangement with a
-              repeated symbol in any row, column, or block marks the clashing
-              cells and costs a life; three lost lives end the attempt. If
+              repeated symbol in any row, column, or block outlines the
+              clashing cells in red and costs a life; three lost lives end the attempt. If
               you are stuck, press Hint to have the temple reveal one correct
               symbol for you&mdash;you have a limited number of hints. Solve
               the puzzle before time runs out.

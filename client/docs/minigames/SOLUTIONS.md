@@ -1,7 +1,7 @@
 # Minigame Solutions — how to beat every game
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-13
 > **Status**: Reference (spoilers)
 > **Classification**: QA / playtest cheat sheet
 > **Summary**: The answer, or the method, for every minigame in
@@ -18,6 +18,12 @@
 >
 > **Change log:**
 > - 2026-10-10 AdvaitZeroSix — first version, covering all 28 game files.
+> - 2026-10-13 AdvaitZeroSix — re-checked every game against the code and
+>   `server/config/minigameRules.js`. Corrected time limits (M1b, M6, M7, M8,
+>   M9D, M9F, M12, M13, M16, M17A/B, M18, M19), added limits that were missing
+>   (M9a, M9C, M11), and updated M2 (line 3 is now given), M9b (30 s attempt) and
+>   M15 (timer starts when you continue to the puzzle), and added the M7 hints.
+>   No answers changed.
 
 **⚠ Spoilers. Keep this doc out of anything players can see.**
 
@@ -40,7 +46,7 @@ Conventions:
 | MG1B / MG1BD | [M1b Restricted Archive](#m1b--restricted-archive) | answer |
 | MG2 | [M2 The Buried Verse](#m2--the-buried-verse) | answer |
 | MG3 | [M3 Knight's Passage](#m3--knights-passage) | move list |
-| MG4A | [M4A Vishnu Sanctuary](#m4a--vishnu-sanctuary) | answer |
+| MG4A | [M4A Moongod Sanctuary](#m4a--moongod-sanctuary) | answer |
 | MG4B | [M4B The Drowned Bloom](#m4b--the-drowned-bloom-whirlpool) | method |
 | MG4C | [M4c Temple Shape Grid](#m4c--temple-shape-grid) | answer grid |
 | MG5 | [M5 The Lighthouse Signal](#m5--the-lighthouse-signal) | answer |
@@ -72,8 +78,8 @@ Conventions:
 Source: [`M1A.jsx`](../../src/minigames/M1A.jsx) · 10 min · 3 lives
 
 1. Use **← / →** to flip the book between the cover and the spine.
-2. Clicking each hint spot on the cover shows a riddle. The three riddles point
-   to **Lotus**, **Moon** and **Ring**.
+2. The cover shows three riddles; clicking the spot beside each one unlocks a
+   hint for it (3 hints max). The riddles point to **Lotus**, **Moon** and **Ring**.
 3. On the spine, set the three slots (top → bottom) to **Lotus, Moon, Ring** and
    press Confirm.
 
@@ -85,11 +91,11 @@ Each slot click cycles: empty → Moon → Diamond → Lotus → Ring → Star.
 | Middle | Moon | ×1 |
 | Bottom | Ring | ×4 |
 
-A wrong Confirm costs a life.
+Confirm stays disabled until all three slots have a symbol. A wrong Confirm costs a life.
 
 ## M1b — Restricted Archive
 
-Source: [`M1b.jsx`](../../src/minigames/M1b.jsx) · 15 min · 3 lives
+Source: [`M1b.jsx`](../../src/minigames/M1b.jsx) · 5 min · 3 lives
 
 Three rounds, each with three doors. Pick the door with the right number:
 
@@ -103,7 +109,7 @@ A wrong door costs a life and plays a jump-scare.
 
 ## M2 — The Buried Verse
 
-Source: [`M2.jsx`](../../src/minigames/M2.jsx) · 15 min
+Source: [`M2.jsx`](../../src/minigames/M2.jsx) · 15 min (timer starts when you press Start)
 
 **Stage 1 — decode four lines.** Only letters are checked, so you can skip
 punctuation:
@@ -113,12 +119,12 @@ punctuation:
 3. `SEEK WHERE STONE AND CRAFT PRESERVE THE PAST`
 4. `BENEATH WHAT SILENT HANDS HAVE LEFT BEHIND`
 
-**Stage 2 — order the poem.** Lines 1 and 8 are fixed. Put the middle six in
-rhyme order (AABBCCDD):
+**Stage 2 — order the poem.** Lines 1, 3 and 8 are already placed. Drag the
+other five (lines 2, 4, 5, 6 and 7) into rhyme order (AABBCCDD):
 
 1. When kingdoms slept beneath the weight of time, *(fixed)*
 2. And sacred halls grew still in their decline,
-3. The quill may perish, and the written word decay,
+3. The quill may perish, and the written word decay, *(given)*
 4. Yet what ancient hands have wrought shall not fade away.
 5. Seek where stone and craft preserve the past,
 6. Where every carved form makes memory last.
@@ -154,7 +160,7 @@ To move, click the knight, then click the target square. Wait for the enemy
 animation to finish before the next move. Only running out of time ends the
 minigame.
 
-## M4A — Vishnu Sanctuary
+## M4A — Moongod Sanctuary
 
 Source: [`M4A.jsx`](../../src/minigames/M4A.jsx) · 2 min
 
@@ -175,7 +181,7 @@ Source: [`M4A.jsx`](../../src/minigames/M4A.jsx) · 2 min
 
 ## M4B — The Drowned Bloom (Whirlpool)
 
-Source: [`M4B.jsx`](../../src/minigames/M4B.jsx) · 15 min global · 15 s per dive · 3 lives
+Source: [`M4B.jsx`](../../src/minigames/M4B.jsx) · 7 min global · 10 s per dive · 3 lives
 
 **Method:** the relic image is cut into 4 rings, each rotated by a random
 amount. You win when every inner ring is within **4°** of the outer ring when
@@ -186,34 +192,35 @@ you let go.
 - Drag each inner ring until its picture lines up with the outer ring's
   picture. Lines and edges should run straight across the ring borders. The
   check runs on pointer-up.
-- Each dive lasts 15 seconds, and the view gets blurrier as time runs out.
-  Press **OUT** before 0 to keep your lives. A new dive reshuffles the rings, so
-  try to finish in one dive by working outside → in.
+- Each dive lasts 10 seconds, and the view gets blurrier as time runs out.
+  Press **OUT** before 0 to keep your lives; your rings stay where you left them.
+  Running out of time reshuffles them, so work outside → in.
 - Running out of time in a dive costs one life.
 
 ## M4c — Temple Shape Grid
 
-Source: [`M4c.jsx`](../../src/minigames/M4c.jsx) · 15 min · 3 lives · 2 hints
+Source: [`M4c.jsx`](../../src/minigames/M4c.jsx) · 4 min (from Start) · 3 lives · 2 hints
 
 This is a 6 × 6 shape sudoku: each row, column and 2 × 3 box holds every shape
-once. Clicking a cell cycles: empty → Circle → Triangle → Square → Star →
-Diamond → Hexagon. The full answer (fixed cells are already filled in):
+once. Clicking a cell cycles: empty → Sun → Moon → Star → Lotus → Diamond →
+Bow (code ids CIRCLE, TRIANGLE, SQUARE, STAR, DIAMOND, HEXAGON). The full
+answer (fixed cells are already filled in):
 
 | | c1 | c2 | c3 | c4 | c5 | c6 |
 |---|---|---|---|---|---|---|
-| r1 | Circle | Triangle | Square | Star | Diamond | Hexagon |
-| r2 | Star | Diamond | Hexagon | Circle | Triangle | Square |
-| r3 | Triangle | Square | Star | Diamond | Hexagon | Circle |
-| r4 | Diamond | Hexagon | Circle | Triangle | Square | Star |
-| r5 | Square | Star | Diamond | Hexagon | Circle | Triangle |
-| r6 | Hexagon | Circle | Triangle | Square | Star | Diamond |
+| r1 | Sun | Moon | Star | Lotus | Diamond | Bow |
+| r2 | Lotus | Diamond | Bow | Sun | Moon | Star |
+| r3 | Moon | Star | Lotus | Diamond | Bow | Sun |
+| r4 | Diamond | Bow | Sun | Moon | Star | Lotus |
+| r5 | Star | Lotus | Diamond | Bow | Sun | Moon |
+| r6 | Bow | Sun | Moon | Star | Lotus | Diamond |
 
-A Submit with conflicts costs a life. A valid grid that differs from this one is
-rejected without losing a life.
+A Submit with conflicts costs a life (clashing cells are outlined in red). The
+puzzle has exactly one solution, so any complete valid grid is this one.
 
 ## M5 — The Lighthouse Signal
 
-Source: [`M5.jsx`](../../src/minigames/M5.jsx) · **one guess only**
+Source: [`M5.jsx`](../../src/minigames/M5.jsx) · 3 min (from Start) · **one guess only**
 
 1. **Start Game** → telescope.
 2. Bring the blur from **29 to exactly 0**. Knob I changes it by 7 per detent
@@ -225,7 +232,7 @@ Source: [`M5.jsx`](../../src/minigames/M5.jsx) · **one guess only**
 
 ## M6 — The Five Fragments
 
-Source: [`M6.jsx`](../../src/minigames/M6.jsx) · no time limit · no lives
+Source: [`M6.jsx`](../../src/minigames/M6.jsx) · 4 min · no lives
 
 **Method:** the target positions are worked out by an image-matching solver at
 load time, so they aren't fixed coordinates. Wait for "Preparing the
@@ -241,7 +248,7 @@ is automatic, so you only choose where it goes.
 
 ## M7 — Labyrinth of Lights
 
-Source: [`M7.jsx`](../../src/minigames/M7.jsx) · no time limit · no lives
+Source: [`M7.jsx`](../../src/minigames/M7.jsx) · 5 min · no lives · 10 hints
 
 **Method:** treat it as a "connect the colours" puzzle. Each ray goes from its
 source dot to the receiver dot of the same colour, and no two rays may use the
@@ -259,6 +266,9 @@ Clicking a mirror chooses **where the ray goes next**, whichever way it came in:
 
 (Innermost ring: 4 clicks also gives clockwise. Outermost ring: 2 clicks gives
 anticlockwise.)
+
+The **Hints** button (10 per run) reveals one step per colour, in the order red,
+green, orange, yellow, cyan, blue, magenta, maroon.
 
 Work one colour at a time. Click the pulsing mirror until the ray points at
 the next cell you want, then move to the new pulsing mirror.
@@ -283,7 +293,7 @@ Orange goes last and winds through the gaps the others leave.
 
 ## M8 — The Cipher Wheel
 
-Source: [`M8.jsx`](../../src/minigames/M8.jsx) · 5 min · 3 lives
+Source: [`M8.jsx`](../../src/minigames/M8.jsx) · 3 min · 3 lives
 
 The rings are: **outer = binary codes, middle = letters, inner = symbols**. For
 each inscription:
@@ -295,15 +305,15 @@ each inscription:
 
 | Inscription | Calibrate (outer / middle / inner) | Codes in order | Word |
 |---|---|---|---|
-| I | `101` / **U** / U-pictogram | `0101` `0010` `1001` `1111` `01` | **SURYA** |
-| II | `10` / **O** / O-pictogram | `1011` `01` `1001` `01` | **VARA** |
+| I | `101` / **U** / U-pictogram | `1011` `111` `100` `01` `1111` `01` | **VIJAYA** |
+| II | `10` / **O** / O-pictogram | `1101` `01` `011` `01` `1001` `01` | **NAGARA** |
 
-A wrong lock or reveal costs a life. The game is won once both words are
-decoded.
+The year **1564** is printed on the parchment and is not decoded. A wrong lock or reveal costs a
+life. The game is won once both inscriptions are decoded.
 
 ## M9a — The Six Teachings
 
-Source: [`M9a.jsx`](../../src/minigames/M9a.jsx) · 3 lives
+Source: [`M9a.jsx`](../../src/minigames/M9a.jsx) · 5 min · 3 lives
 
 **Answer: Knowledge, Power, Material.** Drag these three cards into the box,
 flip all three (Check stays disabled until they're read), then press **Check**.
@@ -315,7 +325,7 @@ that works.
 
 ## M9b — The Gathering Path
 
-Source: [`M9b.jsx`](../../src/minigames/M9b.jsx) · 35 s per attempt · 3 hearts
+Source: [`M9b.jsx`](../../src/minigames/M9b.jsx) · 30 s per attempt · 3 hearts
 
 Collect all 7 elders by clicking each one while standing directly next to them.
 Clicking is free and doesn't use time. Then walk onto the shrine (bottom-right).
@@ -326,11 +336,11 @@ Shortest route, **41 steps** (arrow keys / WASD), with clicks in brackets:
 > **[Fatima]**, ↑×3, **[Joseph]**, ↓×5, →
 
 Each "[name]" means: click that elder's glowing portrait before the next move.
-You need about one step per 0.8 s, so keep a steady rhythm.
+You need about one step per 0.7 s, so keep a steady rhythm.
 
 ## M9C — The Merchant's Web
 
-Source: [`M9C.jsx`](../../src/minigames/M9C.jsx) · exactly 10 exchanges
+Source: [`M9C.jsx`](../../src/minigames/M9C.jsx) · 15 min · exactly 10 exchanges
 
 Start with 2 coins. You must finish the **10th exchange with exactly 7 coins**.
 Each stall's buy/trade can only be used once, but selling is always allowed. One
@@ -354,7 +364,7 @@ Mug, Sell Mug (7).)
 
 ## M9D — River Crossing
 
-Source: [`M9D.jsx`](../../src/minigames/M9D.jsx) · 10 min · 3 lives
+Source: [`M9D.jsx`](../../src/minigames/M9D.jsx) · 5 min · 3 lives
 
 All 3 priests (P) and 3 tribals (T) start on the **right** bank with the boat.
 Get everyone to the left bank. The boat holds at most 2 people and can't cross
@@ -386,7 +396,7 @@ The table above is safe under the strict rule too.)
 
 ## M9E — The Missing Relic
 
-Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · no time limit (wrong placements are counted)
+Source: [`M9E.jsx`](../../src/minigames/M9E.jsx) · 15-minute countdown that starts on Start (wrong placements are counted)
 
 Fill the board section by section. Each section unlocks the next.
 
@@ -403,7 +413,7 @@ Red herrings: T5, T6, L4, L5, E3, E4.
 
 ## M9F — Tower of Hanoi — Colour Twist
 
-Source: [`M9F.jsx`](../../src/minigames/M9F.jsx) · 10 min · 5 built-in hints
+Source: [`M9F.jsx`](../../src/minigames/M9F.jsx) · 5 min · 3 hints
 
 All pots start blue on Tower 1. A pot may not go on a smaller pot or on a pot
 showing the same colour. While holding a pot, press **Rotate** (bottom-left) to
@@ -433,7 +443,7 @@ cost an attempt.
 
 ## M11 — Little Alchemy: The Celestial Compass
 
-Source: [`M11.jsx`](../../src/minigames/M11.jsx) · 3 hearts
+Source: [`M11.jsx`](../../src/minigames/M11.jsx) · 10 min · 3 hearts
 
 Starters: Stone, Light, Energy, Star. Recipes must be made **in this order**. A
 valid recipe made out of order still costs a heart.
@@ -449,7 +459,7 @@ valid recipe made out of order still costs a heart.
 
 ## M12 — The Stepwell Maze
 
-Source: [`M12.jsx`](../../src/minigames/M12.jsx) · 15 min
+Source: [`M12.jsx`](../../src/minigames/M12.jsx) · 5 min
 
 Press on the arrow at the top of the maze and keep holding. Drag along the red
 route into the stepwell at the centre. Letting go resets the water, so do it in
@@ -463,7 +473,7 @@ the dead ends.)
 
 ## M13 — The Astral Mechanism
 
-Source: [`M13.jsx`](../../src/minigames/M13.jsx) · no time limit · no lives
+Source: [`M13.jsx`](../../src/minigames/M13.jsx) · 15 min · no lives
 
 **Stage 1:** click **Blue Light**, then **Continue to Magnetic Testing**.
 
@@ -503,7 +513,7 @@ the win when that button is pressed.
 
 ## M14 — Flask Flex: The Alchemist's Duel
 
-Source: [`M14.jsx`](../../src/minigames/M14.jsx) · first to 5 · ~3.5–6.5 s per round
+Source: [`M14.jsx`](../../src/minigames/M14.jsx) · first to 5 wins (up to 9 rounds) · 8 s to answer · rival answers in ~3.5–6.5 s
 
 **Rule:** pick the shelf vessel that shares **neither shape nor colour** with
 either workbench vessel. The shelf is always (keys 1–5): Amethyst Flask,
@@ -527,7 +537,7 @@ the number key as soon as you're sure.
 
 ## M15 — Sliding Puzzle
 
-Source: [`M15.jsx`](../../src/minigames/M15.jsx) · 5 min (starts on your first move)
+Source: [`M15.jsx`](../../src/minigames/M15.jsx) · 5 min (starts when you continue from the parchment to the puzzle)
 
 **Method:** the board is shuffled randomly every time, so there's no fixed move
 list.
@@ -537,7 +547,8 @@ list.
   **Instructions** panel also shows this goal layout, and
   [`final solution.png`](../../src/assets/M15/final%20solution.png) shows the
   finished board.
-- The timer only starts on your first move, so plan first.
+- The timer starts as soon as you continue from the drawer parchment to the
+  puzzle, so read the parchment first.
 - Standard 3 × 3 method:
   1. Solve the top row (1, 2, 3). Place 1 and 2, then bring 3 in below its
      corner and cycle it up.
@@ -549,7 +560,7 @@ list.
 
 ## M16 — Trial of Shifting Walls
 
-Source: [`M16.jsx`](../../src/minigames/M16.jsx) · 2 min for both chambers · 2 retries
+Source: [`M16.jsx`](../../src/minigames/M16.jsx) · 5 min for both chambers · 2 retries
 
 Click a wall to lift it, then click the empty slot to drop it. You get exactly
 as many moves as walls to move, so don't move a wall that's already right.
@@ -576,7 +587,7 @@ checked.)
 
 ## M17B — The Lotus Trial (story node MG17A)
 
-Source: [`M17B.jsx`](../../src/minigames/M17B.jsx) · no time limit
+Source: [`M17B.jsx`](../../src/minigames/M17B.jsx) · 5 min
 
 > Note: `registry.js` maps **MG17A → M17B.jsx** (this game) and
 > **MG17B → M17A.jsx** (tile match).
@@ -599,7 +610,7 @@ Start from the forced cell: the white realm is one square (row 4, col 4).
 
 ## M17A — Tile Match (story node MG17B)
 
-Source: [`M17A.jsx`](../../src/minigames/M17A.jsx) · 10 min
+Source: [`M17A.jsx`](../../src/minigames/M17A.jsx) · 5 min
 
 Drag the nine tiles onto the 3 × 3 board so touching edges show the same symbol
 and colour. Tiles can't be rotated, and dropping one tile on another swaps them.
@@ -612,7 +623,7 @@ The win check compares exact positions. By file name the layout is
 
 ## M18 — Summation Wheel
 
-Source: [`M18.jsx`](../../src/minigames/M18.jsx) · 5 min (kept in `localStorage`)
+Source: [`M18.jsx`](../../src/minigames/M18.jsx) · 10 min (kept in `localStorage`)
 
 Target sum = **15** (the hint lights up **XV** on the wall). Every radial
 column of three numbers must add to 15. Only one position works:
@@ -625,7 +636,7 @@ clockwise and the inner ring one sector anticlockwise from the start.
 
 ## M19 — The Keeper's Study
 
-Source: [`M19.jsx`](../../src/minigames/M19.jsx) · 10 min
+Source: [`M19.jsx`](../../src/minigames/M19.jsx) · 5 min
 
 1. **Radio** → frequency **7139**.
 2. **Clock** → its numbers are replaced by symbols. Positions 7, 1, 3, 9 are

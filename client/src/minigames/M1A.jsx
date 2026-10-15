@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import useMinigameOutcome from "../useMinigameOutcome.js";
 import { createPortal } from "react-dom";
 import { api } from "../lib/api.js";
+import LifeHearts from "../components/LifeHearts.jsx";
 
 import { M1A_ASSETS } from "./minigameAssets.js";
 
@@ -18,6 +19,17 @@ const symbolImages = {
 // --- PRECISE ALIGNMENT CONTROLS ---
 
 const BOOK1_VIEWBOX = "0 0 1295 1214";
+
+// The book art sits inside wide transparent margins (cover: 30.7-69.3% x,
+// 18.0-85.7% y of the image; spine: 27.3-72.4% x, 6.2-94.9% y). The stage is
+// sized to the visible cover book, and each image is scaled and offset so its
+// book fills the stage, keeping both views the same height.
+const BOOK_STAGE_CLASSES =
+  "h-[min(78vh,calc((100vw_-_14rem)/0.763))] aspect-[0.763]";
+const BOOK_IMAGE_CLASSES = {
+  cover: "h-[147.7%] aspect-[1200/896] -translate-x-1/2 -translate-y-[51.85%]",
+  spine: "h-[112.7%] aspect-[1295/1214] -translate-x-[49.85%] -translate-y-[50.55%]",
+};
 
 const spineSlots = [
   { cx: 444.2, cy: 403.3, rx: 41.4, ry: 44.3, rotate: 9.61 },
@@ -81,9 +93,26 @@ function rememberInstructionsDismissed(startedAt) {
   }
 }
 
-function readUnlockedHints() {
+// Scoped to the session start so hints from an abandoned or reset run (or
+// another team on the same browser) don't show up already unlocked.
+function hintStorageKey(startedAt) {
+  return `${HINT_STORAGE_KEY}:${startedAt}`;
+}
+
+function secondsLeftInSession(session) {
+  if (!session?.startedAt) return GAME_DURATION_SECONDS;
+
+  const elapsed = Math.floor(
+    (Date.now() - new Date(session.startedAt).getTime()) / 1000,
+  );
+  return Math.max(0, (session.timerSeconds ?? GAME_DURATION_SECONDS) - elapsed);
+}
+
+function readUnlockedHints(startedAt) {
   try {
-    const raw = JSON.parse(localStorage.getItem(HINT_STORAGE_KEY) || "null");
+    const raw = startedAt
+      ? JSON.parse(localStorage.getItem(hintStorageKey(startedAt)) || "null")
+      : null;
     return Object.fromEntries(riddles.map(({ id }) => [id, raw?.[id] === true]));
   } catch {
     return Object.fromEntries(riddles.map(({ id }) => [id, false]));
@@ -108,7 +137,7 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
       data-hint-modal
       role="presentation"
       onMouseDown={onClose}
-      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#080a0acc] p-4 font-serif backdrop-blur-[5px] motion-safe:animate-[fade_0.2s_ease]"
     >
       <section
         className="relative w-full max-w-[470px] rounded-[7px] border border-[#c49853] bg-[radial-gradient(ellipse,#f1dfae,#c9a971)] p-8 text-[#402917] shadow-[0_20px_70px_#000,inset_0_0_30px_#8b6434]"
@@ -126,7 +155,7 @@ function HintDialog({ riddle, unlocked, onUnlock, onClose }) {
           ×
         </button>
 
-        <p className="mb-[0.55rem] text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#805923]">
+        <p className="mb-[0.55rem] text-[0.66rem] font-bold uppercase tracking-[0.14em] text-[#6e4b1d]">
           Whispers from the margin
         </p>
 
@@ -187,15 +216,17 @@ function BookScene({
   };
 
   return (
-    <div className="relative inline-block max-w-none text-center">
+    // pointer-events-none so the images' transparent margins never cover the
+    // arrows or confirm button; the slots and hint links opt back in.
+    <div className="pointer-events-none absolute inset-0">
       {orientation === "spine" ? (
-        <div className="relative inline-block transition-opacity duration-500 fade-in">
+        <div className={`absolute left-1/2 top-1/2 transition-opacity duration-500 fade-in ${BOOK_IMAGE_CLASSES.spine}`}>
           <img
             src={book1}
             alt="The Locked Volume Spine"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[96vh] w-auto select-none pointer-events-none drop-shadow-2xl"
+            className="block h-full w-full select-none pointer-events-none drop-shadow-2xl"
           />
 
           <svg
@@ -264,7 +295,7 @@ function BookScene({
                       pointerEvents="none"
                       filter="url(#symbolGlow)"
                       draggable={false}
-                      className="select-none transition-[filter] duration-200 [-webkit-user-drag:none] group-hover:[filter:brightness(1.35)_url(#symbolGlow)]"
+                      className="select-none transition-[filter] duration-200 [-webkit-user-drag:none] [filter:brightness(1.3)_url(#symbolGlow)] group-hover:[filter:brightness(1.6)_url(#symbolGlow)]"
                     />
                   ) : (
                     <text
@@ -286,20 +317,20 @@ function BookScene({
           </svg>
         </div>
       ) : (
-        <div className="relative inline-block transition-opacity duration-500 fade-in">
+        <div className={`absolute left-1/2 top-1/2 transition-opacity duration-500 fade-in ${BOOK_IMAGE_CLASSES.cover}`}>
           <img
             src={book2}
             alt="The Locked Volume Cover"
             draggable={false}
             onDragStart={(event) => event.preventDefault()}
-            className="block max-h-[96vh] w-auto pointer-events-none select-none drop-shadow-2xl"
+            className="block h-full w-full pointer-events-none select-none drop-shadow-2xl"
           />
 
           {riddles.map((riddle, index) => (
             <div key={riddle.id}>
               <button
                 type="button"
-                className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded bg-white/0 transition-all hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] disabled:cursor-not-allowed ${hintHitboxClasses[index]}`}
+                className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded bg-white/0 transition-all hover:bg-white/15 hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] disabled:cursor-not-allowed ${hintHitboxClasses[index]}`}
                 onClick={() => setOpenRiddle(riddle)}
                 disabled={disabled}
                 title="Reveal a hint"
@@ -328,13 +359,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [orientation, setOrientation] = useState("cover");
   const [slotSymbols, setSlotSymbols] = useState(initialSlots);
   const initialLives = session?.livesLeft ?? MAX_LIVES;
-  const initialTimeRemaining = session?.startedAt
-    ? Math.max(
-        0,
-        (session.timerSeconds ?? GAME_DURATION_SECONDS) -
-          Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000),
-      )
-    : GAME_DURATION_SECONDS;
+  const [initialTimeRemaining] = useState(() => secondsLeftInSession(session));
   const [timeRemaining, setTimeRemaining] = useState(initialTimeRemaining);
   const [gameStatus, setGameStatus] = useState(
     initialTimeRemaining === 0
@@ -347,7 +372,9 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [retryCount, setRetryCount] = useState(session?.retries ?? 0);
   const [hintsUsedCount, setHintsUsedCount] = useState(session?.hintsUsed ?? 0);
-  const [hintsUnlocked, setHintsUnlocked] = useState(readUnlockedHints);
+  const [hintsUnlocked, setHintsUnlocked] = useState(
+    () => readUnlockedHints(session?.startedAt),
+  );
   const [lifeLossNotice, setLifeLossNotice] = useState(null);
   const [confirmPulse, setConfirmPulse] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(
@@ -358,6 +385,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   );
   const [isStarting, setIsStarting] = useState(false);
   const startRequestedRef = useRef(Boolean(session?.startedAt));
+  const startedAtRef = useRef(session?.startedAt ?? null);
 
   const outcome =
     gameStatus === "playing"
@@ -369,6 +397,13 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         };
 
   useMinigameOutcome(outcome, onComplete);
+
+  const active =
+    gameStatus === "playing" &&
+    timerStarted &&
+    !instructionsOpen;
+
+  const allSlotsFilled = slotSymbols.every(Boolean);
 
   const flipOrientation = useCallback(
     () =>
@@ -408,7 +443,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       if (
         !isArrowKey ||
-        gameStatus !== "playing" ||
+        !active ||
         document.querySelector("[data-hint-modal]")
       ) {
         return;
@@ -422,12 +457,12 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
     return () =>
       window.removeEventListener("keydown", handleKeyDown);
-  }, [flipOrientation, gameStatus]);
+  }, [flipOrientation, active]);
 
   useEffect(() => {
-    if (gameStatus !== "playing") {
+    if (gameStatus !== "playing" && startedAtRef.current) {
       try {
-        localStorage.removeItem(HINT_STORAGE_KEY);
+        localStorage.removeItem(hintStorageKey(startedAtRef.current));
       } catch {
         /* ignore storage errors */
       }
@@ -455,10 +490,15 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     ) return;
     const nextUnlocked = { ...hintsUnlocked, [riddleId]: true };
     setHintsUnlocked(nextUnlocked);
-    try {
-      localStorage.setItem(HINT_STORAGE_KEY, JSON.stringify(nextUnlocked));
-    } catch {
-      /* ignore storage errors */
+    if (startedAtRef.current) {
+      try {
+        localStorage.setItem(
+          hintStorageKey(startedAtRef.current),
+          JSON.stringify(nextUnlocked),
+        );
+      } catch {
+        /* ignore storage errors */
+      }
     }
     const nextHintsUsed = hintsUsedCount + 1;
     setHintsUsedCount(nextHintsUsed);
@@ -495,6 +535,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         GAME_DURATION_SECONDS;
 
       startRequestedRef.current = true;
+      startedAtRef.current = data?.game?.startedAt ?? null;
       setTimeRemaining(duration);
       onSessionUpdate?.(data?.game);
       rememberInstructionsDismissed(data?.game?.startedAt);
@@ -508,7 +549,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   };
 
   const handleConfirm = async () => {
-    if (isSubmitting || gameStatus !== "playing") return;
+    if (isSubmitting || gameStatus !== "playing" || !allSlotsFilled) return;
     setConfirmPulse(true);
     const correct = slotSymbols.every(
       (symbol, index) => symbol === answerSequence[index],
@@ -542,13 +583,11 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
     } finally {
       setIsSubmitting(false);
     }
-    if (remainingLives === 0) setGameStatus("lost");
+    // The timer may have run out while the request was in flight; keep that ending.
+    if (remainingLives === 0) {
+      setGameStatus((current) => (current === "playing" ? "lost" : current));
+    }
   };
-
-  const active =
-    gameStatus === "playing" &&
-    timerStarted &&
-    !instructionsOpen;
 
   const minutes = String(
     Math.floor(timeRemaining / 60),
@@ -562,7 +601,7 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
   const won = gameStatus === "won";
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1013] px-5 pb-[5.25rem] pt-8 font-serif text-[#f1dfb5] select-none">
+    <main className="relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1013] px-5 py-4 font-serif text-[#f1dfb5] select-none">
       {/* Background image + dark overlay (no inline styles) */}
       <img
         src={background}
@@ -578,20 +617,19 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
 
       <div className="absolute -bottom-[22rem] -right-72 z-[-1] size-[42rem] rounded-full bg-[#772e2e] opacity-[0.16] blur-[80px]" />
 
-      <div className="fixed right-6 top-5 z-[10] flex items-center gap-6 rounded-md border border-[#b38953]/60 bg-[#171215]/70 px-4 py-2 text-[0.61rem] uppercase tracking-[0.14em] text-[#d4bd88] backdrop-blur-sm max-[560px]:right-4 max-[560px]:top-4 max-[560px]:gap-3 max-[560px]:px-3">
+      <div className="fixed right-6 top-5 z-[10] flex items-center gap-6 rounded-md border border-[#b38953]/60 bg-[#171215]/70 px-4 py-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#d4bd88] backdrop-blur-sm max-[560px]:right-4 max-[560px]:top-4 max-[560px]:gap-3 max-[560px]:px-3">
         <div className="flex flex-col items-end">
           <span>Lives</span>
 
-          <strong
-            className={`text-[1.35rem] tracking-[0.08em] ${
-              lives === 1 ? "text-[#d77361]" : "text-[#f1dfb5]"
-            }`}
-          >
-            {"♥ ".repeat(lives)}
-            <span className="text-[#6b5147]">
-              {"♥ ".repeat(MAX_LIVES - lives)}
-            </span>
-          </strong>
+          <LifeHearts lives={lives} max={MAX_LIVES} className="mt-1" />
+        </div>
+
+        <div className="h-8 w-px bg-[#b38953]/50" />
+
+        <div className="flex flex-col items-end">
+          <span>Hints left</span>
+
+          <span className="mt-1 text-base">{Math.max(0, 3 - hintsUsedCount)} / 3</span>
         </div>
 
         <div className="h-8 w-px bg-[#b38953]/50" />
@@ -634,11 +672,11 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
             </h2>
             <ol className="mt-5 list-decimal space-y-3 pl-5 text-left leading-relaxed text-[#e4d0a1]">
               <li>Use the arrows to turn between the book cover and spine.</li>
-              <li>Open the cover’s marked passages to reveal up to three hints.</li>
+              <li>On the cover, click “Reveal a hint” under a riddle to unlock its hint (three in total).</li>
               <li>On the spine, click each symbol slot to form the correct sequence, then confirm it.</li>
             </ol>
             <p className="mt-5 text-[0.8rem] uppercase tracking-[0.12em] text-[#d0b67e]">
-              The 10-minute timer starts when you begin.
+              Complete the sequence before the timer ends. The timer starts when you begin.
             </p>
             <button
               className="mt-6 border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] px-7 py-3 font-bold text-[#28150f] shadow-[0_0_24px_rgba(227,189,109,0.45)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
@@ -656,22 +694,22 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
         className="relative flex w-full justify-center text-center"
         aria-label="The Locked Volume puzzle"
       >
-        <BookScene
-          orientation={orientation}
-          slotSymbols={slotSymbols}
-          setSlotSymbols={setSlotSymbols}
-          hintsUnlocked={hintsUnlocked}
-          onUnlockHint={unlockHint}
-          disabled={!active || isSubmitting}
-        />
+        <div className={`relative ${BOOK_STAGE_CLASSES}`}>
+          <BookScene
+            orientation={orientation}
+            slotSymbols={slotSymbols}
+            setSlotSymbols={setSlotSymbols}
+            hintsUnlocked={hintsUnlocked}
+            onUnlockHint={unlockHint}
+            disabled={!active || isSubmitting}
+          />
 
-        <div className="pointer-events-none absolute left-1/2 top-[50%] flex w-[calc(100%+80px)] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 items-center justify-between max-[850px]:w-[calc(100%-1rem)]">
           <button
             type="button"
             onClick={flipOrientation}
             disabled={!active}
             aria-label="View previous side"
-            className="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
+            className="absolute right-full top-1/2 z-[3] mr-6 grid size-[54px] -translate-y-1/2 place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
           >
             ‹
           </button>
@@ -681,23 +719,24 @@ export default function M1A({ onComplete, session, onSessionUpdate }) {
             onClick={flipOrientation}
             disabled={!active}
             aria-label="View next side"
-            className="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
+            className="absolute left-full top-1/2 z-[3] ml-6 grid size-[54px] -translate-y-1/2 place-items-center rounded-full border border-[#b38953] bg-[#27191a] p-0 text-[2.5rem] leading-none text-[#e3c684] shadow-lg hover:enabled:bg-[#573126] disabled:opacity-45"
           >
             ›
           </button>
         </div>
       </section>
 
-      <div className="fixed bottom-[1.4rem] left-1/2 z-[2] flex -translate-x-1/2 gap-[0.7rem] max-[560px]:bottom-4 max-[560px]:w-[calc(100%-2rem)] max-[560px]:justify-center [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
+      <div className="relative z-[3] mt-[2.5vh] flex justify-center gap-[0.7rem] [&>button]:cursor-pointer [&>button]:rounded-[3px] [&>button]:px-6 [&>button]:py-[0.72rem] [&>button]:tracking-[0.06em] max-[560px]:[&>button]:text-[0.78rem]">
         <button
-          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`border border-[#e3bd6d] bg-[linear-gradient(#e3bd6d,#a87838)] font-bold text-[#28150f] transition-all hover:enabled:brightness-110 disabled:cursor-not-allowed disabled:border-[#8a6a3e] disabled:bg-none disabled:bg-[#2b1d17]/90 disabled:text-[#c9ab74] ${
             confirmPulse
               ? "scale-105 brightness-125 shadow-[0_0_24px_rgba(255,222,135,0.95)] motion-safe:animate-[pulse_0.7s_ease-out]"
               : ""
           }`}
           type="button"
           onClick={handleConfirm}
-          disabled={!active || isSubmitting}
+          disabled={!active || isSubmitting || !allSlotsFilled}
+          title={allSlotsFilled ? undefined : "Set all three symbols on the spine first"}
         >
           Confirm sequence{" "}
           <span className="text-[1.1rem]">→</span>

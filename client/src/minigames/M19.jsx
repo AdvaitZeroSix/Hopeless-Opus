@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMinigameOutcome } from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
 import { M19_ASSETS } from './minigameAssets.js'
 
@@ -255,14 +256,16 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
   const initialDuration = session?.timerSeconds || GAME_SECONDS
 
   const [timerDurationSeconds, setTimerDurationSeconds] = useState(initialDuration)
+  // The loader's startedAt only allocates a session; begunAt (Start pressed)
+  // or a saved board means the player is already playing.
   const [secondsRemaining, setSecondsRemaining] = useState(() => {
-    if (session?.startedAt) {
+    if (session?.startedAt && (session.begunAt || loadLocalSession())) {
       const elapsed = Math.max(0, Math.floor((Date.now() - new Date(session.startedAt).getTime()) / 1000))
       return Math.max(0, initialDuration - elapsed)
     }
     return initialDuration
   })
-  const [hasStarted, setHasStarted] = useState(() => Boolean(session?.startedAt))
+  const [hasStarted, setHasStarted] = useState(() => Boolean(session?.startedAt && (session.begunAt || loadLocalSession())))
   const [view, setView] = useState('room')
   const [dials, setDials] = useState(() => {
     const saved = loadLocalSession()
@@ -338,7 +341,7 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
             return
           }
 
-          if (game.startedAt) {
+          if (game.startedAt && (game.begunAt || loadLocalSession())) {
             startedAtRef.current = new Date(game.startedAt).getTime()
             const elapsed = Math.max(
               0,
@@ -521,22 +524,20 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
     startedAtRef.current = Date.now()
     let duration = timerDurationSeconds
 
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        if (data.game.startedAt) {
-          startedAtRef.current = new Date(data.game.startedAt).getTime()
-          const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
-          setSecondsRemaining(Math.max(0, duration - elapsed))
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.startedAt) {
+        startedAtRef.current = new Date(game.startedAt).getTime()
+        const elapsed = Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000))
+        setSecondsRemaining(Math.max(0, duration - elapsed))
+      }
+      onSessionUpdate?.(game)
     }
 
     saveLocalSession({ dials, boxSolved, letters, hasStarted: true })
@@ -763,6 +764,13 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
             >
               Inspect the room.
             </h2>
+
+            <ul className="mb-6 list-disc space-y-2 pl-5 text-left text-sm leading-relaxed">
+              <li>Click the radio, the clock, the locked box and the door panel to examine them.</li>
+              <li>Clues from one object help you work out the next.</li>
+              <li>Set the dials on the box to open it, then use what you find inside to enter the four-letter key on the door panel.</li>
+              <li>The timer starts when you press Start Game and keeps running if you reload.</li>
+            </ul>
 
             <button
               className="rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110"

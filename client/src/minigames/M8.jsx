@@ -2,13 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
-import assetMap from '../story/cloudinaryAssetMap.json'
+import hintImage from '../assets/M8/parchment_hint.jpeg'
+import { beginMinigame } from '../lib/beginMinigame.js'
 
-const hintImage = assetMap['assets/M8/parchment-hint.png'] || assetMap['M8/parchment-hint.png']
+// The parchment already shows this year (and the key and code row for each word),
+// so it is not an inscription the player decodes.
+const GIVEN_YEAR = '1564'
 
 const FALLBACK_MINIGAME_ID = 'MG8'
 const STORAGE_KEY = 'm8_cipher_session'
-const DEFAULT_DURATION = 180
+const DEFAULT_DURATION = 300
 const FALLBACK_LIVES = 3
 
 function saveLocalSession(state) {
@@ -56,24 +59,43 @@ const CODE_INDEX = Object.fromEntries(
   CODES.map((code, index) => [code, index])
 )
 
+// codes: the codes the player reveals, in order. layout: the line shown under
+// "Your decoded line" - a `given` cell is pre-filled, a `count` cell is filled
+// by that many reveals (the Roman numeral VI takes two).
 const WORDS = [
   {
-    id: 'surya',
+    id: 'vijaya',
     label: 'Inscription I',
-    answer: 'SURYA',
-    codes: ['0101', '0010', '1001', '1111', '01'],
+    answer: 'VIJAYA',
+    codes: ['1011', '111', '100', '01', '1111', '01'],
+    layout: [{ count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }],
     key: { code: '101', letter: 'U' },
-    hint: 'The name of the sun.',
+    hint: "The first half of an empire's name: victory.",
   },
   {
-    id: 'vara',
+    id: 'nagara',
     label: 'Inscription II',
-    answer: 'VARA',
-    codes: ['1011', '01', '1001', '01'],
+    answer: 'NAGARA',
+    codes: ['1101', '01', '011', '01', '1001', '01'],
+    layout: [{ count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 1 }],
     key: { code: '10', letter: 'O' },
-    hint: 'A word associated with a boon or blessing.',
+    hint: "The second half of an empire's name: a city.",
   },
 ]
+
+// Lay the revealed letters into the word's cells.
+function fillLayout(word, revealed) {
+  let used = 0
+
+  return word.layout.map((cell) => {
+    if (cell.given) return { text: cell.given, given: true }
+
+    const text = revealed.slice(used, used + cell.count).join('')
+    used += cell.count
+
+    return { text, given: false }
+  })
+}
 
 const GLYPH_PATHS = {
   GLYPH_U: (
@@ -747,31 +769,31 @@ function Hearts({ lives }) {
    INSTRUCTIONS
    ================================================================ */
 
-function InstructionsContent({ minutes }) {
+function InstructionsContent() {
   const steps = [
     {
       number: '01',
-      title: 'Calibrate the rings',
+      title: 'Calibrate the wheel',
       description:
-        'Press a ring and drag to spin it. Set the outer, middle and inner rings to the calibration clue, then press the lock at the centre.',
+        'Drag each ring — binary, letter, symbol — to match the parchment\'s clue for this inscription, then press the centre Lock. A wrong lock costs a life.',
     },
     {
       number: '02',
-      title: 'Reveal the letters',
+      title: 'Read the parchment',
       description:
-        'Once calibrated, the rings turn as one. Bring each code from the parchment to the pointer and press Reveal.',
+        'The parchment lists the clue and binary codes for both inscriptions. Check it before you lock.',
     },
     {
       number: '03',
-      title: 'Mind your lives',
+      title: 'Reveal, one letter at a time',
       description:
-        `A wrong press costs a life. You have ${MAX_LIVES} lives and ${minutes} minutes, and the sands keep falling while these instructions are open.`,
+        'Once locked, the three rings move together. Line up the next code and press Reveal. A wrong reveal costs a life too.',
     },
     {
       number: '04',
-      title: 'Recover both words',
+      title: 'Beat the clock, keep your lives',
       description:
-        'A word is decoded when its last letter is revealed. Decode both inscriptions to win.',
+        `Decode both inscriptions before your 3 lives or the 5-minute timer run out. The year, ${GIVEN_YEAR}, is already written on the parchment.`,
     },
   ]
 
@@ -1115,33 +1137,35 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
 
   const flashError =
-    () => {
+    async () => {
 
+      // The shake animation is purely visual and can run immediately.
       setShaking(true)
-
-      const nextLives = Math.max(0, lives - 1)
-      const nextRetries = retries + 1
-
-      setLives(nextLives)
-      setRetries(nextRetries)
-      setLifeLost({ left: nextLives, key: Date.now() })
-
       setTimeout(
         () => setShaking(false),
         450
       )
 
-      // Minimal backend hit: one call per mistake, keeps score honest across reloads.
-      api
-        .post('/minigames/retry-reset', { minigameId, deductLife: true })
-        .then(({ data }) => {
-          if (data?.retries !== undefined) setRetries(data.retries)
-          if (data?.livesLeft !== undefined) setLives(data.livesLeft)
-          onSessionUpdate?.({ retries: data?.retries, livesLeft: data?.livesLeft })
-        })
-        .catch((err) => {
-          console.warn('Could not record retry on server:', err)
-        })
+      const nextLives = Math.max(0, lives - 1)
+      const nextRetries = retries + 1
+
+      // Record the retry on the server BEFORE updating local lives: setting
+      // lives to 0 synchronously here would let a loss effect fire
+      // /minigames/complete while this retry-reset call (which may be the
+      // one deducting the final life) is still in flight — a race that can
+      // 500 and leave the session's retries/livesLeft out of sync.
+      try {
+        const { data } = await api.post('/minigames/retry-reset', { minigameId, deductLife: true })
+        setRetries(data?.retries ?? nextRetries)
+        setLives(data?.livesLeft ?? nextLives)
+        setLifeLost({ left: data?.livesLeft ?? nextLives, key: Date.now() })
+        onSessionUpdate?.({ retries: data?.retries ?? nextRetries, livesLeft: data?.livesLeft ?? nextLives })
+      } catch (err) {
+        console.warn('Could not record retry on server:', err)
+        setRetries(nextRetries)
+        setLives(nextLives)
+        setLifeLost({ left: nextLives, key: Date.now() })
+      }
     }
 
 
@@ -1270,29 +1294,29 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
       let duration = timerSeconds
 
-      try {
-        const { data } = await api.post('/minigames/start', { minigameId })
-        if (data?.game) {
-          if (data.game.timerSeconds) {
-            duration = data.game.timerSeconds
-            setTimerSeconds(duration)
-          }
-          if (data.game.retries !== undefined) setRetries(data.game.retries)
-          if (data.game.livesLeft !== undefined) setLives(data.game.livesLeft)
-          // Returning player keeps remaining time instead of a fresh clock.
-          if (data.game.startedAt) {
-            const elapsed = Math.max(
-              0,
-              Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000),
-            )
-            setTimeLeft(Math.max(0, duration - elapsed))
-          } else {
-            setTimeLeft(duration)
-          }
-          onSessionUpdate?.(data.game)
+      // Starts the server clock now (once per session), so the countdown and the
+      // elapsed-time score exclude the time spent on the instructions.
+      const game = await beginMinigame(minigameId)
+      if (game) {
+        if (game.timerSeconds) {
+          duration = game.timerSeconds
+          setTimerSeconds(duration)
         }
-      } catch (err) {
-        console.warn('Could not start minigame on server:', err)
+        if (game.retries !== undefined) setRetries(game.retries)
+        if (game.livesLeft !== undefined) setLives(game.livesLeft)
+        // A repeat call keeps the original startedAt, so a returning player keeps
+        // their remaining time instead of a fresh clock.
+        if (game.startedAt && game.begunAt) {
+          const elapsed = Math.max(
+            0,
+            Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000),
+          )
+          setTimeLeft(Math.max(0, duration - elapsed))
+        } else {
+          setTimeLeft(duration)
+        }
+        onSessionUpdate?.(game)
+      } else {
         setTimeLeft(duration)
       }
 
@@ -1420,7 +1444,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
           onClick={() => setInstructionsOpen(true)}
           className="
             fixed
-            right-3
+            left-3
             top-3
             z-40
             flex
@@ -1440,7 +1464,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
             transition
             hover:border-amber-200/60
             hover:bg-[#382b1b]
-            sm:right-5
+            sm:left-5
             sm:top-4
           "
           aria-label="Open game instructions"
@@ -1644,16 +1668,18 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
                 <img
                   src={hintImage}
-                  alt="A parchment showing two inscriptions, each with a calibration clue and a row of binary codes"
+                  alt="A parchment showing two inscriptions, each with a calibration clue and a row of binary codes, and the year 1564"
                   className="block max-h-[52svh] w-auto max-w-full drop-shadow-[0_14px_26px_rgba(0,0,0,.75)]"
                   draggable="false"
                 />
 
                 <div
-                  className={`pointer-events-none absolute inset-x-0 h-[52%] bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
+                  className={`pointer-events-none absolute inset-x-0 bg-[#0b0703]/85 backdrop-blur-[1px] transition-all duration-300 ${
                     activeWord === 0
-                      ? 'bottom-0'
-                      : 'top-0'
+                      ? 'top-[47.5%] h-[37.5%]'
+                      : activeWord === 1
+                      ? 'top-0 h-[47.5%]'
+                      : 'hidden'
                   }`}
                   aria-hidden="true"
                 />
@@ -1719,12 +1745,12 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
 
               <div className="mt-1 flex gap-1.5">
 
-                {word.codes.map(
-                  (code, index) => (
+                {fillLayout(word, revealed).map(
+                  (cell, index) => (
 
                     <div
                       key={`${word.id}-${index}`}
-                      className="
+                      className={`
                         grid
                         h-10
                         min-w-0
@@ -1735,11 +1761,11 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                         font-serif
                         text-2xl
                         font-bold
-                        text-[#f3dfb1]
-                      "
+                        ${cell.given ? 'text-amber-200/60' : 'text-[#f3dfb1]'}
+                      `}
                     >
                       {
-                        revealed[index] ||
+                        cell.text ||
                         '·'
                       }
                     </div>
@@ -1850,7 +1876,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
             <div className="px-6 py-5">
 
               <p className="text-sm leading-relaxed text-stone-300">
-                The first inscription is decoded. You may move on to the next one.
+                This inscription is decoded. You may move on to the next one.
               </p>
 
               <button
@@ -1895,11 +1921,11 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                 id="won-title"
                 className="mt-2 font-serif text-3xl text-amber-50"
               >
-                Both inscriptions decoded
+                All inscriptions decoded
               </h2>
 
               <p className="mt-3 font-serif text-2xl tracking-[.18em] text-[#f3dfb1]">
-                {WORDS.map((item) => item.answer).join(' · ')}
+                {[...WORDS.map((item) => item.answer), GIVEN_YEAR].join(' · ')}
               </p>
 
             </div>
@@ -2009,7 +2035,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
                   text-stone-400
                 "
               >
-                Recover the two lost words hidden within the three rings.
+                Recover the lost inscriptions hidden within the three rings.
               </p>
 
             </div>
@@ -2025,7 +2051,7 @@ export default function M8({ onComplete, session, onSessionUpdate }) {
               "
             >
 
-              <InstructionsContent minutes={Math.round(timerSeconds / 60)} />
+              <InstructionsContent />
 
             </div>
 

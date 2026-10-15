@@ -26,7 +26,7 @@ function sameStoryNode(a, b) {
 function nextId(node, { choiceIndex = 0, success, skipped = false } = {}) {
   if (isMinigame(node.storyID)) {
     if (typeof success !== "boolean") throw new AppError(400, "A minigame outcome is required");
-    return success || skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
+    return success && !skipped ? node.nextID[0] : node.nextID[1] || node.nextID[0];
   }
   if (!Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= node.nextID.length) throw new AppError(400, "Invalid choiceIndex");
   return node.nextID[choiceIndex];
@@ -62,7 +62,7 @@ export const getCurrentStory = asyncHandler(async (req, res) => {
 });
 
 export const getTeamPhaseAccess = asyncHandler(async (req, res) => {
-  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("teamId currentStoryId phaseAccess phaseCompletion").lean()]);
   if (!user) throw new AppError(404, "User not found");
   const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
   const status = current.allowed ? phaseStatus(user, control) : current;
@@ -86,9 +86,17 @@ async function advanceTeam(req, res, levelEnd = false) {
   // Score the minigame being left exactly once, from server-tracked session
   // state only (never from client-supplied hints/retries/time).
   const scoring = levelEnd && isMinigame(node.storyID) ? scoreMinigameCompletion(user, node.storyID, { won: success === true, skipped }) : null;
+  // The story must branch on what scoreMinigameCompletion actually recorded,
+  // not on whatever this request claims — on a first call that's the same
+  // server-verified outcome (it can override a claimed win to a loss, e.g. a
+  // timeout), and on a replayed/duplicate level-end call it's the result
+  // recorded the first time, so a second call with success:true can't walk a
+  // lost/skipped/timed-out session onto the win branch.
+  const effectiveSuccess = scoring ? scoring.game.won : success;
+  const effectiveSkipped = scoring ? scoring.game.skipped : skipped;
 
   if (!node.nextID.length) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
-  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success, skipped });
+  const destination = nextId(node, { choiceIndex: levelEnd ? 0 : choiceIndex, success: effectiveSuccess, skipped: effectiveSkipped });
   if (!destination) return res.json({ nextStory: null, minigame: null, isEnd: true, userState: state(user) });
 
   updatePillarProgress(user, destination);

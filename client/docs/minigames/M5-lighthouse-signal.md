@@ -18,6 +18,11 @@
 > - 2026-09-09 sparrow7559 — first version.
 > - 2026-10-06 — updated signal-answer logic to allow one guess only and
 >   continue the story on both win and loss.
+> - 2026-10-13 AdvaitZeroSix — the lighthouse intro now shows although
+>   MinigameLoader pre-creates the session (`started` follows `begunAt`); Start
+>   calls `/minigames/begin` so the 3-minute timer and score start there; the
+>   in-game instructions no longer reopen on the first start or on resume;
+>   fixed the garbled arrow on the intro's Begin signal button.
 
 ---
 

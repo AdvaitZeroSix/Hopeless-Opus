@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
+import { beginMinigame } from '../lib/beginMinigame.js'
 import {
   ArrowDown,
   ArrowLeft,
@@ -183,19 +184,15 @@ function GameInstructions({ compact = false }) {
     <ol className={`mx-auto max-w-xl text-left leading-snug text-stone-100/85 ${compact ? 'space-y-2 text-[clamp(11px,1.7dvh,14px)]' : 'mt-[clamp(8px,2dvh,20px)] space-y-[clamp(6px,1.5dvh,12px)] text-[clamp(11px,1.8dvh,16px)]'}`}>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">1</span>
-        <span><strong className="text-white">Move</strong> with arrow keys, WASD, or the D-pad. Avoid obstacles and dead ends.</span>
+        <span><strong className="text-white">Move</strong> with arrow keys, WASD, or the D-pad. The forest does not forgive wrong turns.</span>
       </li>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">2</span>
-        <span><strong className="text-white">Stand directly beside an elder:</strong> above, below, left, or right — not diagonally.</span>
+        <span><strong className="text-amber-200">Stand beside an elder and click their glowing portrait</strong> to call them. Walking past is not enough.</span>
       </li>
       <li className="flex gap-2">
         <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">3</span>
-        <span><strong className="text-amber-200">Click or tap their glowing portrait</strong> to add them to your chain. Moving beside them alone does not collect them.</span>
-      </li>
-      <li className="flex gap-2">
-        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-300/15 font-bold text-amber-200" aria-hidden="true">4</span>
-        <span><strong className="text-white">Collect all seven, then enter the glowing shrine square</strong> with your player before the 35-second timer ends.</span>
+        <span><strong className="text-white">Bring every elder to the shrine.</strong></span>
       </li>
     </ol>
   )
@@ -215,7 +212,7 @@ function ResultOverlay({ status, livesRemaining, collectedCount, onRestart, onCo
           {won
             ? 'All seven elders reached the forest shrine together.'
             : canRetry
-              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again with a fresh 35-second timer.`
+              ? `${collectedCount} of 7 elders joined your group. You have ${livesRemaining} ${livesRemaining === 1 ? 'heart' : 'hearts'} left. Try again.`
               : `${collectedCount} of 7 elders joined your group. The story will continue along the failure path.`}
         </p>
 
@@ -267,7 +264,7 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
   const [timeRemaining, setTimeRemaining] = useState(GAME_DURATION_SECONDS)
   const [message, setMessage] = useState('Press Start Game when you are ready.')
   const [continueMessage, setContinueMessage] = useState('')
-  const [instructionsOpen, setInstructionsOpen] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(true)
   const instructionsDialogRef = useRef(null)
   const sessionInitRef = useRef(false)
   const handleCompleteRef = useRef(false)
@@ -310,21 +307,19 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
   const startNewGame = async () => {
     let duration = timerDurationSeconds
     let syncedLives = false
-    try {
-      const { data } = await api.post('/minigames/start', { minigameId })
-      if (data?.game) {
-        if (data.game.livesLeft !== undefined) {
-          setLivesRemaining(data.game.livesLeft)
-          syncedLives = true
-        }
-        if (data.game.timerSeconds) {
-          duration = data.game.timerSeconds
-          setTimerDurationSeconds(duration)
-        }
-        onSessionUpdate?.(data.game)
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId)
+    if (game) {
+      if (game.livesLeft !== undefined) {
+        setLivesRemaining(game.livesLeft)
+        syncedLives = true
       }
-    } catch (err) {
-      console.warn('Could not start minigame on server:', err)
+      if (game.timerSeconds) {
+        duration = game.timerSeconds
+        setTimerDurationSeconds(duration)
+      }
+      onSessionUpdate?.(game)
     }
     if (!syncedLives) setLivesRemaining(MAX_LIVES)
     beginGame(duration || GAME_DURATION_SECONDS)
@@ -352,7 +347,9 @@ export default function M9b({ onComplete, session, onSessionUpdate }) {
           return
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved run marks a returning player. Otherwise keep the instructions up.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           const saved = loadLocalSession()
           if (saved?.deadline) {
             const remaining = Math.max(0, Math.ceil((saved.deadline - Date.now()) / 1000))

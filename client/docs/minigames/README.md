@@ -25,7 +25,7 @@
 | M9C | The Merchant's Web | [`M9C.jsx`](../../src/minigames/M9C.jsx) | `/m9c` | [M9C-merchant-web.md](./M9C-merchant-web.md) |
 | M9E | The Missing Relic | [`M9E.jsx`](../../src/minigames/M9E.jsx) | `/m9e` | [M9E-the-missing-relic.md](./M9E-the-missing-relic.md) |
 | M4B | The Drowned Bloom (Whirlpool) | [`M4B.jsx`](../../src/minigames/M4B.jsx) | `/whirlpool` | [M4B-whirlpool.md](./M4B-whirlpool.md) |
-| M4A | Vishnu Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [M4A-vishnu-sanctuary.md](./M4A-vishnu-sanctuary.md) |
+| M4A | Moongod Sanctuary | [`M4A.jsx`](../../src/minigames/M4A.jsx) | `/m4a` | [M4A-moongod-sanctuary.md](./M4A-moongod-sanctuary.md) |
 | M19 | The Keeper's Study | [`M19.jsx`](../../src/minigames/M19.jsx) | `/m19` | [M19-keepers-study.md](./M19-keepers-study.md) |
 | M14 | Flask Flex: The Alchemist's Duel | [`M14.jsx`](../../src/minigames/M14.jsx) | `/m14` | [M14-flask-flex.md](./M14-flask-flex.md) |
 | M3 | Knight's Passage | [`M3.jsx`](../../src/minigames/M3.jsx) | `/m3` | [M3-chess-game.md](./M3-chess-game.md) |
@@ -58,6 +58,6 @@ Longer-form design docs — a full intended design, ahead of (or beyond) what is
 built:
 
 - [`./statue-temple-game-plan.md`](./statue-temple-game-plan.md)
-  — full design for the Vishnu sanctuary puzzle. `M4A.jsx` is the
-  frontend-only prototype of that plan; [`M4A-vishnu-sanctuary.md`](./M4A-vishnu-sanctuary.md)
+  — full design for the Moongod sanctuary puzzle. `M4A.jsx` is the
+  frontend-only prototype of that plan; [`M4A-moongod-sanctuary.md`](./M4A-moongod-sanctuary.md)
   documents the prototype as built.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMinigameOutcome } from "../useMinigameOutcome";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -238,7 +239,9 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
           return;
         }
 
-        if (game.startedAt) {
+        // The loader's session only allocates; begunAt (Start pressed) or a
+        // saved board marks a returning player. Otherwise keep the instructions up.
+        if (game.startedAt && (game.begunAt || loadLocalSession())) {
           const elapsed = Math.max(
             0,
             Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
@@ -338,25 +341,23 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
 
   const startGame = async () => {
     setGameStarted(true);
-    try {
-      const { data } = await api.post("/minigames/start", { minigameId });
-      if (data?.game) {
-        const total = data.game.timerSeconds || timerDurationSeconds;
-        setTimerDurationSeconds(total);
-        if (data.game.retries !== undefined) setRetries(data.game.retries);
-        if (data.game.startedAt) {
-          const elapsed = Math.max(
-            0,
-            Math.floor((Date.now() - new Date(data.game.startedAt).getTime()) / 1000)
-          );
-          setTimeLeft(Math.max(0, total - elapsed));
-        } else {
-          setTimeLeft(total);
-        }
-        onSessionUpdate?.(data.game);
+    // Starts the server clock now (once per session), so the countdown and the
+    // elapsed-time score exclude the time spent on the instructions.
+    const game = await beginMinigame(minigameId);
+    if (game) {
+      const total = game.timerSeconds || timerDurationSeconds;
+      setTimerDurationSeconds(total);
+      if (game.retries !== undefined) setRetries(game.retries);
+      if (game.startedAt) {
+        const elapsed = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(game.startedAt).getTime()) / 1000)
+        );
+        setTimeLeft(Math.max(0, total - elapsed));
+      } else {
+        setTimeLeft(total);
       }
-    } catch (err) {
-      console.warn("Could not start minigame on server:", err);
+      onSessionUpdate?.(game);
     }
     saveLocalSession({ cells, history, retries });
   };

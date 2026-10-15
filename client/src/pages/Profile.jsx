@@ -202,7 +202,7 @@ export default function Profile() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-[1fr_1.2fr] gap-[clamp(10px,3vmin,40px)] items-center min-w-0">
-                  <div className="flex justify-center items-center relative min-w-0">
+                  <div className="flex justify-center items-center relative min-w-0 translate-y-[clamp(6px,1.5vmin,12px)]">
                     <div className="w-[clamp(70px,22vmin,260px)] h-[clamp(70px,22vmin,260px)] portrait:w-[clamp(110px,16vh,288px)] portrait:h-[clamp(110px,16vh,288px)] shrink-0 rounded-full border-[3px] border-[#c5a059] p-[clamp(3px,1vmin,12px)] relative flex items-center justify-center bg-[#e3dac7] shadow-inner drop-shadow-md">
                       <div className="absolute inset-[clamp(3px,1vmin,12px)] rounded-full border-2 border-dashed border-[#c5a059]/70"></div>
                       <img

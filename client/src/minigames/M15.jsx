@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMinigameOutcome } from "../useMinigameOutcome";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.js";
+import { beginMinigame } from "../lib/beginMinigame.js";
 
 import assetMap from "../story/cloudinaryAssetMap.json";
 
@@ -457,18 +457,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
   const startPostedRef = useRef(false);
   const endPostedRef = useRef(false);
 
-  const outcome = useMemo(() => {
-    if (completed) {
-      return { won: true, timeTakenSeconds: timerDurationSeconds - timeLeft };
-    }
-    if (gameOver) {
-      return { won: false, timeTakenSeconds: timerDurationSeconds };
-    }
-    return null;
-  }, [completed, gameOver, timeLeft, timerDurationSeconds]);
-
-  useMinigameOutcome(outcome, onComplete);
-
   /* Server sync on mount: remaining time from startedAt, restore board/scene */
   useEffect(() => {
     if (sessionInitRef.current) return;
@@ -483,18 +471,10 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
             game.timerSeconds || data.rules?.timerSeconds || FIVE_MINUTES;
           setTimerDurationSeconds(duration);
 
-          if (game.completed) {
-            clearLocalSession();
-            setStarted(true);
-            if (game.won) setCompleted(true);
-            else {
-              endPostedRef.current = true;
-              setGameOver(true);
-            }
-            return;
-          }
+          const saved = loadLocalSession();
 
-          if (game.startedAt) {
+          // Only restore timer and resume puzzle if player previously started playing in this session
+          if (saved?.started && !saved?.completed && game.startedAt) {
             startPostedRef.current = true;
             const elapsed = Math.max(
               0,
@@ -507,16 +487,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               setStarted(true);
               setScene("puzzle");
               setGameOver(true);
+              setShowLetter(true);
             } else {
-              // Returning player: skip intro/drawer/parchment, resume puzzle
-              const saved = loadLocalSession();
               if (saved?.board) setBoard(saved.board);
-              setScene("puzzle");
-              setShowParchment(false);
+              if (saved?.scene) setScene(saved.scene);
               setStarted(true);
             }
-            onSessionUpdate?.(game);
           }
+
+          onSessionUpdate?.(game);
         }
       } catch (err) {
         console.warn("Could not sync minigame status from server:", err);
@@ -529,43 +508,8 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
   /* Persist board + scene across reloads (timer itself comes from server startedAt) */
   useEffect(() => {
     if (!started || completed || gameOver) return;
-    saveLocalSession({ board, scene });
+    saveLocalSession({ board, scene, started: true });
   }, [board, scene, started, completed, gameOver]);
-
-  /* Record win / loss once (minimal backend hits: status + start + complete) */
-  useEffect(() => {
-    if (!completed || endPostedRef.current) return;
-    endPostedRef.current = true;
-    clearLocalSession();
-    api
-      .post("/minigames/complete", {
-        minigameId,
-        won: true,
-        retries: 0,
-        hintsUsed: 0,
-        timeTakenSeconds: timerDurationSeconds - timeLeft,
-      })
-      .catch((err) => {
-        console.warn("Could not record win on server:", err);
-      });
-  }, [completed, minigameId, timerDurationSeconds, timeLeft]);
-
-  useEffect(() => {
-    if (!gameOver || completed || endPostedRef.current) return;
-    endPostedRef.current = true;
-    clearLocalSession();
-    api
-      .post("/minigames/complete", {
-        minigameId,
-        won: false,
-        retries: 0,
-        hintsUsed: 0,
-        timeTakenSeconds: timerDurationSeconds,
-      })
-      .catch((err) => {
-        console.warn("Could not record loss on server:", err);
-      });
-  }, [gameOver, completed, minigameId, timerDurationSeconds]);
 
   /*
    * =======================================================
@@ -584,26 +528,34 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
    * =======================================================
    */
 
-  const continueToPuzzle = async () => {
+  const continueToPuzzle = () => {
     setShowParchment(false);
     setScene("puzzle");
+    // Show the rules first; the session and timer start once they are closed
+    if (!started) setShowInstructions(true);
+  };
+
+  const closeInstructions = async () => {
+    setShowInstructions(false);
+    if (started) return;
     // Single backend hit: open the server session so the timer survives reloads
     if (!startPostedRef.current) {
       startPostedRef.current = true;
-      try {
-        const { data } = await api.post("/minigames/start", { minigameId });
-        if (data?.game?.timerSeconds) {
-          setTimerDurationSeconds(data.game.timerSeconds);
-          setTimeLeft((prev) => (started ? prev : data.game.timerSeconds));
+      // Starts the server clock now (once per session), so reloads and the
+      // elapsed-time score exclude the time spent on the instructions.
+      const game = await beginMinigame(minigameId);
+      if (game) {
+        if (game.timerSeconds) {
+          setTimerDurationSeconds(game.timerSeconds);
+          setTimeLeft((prev) => (started ? prev : game.timerSeconds));
         }
-        onSessionUpdate?.(data.game);
-      } catch (err) {
-        console.warn("Could not start minigame on server:", err);
+        onSessionUpdate?.(game);
+      } else {
         startPostedRef.current = false;
       }
     }
     setStarted(true);
-    saveLocalSession({ board, scene: "puzzle" });
+    saveLocalSession({ board, scene: "puzzle", started: true });
   };
 
   /*
@@ -620,7 +572,48 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
     setCompleted(false);
     setGameOver(false);
     setShowLetter(false);
+    endPostedRef.current = false;
+    startPostedRef.current = false;
   }, [timerDurationSeconds]);
+
+  /* Record win / loss on the server only after letter is played or player continues */
+  const recordCompletion = useCallback(
+    async (won) => {
+      if (endPostedRef.current) return;
+      endPostedRef.current = true;
+      clearLocalSession();
+      try {
+        const timeTaken = won
+          ? Math.max(0, timerDurationSeconds - timeLeft)
+          : timerDurationSeconds;
+        const { data } = await api.post("/minigames/complete", {
+          minigameId,
+          won,
+          retries: 0,
+          hintsUsed: 0,
+          timeTakenSeconds: timeTaken,
+        });
+        if (data?.game) {
+          onSessionUpdate?.(data.game);
+        }
+      } catch (err) {
+        console.warn("Could not record completion on server:", err);
+      }
+    },
+    [minigameId, timerDurationSeconds, timeLeft, onSessionUpdate]
+  );
+
+  const handleContinue = useCallback(
+    async (won) => {
+      await recordCompletion(won);
+      if (onComplete) {
+        onComplete(won);
+      } else {
+        resetGame();
+      }
+    },
+    [recordCompletion, onComplete, resetGame]
+  );
 
   /*
    * =======================================================
@@ -628,10 +621,11 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
    * =======================================================
    */
 
-  const finishLetter = useCallback(() => {
+  const finishLetter = useCallback(async () => {
     setShowLetter(false);
-    onComplete?.(completed);
-  }, [completed, onComplete]);
+    const won = completed && !gameOver;
+    await handleContinue(won);
+  }, [completed, gameOver, handleContinue]);
 
   const moveTile = useCallback(
     (index) => {
@@ -669,6 +663,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
         if (isSolved(nextBoard)) {
           setCompleted(true);
+          setShowLetter(true);
         }
 
         return nextBoard;
@@ -693,6 +688,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
         if (currentTime <= 1) {
           clearInterval(timer);
           setGameOver(true);
+          setShowLetter(true);
           return 0;
         }
         return currentTime - 1;
@@ -934,7 +930,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
       {showInstructions && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm"
-          onClick={() => setShowInstructions(false)}
+          onClick={() => closeInstructions()}
         >
           <div
             className="w-full max-w-lg border border-[#bd8442] bg-[#1b0d05] p-8 shadow-[0_30px_100px_rgba(0,0,0,.8)]"
@@ -967,15 +963,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <p>A symbol can move only when it is directly beside the empty space.</p>
               <p>Click a symbol to slide it into the empty position.</p>
               <p>You can also use the arrow keys to control the puzzle.</p>
-              <p>You have 5 minutes to solve the puzzle.</p>
+              <p>Solve the puzzle before the timer ends. The timer starts when you press START.</p>
             </div>
 
             <button
               type="button"
-              onClick={() => setShowInstructions(false)}
+              onClick={() => closeInstructions()}
               className="mt-7 w-full border border-[#bd8442] bg-[#6d3f17] px-6 py-3 text-xs tracking-[.2em] text-[#f1d29b] transition hover:bg-[#8a501d]"
             >
-              CLOSE
+              {started ? "CLOSE" : "START"}
             </button>
           </div>
         </div>
@@ -1015,7 +1011,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
               <button
                 type="button"
-                onClick={onComplete ? () => onComplete(true) : resetGame}
+                onClick={() => handleContinue(true)}
                 className="border border-[#cf9447] bg-[#704017] px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
               >
                 {onComplete ? "CONTINUE" : "PLAY AGAIN"}
@@ -1050,13 +1046,13 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
                 READ THE LETTER
               </button>
 
-              <button
+              {/* <button
                 type="button"
-                onClick={onComplete ? () => onComplete(false) : resetGame}
+                onClick={() => handleContinue(false)}
                 className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
               >
                 {onComplete ? "CONTINUE" : "TRY AGAIN"}
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
