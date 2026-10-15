@@ -16,6 +16,7 @@ const tile8 = assetMap["assets/M15/8.png"] || assetMap["M15/8.png"];
 const overallSetting = assetMap["assets/M15/overall setting.png"] || assetMap["M15/overall setting.png"];
 const drawerOpen = assetMap["assets/M15/drawer open.png"] || assetMap["M15/drawer open.png"];
 const emptyTopSymbolsSheet = assetMap["assets/M15/empty top w symbols sheet.png"] || assetMap["M15/empty top w symbols sheet.png"];
+const finalSolution = assetMap["assets/M15/final solution.png"] || assetMap["M15/final solution.png"];
 const codeParchment = assetMap["assets/M15/symbolsWcorrespondingNos.png"] || assetMap["M15/symbolsWcorrespondingNos.png"];
 
 const LETTER_PAGES = Array.from({ length: 18 }, (_, i) => {
@@ -979,8 +980,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
       {/* COMPLETION MODAL */}
       {completed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
-          <div className="w-full max-w-lg border border-[#cf9447] bg-[#1b0d05] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.85)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black p-5">
+          <img
+            src={finalSolution}
+            alt="Restored ancient box"
+            draggable="false"
+            className="absolute inset-0 h-full w-full select-none object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-black/70 backdrop-blur-[1px]" />
+          <div className="relative z-10 w-full max-w-lg border border-[#cf9447] bg-[#1b0d05]/95 p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.85)]">
             <p className="text-[10px] tracking-[.35em] text-[#d29b54]">
               RESTORATION COMPLETE
             </p>
@@ -1023,8 +1031,15 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
       {/* GAME OVER MODAL (TIME OUT) */}
       {gameOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5 backdrop-blur-sm">
-          <div className="w-full max-w-lg border border-[#8a2b2b] bg-[#1a0808] p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.9)]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black p-5">
+          <img
+            src={emptyTopSymbolsSheet}
+            alt="Unrestored ancient box"
+            draggable="false"
+            className="absolute inset-0 h-full w-full select-none object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-black/75 backdrop-blur-[1px]" />
+          <div className="relative z-10 w-full max-w-lg border border-[#8a2b2b] bg-[#1a0808]/95 p-9 text-center shadow-[0_30px_100px_rgba(0,0,0,.9)]">
             <p className="text-[10px] tracking-[.35em] text-[#d25454]">
               TIME HAS EXPIRED
             </p>
