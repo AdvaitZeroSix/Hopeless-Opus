@@ -62,7 +62,7 @@ export const getCurrentStory = asyncHandler(async (req, res) => {
 });
 
 export const getTeamPhaseAccess = asyncHandler(async (req, res) => {
-  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion").lean()]);
+  const [control, user] = await Promise.all([loadControl(), User.findById(req.user._id).select("teamId currentStoryId phaseAccess phaseCompletion").lean()]);
   if (!user) throw new AppError(404, "User not found");
   const current = phaseStatus(user, control, STORY_PHASE.get(user.currentStoryId) || 1);
   const status = current.allowed ? phaseStatus(user, control) : current;
