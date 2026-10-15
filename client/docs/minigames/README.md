@@ -38,8 +38,8 @@
 | M13 | The Astral Mechanism | [`M13.jsx`](../../src/minigames/M13.jsx) | `/m13` | [M13-astral-mechanism.md](./M13-astral-mechanism.md) |
 | M15 | Sliding Puzzle | [`M15.jsx`](../../src/minigames/M15.jsx) | `/m15` | [M15-sliding-puzzle.md](./M15-sliding-puzzle.md) |
 | M16 | Trial of Shifting Walls | [`M16.jsx`](../../src/minigames/M16.jsx) | `/m16` | [M16-shifting-walls.md](./M16-shifting-walls.md) |
-| M17A | Tile Match | [`M17A.jsx`](../../src/minigames/M17A.jsx) | `/m17b` (story node `MG17B`) | [M17A-tile-match.md](./M17A-tile-match.md) |
-| M17B | The Lotus Trial | [`M17B.jsx`](../../src/minigames/M17B.jsx) | `/m17a` (story node `MG17A`) | [M17B-lotus-trial.md](./M17B-lotus-trial.md) |
+| M17A | Tile Match | [`M17A.jsx`](../../src/minigames/M17A.jsx) | `/m17a` (story node `MG17A`) | [M17A-tile-match.md](./M17A-tile-match.md) |
+| M17B | The Lotus Trial | [`M17B.jsx`](../../src/minigames/M17B.jsx) | `/m17b` (story node `MG17B`) | [M17B-lotus-trial.md](./M17B-lotus-trial.md) |
 | M18 | Summation Wheel | [`M18.jsx`](../../src/minigames/M18.jsx) | `/m18` | [M18-summation-wheel.md](./M18-summation-wheel.md) |
 
 IDs like `M1A` / `M4c` are working names. Direct-play routes and story minigame

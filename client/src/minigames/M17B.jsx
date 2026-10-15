@@ -177,12 +177,18 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
   const [history, setHistory] = useState([]);
 
   /*
-    Active drag: { start, mode, before, moved }.
-    mode "mark" lays swords on empty cells, "erase" lifts them.
+    Active drag: { pointerId, start, last, mode, before, moved, crossed }.
+    mode "mark" lays swords on empty cells, "erase" lifts them, null
+    (started on a lotus) changes nothing. Only one pointer drags at a time.
   */
   const dragRef = useRef(null);
 
-  const conflicts = findConflicts(cells);
+  // Set when a drag crosses into another cell, so the click the browser
+  // fires on release is not taken as a tap on the starting cell.
+  const suppressClickRef = useRef(false);
+
+  // The timer re-renders every second; only rescan when the board changes.
+  const conflicts = useMemo(() => findConflicts(cells), [cells]);
 
   const [gameStarted, setGameStarted] = useState(false);
   const [timerDurationSeconds, setTimerDurationSeconds] = useState(
@@ -412,6 +418,20 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
     if (isSolved(next)) recordWin();
   };
 
+  // Cells on the straight line from one cell to another (both included), so a
+  // fast drag that skips cells between two pointermove events still covers them.
+  const cellsBetween = ([r0, c0], [r1, c1]) => {
+    const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+    const line = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const t = steps === 0 ? 0 : i / steps;
+      line.push([Math.round(r0 + (r1 - r0) * t), Math.round(c0 + (c1 - c0) * t)]);
+    }
+
+    return line;
+  };
+
   const dragOver = (row, col) => {
     const drag = dragRef.current;
     if (!drag?.mode) return;
@@ -419,10 +439,8 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
     const from = drag.mode === "mark" ? EMPTY : SWORDS;
     const to = drag.mode === "mark" ? SWORDS : EMPTY;
 
-    // The first move also applies to the cell the drag began on.
-    const targets = drag.moved
-      ? [[row, col]]
-      : [drag.start, [row, col]];
+    // The path from the last cell includes the cell the drag began on.
+    const targets = cellsBetween(drag.last, [row, col]);
 
     setCells((previous) => {
       let next = previous;
@@ -440,6 +458,8 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
       drag.moved = true;
       pushHistory(drag.before);
     }
+
+    drag.last = [row, col];
   };
 
   const cellFromPoint = (x, y) => {
@@ -453,47 +473,78 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
   };
 
   const handlePointerDown = (event, row, col) => {
+    // A new press starts fresh; a leftover flag must not eat this tap.
+    suppressClickRef.current = false;
+
     if (locked) return;
     if (event.button !== undefined && event.button !== 0) return;
+    // One drag at a time: a second finger must not replace the first
+    // finger's drag (and its undo snapshot).
+    if (!event.isPrimary || dragRef.current) return;
 
     const state = cells[row][col];
 
     dragRef.current = {
+      pointerId: event.pointerId,
       start: [row, col],
+      last: [row, col],
       mode:
         state === EMPTY ? "mark" : state === SWORDS ? "erase" : null,
       before: cells,
       moved: false,
+      crossed: false,
     };
   };
 
   const handlePointerMove = (event) => {
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
+    // Time ran out (or the game ended) mid-drag: stop painting.
+    if (locked) {
+      dragRef.current = null;
+      return;
+    }
 
     const cell = cellFromPoint(event.clientX, event.clientY);
     if (!cell) return;
 
     const [row, col] = cell;
-    const [startRow, startCol] = drag.start;
+    const [lastRow, lastCol] = drag.last;
 
-    if (!drag.moved && row === startRow && col === startCol) return;
+    if (row === lastRow && col === lastCol) return;
 
+    // Once the pointer leaves its first cell this is a drag, not a tap,
+    // even when it began on a lotus and paints nothing.
+    drag.crossed = true;
     dragOver(row, col);
   };
 
-  const handlePointerUp = () => {
+  const endDrag = (event) => {
     const drag = dragRef.current;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
     dragRef.current = null;
 
-    if (drag && !drag.moved) {
-      cycleCell(...drag.start);
+    if (drag.crossed) {
+      // The browser fires click right after pointerup, in the same task;
+      // clear the flag afterwards in case no click follows.
+      suppressClickRef.current = true;
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
     }
   };
 
-  // Enter / Space on a focused cell (click events with no pointer)
-  const handleKeyboardClick = (event, row, col) => {
-    if (event.detail === 0) cycleCell(row, col);
+  // Every tap (mouse, touch, or Enter / Space on a focused cell) arrives as a
+  // click. Drags only paint swords; only a tap can place a lotus.
+  const handleCellClick = (row, col) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+
+    cycleCell(row, col);
   };
 
   const undo = () => {
@@ -1075,13 +1126,9 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
                 touch-none
               "
               onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={() => {
-                dragRef.current = null;
-              }}
-              onPointerLeave={() => {
-                dragRef.current = null;
-              }}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onPointerLeave={endDrag}
             >
               {board.map((row, rowIndex) =>
                 row.map((region, colIndex) => {
@@ -1103,12 +1150,8 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
                           colIndex
                         )
                       }
-                      onClick={(event) =>
-                        handleKeyboardClick(
-                          event,
-                          rowIndex,
-                          colIndex
-                        )
+                      onClick={() =>
+                        handleCellClick(rowIndex, colIndex)
                       }
                       aria-label={`Row ${
                         rowIndex + 1
