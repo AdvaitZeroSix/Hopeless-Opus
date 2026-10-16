@@ -19,7 +19,7 @@ const PHASE3_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase =
 
 // Opening Phase 3 sends the top PHASE3_QUALIFIERS Phase 2 finishers to the
 // main Phase 3 story and every other Phase 2 team down the losing branch.
-const PHASE3_QUALIFIERS = 31;
+const PHASE3_QUALIFIERS = 30;
 const PHASE3_LOSING_START = "3_L1";
 const reachableFrom = (start) => {
   const seen = new Set(STORY_BY_ID.has(start) ? [start] : []);
@@ -139,10 +139,10 @@ export async function nodeCatalog() {
 
 const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
 
-// Phase 3 cohort: the top 31 among teams that finished Phase 2 (waiting at a
+// Phase 3 cohort: the top 30 among teams that finished Phase 2 (waiting at a
 // Phase 2 ending, or already on the main Phase 3 story). Finishing is applied
 // before the cut, so unfinished leaders don't take slots; admitted teams keep
-// theirs, so reopening Phase 3 doesn't admit a further 31. Teams on the losing
+// theirs, so reopening Phase 3 doesn't admit a further 30. Teams on the losing
 // branch never hold a slot.
 async function phase3Candidates() {
   return (await topLeaderboardTeams({ currentStoryId: { $in: [...phaseEndingIds(2), ...PHASE3_MAIN_NODE_IDS] } }, PHASE3_QUALIFIERS))
@@ -274,7 +274,7 @@ async function shiftIntoPhase3(actor, body, control) {
         { $set: { "phases.1.open": false, "phases.2.open": false, "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
       let moved = [], skippedTeams = [], interrupted = false;
-      // Top-31 cohort is already fully loaded; one control check covers the whole batch.
+      // Top-30 cohort is already fully loaded; one control check covers the whole batch.
       if (candidates.length) {
         const current = await loadControl();
         if (current.paused || current.revision !== opened.revision) {
