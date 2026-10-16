@@ -46,7 +46,6 @@ try {
   // Watcher fallback
 }
 
-
 export const PHASES = [
   { phase: 1, day: 1, startNode: "01a", endNode: "55", contentAvailable: true },
   { phase: 2, day: 2, startNode: "2_1001", endNode: "2_520a", contentAvailable: true },
