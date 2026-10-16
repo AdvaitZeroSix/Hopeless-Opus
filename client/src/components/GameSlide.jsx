@@ -12,6 +12,10 @@ import assetMap from "../story/cloudinaryAssetMap.json";
 import { useQuery } from "@tanstack/react-query";
 import { runtimeStatus } from "../features/admin/api.js";
 import { getMe } from "../lib/api.js";
+import { minigameFor } from "../minigames/registry.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
+import { preloadUpcoming } from "../story/preloadUpcoming.js";
+import { advanceStoryView } from "../story/advanceStoryView.js";
 
 function readStoredPoints() {
   try {
@@ -190,11 +194,6 @@ const getCharacterKey = (name) => {
   return null;
 };
 
-import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
-import { preloadUpcoming } from "../story/preloadUpcoming.js";
-import { advanceStoryView } from "../story/advanceStoryView.js";
-
 /**
  * The /play visual novel.
  *
@@ -251,6 +250,8 @@ export default function GameSlide() {
   const phaseAvailable = teamAccess.data?.allowed;
   const phaseLocked = phaseAvailable === false;
   const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
+  const isPhase3Ending = Boolean(teamAccess.data?.atBoundary && teamAccess.data?.currentPhase === 3);
+  const [showCredits, setShowCredits] = useState(true);
   // Opening poem (01a): 0 = left half shown, 1 = both halves shown
   const [poemStage, setPoemStage] = useState(0);
 
@@ -696,16 +697,64 @@ export default function GameSlide() {
           <span>{points} pts</span>
         </div>
       )}
-      {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
-      {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
-        <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
-        <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">{teamAccess.data.atBoundary ? `Phase ${teamAccess.data.currentPhase} complete` : `Phase ${teamAccess.data.phase} is locked`}</h2>
-        <p role="status" className="text-sm leading-6 text-amber-100/80">{teamAccess.data.message}</p>
-        <p className="mt-4 text-xs leading-5 text-amber-100/60">Your team's checkpoint is saved. This page checks for admin access changes automatically.</p>
-        {teamAccess.data.allowed && <button type="button" className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50" disabled={busy || !story} onClick={() => advance(teamAccess.data.currentStoryId, { choiceIndex: 0 })}>Continue to Phase {teamAccess.data.phase}</button>}
-        {error && teamAccess.data.allowed && <p role="alert" className="mt-4 text-sm text-rose-200">{error}</p>}
-        <a className="mt-6 block text-sm text-amber-200 underline" href="/">Back to home</a>
-      </section></div>}
+      {paused && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert">
+          <section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center">
+            <h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2>
+            <p className="text-sm leading-6">{controls.data?.notice || "Please wait for an administrator to resume the event."}</p>
+            <p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p>
+            <a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a>
+          </section>
+        </div>
+      )}
+      {!paused && phaseGate && isPhase3Ending && showCredits && (
+        <video
+          key="end-credits-video"
+          src="/hoend.mp4"
+          autoPlay
+          playsInline
+          muted={isMuted}
+          onEnded={() => setShowCredits(false)}
+          onClick={() => setShowCredits(false)}
+          className="fixed inset-0 w-full h-full object-cover z-50 bg-black cursor-pointer"
+        />
+      )}
+      {!paused && phaseGate && (!isPhase3Ending || !showCredits) && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6">
+          <section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
+            <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">
+              Hopeless Opus · Day {teamAccess.data?.currentPhase}
+            </p>
+            <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">
+              {teamAccess.data?.atBoundary ? `Phase ${teamAccess.data?.currentPhase} complete` : `Phase ${teamAccess.data?.phase} is locked`}
+            </h2>
+            <p role="status" className="text-sm leading-6 text-amber-100/80">
+              {teamAccess.data?.message}
+            </p>
+            <p className="mt-4 text-xs leading-5 text-amber-100/60">
+              Your team's checkpoint is saved. This page checks for admin access changes automatically.
+            </p>
+            {teamAccess.data?.allowed && (
+              <button
+                type="button"
+                className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50"
+                disabled={busy || !story}
+                onClick={() => advance(teamAccess.data?.currentStoryId, { choiceIndex: 0 })}
+              >
+                Continue to Phase {teamAccess.data?.phase}
+              </button>
+            )}
+            {error && teamAccess.data?.allowed && (
+              <p role="alert" className="mt-4 text-sm text-rose-200">
+                {error}
+              </p>
+            )}
+            <a className="mt-6 block text-sm text-amber-200 underline" href="/">
+              Back to home
+            </a>
+          </section>
+        </div>
+      )}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video
