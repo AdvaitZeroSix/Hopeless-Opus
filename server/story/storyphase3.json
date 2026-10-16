@@ -269,6 +269,22 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714335/hopeless_opus/assets/phase3/story/3_13.png",
     "backgroundMusic": null,
     "nextID": [
+      "3_14"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_14",
+    "text": [
+      "change of character"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
       "3_15"
     ],
     "levelEnd": false,
@@ -840,6 +856,38 @@
     ]
   },
   {
+    "storyID": "3_35A",
+    "text": [
+      "VIDEO OF WIN"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_36"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
+    "storyID": "3_35B",
+    "text": [
+      "VIDEO OF LOSE"
+    ],
+    "backgroundImg": null,
+    "backgroundMusic": null,
+    "nextID": [
+      "3_36"
+    ],
+    "levelEnd": false,
+    "choice": [],
+    "characters": [
+      null
+    ]
+  },
+  {
     "storyID": "3_36",
     "text": [
       "PLAYER 2: So he's here. The Acharya is in this time... right now.",
@@ -1153,7 +1201,7 @@
       "LIBRARIAN: She had already walked it.",
       "LIBRARIAN: She knew where every road would lead because she had been there before."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714451/hopeless_opus/assets/phase3/story/3_42A.png",
+    "backgroundImg": null,
     "backgroundMusic": null,
     "nextID": [
       "3_44B"
