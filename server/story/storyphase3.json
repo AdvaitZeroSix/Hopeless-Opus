@@ -407,7 +407,7 @@
       "PLAYER 2: Why does she look so much like me?",
       "PLAYER 2: This painting was here long before we ever came looking. So how could someone have painted me doing something I hadn't done yet?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714356/hopeless_opus/assets/phase3/story/3_18B.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/v1792176666/hopeless_opus/assets/phase3/story/3_18B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_19B"
@@ -432,7 +432,7 @@
       "PLAYER 2: These paintings aren't telling a story. They're pointing towards something, something connected to the Yantra.",
       "PLAYER 2: Everything I've found leads back to Vijayanagara. If anyone could have unravelled the secrets of time, it was the Alchemist. And if he continued his work after I was gone, his research may hold the answers I seek. I must find his records. Whatever he discovered, whatever he left behind, it may be the only way to rebuild the Yantra in this timeline."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714365/hopeless_opus/assets/phase3/story/3_19B.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/v1792176761/hopeless_opus/assets/phase3/story/3_19B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_20"
@@ -641,7 +641,7 @@
       "PLAYER 2: Billions die... including him....",
       "PLAYER 2: I cannot condemn an entire world to oblivion for the sake of one life."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714411/hopeless_opus/assets/phase3/story/3_28.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714407/hopeless_opus/assets/phase3/story/3_27.png",
     "backgroundMusic": null,
     "nextID": [
       "3_29"
@@ -739,7 +739,7 @@
       "PLAYER 2: I've seen her somewhere before. (She glances back at the manuscripts and devices.)",
       "PLAYER 2: And what exactly is she carrying...?"
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714426/hopeless_opus/assets/phase3/story/3_32A.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/v1792176844/hopeless_opus/assets/phase3/story/3_32A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_33"
@@ -1201,7 +1201,7 @@
       "LIBRARIAN: She had already walked it.",
       "LIBRARIAN: She knew where every road would lead because she had been there before."
     ],
-    "backgroundImg": null,
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714456/hopeless_opus/assets/phase3/story/3_42B.png",
     "backgroundMusic": null,
     "nextID": [
       "3_44B"
@@ -1794,7 +1794,7 @@
       "PLAYER 2: If I was meant to find them...",
       "PLAYER 2: Then I have to be the one who leaves them for me."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714520/hopeless_opus/assets/phase3/story/3_56A.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/v1792177283/hopeless_opus/assets/phase3/story/3_56A.png",
     "backgroundMusic": null,
     "nextID": [
       "3_57A"
@@ -2743,7 +2743,7 @@
       "YOUNG WOMAN: Where did you come from?",
       "She opens it, unaware that the cycle has just begun."
     ],
-    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714593/hopeless_opus/assets/phase3/story/3_79.png",
+    "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/v1792176920/hopeless_opus/assets/phase3/story/3_79.png",
     "backgroundMusic": null,
     "nextID": [
       "3_80"
