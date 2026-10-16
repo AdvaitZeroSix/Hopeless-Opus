@@ -1,10 +1,10 @@
 # M19 — The Keeper's Study
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-16
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
-> **Summary**: A ten-minute room puzzle linking a radio frequency, a symbol clock, a chest, and a four-letter door lock.
+> **Summary**: An eight-minute room puzzle linking a radio frequency, a symbol clock, a chest, and a four-letter door lock.
 >
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M19.jsx`](../../src/minigames/M19.jsx)
@@ -13,6 +13,7 @@
 > - Supplied media: [Google Drive folder](https://drive.google.com/drive/folders/1Q6XhY7ewDsMQS0S0Zuq4Lwvf4Ptkr1wP)
 >
 > **Change log:**
+> - 2026-10-16 AdvaitZeroSix — timer extended by 3 minutes, 5:00 → 8:00 (480 s) in the client fallback, the server rules and, through them, the score: the time penalty now runs from 1:00 to 8:00 (it was 1:00 to 5:00). Corrected the doc, which still said 10:00.
 > - 2026-10-10 sashamakam — centered the emblems on the brass chest discs and replaced their arrow buttons with direct click/tap cycling.
 > - 2026-10-09 sashamakam — pause the background music while inspecting the radio and resume it from the same playback position when returning to the room.
 > - 2026-10-08 sashamakam — reduced the start instructions to “Inspect the room.”, removed the object guidance beneath the room, and made the artwork fill the viewport with floating timer badges.
@@ -42,7 +43,7 @@ The correct combination opens the chest automatically. The open artwork persists
 
 The door panel uses dark wood grain, aged brass borders, and matching brown arrow controls. Its four letter boxes support mouse/touch editing and wrap through A–Z using each box's up/down arrows or the keyboard's ArrowUp / ArrowDown. Typing advances to the next box and converts lowercase letters to uppercase. A pasted word fills consecutive boxes from the selected position; nonletters are ignored. ArrowLeft / ArrowRight move between boxes, and Backspace in an empty box moves back. Close or Escape returns to the room while retaining the entered letters. All boxes use the same neutral brass styling regardless of whether an individual letter is correct. Only the complete word TIME produces a success result; setting it wins automatically.
 
-The local timer starts at **10:00** after Start Game, continues while inspecting objects, and stops on a win or at zero. Zero shows the failure overlay and blocks game input. State is component-local; reloading starts a fresh attempt. The optional `globalTimer` is displayed separately. The existing outcome hook reports the local terminal result to the embedding story, and `onSolved` runs after a win. This prototype does not compute a score or rewards.
+The timer starts at **8:00** (480 s, from `MG19` in `server/config/minigameRules.js`; `GAME_SECONDS` in `M19.jsx` is only the fallback) after Start Game, continues while inspecting objects, and stops on a win or at zero. Zero shows the failure overlay and blocks game input. State is component-local; reloading starts a fresh attempt. The optional `globalTimer` is displayed separately. The existing outcome hook reports the local terminal result to the embedding story, and `onSolved` runs after a win. This prototype does not compute a score or rewards.
 
 ## 3. Notes / Gotchas
 

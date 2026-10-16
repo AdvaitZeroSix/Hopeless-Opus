@@ -17,7 +17,7 @@ const {
 } = M19_ASSETS
 
 const MINIGAME_ID = 'MG19'
-const GAME_SECONDS = 5 * 60
+const GAME_SECONDS = 8 * 60
 const STORAGE_KEY = 'm19_study_session'
 
 function saveLocalSession(state) {

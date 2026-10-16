@@ -1,7 +1,7 @@
 # M18 — Summation Wheel
 
 > **Author**: abhiraj
-> **Date modified**: 2026-10-09
+> **Date modified**: 2026-10-16
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A concentric radial arithmetic puzzle set in an ancient stone vault chamber. The player rotates two concentric rings under a 5-minute countdown to align 12 radial columns such that every column sums to a target value (15).
@@ -12,6 +12,7 @@
 > - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js)
 >
 > **Change log:**
+> - 2026-10-16 AdvaitZeroSix — bottom controls no longer cover the wheel's lowest numbers: ring step buttons and Skip / Instructions / Hint share one row (panel 166px → 85px), the control wrapper is click-through, and the wheel height is capped to the space above the panel on short or narrow windows. Moved the timer pill to the top-left and the Target pill to the top-right so they no longer cover the `XV` engraving, and shortened the revealed-hint sentence to one line so the bottom panel stays 85px tall. Shrank the `XV` block and its caption, and fixed it sitting off-centre once the hint was taken (the hint-time `scale-110` shifted it left, and letter-spacing added trailing space). Documented that the hint is client-limited to one use.
 > - 2026-10-09 — defeat resolution update: aligned failure overlay with winning style; replaced full-wheel circular mask and hourglass emoji with a compact, localized dark text backdrop displaying rose "Vault Remains Closed" text centered over the wheel.
 > - 2026-10-09 — winning resolution update: deferred `onComplete(true)` by 2500ms via `setTimeout` to show the win message before calling the winning API; simplified celebration overlay to a green "Vault Unlocked" text with a localized dark text backdrop (no emojis, no full-wheel mask).
 > - 2026-10-08 — converted all typography to `Cinzel` serif; enlarged UI controls; redesigned instructions modal with rustic stone/parchment aesthetic; etched Roman numeral `XV` into stone chamber masonry as the target clue.
@@ -71,7 +72,7 @@ The player's goal is to rotate the middle and inner rings until the three number
 
 ### 2.4 Auxiliary Controls
 - **Instructions**: Toggles an enlarged rustic stone-and-parchment modal outlining the core alignment rules, drag/step controls, and countdown timer. Opens automatically on first launch with an "Enter Chamber" CTA.
-- **Hint (Chamber Guidance)**: Rather than revealing `15` directly in the UI button, the hint activates a luminous amber aura on the Roman numeral **`XV`** etched into the stone masonry arch above the aperture hole, with bottom guidance directing the player to inspect the wall inscription.
+- **Hint (Chamber Guidance)**: Rather than revealing `15` directly in the UI button, the hint activates a luminous amber aura on the Roman numeral **`XV`** etched into the stone masonry arch above the aperture hole, with bottom guidance directing the player to inspect the wall inscription. A player gets **one** hint: the button disables once the target is revealed. The server records it (`hintsUsed`) but has no cap for MG18 (`maxHints: 0` means "no limit" in `/minigames/hint`), so the limit is enforced by the client only.
 
 ---
 
@@ -137,7 +138,7 @@ $$\text{colSum}[\text{col}] = \sum_{\text{layer}=0}^{2} \text{PUZZLE\_DATA}[\tex
 The visual presentation combines 4 high-resolution PNG texture layers with lightweight SVG text overlays:
 
 1. **Background**: `background.jpeg` (`1024 × 572`), centered and scaled to cover the viewport.
-2. **Masonry Inscription**: Roman numeral `XV` etched into the stone arch above the aperture hole at `top: 5.5%`, illuminating when Hint is active.
+2. **Masonry Inscription**: Roman numeral `XV` etched into the stone arch above the aperture hole at `top: 5.5%`, illuminating (amber glow, no scale-up) when Hint is active. The numeral and its "Chamber Clue" caption add left padding equal to their letter-spacing so the trailing space does not push them left of the wheel's centre. Do not add a Tailwind `scale-*` class to this block: the `scale` property applies before its inline `translate(-50%)`, which shifts it off-centre.
 3. **Layer 1 (Outer Fixed)**: `layer1.png` + fixed SVG text for Ring 0 numbers in `Cinzel` font.
 4. **Layer 2 Wrapper (Middle Rotating)**: `<div>` rotated by `currentVisualAngles[1]`, containing `layer2.png` + SVG text for Ring 1 numbers in `Cinzel` font.
 5. **Layer 3 Wrapper (Inner Rotating)**: `<div>` rotated by `currentVisualAngles[2]`, containing `layer3.png` + SVG text for Ring 2 numbers in `Cinzel` font.
@@ -168,10 +169,10 @@ transform: translate(-50%, -50%);
 ```
 
 - **Zero Black Bars**: Because `max()` is evaluated against both viewport width and height, the background artwork always fills 100% of the visible area.
-- **Aperture Connection**: The wheel is positioned inside this stage at `left: 50%`, `top: 48.25%`, `height: 76%`. Because the background image and wheel share the exact same stage aspect ratio (`1024 / 572`), the wheel remains locked inside the stone circular hole across all screen resolutions and aspect ratios.
+- **Aperture Connection**: The wheel is positioned inside this stage at `left: 50%`, `top: 48.25%`, with a height of `min(76%, 100% − 225px)` (`min(76%, 100% − 265px)` below 1100px wide) so the bottom controls never cover its lowest numbers on short or narrow windows; on tall windows this is the original `76%`. Because the background image and wheel share the exact same stage aspect ratio (`1024 / 572`), the wheel remains locked inside the stone circular hole across all screen resolutions and aspect ratios.
 - **Viewport-Pinned Controls**:
-  - **Header Bar** (`top-1 sm:top-2`): Houses the 5-minute countdown pill badge (`Time Left: MM:SS`, with pulsing crimson warning under 60 seconds) beside the Target/Progress tracker.
-  - **Bottom Controls** (`bottom-1 sm:bottom-2.5`): Houses the step rotation buttons and auxiliary modals, anchored to the viewport bottom for reliable touch and mouse access.
+  - **Header Bar** (`top-2 sm:top-3 md:top-4`): Houses the 5-minute countdown pill badge (`Time Left: MM:SS`, with pulsing crimson warning under 60 seconds) at the top-left and the Target/Progress tracker at the top-right. The centre is left clear so the pills never cover the `XV` engraving. The bar is click-through (`pointer-events-none`).
+  - **Bottom Controls** (`bottom-1 sm:bottom-2.5`): Houses the step rotation buttons and the Skip / Instructions / Hint buttons in a single row (about 85px tall, wrapping to two rows below roughly 1100px wide), with the hint line beneath. The wrapper is click-through (`pointer-events-none`); only the button row captures input, so the empty space beside it no longer blocks dragging the wheel's lower edge.
 
 ---
 
