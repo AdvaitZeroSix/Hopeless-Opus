@@ -337,7 +337,7 @@
     "storyID": "3_17",
     "text": [
       "Player 2 moves deeper into Hastha Shilp. Two collections catch her attention: a room filled with traditional pottery and another lined with old paintings.",
-      "PLAYER 2: We’ve seen this before. The same symbols, the same lotus, even the same patterns around the edges. We thought they were pointing us somewhere, but maybe they were pointing back to the beginning."
+      "PLAYER 2: We found the same symbols here years ago, but we never understood why they kept appearing. If there's something left behind by whoever started this, it's probably hidden in one of these collections."
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714348/hopeless_opus/assets/phase3/story/3_17.png",
     "backgroundMusic": null,
@@ -1258,10 +1258,8 @@
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714469/hopeless_opus/assets/phase3/story/3_45B.png",
     "backgroundMusic": null,
-    "nextID": [
-      "3_46A"
-    ],
-    "levelEnd": false,
+    "nextID": [],
+    "levelEnd": true,
     "choice": [],
     "characters": [
       null,
@@ -2063,43 +2061,11 @@
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714534/hopeless_opus/assets/phase3/story/3_56B2.png",
     "backgroundMusic": null,
-    "nextID": [
-      "3_57B"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      "Player 1",
-      null
-    ]
-  },
-  {
-    "storyID": "3_57B",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_58B"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_58B",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
     "nextID": [],
     "levelEnd": true,
     "choice": [],
     "characters": [
+      "Player 1",
       null
     ]
   },
@@ -2861,30 +2827,14 @@
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714599/hopeless_opus/assets/phase3/story/3_82.png",
     "backgroundMusic": null,
     "nextID": [
-      "3_83"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null,
-      "Player 1",
-      "Player 1"
-    ]
-  },
-  {
-    "storyID": "3_83",
-    "text": [
-      "(placeholder)"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
       "3_MG19"
     ],
     "levelEnd": true,
     "choice": [],
     "characters": [
-      null
+      null,
+      "Player 1",
+      "Player 1"
     ]
   },
   {
@@ -2981,44 +2931,12 @@
     ],
     "backgroundImg": "https://res.cloudinary.com/jfogycon/image/upload/f_auto,q_auto/v1791714607/hopeless_opus/assets/phase3/story/3_88A.png",
     "backgroundMusic": null,
-    "nextID": [
-      "3_89A"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null,
-      null,
-      null
-    ]
-  },
-  {
-    "storyID": "3_89A",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_90A"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_90A",
-    "text": [
-      "(The End)"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
     "nextID": [],
     "levelEnd": true,
     "choice": [],
     "characters": [
+      null,
+      null,
       null
     ]
   },
@@ -3117,46 +3035,14 @@
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
-    "nextID": [
-      "3_89B"
-    ],
-    "levelEnd": false,
+    "nextID": [],
+    "levelEnd": true,
     "choice": [],
     "characters": [
       null,
       "Player 1",
       null,
       "Shadow Figure",
-      null
-    ]
-  },
-  {
-    "storyID": "3_89B",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_90B"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_90B",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [],
-    "levelEnd": true,
-    "choice": [],
-    "characters": [
       null
     ]
   },
@@ -3169,44 +3055,12 @@
     ],
     "backgroundImg": null,
     "backgroundMusic": null,
-    "nextID": [
-      "3_89C"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null,
-      "Librarian",
-      null
-    ]
-  },
-  {
-    "storyID": "3_89C",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
-    "nextID": [
-      "3_90C"
-    ],
-    "levelEnd": false,
-    "choice": [],
-    "characters": [
-      null
-    ]
-  },
-  {
-    "storyID": "3_90C",
-    "text": [
-      "PLACEHOLDER"
-    ],
-    "backgroundImg": null,
-    "backgroundMusic": null,
     "nextID": [],
     "levelEnd": true,
     "choice": [],
     "characters": [
+      null,
+      "Librarian",
       null
     ]
   }
