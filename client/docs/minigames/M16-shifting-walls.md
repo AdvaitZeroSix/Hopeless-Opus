@@ -8,13 +8,11 @@
 >
 > **References:**
 > - [M16.jsx](../../src/minigames/M16.jsx)
-> - [Puzzle definitions and validation](../../src/minigames/M16.puzzle.js)
-> - [Layout and motion](../../src/minigames/M16.css)
-> - [Regression tests](../../src/minigames/M16.puzzle.test.js)
 > - Assets: `M16_ASSETS` in [minigameAssets.js](../../src/minigames/minigameAssets.js)
 > - Registry: [registry.js](../../src/minigames/registry.js), `MG16`, `/m16`
 >
 > **Change log:**
+> - 2026-10-16 Codex — consolidate all game code into M16.jsx and use Tailwind for styling; remove added files.
 > - 2026-10-16 Codex — keep the final Solved screen visible until Next is pressed.
 > - 2026-10-16 Codex — require every wall to belong to a completed square; reject three-square arrangements with spare walls.
 > - 2026-10-16 Codex — chamber two accepts any three-square arrangement instead of a fixed target.
@@ -40,7 +38,7 @@ Each wall is `{ o: 'H' | 'V', x, y }`. Horizontal walls span `(x,y)` to `(x+1,y)
 | 1 | 3 × 2 | 2 | Top-middle and bottom-right squares, or top-middle and bottom-left squares |
 | 2 | 3 × 3 | 3 | Exactly three squares within three moves, using every wall |
 
-`M16.puzzle.js` contains both initial layouts, the first chamber target, and the second chamber square-count requirement. `isSolvedLayout` compares every wall against the target, also allowing its horizontal reflection in chamber one. The wall count must match and duplicates are rejected. Chamber two counts closed square outlines anywhere on the grid, including larger squares and squares sharing edges. Exactly three squares wins within the existing three-move budget only when every wall belongs to a completed square. Any spare wall rejects the arrangement. All wall positions must be valid and distinct.
+`M16.jsx` contains both initial layouts, the first chamber target, and the second chamber square-count requirement. `isSolvedLayout` compares every wall against the target, also allowing its horizontal reflection in chamber one. The wall count must match and duplicates are rejected. Chamber two counts closed square outlines anywhere on the grid, including larger squares and squares sharing edges. Exactly three squares wins within the existing three-move budget only when every wall belongs to a completed square. Any spare wall rejects the arrangement. All wall positions must be valid and distinct.
 
 `placeWall` updates the selected segment and move count, then validates immediately. A valid result resolves before the exhausted-move check. Otherwise spending the last move fails the chamber.
 
@@ -56,8 +54,8 @@ Reset or Try Again records a retry through `/minigames/retry-reset` and resets t
 
 The game fills the viewport; in the sandbox the navigation toolbar stays visible above it. Moves, timer, Reset and Instructions sit above the riddle. The existing artwork and board fill the remaining space. ResizeObserver scales either grid to fit the available width and height, including short desktop windows. Existing game elements and assets are retained.
 
-Selected walls lift and glow. Position and orientation-size changes ease into place over 480 ms. Keyboard focus remains visible. `prefers-reduced-motion` disables wall and chamber transitions. No new dependency or external animation asset is used.
+Selected walls lift and glow. Position and orientation-size changes ease into place over 480 ms. Keyboard focus remains visible. `prefers-reduced-motion` disables wall and chamber transitions. All layout and animation styles use Tailwind utilities in `M16.jsx`. No new files, dependencies, or external animation assets are used.
 
 ## 5. Verification
 
-Run `node --test client/src/minigames/M16.puzzle.test.js` from the repository root. Checks cover both first-chamber solutions, invalid/incomplete/duplicate walls, and alternate chamber-two arrangements.
+Seven temporary regression checks cover both first-chamber solutions, invalid/incomplete/duplicate walls, alternate chamber-two arrangements, and spare-wall rejection. Browser checks cover completion and the manual Next button. Test helpers are not included in the repository.
