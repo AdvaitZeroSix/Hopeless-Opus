@@ -12,7 +12,7 @@
 > **References — files this doc documents or depends on:**
 > - Minigame: [`client/src/minigames/M17A.jsx`](../../src/minigames/M17A.jsx)
 > - Assets: [`client/src/assets/M17A/`](../../src/assets/M17A/) (`tile1`–`tile9.png`, `background.png`, `instructions.png`)
-> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG17B`)
+> - Registry: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG17A`)
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
