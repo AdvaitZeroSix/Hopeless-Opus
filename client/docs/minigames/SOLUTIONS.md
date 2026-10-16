@@ -634,7 +634,7 @@ clockwise and the inner ring one sector anticlockwise from the start.
 
 ## M19 — The Keeper's Study
 
-Source: [`M19.jsx`](../../src/minigames/M19.jsx) · 7 min
+Source: [`M19.jsx`](../../src/minigames/M19.jsx) · 8 min
 
 1. **Radio** → frequency **7139**.
 2. **Clock** → its numbers are replaced by symbols. Positions 7, 1, 3, 9 are

@@ -37,17 +37,17 @@ test("calculateScore: a higher retryDivisorBase softens the retry penalty", () =
   assert.ok(softenedDivisor > defaultDivisor);
 });
 
-// MG19 (The Keeper's Study) runs for 7 minutes. Scoring reads the session's
+// MG19 (The Keeper's Study) runs for 8 minutes. Scoring reads the session's
 // timerSeconds, which comes from these rules, so the time penalty must run
-// from the 60s grace to 420s, not to the old 300s.
-test("MG19 timer is 7 minutes and the score's time penalty runs to that limit", () => {
+// from the 60s grace to 480s, not to the old 300s.
+test("MG19 timer is 8 minutes and the score's time penalty runs to that limit", () => {
   const { baseScore, timerSeconds } = MINIGAME_RULES.MG19;
-  assert.equal(timerSeconds, 420);
+  assert.equal(timerSeconds, 480);
   const score = (timeTakenSeconds) => calculateScore({ baseScore, timerSeconds, timeTakenSeconds, won: true });
   assert.equal(score(60), 100, "full score inside the 60s grace");
-  assert.equal(score(240), 50, "halfway between 60s and 420s costs half");
-  assert.equal(score(420), 10, "a win at the limit floors at 10%");
-  // The same 240s win would have scored 25 against the old 300s limit.
-  assert.equal(calculateScore({ baseScore, timerSeconds: 300, timeTakenSeconds: 240, won: true }), 25);
+  assert.equal(score(270), 50, "halfway between 60s and 480s costs half");
+  assert.equal(score(480), 10, "a win at the limit floors at 10%");
+  // The same 270s win would have scored only 13 against the old 300s limit.
+  assert.equal(calculateScore({ baseScore, timerSeconds: 300, timeTakenSeconds: 270, won: true }), 13);
 });
 
