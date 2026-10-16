@@ -1,7 +1,7 @@
 # Play Page — Visual Novel & Minigame Hand-off
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-13
+> **Date modified**: 2026-10-16
 > **Status**: Implemented
 > **Classification**: client page reference
 > **Summary**: Documents the `/play` route — the visual novel the navbar's Play button opens for a logged-in team — which resumes the team's saved story node, walks the branching graph in `server/story/storyreal.json` through the API, and mounts the minigames referenced by `MG*` nodes in place.
@@ -19,6 +19,7 @@
 > - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
 >
 > **Change log:**
+> - 2026-10-16 AdvaitZeroSix — Phase 3 endings: the final scene is read before the end-credits video, the credits play with sound and carry their own mute toggle, and the post-credits panel no longer offers "Continue".
 > - 2026-10-13 Tellu-rium — keep a Home link available across shared minigame loading, play, and error states, including direct routes.
 > - 2026-10-12 sashamakam — wait for the saved checkpoint before mounting a predicted minigame, preventing premature session-start 403 errors.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
@@ -94,6 +95,16 @@ request cannot overtake the progress save. Failed scene predictions roll back.
    `POST /api/story/level-end` (`{ storyId, success }`); the server picks
    `nextID[0]` on a win and `nextID[1] || nextID[0]` on a loss, saves it, and the
    page types out the branch the result earned.
+
+### 2.0 Phase 3 endings and end credits
+
+Every terminal Phase 3 node (`3_45B`, `3_56B2`, `3_88A`, `3_88B`, `3_88C` and the losing-branch `3_L9`) is a phase ending, so
+the access poll reports `atBoundary` as soon as the checkpoint lands on it. For these nodes the page holds the phase gate
+back until the team has read the last line of the final scene; the last advance then starts `/hoend.mp4` instead of calling
+the server. The credits play with sound (the HUD mute toggle starts muted and sits under the video, so the credits have their
+own toggle; if the browser refuses sound autoplay they start muted). Clicking the video or reaching its end shows the
+"Phase 3 complete" panel, which has no Continue button because there is nothing after Phase 3. Phase 1 and 2 endings still
+show the gate immediately.
 
 ### 2.1 Authentication and global controls
 

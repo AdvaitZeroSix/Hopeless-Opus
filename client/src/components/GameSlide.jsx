@@ -249,9 +249,19 @@ export default function GameSlide() {
   const refreshPhaseAccess = teamAccess.refetch;
   const phaseAvailable = teamAccess.data?.allowed;
   const phaseLocked = phaseAvailable === false;
-  const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
   const isPhase3Ending = Boolean(teamAccess.data?.atBoundary && teamAccess.data?.currentPhase === 3);
+  const [finalSceneDone, setFinalSceneDone] = useState(false);
   const [showCredits, setShowCredits] = useState(true);
+  // Credits play with sound (the HUD toggle defaults to muted); this is their own toggle.
+  const [creditsMuted, setCreditsMuted] = useState(false);
+  const creditsRef = useRef(null);
+  // Every Phase 3 ending is a real scene, so the team reads it before the credits roll
+  // instead of the gate covering it the moment the checkpoint lands on it.
+  const awaitingFinalScene =
+    isPhase3Ending && !finalSceneDone && !phaseLocked && !(error && !story) &&
+    (!story || story.storyID === teamAccess.data?.currentStoryId);
+  const phaseGate = phaseLocked || (Boolean(teamAccess.data?.atBoundary) && !awaitingFinalScene);
+  const creditsPlaying = !paused && phaseGate && isPhase3Ending && showCredits;
   // Opening poem (01a): 0 = left half shown, 1 = both halves shown
   const [poemStage, setPoemStage] = useState(0);
 
@@ -283,6 +293,8 @@ export default function GameSlide() {
     setDisplayedText("");
     setIsLineComplete(false);
     setPoemStage(0);
+    setFinalSceneDone(false);
+    setShowCredits(true);
 
     // Visual crossfade
     setBgTransition(true);
@@ -546,6 +558,10 @@ export default function GameSlide() {
 
     // Pure video cutscene with no dialogue box
     if (isCutscene) {
+      if (awaitingFinalScene) {
+        setFinalSceneDone(true);
+        return;
+      }
       advance(story.storyID, { choiceIndex: 0 });
       return;
     }
@@ -579,9 +595,15 @@ export default function GameSlide() {
       return;
     }
 
-    // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
+    // 4. The last line of a Phase 3 ending hands over to the credits
+    if (awaitingFinalScene) {
+      setFinalSceneDone(true);
+      return;
+    }
+
+    // 5. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem, awaitingFinalScene]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -628,6 +650,18 @@ export default function GameSlide() {
   // The <audio>/<video> `muted` props follow this; no story node has music yet,
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
+
+  // Start the credits with sound; if the browser refuses, play them muted instead
+  // of leaving a frozen frame (the credits toggle lets the player turn sound on).
+  useEffect(() => {
+    const video = creditsRef.current;
+    if (!creditsPlaying || !video) return;
+    video.play().catch(() => {
+      video.muted = true;
+      setCreditsMuted(true);
+      video.play().catch(() => {});
+    });
+  }, [creditsPlaying]);
 
   // Time Jump Transition detection
   const timeJumpData = useMemo(() => {
@@ -707,17 +741,29 @@ export default function GameSlide() {
           </section>
         </div>
       )}
-      {!paused && phaseGate && isPhase3Ending && showCredits && (
-        <video
-          key="end-credits-video"
-          src="/hoend.mp4"
-          autoPlay
-          playsInline
-          muted={isMuted}
-          onEnded={() => setShowCredits(false)}
-          onClick={() => setShowCredits(false)}
-          className="fixed inset-0 w-full h-full object-cover z-50 bg-black cursor-pointer"
-        />
+      {creditsPlaying && (
+        <>
+          <video
+            key="end-credits-video"
+            ref={creditsRef}
+            src="/hoend.mp4"
+            autoPlay
+            playsInline
+            muted={creditsMuted}
+            onEnded={() => setShowCredits(false)}
+            onClick={() => setShowCredits(false)}
+            className="fixed inset-0 w-full h-full object-cover z-50 bg-black cursor-pointer"
+          />
+          {/* The HUD toggle sits under the video, so the credits carry their own */}
+          <button
+            type="button"
+            onClick={() => setCreditsMuted((m) => !m)}
+            className="fixed bottom-4 right-4 z-[60] p-3 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-gray-200 transition-all hover:scale-105"
+            title={creditsMuted ? "Unmute Audio" : "Mute Audio"}
+          >
+            {creditsMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          </button>
+        </>
       )}
       {!paused && phaseGate && (!isPhase3Ending || !showCredits) && (
         <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6">
@@ -729,12 +775,12 @@ export default function GameSlide() {
               {teamAccess.data?.atBoundary ? `Phase ${teamAccess.data?.currentPhase} complete` : `Phase ${teamAccess.data?.phase} is locked`}
             </h2>
             <p role="status" className="text-sm leading-6 text-amber-100/80">
-              {teamAccess.data?.message}
+              {isPhase3Ending ? "That is the end of the story. Thank you for playing." : teamAccess.data?.message}
             </p>
             <p className="mt-4 text-xs leading-5 text-amber-100/60">
               Your team's checkpoint is saved. This page checks for admin access changes automatically.
             </p>
-            {teamAccess.data?.allowed && (
+            {teamAccess.data?.allowed && !isPhase3Ending && (
               <button
                 type="button"
                 className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50"
