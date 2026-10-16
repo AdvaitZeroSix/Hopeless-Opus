@@ -1,7 +1,7 @@
 # M19 — The Keeper's Study
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-16
+> **Date modified**: 2026-10-17
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: An eight-minute room puzzle linking a radio frequency, a symbol clock, a chest, and a four-letter door lock.
@@ -13,6 +13,7 @@
 > - Supplied media: [Google Drive folder](https://drive.google.com/drive/folders/1Q6XhY7ewDsMQS0S0Zuq4Lwvf4Ptkr1wP)
 >
 > **Change log:**
+> - 2026-10-17 AdvaitZeroSix — win card heading was the placeholder "TIME"; it now reads "The Door Opens".
 > - 2026-10-16 AdvaitZeroSix — timer extended by 3 minutes, 5:00 → 8:00 (480 s) in the client fallback, the server rules and, through them, the score: the time penalty now runs from 1:00 to 8:00 (it was 1:00 to 5:00). Corrected the doc, which still said 10:00.
 > - 2026-10-10 sashamakam — centered the emblems on the brass chest discs and replaced their arrow buttons with direct click/tap cycling.
 > - 2026-10-09 sashamakam — pause the background music while inspecting the radio and resume it from the same playback position when returning to the room.

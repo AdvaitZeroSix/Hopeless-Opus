@@ -1,7 +1,7 @@
 # M15 — Sliding Puzzle (The Sacred Symbols)
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-17
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A 3 × 3 sliding-tile puzzle set on a desk. The player opens a
@@ -19,6 +19,7 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-17 AdvaitZeroSix — a new tab or restarted browser now resumes the running timer (server `begunAt`) instead of dropping back to the drawer intro and a full clock; `sessionStorage` still restores the board on a plain reload.
 > - 2026-10-10 AdvaitZeroSix — replaced the generic project README text with a proper game reference
 >   (scenes, controls, shuffle, timer, outcome); kept the letter section.
 > - sparrow7559 — added the Old Woman's Letter flipbook to both the win and lose endings; full-screen book

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMinigameOutcome } from "../useMinigameOutcome";
+import MinigameEndCard from "../components/MinigameEndCard.jsx";
 import { api } from "../lib/api.js";
 import { beginMinigame } from "../lib/beginMinigame.js";
 
@@ -1291,6 +1292,23 @@ export default function M17B({ onComplete, session, onSessionUpdate }) {
             </div>
           )}
         </div>
+
+        {gameComplete && (
+          <MinigameEndCard tone="win" title="The Lotuses Bloom" message="All seven lotuses are restored and the door releases.">
+            {onComplete && (
+              <button
+                type="button"
+                onClick={() => onComplete(true)}
+                className="mt-4 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-6 py-2 font-bold text-[#211508] shadow transition hover:brightness-110"
+              >
+                Continue
+              </button>
+            )}
+          </MinigameEndCard>
+        )}
+        {failed && !gameComplete && (
+          <MinigameEndCard tone="lose" title="Time's Up" message="The archive seals itself before the last lotus blooms." />
+        )}
 
         {/* BOTTOM ORNAMENT */}
 

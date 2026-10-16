@@ -808,8 +808,8 @@ function M19({ onComplete, session, onSessionUpdate, globalTimer = null, onSolve
             role="dialog"
             aria-modal="true"
           >
-            <h2 className="mb-2 text-xl font-bold uppercase tracking-[.12em]">
-              TIME
+            <h2 className="mb-2 text-2xl font-black uppercase tracking-[.16em] text-[#2f5a2b]">
+              The Door Opens
             </h2>
 
             <p className="mx-auto max-w-[300px] text-sm font-semibold leading-relaxed text-[#5b3d22]">

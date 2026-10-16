@@ -1,7 +1,7 @@
 # M17A — Tile Match
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-17
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A 3 × 3 edge-matching tile puzzle. Nine painted tiles start
@@ -16,6 +16,7 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-17 AdvaitZeroSix — win and time-out now show the shared `MinigameEndCard` ("The Way Is Open" / "Time's Up") instead of only a status line.
 > - 2026-10-10 AdvaitZeroSix — moved to the doc template; fixed the source path (was the non-existent
 >   `M17A/TileMatchGame.jsx`); corrected the timer (Instructions does not pause it), Reset (reshuffles only)
 >   and the win check (exact positions).

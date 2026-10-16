@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useMinigameOutcome from "../useMinigameOutcome.js";
+import MinigameEndCard from "../components/MinigameEndCard.jsx";
 import { api } from "../lib/api.js";
 import { beginMinigame } from "../lib/beginMinigame.js";
 
@@ -659,6 +660,13 @@ export default function TileMatchGame({ duration = 600, onWin, onLose, onComplet
         )}
 
       <InstructionsModal open={showHelp} onClose={closeHelp} dismissOnBackdrop={status !== "idle"} />
+
+      {status === "won" && (
+        <MinigameEndCard tone="win" title="The Way Is Open" message={`The tiles lock into place with ${formatTime(timeLeft)} to spare.`} />
+      )}
+      {status === "lost" && (
+        <MinigameEndCard tone="lose" title="Time's Up" message="The mechanism seals before the last tile finds its place." />
+      )}
     </div>
   );
 }

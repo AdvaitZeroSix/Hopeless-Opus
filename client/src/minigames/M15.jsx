@@ -473,8 +473,9 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
           const saved = loadLocalSession();
 
-          // Only restore timer and resume puzzle if player previously started playing in this session
-          if (saved?.started && !saved?.completed && game.startedAt) {
+          // Resume if the player already pressed Start. sessionStorage covers a reload, but a new
+          // tab or restarted browser has none, so the server's begunAt is the proof there.
+          if ((saved?.started || game.begunAt) && !saved?.completed && !game.completed && game.startedAt) {
             startPostedRef.current = true;
             const elapsed = Math.max(
               0,
@@ -490,7 +491,7 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               setShowLetter(true);
             } else {
               if (saved?.board) setBoard(saved.board);
-              if (saved?.scene) setScene(saved.scene);
+              setScene(saved?.scene || "puzzle");
               setStarted(true);
             }
           }

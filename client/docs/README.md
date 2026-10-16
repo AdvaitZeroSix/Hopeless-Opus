@@ -19,6 +19,7 @@
 | [`auth.md`](./auth.md) | Login, signup, and three-step password recovery UI |
 | [`pages/about-page.md`](./pages/about-page.md) | The `/about` page (single file `AboutUs.jsx`) — editing copy and team names/facts, carousels, pinned scroll sequences, reduced-motion behaviour |
 | [`pages/home-page.md`](./pages/home-page.md) | The landing page — fixed background video, decrypting hero copy, PLAY button, FAQ carousel |
+| [`minigame-end-card.md`](./minigame-end-card.md) | Shared win/lose parchment card (`MinigameEndCard.jsx`) shown over a minigame when its outcome is decided — used by M17A and M17B |
 | [`site-music.md`](./site-music.md) | Site-wide background music mounted by the Navbar — off by default, resume across pages, on/off memory |
 | [`pages/play-page.md`](./pages/play-page.md) | The `/play` visual novel — Play button, checkpoint resume, branch choices, and the `MG*` minigame hand-off |
 | [`pages/minigame-entry-incident.md`](./pages/minigame-entry-incident.md) | Why story-to-minigame entry showed a progression error, the local fix, and verification |

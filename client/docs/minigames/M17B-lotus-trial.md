@@ -1,7 +1,7 @@
 # M17B — The Lotus Trial
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-16
+> **Date modified**: 2026-10-17
 > **Status**: Implemented
 > **Classification**: minigame reference
 > **Summary**: A 7 × 7 "Queens"-style logic puzzle. The board is split into seven
@@ -20,6 +20,7 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md), [M17A — Tile Match](./M17A-tile-match.md)
 >
 > **Change log:**
+> - 2026-10-17 AdvaitZeroSix — win now shows the shared `MinigameEndCard` with Continue ("The Lotuses Bloom") and time-out shows "Time's Up"; time-out previously showed no message.
 > - 2026-10-10 AdvaitZeroSix — first version of this doc.
 > - 2026-10-16 Sarah Sharma — rewritten for the current game: Queens-style
 >   controls (nothing is blocked), drag to paint swords, undo, server timer and
