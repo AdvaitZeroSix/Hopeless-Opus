@@ -19,6 +19,7 @@
 > - Server model: [`../../../server/docs/models/story.md`](../../../server/docs/models/story.md)
 >
 > **Change log:**
+> - 2026-10-16 AdvaitZeroSix — preloading now falls back to `storyAssetMap.json` for nodes without their own `backgroundImg`, and buffers `/hoend.mp4` once a Phase 3 ending is within the lookahead; `3_43B` uses the burning-chamber image `3_42B.png`.
 > - 2026-10-16 AdvaitZeroSix — Phase 3 endings: the final scene is read before the end-credits video, the credits play with sound and carry their own mute toggle, and the post-credits panel no longer offers "Continue".
 > - 2026-10-13 Tellu-rium — keep a Home link available across shared minigame loading, play, and error states, including direct routes.
 > - 2026-10-12 sashamakam — wait for the saved checkpoint before mounting a predicted minigame, preventing premature session-start 403 errors.
