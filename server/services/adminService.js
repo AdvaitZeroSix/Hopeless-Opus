@@ -21,6 +21,8 @@ const PHASE3_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase =
 // main Phase 3 story and every other Phase 2 team down the losing branch.
 const PHASE3_QUALIFIERS = 30;
 const PHASE3_LOSING_START = "3_L1";
+// ponytail: fixed wildcard admits for Phase 3, regardless of rank/progress. Move to a config/DB flag if this list needs to change without a deploy.
+const PHASE3_WILDCARD_TEAM_IDS = ["TECHTEAM10517", "TECHTEAM11385"];
 const reachableFrom = (start) => {
   const seen = new Set(STORY_BY_ID.has(start) ? [start] : []);
   for (const id of seen) STORY_BY_ID.get(id)?.nextID.forEach((next) => seen.add(next));
@@ -263,8 +265,13 @@ async function shiftIntoPhase3(actor, body, control) {
   if (!destination.contentAvailable || !destination.startNode) throw new AppError(400, "Phase 3 story content is unavailable.");
   if (STORY_PHASE.get(PHASE3_LOSING_START) !== 3) throw new AppError(400, "The Phase 3 losing branch is unavailable.");
   const leaders = await phase3Candidates();
-  const candidates = leaders.filter((team) => team.ready);
-  const snapshot = leaders.map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
+  const rankedCandidates = leaders.filter((team) => team.ready);
+  // Wildcard admits move to the winning node on top of the top-30 cohort, whatever their rank or progress.
+  const wildcards = (await User.find({ role: "user", teamId: { $in: PHASE3_WILDCARD_TEAM_IDS } })
+    .select("teamId points registeredAt currentStoryId phaseCompletion phaseAccessRevision").lean())
+    .map((team) => ({ ...team, rank: null, ready: true, state: "wildcard" }));
+  const candidates = [...rankedCandidates, ...wildcards];
+  const snapshot = [...leaders, ...wildcards].map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
   return audited(actor, "phase.release", "global/phase-3", body.reason,
     { from: 2, to: 3, leaderboard: snapshot, qualifyingTeams: candidates.length, open: phaseSettings(control)[2].open }, async () => {
       if (!await GameControl.exists({ _id: "global" })) {
