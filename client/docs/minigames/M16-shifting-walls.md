@@ -1,99 +1,63 @@
 # M16 — Trial of Shifting Walls
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
-> **Status**: Implemented (frontend prototype)
+> **Date modified**: 2026-10-16
+> **Status**: Implemented
 > **Classification**: minigame reference
-> **Summary**: A matchstick-style puzzle in two chambers. Stone walls sit on a
-> grid; the player moves a limited number of them (2 in chamber 1, 3 in
-> chamber 2) to make the exact pattern of squares the riddle describes. One
-> shared 2-minute timer covers both chambers, and the player gets two retries.
+> **Summary**: Move stone walls across two chambers to form squares within a shared five-minute server timer.
 >
-> **References — files this doc documents or depends on:**
-> - Minigame: [`client/src/minigames/M16.jsx`](../../src/minigames/M16.jsx)
-> - Assets: `M16_ASSETS` in [`client/src/minigames/minigameAssets.js`](../../src/minigames/minigameAssets.js)
->   (`startScreen`, `background`, `wallTextureH`, `wallTextureV`, `loseVideo`)
-> - Registry and direct route: [`client/src/minigames/registry.js`](../../src/minigames/registry.js) (`MG16`, `/m16`)
-> - Related docs: [Minigame solutions](./SOLUTIONS.md)
+> **References:**
+> - [M16.jsx](../../src/minigames/M16.jsx)
+> - [Puzzle definitions and validation](../../src/minigames/M16.puzzle.js)
+> - [Layout and motion](../../src/minigames/M16.css)
+> - [Regression tests](../../src/minigames/M16.puzzle.test.js)
+> - Assets: `M16_ASSETS` in [minigameAssets.js](../../src/minigames/minigameAssets.js)
+> - Registry: [registry.js](../../src/minigames/registry.js), `MG16`, `/m16`
 >
 > **Change log:**
+> - 2026-10-16 Codex — keep the final Solved screen visible until Next is pressed.
+> - 2026-10-16 Codex — require every wall to belong to a completed square; reject three-square arrangements with spare walls.
+> - 2026-10-16 Codex — chamber two accepts any three-square arrangement instead of a fixed target.
 > - 2026-10-10 AdvaitZeroSix — first version of this doc.
-
----
+> - 2026-10-16 Codex — accept the reflected first-chamber solution; fullscreen responsive layout and smooth wall movement; regression tests.
 
 ## 1. Overview
 
-Default export `M16`. Flow:
-
-1. **Briefing dialog** ("Trial Of Shifting Walls") with the rules and a 02:00
-   time panel → **Continue**.
-2. **Start screen** (full-bleed art) → **Start Game** starts the timer.
-3. **Chamber 1**, then **Next** → **Chamber 2**.
-4. **Solved!** card, **The Mechanism Jams** retry card, or the lose video.
+Briefing → Continue → start screen → Start Game → chamber 1 → Next → chamber 2 → Solved → Next continues the story. Timer expiry plays the loss video. Running out of moves shows the retry dialog.
 
 ## 2. Controls
 
-- Click / tap a wall to lift it (it glows). Click it again to put it down.
-- With a wall lifted, the empty grid slots show as dashed outlines. Click one
-  to move the wall there. Each move uses one of the chamber's moves.
-- **Instructions** reopens the rules (Escape or click outside to close).
-- **Next** appears after chamber 1 is solved.
-- **Play Again** appears on the retry card.
+Click or tap a wall to select it, then an empty slot to move it. Clicking a selected wall deselects it. Each placement uses one move and may change wall orientation. Reset retries the current chamber. Instructions opens the rules; Escape or clicking outside closes them. Next advances after chamber one. Try Again retries after running out of moves.
 
 ## 3. Working principle
 
-### 3.1 Grid model
+### Grid and validation
 
-Each wall is a unit segment `{ o: 'H' | 'V', x, y }` on integer grid points: an
-`H` wall spans `(x, y)`–`(x+1, y)` and a `V` wall spans `(x, y)`–`(x, y+1)`.
-`generateSlots` lists every possible segment on a `cols × rows` grid. A
-cell `(cx, cy)` is a complete square when its top, bottom, left and right walls
-are all present (`countSquares`); complete squares glow.
+Each wall is `{ o: 'H' | 'V', x, y }`. Horizontal walls span `(x,y)` to `(x+1,y)`; vertical walls span `(x,y)` to `(x,y+1)`. All empty segments are available as placement targets. A cell glows when its four walls are present.
 
-### 3.2 Levels
+| Chamber | Grid | Moves | Accepted result |
+|---|---|---|---|
+| 1 | 3 × 2 | 2 | Top-middle and bottom-right squares, or top-middle and bottom-left squares |
+| 2 | 3 × 3 | 3 | Exactly three squares within three moves, using every wall |
 
-| Chamber | Grid | Moves | Riddle | Walls |
-|---|---|---|---|---|
-| 1 | 3 × 2 | 2 | "Two barriers stray from their place, Two squares emerge in their space." | 8 walls → 2 separate squares |
-| 2 | 3 × 3 | 3 | "Three walls wander, the pattern transforms, Three hidden boxes take their forms" | 12 walls (a `#` shape) → 3 squares touching only at corners |
+`M16.puzzle.js` contains both initial layouts, the first chamber target, and the second chamber square-count requirement. `isSolvedLayout` compares every wall against the target, also allowing its horizontal reflection in chamber one. The wall count must match and duplicates are rejected. Chamber two counts closed square outlines anywhere on the grid, including larger squares and squares sharing edges. Exactly three squares wins within the existing three-move budget only when every wall belongs to a completed square. Any spare wall rejects the arrangement. All wall positions must be valid and distinct.
 
-Each level has an `initial` wall list and an exact `target` list.
+`placeWall` updates the selected segment and move count, then validates immediately. A valid result resolves before the exhausted-move check. Otherwise spending the last move fails the chamber.
 
-### 3.3 Moves and solving
+### Timer and persistence
 
-- `placeWall(slot)` replaces the lifted wall's position with the slot (a wall
-  can change orientation), uses one move, and calls `resolveAfterMove`.
-- **Solved** = every wall is on a target segment (same count as the target).
-  Glowing squares alone are not enough; the layout must match `target`.
-- If the move budget is used up without a match → `failed` ("Out of Moves").
+The server supplies the shared timer (300 seconds by default). Start Game calls `beginMinigame`; briefing time is excluded. The clock continues across both chambers and while Instructions is open. Local sessionStorage retains chamber, wall positions, moves, and solved state; refresh resumes with the authoritative server session and remaining time.
 
-### 3.4 Timer, retries and outcome
+### Retries and outcome
 
-- `secondsRemaining` starts at 120 when **Start Game** is pressed and counts
-  down across **both** chambers (it is not reset by **Next**).
-- Out of moves, or time reaches 0 → the retry card shows if
-  `retriesUsed < MAX_RETRIES` (2). **Play Again** resets the timer to 2:00 and
-  restarts from **chamber 1**.
-- A third failure → `finalGameOver`: the lose video plays full screen.
-- `useMinigameOutcome(complete ? true : finalGameOver ? false : null, onComplete)`
-  reports the result. `onSolved({ levelIndex })` also fires once on completion.
+Reset or Try Again records a retry through `/minigames/retry-reset` and resets the current chamber without restarting the shared clock. Timer expiry records a loss and plays the video. Completing chamber two records the win through `/minigames/complete`; `useMinigameOutcome` reports win metrics to the parent only after the player presses Next on the final Solved screen. Wins no longer advance automatically; loss reporting retains its existing delay. `onSolved` also fires on completion.
 
-### 3.5 State summary
+## 4. Layout and animation
 
-| State | Purpose |
-|---|---|
-| `levelIndex`, `segments` | current chamber and its wall positions |
-| `selectedId` | lifted wall |
-| `movesUsed` | moves spent in this chamber |
-| `introPhase`, `hasStarted` | briefing → start screen → playing |
-| `secondsRemaining` | shared 2-minute countdown |
-| `levelSolved`, `complete`, `failed` | chamber solved / all solved / out of moves |
-| `retriesUsed` | 0–2 retries spent |
-| `message`, `instructionsOpen` | feedback text, rules overlay |
+The game fills the viewport; in the sandbox the navigation toolbar stays visible above it. Moves, timer, Reset and Instructions sit above the riddle. The existing artwork and board fill the remaining space. ResizeObserver scales either grid to fit the available width and height, including short desktop windows. Existing game elements and assets are retained.
 
-## 4. Notes / gotchas
+Selected walls lift and glow. Position and orientation-size changes ease into place over 480 ms. Keyboard focus remains visible. `prefers-reduced-motion` disables wall and chamber transitions. No new dependency or external animation asset is used.
 
-- The timer keeps running while the chamber-1 "Next" button is waiting.
-- Moving a wall that is already in its target position wastes a move — the
-  budget is exactly the number of misplaced walls.
-- `globalTimer`, when passed, is shown as an extra pill in the top bar.
+## 5. Verification
+
+Run `node --test client/src/minigames/M16.puzzle.test.js` from the repository root. Checks cover both first-chamber solutions, invalid/incomplete/duplicate walls, and alternate chamber-two arrangements.
