@@ -247,7 +247,7 @@ export const MINIGAME_RULES = {
   },
   MG19: {
     baseScore: 100,
-    timerSeconds: 300,
+    timerSeconds: 420,
     maxLives: null,
     maxHints: 0,
     allowSkip: false,

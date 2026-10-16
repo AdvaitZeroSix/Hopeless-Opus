@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateScore } from "../utils/scoringService.js";
+import { MINIGAME_RULES } from "../config/minigameRules.js";
 
 // Games with no on-screen timer (MG9B, MG10, MG14 — timerSeconds: 0 in
 // config/minigameRules.js) must not be scored against a hidden 300s limit.
@@ -35,3 +36,18 @@ test("calculateScore: a higher retryDivisorBase softens the retry penalty", () =
   assert.equal(softenedDivisor, 44); // 100 / (1 + 10/8) = 44.44 -> 44
   assert.ok(softenedDivisor > defaultDivisor);
 });
+
+// MG19 (The Keeper's Study) runs for 7 minutes. Scoring reads the session's
+// timerSeconds, which comes from these rules, so the time penalty must run
+// from the 60s grace to 420s, not to the old 300s.
+test("MG19 timer is 7 minutes and the score's time penalty runs to that limit", () => {
+  const { baseScore, timerSeconds } = MINIGAME_RULES.MG19;
+  assert.equal(timerSeconds, 420);
+  const score = (timeTakenSeconds) => calculateScore({ baseScore, timerSeconds, timeTakenSeconds, won: true });
+  assert.equal(score(60), 100, "full score inside the 60s grace");
+  assert.equal(score(240), 50, "halfway between 60s and 420s costs half");
+  assert.equal(score(420), 10, "a win at the limit floors at 10%");
+  // The same 240s win would have scored 25 against the old 300s limit.
+  assert.equal(calculateScore({ baseScore, timerSeconds: 300, timeTakenSeconds: 240, won: true }), 25);
+});
+
