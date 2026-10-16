@@ -66,8 +66,8 @@ Conventions:
 | MG14 | [M14 Flask Flex](#m14--flask-flex-the-alchemists-duel) | lookup table |
 | MG15 | [M15 Sliding Puzzle](#m15--sliding-puzzle) | method |
 | MG16 | [M16 Trial of Shifting Walls](#m16--trial-of-shifting-walls) | moves |
-| MG17A | [M17B The Lotus Trial](#m17b--the-lotus-trial-story-node-mg17a) | answer grid |
-| MG17B | [M17A Tile Match](#m17a--tile-match-story-node-mg17b) | picture |
+| MG17A | [M17A Tile Match](#m17a--tile-match-story-node-mg17a) | picture |
+| MG17B | [M17B The Lotus Trial](#m17b--the-lotus-trial-story-node-mg17b) | answer grid |
 | MG18 | [M18 Summation Wheel](#m18--summation-wheel) | answer |
 | MG19 | [M19 The Keeper's Study](#m19--the-keepers-study) | answer |
 
@@ -585,15 +585,13 @@ touch only at corners (top-middle, middle-right, bottom-middle).
 (Which wall goes to which target doesn't matter. Only the final layout is
 checked.)
 
-## M17B — The Lotus Trial (story node MG17A)
+## M17B — The Lotus Trial (story node MG17B)
 
 Source: [`M17B.jsx`](../../src/minigames/M17B.jsx) · 5 min
 
-> Note: `registry.js` maps **MG17A → M17B.jsx** (this game) and
-> **MG17B → M17A.jsx** (tile match).
-
-Place one lotus per row, column and realm, with no two touching. Click a cell
-twice (swords → lotus) to place one. Answer (rows top → bottom, columns
+Place one lotus per row, column and realm, with no two touching. Tap a cell
+twice (swords → lotus) to place one. The board has more than one valid
+solution and any of them wins. One answer (rows top → bottom, columns
 left → right):
 
 | Row | Column | Realm |
@@ -608,7 +606,7 @@ left → right):
 
 Start from the forced cell: the white realm is one square (row 4, col 4).
 
-## M17A — Tile Match (story node MG17B)
+## M17A — Tile Match (story node MG17A)
 
 Source: [`M17A.jsx`](../../src/minigames/M17A.jsx) · 5 min
 
