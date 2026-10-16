@@ -1005,21 +1005,13 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               <p className="font-mono text-2xl text-[#e4bb76] [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">{formatTime(timeLeft)}</p>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-8">
               <button
                 type="button"
                 onClick={() => setShowLetter(true)}
                 className="border border-[#cf9447] bg-[#2a1508]/95 px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#633812]"
               >
                 READ THE LETTER
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleContinue(true)}
-                className="border border-[#cf9447] bg-[#704017]/95 px-9 py-3 text-xs tracking-[.2em] text-[#f2d39d] transition hover:bg-[#8c531e]"
-              >
-                {onComplete ? "CONTINUE" : "PLAY AGAIN"}
               </button>
             </div>
           </div>
@@ -1059,14 +1051,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               >
                 READ THE LETTER
               </button>
-
-              {/* <button
-                type="button"
-                onClick={() => handleContinue(false)}
-                className="border border-[#a83737] bg-[#5c1919] px-9 py-3 text-xs tracking-[.2em] text-[#f29d9d] transition hover:bg-[#7a2222]"
-              >
-                {onComplete ? "CONTINUE" : "TRY AGAIN"}
-              </button> */}
             </div>
           </div>
         </div>

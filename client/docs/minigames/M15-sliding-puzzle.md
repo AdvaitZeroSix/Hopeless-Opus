@@ -1,7 +1,7 @@
 # M15 — Sliding Puzzle (The Sacred Symbols)
 
 > **Author**: AdvaitZeroSix
-> **Date modified**: 2026-10-10
+> **Date modified**: 2026-10-16
 > **Status**: Implemented (frontend prototype)
 > **Classification**: minigame reference
 > **Summary**: A 3 × 3 sliding-tile puzzle set on a desk. The player opens a
@@ -19,6 +19,8 @@
 > - Related docs: [Minigame solutions](./SOLUTIONS.md)
 >
 > **Change log:**
+> - 2026-10-16 OpenCode — removed the CONTINUE / replay option from both endings;
+>   READ THE LETTER is now the only button, deleted dead commented code in `M15.jsx`.
 > - 2026-10-10 AdvaitZeroSix — replaced the generic project README text with a proper game reference
 >   (scenes, controls, shuffle, timer, outcome); kept the letter section.
 > - sparrow7559 — added the Old Woman's Letter flipbook to both the win and lose endings; full-screen book
@@ -47,8 +49,8 @@ Default export `M15`. `scene` moves through three screens:
   to the left of it right.
 - **Instructions** opens the goal layout (click outside or the close button to
   dismiss).
-- Endings: **READ THE LETTER**, and **CONTINUE** (in the story) or
-  **PLAY AGAIN / TRY AGAIN** (standalone).
+- Endings: **READ THE LETTER** only. There is no **CONTINUE** / replay button —
+  finishing the letter advances the story.
 
 ## 3. Working principle
 
@@ -70,13 +72,13 @@ Default export `M15`. `scene` moves through three screens:
 
 ### 3.3 Outcome
 
-- Solved → the win panel (time remaining, **READ THE LETTER**,
-  **CONTINUE**).
-- Time up → the lose panel (**READ THE LETTER**, **CONTINUE**).
-- In the story, **CONTINUE** calls `onComplete(won)`. Finishing the letter also
-  calls `onComplete(completed)`. Standalone, the button resets with a fresh
-  shuffle.
-- There is no `useMinigameOutcome` call; the player chooses when to continue.
+- Solved → the win panel (time remaining, **READ THE LETTER** only).
+- Time up → the lose panel (**READ THE LETTER** only).
+- Finishing the letter (NEXT past the last spread) records the result on the
+  server and calls `onComplete(won)`. Standalone, closing the letter resets
+  with a fresh shuffle.
+- There is no `useMinigameOutcome` call; the player advances only by finishing
+  the letter.
 
 ### 3.4 State summary
 
@@ -91,8 +93,8 @@ Default export `M15`. `scene` moves through three screens:
 
 ## 4. Ending — the Old Woman's Letter
 
-Both end states (puzzle solved and timer expired) offer a **READ THE LETTER**
-button next to the replay button. It opens a two-page flipbook over the whole
+Both end states (puzzle solved and timer expired) offer only a **READ THE LETTER**
+button. It opens a two-page flipbook over the whole
 screen, showing the 18 pages in `src/assets/Old Woman Letter/` (`1.png`–`18.png`,
 loaded with `import.meta.glob` and sorted numerically).
 
