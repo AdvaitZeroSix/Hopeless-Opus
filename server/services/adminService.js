@@ -14,7 +14,20 @@ import { phaseFinished, phaseSettings, phaseStatus, phaseRevisionFilter } from "
 export const TEAM_FIELDS = "teamId teamLeader player2 currentStoryId blacklist mustChangePassword phaseAccess phaseAccessRevision phaseCompletion";
 const targets = ["team", "teamLeader", "player2"];
 const PHASE1_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 1).map(([id]) => id);
+const PHASE2_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 2).map(([id]) => id);
 const PHASE3_NODE_IDS = [...STORY_PHASE.entries()].filter(([, phase]) => phase === 3).map(([id]) => id);
+
+// Opening Phase 3 sends the top PHASE3_QUALIFIERS Phase 2 finishers to the
+// main Phase 3 story and every other Phase 2 team down the losing branch.
+const PHASE3_QUALIFIERS = 31;
+const PHASE3_LOSING_START = "3_L1";
+const reachableFrom = (start) => {
+  const seen = new Set(STORY_BY_ID.has(start) ? [start] : []);
+  for (const id of seen) STORY_BY_ID.get(id)?.nextID.forEach((next) => seen.add(next));
+  return seen;
+};
+const PHASE3_MAIN_NODES = reachableFrom(PHASES[2].startNode);
+const PHASE3_MAIN_NODE_IDS = PHASE3_NODE_IDS.filter((id) => PHASE3_MAIN_NODES.has(id));
 
 async function teamById(id) {
   const team = await User.findOne({ _id: id, role: "user" });
@@ -126,19 +139,25 @@ export async function nodeCatalog() {
 
 const completedPhaseFilter = (phase) => ({ $or: [{ [`phaseCompletion.${phase - 1}`]: { $ne: null } }, { currentStoryId: { $in: phaseEndingIds(phase - 1) } }] });
 
-// Phase 3 cohort: the top 30 among teams that finished Phase 2 (waiting at a
-// Phase 2 ending, or already in Phase 3). Finishing is applied before the cut,
-// so unfinished leaders don't take slots; admitted teams keep theirs, so
-// reopening Phase 3 doesn't admit a further 30.
+// Phase 3 cohort: the top 31 among teams that finished Phase 2 (waiting at a
+// Phase 2 ending, or already on the main Phase 3 story). Finishing is applied
+// before the cut, so unfinished leaders don't take slots; admitted teams keep
+// theirs, so reopening Phase 3 doesn't admit a further 31. Teams on the losing
+// branch never hold a slot.
 async function phase3Candidates() {
-  return (await topLeaderboardTeams({ currentStoryId: { $in: [...phaseEndingIds(2), ...PHASE3_NODE_IDS] } }))
+  return (await topLeaderboardTeams({ currentStoryId: { $in: [...phaseEndingIds(2), ...PHASE3_MAIN_NODE_IDS] } }, PHASE3_QUALIFIERS))
     .map((team, index) => ({ ...team, rank: index + 1, ready: isPhaseEnding(team.currentStoryId, 2),
       state: STORY_PHASE.get(team.currentStoryId) === 3 ? "already_in_phase_3" : "ready" }));
 }
 
+// Every team still anywhere in Phase 2 that isn't a qualifier goes down the losing branch.
+const losingCohort = (qualifierIds) => ({ role: "user", currentStoryId: { $in: PHASE2_NODE_IDS }, _id: { $nin: qualifierIds } });
+
 export async function phaseOverview() {
   const [control, teams, leaders] = await Promise.all([loadControl(), User.find({ role: "user" }).select("currentStoryId phaseAccess phaseCompletion").lean(), phase3Candidates()]);
-  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phase3Shift: { ready: leaders.filter((team) => team.ready).length }, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : phase.phase === 2 ? teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === 1).length : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, inProgress: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && !isPhaseEnding(team.currentStoryId, phase.phase)).length, atEnding: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && isPhaseEnding(team.currentStoryId, phase.phase)).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
+  const ready = leaders.filter((team) => team.ready);
+  const losing = await User.countDocuments(losingCohort(ready.map((team) => team._id)));
+  return { revision: control.revision, paused: control.paused, testingAllPhasesOpen: control.testingAllPhasesOpen === true, phase3Shift: { ready: ready.length, losing }, phases: phaseSettings(control).map((phase) => ({ ...phase, eligible: phase.phase === 1 ? teams.length : teams.filter((team) => phaseFinished(team, phase.phase - 1)).length, waiting: phase.phase === 1 ? 0 : phase.phase === 2 ? teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === 1).length : teams.filter((team) => isPhaseEnding(team.currentStoryId, phase.phase - 1)).length, teamsHere: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase).length, inProgress: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && !isPhaseEnding(team.currentStoryId, phase.phase)).length, atEnding: teams.filter((team) => STORY_PHASE.get(team.currentStoryId) === phase.phase && isPhaseEnding(team.currentStoryId, phase.phase)).length, finished: teams.filter((team) => phaseFinished(team, phase.phase)).length, selected: control.testingAllPhasesOpen === true || phase.phase === 1 ? teams.length : teams.filter((team) => team.phaseAccess?.[phase.phase]).length })) };
 }
 
 export async function phaseTeams({ phase, search, filter, page, limit }) {
@@ -215,9 +234,34 @@ async function shiftIntoPhase2(actor, body, control) {
     });
 }
 
+// Pages through the losing cohort after the qualifiers have moved, so a
+// qualifier that was skipped for a concurrent change stays put for review
+// instead of being sent down the losing branch.
+async function moveLosingCohort(actor, body, opened, qualifierIds) {
+  let cursor, changed = 0, skipped = 0, interrupted = false, batch = 0;
+  while (true) {
+    const current = await loadControl();
+    if (current.revision !== opened.revision || current.paused) { interrupted = true; break; }
+    const cohort = losingCohort(qualifierIds);
+    if (cursor) cohort._id.$gt = cursor;
+    const teams = await User.find(cohort).select("teamId currentStoryId phaseAccessRevision").sort({ _id: 1 }).limit(200).lean();
+    if (!teams.length) break;
+    cursor = teams.at(-1)._id;
+    const { moved, unchanged } = await moveTeamsBatch(actor, body, `phase-2-to-3-losing/batch-${++batch}`, PHASE3_LOSING_START, teams, {
+      fieldsFor: () => ({ "phaseAccess.3": true, currentStoryId: PHASE3_LOSING_START }),
+      matchFor: (team) => ({ _id: team._id, role: "user", currentStoryId: team.currentStoryId, ...phaseRevisionFilter(team) }),
+      entryFor: (team) => ({ id: String(team._id), teamId: team.teamId }),
+      skipReason: "Team progress or selection changed",
+    });
+    changed += moved.length; skipped += unchanged.length;
+  }
+  return { changed, skipped, interrupted, batches: batch };
+}
+
 async function shiftIntoPhase3(actor, body, control) {
   const destination = PHASES[2];
   if (!destination.contentAvailable || !destination.startNode) throw new AppError(400, "Phase 3 story content is unavailable.");
+  if (STORY_PHASE.get(PHASE3_LOSING_START) !== 3) throw new AppError(400, "The Phase 3 losing branch is unavailable.");
   const leaders = await phase3Candidates();
   const candidates = leaders.filter((team) => team.ready);
   const snapshot = leaders.map(({ _id, teamId, rank, points, currentStoryId, state }) => ({ id: String(_id), teamId, rank, points: points ?? 0, currentStoryId, state }));
@@ -230,7 +274,7 @@ async function shiftIntoPhase3(actor, body, control) {
         { $set: { "phases.1.open": false, "phases.2.open": false, "phases.3.open": true }, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
       if (!opened) throw new AppError(409, "Event settings changed. Refresh and review them.");
       let moved = [], skippedTeams = [], interrupted = false;
-      // Top-30 cohort is already fully loaded; one control check covers the whole batch.
+      // Top-31 cohort is already fully loaded; one control check covers the whole batch.
       if (candidates.length) {
         const current = await loadControl();
         if (current.paused || current.revision !== opened.revision) {
@@ -250,10 +294,14 @@ async function shiftIntoPhase3(actor, body, control) {
           }));
         }
       }
-      const changed = moved.length, skipped = skippedTeams.length;
-      const message = `Phase 3 opened.${changed ? ` ${changed} top-30 team${changed === 1 ? "" : "s"} moved from Phase 2.` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
-      return { status: interrupted ? "failed" : "completed", value: { message, changed, skipped, interrupted },
-        audit: { from: 2, to: 3, destination: destination.startNode, changed, skipped, interrupted, moved, skippedTeams, revision: opened.revision } };
+      const losingBranch = interrupted ? { changed: 0, skipped: 0, interrupted: false, batches: 0 }
+        : await moveLosingCohort(actor, body, opened, candidates.map((team) => team._id));
+      interrupted = interrupted || losingBranch.interrupted;
+      const changed = moved.length, skipped = skippedTeams.length + losingBranch.skipped, losing = losingBranch.changed;
+      const message = `Phase 3 opened.${changed ? ` ${changed} top-${PHASE3_QUALIFIERS} team${changed === 1 ? "" : "s"} moved to ${destination.startNode}.` : ""}${losing ? ` ${losing} other Phase 2 team${losing === 1 ? "" : "s"} moved to the losing branch (${PHASE3_LOSING_START}).` : ""}${skipped ? ` ${skipped} changed teams skipped; review the audit log.` : ""}${interrupted ? " Shift stopped because event settings changed. Review the audit log before retrying." : ""}`;
+      return { status: interrupted ? "failed" : "completed", value: { message, changed, losing, skipped, interrupted },
+        audit: { from: 2, to: 3, destination: destination.startNode, changed, skipped, interrupted, moved, skippedTeams,
+          losingBranch: { destination: PHASE3_LOSING_START, changed: losing, skipped: losingBranch.skipped, batches: losingBranch.batches }, revision: opened.revision } };
     });
 }
 
