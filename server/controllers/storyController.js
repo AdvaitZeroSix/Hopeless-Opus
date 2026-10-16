@@ -138,7 +138,7 @@ export const updateUserStoryOnLevelEnd = asyncHandler((req, res) => advanceTeam(
 // nodes (unlike the old /all dump of the entire STORY array).
 export const getUpcomingNodes = asyncHandler(async (req, res) => {
   const control = await runningControl();
-  const user = await User.findById(req.user._id).select("currentStoryId").lean();
+  const user = await User.findById(req.user._id).select("currentStoryId phaseAccess phaseCompletion teamId").lean(); // the fields phaseStatus() reads
   if (!user) throw new AppError(404, "User not found");
   const currentPhase = STORY_PHASE.get(user.currentStoryId) || 1;
   assertPhaseAccess(user, control, currentPhase);

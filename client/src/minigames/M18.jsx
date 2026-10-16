@@ -605,7 +605,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
         <div
           className={`absolute font-cinzel transition-all duration-700 pointer-events-none select-none flex flex-col items-center justify-center z-10 ${
             targetRevealed
-              ? "opacity-100 scale-110 drop-shadow-[0_0_24px_rgba(245,158,11,1)]"
+              ? "opacity-100 drop-shadow-[0_0_24px_rgba(245,158,11,1)]"
               : "opacity-45"
           }`}
           style={{
@@ -615,7 +615,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
           }}
         >
           <span
-            className={`text-[clamp(1.8rem,3.4vw,3.2rem)] tracking-[0.25em] font-black uppercase transition-colors duration-500 ${
+            className={`text-[clamp(1.3rem,2.3vw,2.1rem)] tracking-[0.25em] pl-[0.25em] font-black uppercase transition-colors duration-500 ${
               targetRevealed ? "text-[#fff2be]" : "text-[#cbb389]"
             }`}
             style={{
@@ -627,7 +627,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
             XV
           </span>
           {targetRevealed && (
-            <span className="text-[clamp(0.65rem,1vw,0.95rem)] font-bold tracking-[0.25em] text-amber-300 -mt-0.5 uppercase animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+            <span className="text-[clamp(0.5rem,0.7vw,0.7rem)] font-bold tracking-[0.2em] pl-[0.2em] text-amber-300 -mt-0.5 uppercase animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
               ✥ Chamber Clue: Target Sum (XV) ✥
             </span>
           )}
@@ -638,7 +638,7 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
           ref={containerRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMoveContainer}
-          className={`absolute aspect-square select-none touch-none pointer-events-auto ${
+          className={`absolute aspect-square select-none touch-none pointer-events-auto h-[min(76%,calc(100%_-_225px))] max-[1100px]:h-[min(76%,calc(100%_-_265px))] ${
             draggingRing !== null
               ? "cursor-grabbing"
               : isHoveringRotatable
@@ -648,7 +648,6 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
           style={{
             left: "50%",
             top: "48.25%",
-            height: "76%",
             transform: "translate(-50%, -50%)",
           }}
         >
@@ -1055,8 +1054,10 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
       )}
 
       {/* Timer & Progress Header - Viewport Top */}
-      <div className="absolute top-2 sm:top-3 md:top-4 inset-x-0 flex flex-col items-center pointer-events-auto z-20 px-3 text-center font-cinzel">
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+      <div className="absolute top-2 sm:top-3 md:top-4 inset-x-0 flex flex-col items-center pointer-events-none z-20 px-3 sm:px-5 text-center font-cinzel">
+        {/* Timer sits at the left edge and Target at the right, leaving the
+            centre free so neither pill covers the XV engraving. */}
+        <div className="flex w-full items-start justify-between gap-2.5 sm:gap-4">
           {/* 5-minute Countdown Timer */}
           <div
             className={`inline-flex items-center gap-2 px-4 sm:px-6 py-1.5 sm:py-2.5 rounded-full backdrop-blur-md border-2 text-sm sm:text-base md:text-lg font-bold tracking-wider shadow-[0_4px_20px_rgba(0,0,0,0.85)] ${
@@ -1106,9 +1107,11 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
       </div>
 
       {/* Bottom Controls - Viewport Bottom */}
-      <div className="absolute bottom-2 sm:bottom-3 md:bottom-4 inset-x-0 flex flex-col items-center gap-2 sm:gap-2.5 pointer-events-auto z-20 px-3 font-cinzel">
-        {/* Ring Step Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
+      <div className="absolute bottom-2 sm:bottom-3 md:bottom-4 inset-x-0 flex flex-col items-center gap-1 sm:gap-1.5 pointer-events-none z-20 px-3 font-cinzel">
+        {/* Ring step buttons and action buttons share one row so the panel stays
+            short and does not cover the lowest numbers of the wheel. */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pointer-events-auto">
+          {/* Ring Step Buttons */}
           <div className="flex items-center gap-2 sm:gap-3 bg-[#140e0a]/90 backdrop-blur-md px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-xl border border-stone-700/80 shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
             <span className="text-[#d8c7b0] font-bold text-xs sm:text-sm tracking-wider">
               Ring 1 (Mid):
@@ -1156,10 +1159,9 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
               ↻
             </button>
           </div>
-        </div>
 
-        {/* Action Buttons: Skip, Instructions & Hint */}
-        <div className="flex gap-3 sm:gap-4">
+          {/* Action Buttons: Skip, Instructions & Hint */}
+          <div className="flex gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleSkip}
@@ -1186,12 +1188,13 @@ export default function M18({ onComplete, session, onSessionUpdate }) {
           >
             {targetRevealed ? "Hint: Inspect Wall Inscription (XV)" : "Hint: Seek Guidance"}
           </button>
+          </div>
         </div>
 
         {/* Instructions Tip */}
-        <div className="text-[#dfd2be] drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] text-xs sm:text-sm max-w-lg text-center leading-normal font-medium">
+        <div className="text-[#dfd2be] drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] text-xs sm:text-sm max-w-3xl text-center leading-normal font-medium">
           {targetRevealed
-            ? "Inspect the Roman numeral XV inscribed on the stone wall above the wheel! Rotate the rings until all 12 radial columns equal XV."
+            ? "The Roman numeral XV on the wall is your target. Make all 12 columns equal XV."
             : "The target sum is hidden in the chamber. Seek the hint for guidance."}
         </div>
       </div>

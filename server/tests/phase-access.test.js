@@ -75,10 +75,14 @@ test("phase admission requires completion, team selection and a manual opening",
     assert.equal(entered.inventory.keepsake, true);
     assert.equal((await request('/story/phase-access', { token: player })).data.allowed, true);
     assert.equal((await request('/story/current/me', { token: player })).data.story.storyID, '2_1001');
+    const upcoming = await request('/story/upcoming?limit=3', { token: player }); // asset prefetch must work for a selected team
+    assert.equal(upcoming.status, 200);
+    assert.equal(upcoming.data.nodes[0].storyID, '2_1001');
     assert.equal((await advance('55')).status, 409); // Stale node after the shift.
     assert.equal((await select(false, entered.phaseAccessRevision)).status, 200);
     assert.equal((await request('/story/current/me', { token: player })).status, 423);
     assert.equal((await advance('2_1001')).status, 423);
+    assert.equal((await request('/story/upcoming', { token: player })).status, 423); // and stay gated once deselected
     const deselected = await User.findById(team._id);
     assert.equal((await select(true, deselected.phaseAccessRevision)).status, 200);
     assert.equal((await release(false, 1)).status, 200);
