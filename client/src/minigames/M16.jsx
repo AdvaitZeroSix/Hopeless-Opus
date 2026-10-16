@@ -3,6 +3,7 @@ import useMinigameOutcome from '../useMinigameOutcome.js'
 import { api } from '../lib/api.js'
 import { beginMinigame } from '../lib/beginMinigame.js'
 
+
 import { M16_ASSETS } from './minigameAssets.js'
 
 const {
@@ -45,6 +46,7 @@ function loadLocalSession() {
 // Grid geometry: every wall is a unit-length segment anchored at an integer
 // grid point, described as {o: 'H' | 'V', x, y}. A horizontal wall at (x, y)
 // spans from (x, y) to (x + 1, y); a vertical wall spans (x, y) to (x, y + 1).
+
 const keyOf = ({ o, x, y }) => `${o}:${x},${y}`
 
 const LEVELS = [
@@ -53,6 +55,7 @@ const LEVELS = [
     cols: 3,
     rows: 2,
     movesAllowed: 2,
+    allowHorizontalReflection: true,
     initial: [
       { o: 'H', x: 1, y: 0 },
       { o: 'V', x: 1, y: 0 },
@@ -96,27 +99,60 @@ const LEVELS = [
       { o: 'H', x: 1, y: 2 },
       { o: 'H', x: 2, y: 2 },
     ],
-    target: [
-      // top square (col 1-2, row 0-1)
-      { o: 'H', x: 1, y: 0 },
-      { o: 'V', x: 1, y: 0 },
-      { o: 'V', x: 2, y: 0 },
-      { o: 'H', x: 1, y: 1 },
-      // right square (col 2-3, row 1-2), sharing only the top square's
-      // bottom-right corner, not an edge
-      { o: 'H', x: 2, y: 1 },
-      { o: 'V', x: 2, y: 1 },
-      { o: 'V', x: 3, y: 1 },
-      { o: 'H', x: 2, y: 2 },
-      // bottom square (col 1-2, row 2-3), sharing only the right square's
-      // bottom-left corner
-      { o: 'H', x: 1, y: 2 },
-      { o: 'V', x: 1, y: 2 },
-      { o: 'V', x: 2, y: 2 },
-      { o: 'H', x: 1, y: 3 },
-    ],
+    requiredSquares: 3,
   },
 ]
+
+
+// Count all closed squares, including larger squares made of multiple walls.
+function analyzeSquares(level, occupied) {
+  let count = 0
+  const usedWalls = new Set()
+  for (let size = 1; size <= Math.min(level.cols, level.rows); size += 1) {
+    for (let x = 0; x + size <= level.cols; x += 1) {
+      for (let y = 0; y + size <= level.rows; y += 1) {
+        let closed = true
+        for (let offset = 0; offset < size; offset += 1) {
+          if (!occupied.has(keyOf({ o: 'H', x: x + offset, y })) ||
+              !occupied.has(keyOf({ o: 'H', x: x + offset, y: y + size })) ||
+              !occupied.has(keyOf({ o: 'V', x, y: y + offset })) ||
+              !occupied.has(keyOf({ o: 'V', x: x + size, y: y + offset }))) {
+            closed = false
+            break
+          }
+        }
+        if (closed) {
+          count += 1
+          for (let offset = 0; offset < size; offset += 1) {
+            usedWalls.add(keyOf({ o: 'H', x: x + offset, y }))
+            usedWalls.add(keyOf({ o: 'H', x: x + offset, y: y + size }))
+            usedWalls.add(keyOf({ o: 'V', x, y: y + offset }))
+            usedWalls.add(keyOf({ o: 'V', x: x + size, y: y + offset }))
+          }
+        }
+      }
+    }
+  }
+  return { count, usedWalls }
+}
+
+function isSolvedLayout(level, segments) {
+  const actual = new Set(segments.map(keyOf))
+  if (segments.length !== level.initial.length || actual.size !== segments.length) return false
+  if (!segments.every(({ o, x, y }) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 &&
+    (o === 'H' ? x < level.cols && y <= level.rows : o === 'V' && x <= level.cols && y < level.rows))) return false
+  if (level.requiredSquares) {
+    const { count, usedWalls } = analyzeSquares(level, actual)
+    return count === level.requiredSquares && usedWalls.size === actual.size
+  }
+  const matches = (target) => target.every(segment => actual.has(keyOf(segment)))
+  return matches(level.target) || Boolean(level.allowHorizontalReflection && matches(
+    level.target.map(segment => ({
+      ...segment,
+      x: level.cols - segment.x - (segment.o === 'H' ? 1 : 0),
+    })),
+  ))
+}
 
 const UNIT = 130
 const THICK = 20
@@ -217,12 +253,16 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
   )
   const [levelSolved, setLevelSolved] = useState(false)
   const [complete, setComplete] = useState(false)
+  const [continueRequested, setContinueRequested] = useState(false)
   const [failed, setFailed] = useState(false)
   const [retriesUsed, setRetriesUsed] = useState(
     session?.retries ?? 0,
   )
   const [message, setMessage] = useState('')
 
+  const gameRef = useRef(null)
+  const boardRef = useRef(null)
+  const [boardScale, setBoardScale] = useState(1)
   const sessionInitRef = useRef(false)
   const handleLoseRef = useRef(false)
 
@@ -246,7 +286,12 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
     return null
   }, [complete, finalGameOver, retriesUsed, secondsRemaining, timerDurationSeconds])
 
-  useMinigameOutcome(outcome, onComplete)
+  // Keep the solved board visible until the player chooses to continue.
+  useMinigameOutcome(
+    complete && !continueRequested ? null : outcome,
+    onComplete,
+    complete ? 0 : 3500,
+  )
 
   // Sync authoritative session once (StrictMode-safe): timer from startedAt,
   // retries from server, board from sessionStorage. Skips intro on reload.
@@ -365,11 +410,6 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
     [segments],
   )
 
-  const targetKeys = useMemo(
-    () => new Set(level.target.map(keyOf)),
-    [level],
-  )
-
   const completeCells = useMemo(
     () => countSquares(level, occupiedKeys),
     [level, occupiedKeys],
@@ -387,9 +427,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
   // budget runs dry without a solve — checked right after each move rather
   // than reactively, since placeWall is the only place segments change.
   const resolveAfterMove = (nextSegments, nextMovesUsed) => {
-    const solved =
-      nextSegments.length === level.target.length &&
-      nextSegments.every((seg) => targetKeys.has(keyOf(seg)))
+    const solved = isSolvedLayout(level, nextSegments)
 
     if (solved) {
       setLevelSolved(true)
@@ -534,21 +572,46 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
   const width = PAD * 2 + level.cols * UNIT
   const height = PAD * 2 + level.rows * UNIT
 
+  useEffect(() => {
+    const resizeBoard = () => {
+      const game = gameRef.current
+      const board = boardRef.current
+      if (!game || !board) return
+      // The sandbox toolbar remains accessible; standalone play uses the whole viewport.
+      game.style.setProperty('--m16-top', `${Math.max(0, game.getBoundingClientRect().top)}px`)
+      setBoardScale(Math.min((board.clientWidth - 32) / width, (board.clientHeight - 32) / height, 1.65))
+    }
+    const observer = new ResizeObserver(resizeBoard)
+    observer.observe(boardRef.current)
+    window.addEventListener('resize', resizeBoard)
+    resizeBoard()
+    return () => { observer.disconnect(); window.removeEventListener('resize', resizeBoard) }
+  }, [width, height])
+
   return (
     <main
-      className="relative min-h-screen overflow-hidden bg-[#0b0704] font-serif text-[#f2d59a]"
+      ref={gameRef}
+      className="m16-game relative h-[calc(100dvh-var(--m16-top,0px))] min-h-0 overflow-hidden bg-[#0b0704] font-serif text-[#f2d59a]
+        [&_.m16-chamber]:flex [&_.m16-chamber]:flex-col [&_.m16-chamber]:w-full [&_.m16-chamber]:max-w-none [&_.m16-chamber]:h-full [&_.m16-chamber]:p-[clamp(10px,1.5vw,22px)] [&_.m16-chamber]:gap-[clamp(8px,1.5vh,16px)] [&_.m16-chamber]:rounded-none
+        [&_.m16-toolbar]:flex-none [&_.m16-toolbar]:m-0 [&_.m16-toolbar]:px-3 [&_.m16-toolbar]:py-2 [&_.m16-toolbar]:gap-3 [&_.m16-toolbar>span]:text-[#211508] [&_.m16-toolbar_button]:text-[#211508]
+        [&_.m16-clue]:flex-none [&_.m16-clue]:m-0 [&_.m16-clue]:text-[clamp(14px,1.3vw,20px)] [&_.m16-clue]:leading-normal [&_.m16-clue]:whitespace-pre-line
+        [&_.m16-board-area]:flex-1 [&_.m16-board-area]:min-h-0 [&_.m16-board]:w-full [&_.m16-board]:max-w-none [&_.m16-board]:h-full [&_.m16-board]:min-h-0 [&_.m16-board]:bg-[#120e09] [&_.m16-board>img]:object-cover [&_.m16-board>img]:opacity-[.86]
+        [&_.m16-wall]:z-[2] [&_.m16-wall]:transition-[left,top,width,height,transform,filter,box-shadow] [&_.m16-wall]:[transition-duration:480ms,480ms,480ms,480ms,240ms,240ms,240ms] [&_.m16-wall]:ease-[cubic-bezier(.22,1,.36,1)]
+        [&_.m16-wall[aria-pressed=true]]:z-[3] [&_.m16-wall[aria-pressed=true]]:[transform:translateY(-4px)_scale(1.06)] [&_.m16-wall[aria-pressed=true]]:brightness-[1.18] [&_.m16-wall[aria-pressed=true]]:shadow-[0_10px_18px_#0009,0_0_18px_#f2c86c99]
+        [&_.m16-wall:focus-visible]:outline-2 [&_.m16-wall:focus-visible]:outline-[#ffe3a1] [&_.m16-wall:focus-visible]:outline-offset-4 [&_[data-slot]:focus-visible]:outline-2 [&_[data-slot]:focus-visible]:outline-[#ffe3a1] [&_[data-slot]:focus-visible]:outline-offset-4
+        [&_.m16-next]:flex-none [&_.m16-next]:m-0 [&_.m16-feedback]:flex-none [&_.m16-feedback]:m-0 [&_.m16-feedback:empty]:hidden motion-reduce:[&_.m16-wall]:transition-none motion-reduce:[&_.m16-chamber]:transition-none"
       aria-label="Temple wall-and-square puzzle"
     >
       <section
         className={[
-          'relative isolate mx-auto box-border w-full max-w-[1100px] rounded-sm border border-[#c89548]/45 bg-[#090706]/72 p-[clamp(18px,2.6vw,32px)] shadow-[0_18px_60px_rgba(0,0,0,0.55),inset_0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-[1px]',
+          'm16-chamber relative isolate mx-auto box-border w-full max-w-[1100px] rounded-sm border border-[#c89548]/45 bg-[#090706]/72 p-[clamp(18px,2.6vw,32px)] shadow-[0_18px_60px_rgba(0,0,0,0.55),inset_0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-[1px]',
           'transition-[transform,opacity] duration-[1100ms] ease-in-out',
           hasStarted
             ? 'scale-100 translate-y-0 opacity-100'
             : 'scale-95 translate-y-10 opacity-0',
         ].join(' ')}
       >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
+        <div className="m16-toolbar mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#4a321e99] px-2 py-2">
           <span className="min-w-[100px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e3c886,#a97d3e)] px-3 py-2 text-center text-sm font-bold shadow-[inset_0_1px_#fff0bd,inset_0_-2px_#61421f99,0_2px_#5a3d2680]">
             Moves Left: {movesLeft}
           </span>
@@ -586,14 +649,15 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
           </div>
         </div>
 
-        <h2 className="mb-4 text-center text-lg font-bold uppercase tracking-[0.14em] text-[#f0dba8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+        <h2 className="m16-clue mb-4 text-center text-lg font-bold uppercase tracking-[0.14em] text-[#f0dba8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
           {level.title}
         </h2>
 
-        <div className="flex items-center justify-center">
+        <div className="m16-board-area flex items-center justify-center">
           <div
-            className="relative mx-auto w-full max-w-[760px] overflow-hidden rounded-[2px] border border-[#c89548]/45 bg-black shadow-[0_18px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(196,139,49,0.08)]"
-            style={{ aspectRatio: '3 / 2' }}
+            ref={boardRef}
+            className="m16-board relative mx-auto w-full max-w-[760px] overflow-hidden rounded-[2px] border border-[#c89548]/45 bg-black shadow-[0_18px_45px_rgba(0,0,0,0.55),0_0_35px_rgba(196,139,49,0.08)]"
+
           >
             <img
               src={BACKGROUND_IMAGE}
@@ -603,7 +667,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
 
             <div
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-              style={{ width, height }}
+              style={{ width, height, transform: `translate(-50%, -50%) scale(${boardScale})`, translate: 'none' }}
             >
             {/* grid rivet dots */}
             {Array.from({ length: level.cols + 1 }).map((_, x) =>
@@ -641,6 +705,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
                   type="button"
                   onClick={() => placeWall(slot)}
                   disabled={locked || !selectedId || movesLeft === 0}
+                  data-slot={slotKey}
                   aria-label={`Empty ${isHorizontal ? 'horizontal' : 'vertical'} slot`}
                   className={[
                     'absolute rounded-sm border border-dashed transition-all duration-200',
@@ -680,10 +745,11 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
                   type="button"
                   onClick={() => selectWall(seg.id)}
                   disabled={locked}
+                  data-wall={keyOf(seg)}
                   aria-label="Movable wall"
                   aria-pressed={selected}
                   className={[
-                    'absolute rounded-[3px] border border-[#4a4535] bg-[#a39a82] transition-all duration-300',
+                    'm16-wall absolute rounded-[3px] border border-[#4a4535] bg-[#a39a82] transition-all duration-300',
                     'shadow-[inset_0_1px_rgba(255,255,255,0.35),inset_0_-2px_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.55)]',
                     selected &&
                       'scale-105 border-[#f2c86c] shadow-[0_0_16px_rgba(242,200,108,0.85)]',
@@ -739,7 +805,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
         </div>
 
         {levelSolved && !complete && (
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="m16-next mt-5 flex flex-wrap justify-center gap-2">
             <button
               className="min-w-[148px] rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-6 py-2.5 font-bold text-[#211508] shadow-[0_0_18px_rgba(232,198,111,0.45)] transition hover:brightness-110"
               type="button"
@@ -766,7 +832,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
           </p>
         ) : (
           <p
-            className={`mt-4 min-h-6 text-center font-bold ${
+            className={`m16-feedback mt-4 min-h-6 text-center font-bold ${
               levelSolved
                 ? 'border border-[#75511d] bg-[#d4ae5d] p-2.5 text-[#31200c] shadow-[inset_0_0_14px_#ffeeb58a]'
                 : ''
@@ -812,7 +878,7 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
             <p className="text-base font-bold">
               Select a wall to lift it, then choose an empty slot to set it
               down. Each chamber grants only as many moves as walls named in
-              its title&mdash;use them all without completing every square and
+              its title&mdash;use them all without forming the required squares and
               the mechanism jams. Should the walls or the clock defeat you,
               the temple grants two more attempts before the trial ends for
               good.
@@ -900,9 +966,9 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
               Tap any wall to lift it&mdash;it will glow to show it is held.
               Tap an open slot in the grid to set it down there. Each chamber
               allows only as many wall-shifts as the number named in its
-              title; the moment you spend your last move without every cell
-              glowing as a complete square, the trial ends immediately. Align
-              every square across both chambers before the timer
+              title; the moment you spend your last move without forming the required
+              squares, the trial ends immediately. Form two squares in the first
+              chamber and any three squares in the second, with no spare walls, before the timer
               runs out. If you fail, you may press Play Again and try the
               whole trial afresh&mdash;but only twice. A third failure ends
               the trial for good.
@@ -963,6 +1029,14 @@ function M16({ globalTimer = null, onSolved, onComplete, session, onSessionUpdat
             <p className="mx-auto max-w-[280px] text-sm font-semibold leading-relaxed text-[#5b3d22]">
               Every wall rests true. You solved the puzzle correctly.
             </p>
+            <button
+              type="button"
+              className="mt-6 rounded border border-[#4b321d] bg-[linear-gradient(135deg,#e8c66f,#9e6c23)] px-8 py-2.5 font-bold text-[#211508] shadow-[inset_0_1px_#ffe8a8,inset_0_-3px_#5a391e99,0_3px_#4b302080] transition hover:brightness-110 disabled:opacity-60"
+              onClick={() => setContinueRequested(true)}
+              disabled={continueRequested}
+            >
+              Next
+            </button>
           </section>
         </div>
       )}
