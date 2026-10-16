@@ -488,7 +488,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
               setStarted(true);
               setScene("puzzle");
               setGameOver(true);
-              setShowLetter(true);
             } else {
               if (saved?.board) setBoard(saved.board);
               if (saved?.scene) setScene(saved.scene);
@@ -664,7 +663,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
 
         if (isSolved(nextBoard)) {
           setCompleted(true);
-          setShowLetter(true);
         }
 
         return nextBoard;
@@ -689,7 +687,6 @@ export default function M15({ onComplete, session, onSessionUpdate }) {
         if (currentTime <= 1) {
           clearInterval(timer);
           setGameOver(true);
-          setShowLetter(true);
           return 0;
         }
         return currentTime - 1;
