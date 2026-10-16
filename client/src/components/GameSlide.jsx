@@ -722,7 +722,7 @@ export default function GameSlide() {
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
       {/* Points badge: visible on /play, but hidden during phase 2 and phase 3 minigames (storyID prefixed "2_"/"3_") */}
-      {!/^[23]_/.test(activeMinigame || "") && (
+      {!/^[23]_/.test(activeMinigame || "") && !creditsPlaying && (
         <div
           className="fixed top-4 right-4 z-60 flex items-center gap-2 border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-4 py-2 rounded-full font-serif text-sm font-bold leading-none tracking-wide text-[#e8b65c] [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901]"
           title="Your team's points"
