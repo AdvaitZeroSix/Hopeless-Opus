@@ -1,7 +1,7 @@
 # Phase Access
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-16
+> **Date modified**: 2026-10-17
 > **Status**: Implemented for all three phases
 > **Classification**: game progression feature
 > **Summary**: Per-team qualification and manual event-day release.
@@ -13,6 +13,7 @@
 > - [API](../../docs/api.md), [Admin UI](../../client/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-17 AdvaitZeroSix — `GET /api/story/upcoming` now loads `phaseAccess`, `phaseCompletion` and `teamId` for its phase check; it selected only `currentStoryId`, so every selected Phase 2/3 team got 423 and the client never prefetched.
 > - 2026-10-16 Prasang Motwani — Phase 3 shift admits the top 30 Phase 2 finishers to 3_1 and moves every other team still in Phase 2 to the losing branch 3_L1; losing-branch teams never hold a top-30 slot.
 > - 2026-10-13 sparrow7559 — Phase 3 shift ranks only Phase 2 finishers before the top-30 cut, so lower-ranked finishers take the slots of unfinished leaders.
 > - 2026-10-13 sparrow7559 — make phase availability mutually exclusive (opening one phase closes the other two); Phase 1 → 2 now moves every team currently anywhere in Phase 1, not just those at its ending.

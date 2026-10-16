@@ -12,6 +12,10 @@ import assetMap from "../story/cloudinaryAssetMap.json";
 import { useQuery } from "@tanstack/react-query";
 import { runtimeStatus } from "../features/admin/api.js";
 import { getMe } from "../lib/api.js";
+import { minigameFor } from "../minigames/registry.js";
+import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
+import { preloadUpcoming } from "../story/preloadUpcoming.js";
+import { advanceStoryView } from "../story/advanceStoryView.js";
 
 function readStoredPoints() {
   try {
@@ -190,11 +194,6 @@ const getCharacterKey = (name) => {
   return null;
 };
 
-import { minigameFor } from "../minigames/registry.js";
-import { advanceStory, isMinigame, loadCurrentStory, loadPhaseAccess, predictNext } from "../story.js";
-import { preloadUpcoming } from "../story/preloadUpcoming.js";
-import { advanceStoryView } from "../story/advanceStoryView.js";
-
 /**
  * The /play visual novel.
  *
@@ -250,7 +249,19 @@ export default function GameSlide() {
   const refreshPhaseAccess = teamAccess.refetch;
   const phaseAvailable = teamAccess.data?.allowed;
   const phaseLocked = phaseAvailable === false;
-  const phaseGate = phaseLocked || Boolean(teamAccess.data?.atBoundary);
+  const isPhase3Ending = Boolean(teamAccess.data?.atBoundary && teamAccess.data?.currentPhase === 3);
+  const [finalSceneDone, setFinalSceneDone] = useState(false);
+  const [showCredits, setShowCredits] = useState(true);
+  // Credits play with sound (the HUD toggle defaults to muted); this is their own toggle.
+  const [creditsMuted, setCreditsMuted] = useState(false);
+  const creditsRef = useRef(null);
+  // Every Phase 3 ending is a real scene, so the team reads it before the credits roll
+  // instead of the gate covering it the moment the checkpoint lands on it.
+  const awaitingFinalScene =
+    isPhase3Ending && !finalSceneDone && !phaseLocked && !(error && !story) &&
+    (!story || story.storyID === teamAccess.data?.currentStoryId);
+  const phaseGate = phaseLocked || (Boolean(teamAccess.data?.atBoundary) && !awaitingFinalScene);
+  const creditsPlaying = !paused && phaseGate && isPhase3Ending && showCredits;
   // Opening poem (01a): 0 = left half shown, 1 = both halves shown
   const [poemStage, setPoemStage] = useState(0);
 
@@ -282,6 +293,8 @@ export default function GameSlide() {
     setDisplayedText("");
     setIsLineComplete(false);
     setPoemStage(0);
+    setFinalSceneDone(false);
+    setShowCredits(true);
 
     // Visual crossfade
     setBgTransition(true);
@@ -545,6 +558,10 @@ export default function GameSlide() {
 
     // Pure video cutscene with no dialogue box
     if (isCutscene) {
+      if (awaitingFinalScene) {
+        setFinalSceneDone(true);
+        return;
+      }
       advance(story.storyID, { choiceIndex: 0 });
       return;
     }
@@ -578,9 +595,15 @@ export default function GameSlide() {
       return;
     }
 
-    // 4. Otherwise move on — the server resolves nextID[0], minigame or scene
+    // 4. The last line of a Phase 3 ending hands over to the credits
+    if (awaitingFinalScene) {
+      setFinalSceneDone(true);
+      return;
+    }
+
+    // 5. Otherwise move on — the server resolves nextID[0], minigame or scene
     advance(story.storyID, { choiceIndex: 0 });
-  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem]);
+  }, [story, isLineComplete, currentLineIndex, skipCurrentLine, advance, activeMinigame, paused, phaseGate, poemStage, isCutscene, isPoem, awaitingFinalScene]);
 
   // Keyboard navigation (Space or Right Arrow)
   useEffect(() => {
@@ -627,6 +650,18 @@ export default function GameSlide() {
   // The <audio>/<video> `muted` props follow this; no story node has music yet,
   // so gating on audioRef made cutscene sound impossible to turn on.
   const toggleMute = () => setIsMuted((m) => !m);
+
+  // Start the credits with sound; if the browser refuses, play them muted instead
+  // of leaving a frozen frame (the credits toggle lets the player turn sound on).
+  useEffect(() => {
+    const video = creditsRef.current;
+    if (!creditsPlaying || !video) return;
+    video.play().catch(() => {
+      video.muted = true;
+      setCreditsMuted(true);
+      video.play().catch(() => {});
+    });
+  }, [creditsPlaying]);
 
   // Time Jump Transition detection
   const timeJumpData = useMemo(() => {
@@ -687,7 +722,7 @@ export default function GameSlide() {
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans text-gray-100">
       {/* Points badge: visible on /play, but hidden during phase 2 and phase 3 minigames (storyID prefixed "2_"/"3_") */}
-      {!/^[23]_/.test(activeMinigame || "") && (
+      {!/^[23]_/.test(activeMinigame || "") && !creditsPlaying && (
         <div
           className="fixed top-4 right-4 z-60 flex items-center gap-2 border-2 border-[#965d19] bg-[linear-gradient(135deg,#1d0f06,#5b3211_48%,#170b04)] px-4 py-2 rounded-full font-serif text-sm font-bold leading-none tracking-wide text-[#e8b65c] [outline:1px_solid_#351b08] [text-shadow:1px_2px_3px_#1b0b03] shadow-[inset_0_0_0_2px_#ab6d22,inset_0_0_14px_#050201,0_2px_8px_#160901]"
           title="Your team's points"
@@ -696,16 +731,76 @@ export default function GameSlide() {
           <span>{points} pts</span>
         </div>
       )}
-      {paused && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert"><section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center"><h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2><p className="text-sm leading-6">{controls.data.notice || "Please wait for an administrator to resume the event."}</p><p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p><a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a></section></div>}
-      {!paused && phaseGate && <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6"><section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
-        <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">Hopeless Opus · Day {teamAccess.data.currentPhase}</p>
-        <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">{teamAccess.data.atBoundary ? `Phase ${teamAccess.data.currentPhase} complete` : `Phase ${teamAccess.data.phase} is locked`}</h2>
-        <p role="status" className="text-sm leading-6 text-amber-100/80">{teamAccess.data.message}</p>
-        <p className="mt-4 text-xs leading-5 text-amber-100/60">Your team's checkpoint is saved. This page checks for admin access changes automatically.</p>
-        {teamAccess.data.allowed && <button type="button" className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50" disabled={busy || !story} onClick={() => advance(teamAccess.data.currentStoryId, { choiceIndex: 0 })}>Continue to Phase {teamAccess.data.phase}</button>}
-        {error && teamAccess.data.allowed && <p role="alert" className="mt-4 text-sm text-rose-200">{error}</p>}
-        <a className="mt-6 block text-sm text-amber-200 underline" href="/">Back to home</a>
-      </section></div>}
+      {paused && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6" role="alert">
+          <section className="max-w-md rounded-xl border border-amber-400/30 bg-admin-sidebar p-8 text-center">
+            <h2 className="mb-3 text-2xl font-semibold text-amber-200">Event paused</h2>
+            <p className="text-sm leading-6">{controls.data?.notice || "Please wait for an administrator to resume the event."}</p>
+            <p className="mt-4 text-xs text-slate-400">Your saved checkpoint is retained. In-game timers continue in this version.</p>
+            <a className="mt-5 inline-block text-sm text-amber-200" href="/">Back to home</a>
+          </section>
+        </div>
+      )}
+      {creditsPlaying && (
+        <>
+          <video
+            key="end-credits-video"
+            ref={creditsRef}
+            src="/hoend.mp4"
+            autoPlay
+            playsInline
+            muted={creditsMuted}
+            onEnded={() => setShowCredits(false)}
+            onClick={() => setShowCredits(false)}
+            className="fixed inset-0 w-full h-full object-cover z-50 bg-black cursor-pointer"
+          />
+          {/* The HUD toggle sits under the video, so the credits carry their own */}
+          <button
+            type="button"
+            onClick={() => setCreditsMuted((m) => !m)}
+            className="fixed bottom-4 right-4 z-[60] p-3 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-gray-200 transition-all hover:scale-105"
+            title={creditsMuted ? "Unmute Audio" : "Mute Audio"}
+          >
+            {creditsMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          </button>
+        </>
+      )}
+      {!paused && phaseGate && (!isPhase3Ending || !showCredits) && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/85 p-6">
+          <section className="max-w-lg rounded-xl border border-amber-400/30 bg-amber-950 p-8 text-center" aria-labelledby="phase-gate-title">
+            <p className="mb-3 text-xs uppercase tracking-widest text-amber-300">
+              Hopeless Opus · Day {teamAccess.data?.currentPhase}
+            </p>
+            <h2 id="phase-gate-title" className="mb-4 font-serif text-3xl text-amber-100">
+              {teamAccess.data?.atBoundary ? `Phase ${teamAccess.data?.currentPhase} complete` : `Phase ${teamAccess.data?.phase} is locked`}
+            </h2>
+            <p role="status" className="text-sm leading-6 text-amber-100/80">
+              {isPhase3Ending ? "That is the end of the story. Thank you for playing." : teamAccess.data?.message}
+            </p>
+            <p className="mt-4 text-xs leading-5 text-amber-100/60">
+              Your team's checkpoint is saved. This page checks for admin access changes automatically.
+            </p>
+            {teamAccess.data?.allowed && !isPhase3Ending && (
+              <button
+                type="button"
+                className="mt-6 rounded-lg bg-amber-200 px-6 py-3 font-semibold text-amber-950 disabled:opacity-50"
+                disabled={busy || !story}
+                onClick={() => advance(teamAccess.data?.currentStoryId, { choiceIndex: 0 })}
+              >
+                Continue to Phase {teamAccess.data?.phase}
+              </button>
+            )}
+            {error && teamAccess.data?.allowed && (
+              <p role="alert" className="mt-4 text-sm text-rose-200">
+                {error}
+              </p>
+            )}
+            <a className="mt-6 block text-sm text-amber-200 underline" href="/">
+              Back to home
+            </a>
+          </section>
+        </div>
+      )}
       {/* Background Image or Cutscene Video */}
       {isVideo ? (
         <video
@@ -875,7 +970,6 @@ export default function GameSlide() {
               }`}
             >
               {/* Only the character who is speaking shows a portrait, overlapping the dialogue card's upper corner. */}
-
               {sceneParticipants.left && sceneParticipants.left.avatarKey && assetMap[sceneParticipants.left.avatarKey] && activeSpeakerSide === "left" && !currentLineData.isAction && (
                 <div
                   className={`pointer-events-none absolute -top-12 -left-6 z-10 flex items-center gap-3 transition-all duration-300 sm:-left-10 ${
