@@ -17,6 +17,7 @@
 > - Related docs: [User model](../server/docs/models/user.md), [Auth pages](../client/docs/auth.md)
 >
 > **Change log:**
+> - 2026-10-19 sparrow7559 — fix `registration.test.js`'s three stale assertions left over from the migration below (see §4 "Tests"): (1) it asserted a client-supplied `teamId` round-tripped unchanged, which is false since §2.1 made `teamId` server-generated; (2) it asserted `teamLeader`/`player2` round-tripped `delegateId`/`registrationNumber`/`institute`, which §2.2–2.4 made optional-and-dropped; (3) unrelated to this migration but found while fixing the above, two story-graph nodes the same test walked through (`2_4L`, `2_4m`, `2_4n`) no longer exist in `storyphase2new.json` — the test was repointed at the current equivalent nodes. No application code changed; `registerUser`'s behavior was already correct, only the test was stale.
 > - 2026-10-19 sparrow7559 — first version, documents the open-registration migration.
 
 ---
@@ -139,8 +140,8 @@ table and §2 before assuming it's a bug — it's very likely one of the above.
   (see commented call sites removed in this migration — reintroduce the call
   plus the `required: true` constraint in `user.js` if strict enforcement is
   wanted again).
-- **Tests**: `server/tests/registration.test.js` still has one test asserting
-  a client-supplied `teamId`/`delegateId` round-trips unchanged — that
-  assertion is now false by design and needs updating to assert against the
-  server-generated pattern instead (tracked separately, not yet fixed as of
-  this doc's date).
+- **Tests**: `server/tests/registration.test.js` now matches this migration —
+  see the 2026-10-19 changelog entry above for what was fixed and why. It now
+  asserts the response's `teamId` matches the server-generated `TEAM#####`
+  pattern and differs from the client-supplied value, and that
+  `teamLeader`/`player2` round-trip only `name`/`email`/`phone`.

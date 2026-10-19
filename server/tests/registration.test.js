@@ -18,6 +18,8 @@ test('game registrations appear in the shared admin directory and counts', { tim
   t.after(async () => { await new Promise((resolve) => server.close(resolve)); await mongoose.disconnect(); await mongo.stop(); });
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const member = (name, suffix) => ({ name, delegateId: `D-${suffix}`, email: `${suffix}@example.test`, phone: '9999999999', registrationNumber: `R-${suffix}`, institute: 'Test Institute' });
+  // Open registration keeps only name/email/phone; teamId is server-generated and delegateId/registrationNumber/institute are dropped. See docs/OPEN-REGISTRATION.md.
+  const acceptedMember = ({ name, email, phone }) => ({ name, email, phone });
   const password = crypto.randomBytes(16).toString('hex');
   const admin = await User.create({ teamId: 'OPERATIONS', role: 'admin', teamLeader: member('Event Admin', 'admin'), password: await hashPassword(password) });
   await User.init();
@@ -38,9 +40,10 @@ test('game registrations appear in the shared admin directory and counts', { tim
   assert.equal(directory.data.total, 1);
   const registered = directory.data.teams[0];
   assert.equal(registered._id, registration.data.user._id);
-  assert.equal(registered.teamId, payload.teamId);
-  assert.deepEqual(registered.teamLeader, payload.teamLeader);
-  assert.deepEqual(registered.player2, payload.player2);
+  assert.match(registered.teamId, /^TEAM\d{5}$/); // server-generated, never the client-supplied teamId
+  assert.notEqual(registered.teamId, payload.teamId);
+  assert.deepEqual(registered.teamLeader, acceptedMember(payload.teamLeader));
+  assert.deepEqual(registered.player2, acceptedMember(payload.player2));
   assert.equal(registered.currentStoryId, '01a');
   assert.equal(registered.password, undefined);
   const counts = (await adminRequest('/analytics')).data;
@@ -70,17 +73,18 @@ test('game registrations appear in the shared admin directory and counts', { tim
   assert.equal(levelEnd.data.nextStory.storyID, '2_1002a');
   await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_3G', inventory: { clue: true, pillars: { materials: true, knowledge: true, power: false } } } });
   const current = await request('/story/current/me', { token: playerToken });
-  assert.deepEqual(current.data.story.nextID, ['2_4a']);
+  assert.deepEqual(current.data.story.nextID, ['2_MG11']);
   const next = await request('/story/current/choice', { method: 'POST', token: playerToken, body: { storyId: '2_3G', choiceIndex: 0 } });
   assert.equal(next.status, 200);
-  assert.equal(next.data.nextStory.storyID, '2_4a');
+  assert.equal(next.data.nextStory, null); // landing on a minigame node returns `minigame`, not `nextStory`
+  assert.equal(next.data.minigame.id, '2_MG11');
   assert.equal(next.data.userState.inventory.clue, true);
-  await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_4L' } });
-  const ending = await request('/story/level-end', { method: 'POST', token: playerToken, body: { storyId: '2_4L' } });
+  await User.updateOne({ _id: saved._id }, { $set: { currentStoryId: '2_4m_m' } });
+  const ending = await request('/story/current/choice', { method: 'POST', token: playerToken, body: { storyId: '2_4m_m', choiceIndex: 0 } });
   assert.equal(ending.status, 200);
-  assert.equal(ending.data.nextStory.storyID, '2_4m');
+  assert.equal(ending.data.nextStory.storyID, '2_4n_m');
   assert.equal(ending.data.userState.inventory.pillars.power, true);
-  assert.deepEqual(ending.data.nextStory.nextID, ['2_4n']);
+  assert.deepEqual(ending.data.nextStory.nextID, ['2_501']);
 });
 
 test('a team can register with a single player', { timeout: 90000 }, async (t) => {

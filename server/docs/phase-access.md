@@ -1,7 +1,7 @@
 # Phase Access
 
 > **Author**: sashamakam
-> **Date modified**: 2026-10-17
+> **Date modified**: 2026-10-19
 > **Status**: Implemented for all three phases
 > **Classification**: game progression feature
 > **Summary**: Per-team qualification and manual event-day release.
@@ -13,6 +13,8 @@
 > - [API](../../docs/api.md), [Admin UI](../../client/docs/admin.md)
 >
 > **Change log:**
+> - 2026-10-19 sparrow7559 — `2_520a` (Phase 2's only terminal node) now chains to `3_1` in `storyphase2new.json` instead of dead-ending, matching the graph to "every Phase 2 finisher goes to the Phase 3 winning node." Graph authoring only: `assertPhaseAccess` still gates the actual Phase 3 walk behind an admin opening it for that team, same as before.
+> - 2026-10-19 sparrow7559 — Phase 3 shift drops the top-30 rank cutoff and the losing branch; every Phase 2 finisher now moves straight to the winning node 3_1.
 > - 2026-10-17 AdvaitZeroSix — `GET /api/story/upcoming` now loads `phaseAccess`, `phaseCompletion` and `teamId` for its phase check; it selected only `currentStoryId`, so every selected Phase 2/3 team got 423 and the client never prefetched.
 > - 2026-10-16 Prasang Motwani — Phase 3 shift admits the top 30 Phase 2 finishers to 3_1 and moves every other team still in Phase 2 to the losing branch 3_L1; losing-branch teams never hold a top-30 slot.
 > - 2026-10-13 sparrow7559 — Phase 3 shift ranks only Phase 2 finishers before the top-30 cut, so lower-ranked finishers take the slots of unfinished leaders.
@@ -31,7 +33,17 @@
 ## How it works
 
 Phase membership comes from the bundled story files, rather than guessing ID
-prefixes. Phase 1 ends at 55. Phase 2 completion checkpoints are 2_519a, 2_520c, 2_520d and 2_521b; 2_4n is now an intermediate node. The next phase requires
+prefixes. Phase 1 ends at 55. Phase 2's only terminal node (empty `nextID` in
+`storyphase2new.json`) is `2_520a`; `phaseEndingIds()` also always counts the
+static `PHASES[1].endNode` (also `2_520a`), so it keeps counting as a Phase 2
+ending regardless of its own `nextID`. `2_520a.nextID` is `["3_1"]` — Phase 3's
+winning-branch start — instead of empty, so the story graph's own shape
+matches "every Phase 2 finisher goes to the Phase 3 winning node." This is
+graph authoring only: reaching `2_520a` still records Phase 2 completion the
+same way, and `assertPhaseAccess` still blocks the actual walk onto `3_1`
+until an admin opens Phase 3 for that team (see **Phase shifts** below) —
+`2_520a.nextID` pointing somewhere doesn't grant access by itself. 2_4n is now
+an intermediate node. The next phase requires
 installed content, an admin-selected team, and an opened phase. Phase 1 defaults
 open for all registrations. Phase 2 defaults closed; all selections default false.
 
@@ -66,9 +78,9 @@ the existing event pause. Later requests are blocked.
 
 ## Phase 3 and verification
 
-Phase 2 → Phase 3 splits every team in Phase 2 into two cohorts. The top 30 among teams that finished Phase 2 — ordered by points descending, registration ascending, then account ID ascending for ties — move to 3_1. A finisher is a team at a terminal Phase 2 checkpoint or already on the main Phase 3 story (nodes reachable from 3_1). The server filters to finishers first and then takes the top 30, so a finisher ranked 31st globally gets in when a team above it hasn't finished. Teams already on the main Phase 3 story keep their slots, so reopening Phase 3 does not admit a further 30. Every other team still anywhere in Phase 2 — unfinished, or a finisher below the cut — moves to the losing branch 3_L1 (3_L1 to 3_L9), which never holds a top-30 slot. Teams in Phase 1 or already in Phase 3 are not moved. A confirmed shift opens Phase 3 and grants phaseAccess.3 to both cohorts; it records missing Phase 2 completion timestamps for the top-30 cohort only. Scores, inventory, minigame records and sessions are preserved.
+Phase 2 → Phase 3 moves every team that finished Phase 2 to the winning node 3_1. A finisher is a team at a terminal Phase 2 checkpoint or already on the main Phase 3 story (nodes reachable from 3_1); there is no rank cutoff and no losing branch. Teams already on the main Phase 3 story keep their slots, so reopening Phase 3 does not re-admit them. Teams in Phase 1, or still mid-Phase-2 without reaching an ending, are not moved. A confirmed shift opens Phase 3 and grants phaseAccess.3 to the cohort; it records missing Phase 2 completion timestamps for teams that didn't already have one. Scores, inventory, minigame records and sessions are preserved.
 
-Rankings are recomputed at confirmation, so the preview (`phase3Shift.ready` and `phase3Shift.losing`) can change as scores change. Each top-30 update compares checkpoint, points, registration date and selection revision; concurrent changes are skipped. A skipped qualifier stays in Phase 2 for review rather than being sent down the losing branch. The losing cohort moves after the qualifiers, in batches of up to 200 that each compare checkpoint and selection revision and get their own `phase.shift-batch` audit. The parent audit records the top-30 finisher snapshot, moved/skipped teams, losing-branch totals, admin email, destination and totals. Pause or global-revision changes interrupt the loop. Individual updates are atomic; the cohort is not a transaction. No eligible teams is a harmless no-op: the phase still opens with changed:0; stale confirmations return 409. Both shifts reject while all-phase testing mode is active or the event is paused.
+Rankings are recomputed at confirmation, so the preview (`phase3Shift.ready`) can change as scores/checkpoints change. Each update compares checkpoint, points, registration date and selection revision; concurrent changes are skipped rather than overwritten, and the skipped team stays in Phase 2 for review. The parent audit records the finisher snapshot, moved/skipped teams, admin email, destination and totals. Pause or global-revision changes interrupt the loop. Individual updates are atomic; the cohort is not a transaction. No eligible teams is a harmless no-op: the phase still opens with changed:0; stale confirmations return 409. Both shifts reject while all-phase testing mode is active or the event is paused.
 
 `node --test tests/phase-access.test.js` uses a separate temporary MongoDB and
 tests authentication, incomplete teams, selection/opening combinations, stale
@@ -85,7 +97,7 @@ For Phase 2, every user team currently anywhere in Phase 1 — not only those at
 
 The server processes ordered batches of up to 200 current qualifiers, bounded by the highest existing team ID captured at shift start. It has no 1,000-team ceiling. Each team update compares its own captured checkpoint (wherever in Phase 1 it was read from) and selection revision; changes are skipped rather than overwritten. Each batch audit records before checkpoints and changed/skipped team IDs. A parent audit records totals, direction and the authenticated admin email. Global settings are checked between batches; intervening changes stop the shift and return interrupted=true. Updates are individually atomic, not an all-or-nothing transaction; a process/database failure can leave partial work with pending/failed audits. In-flight team updates may finish before a global gate change is observed; later player requests obey the latest gate.
 
-Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 moves the top 30 Phase 2 finishers to 3_1 and every other team still in Phase 2 to the losing branch 3_L1, as described under **Phase 3 and verification** above. Coverage in `tests/phase3-shift.test.js` verifies finisher-only ranking, backfill past global rank 30, exact cutoff ties, losing-branch routing for unfinished and below-cut teams, branch endings, no rewind, guards, email audit, preserved team data and real gameplay admission on both branches.
+Points, inventory and sessions are preserved. The player access poll reloads a changed saved checkpoint. Phase 2 → Phase 3 moves every Phase 2 finisher to the winning node 3_1, as described under **Phase 3 and verification** above. Coverage in `tests/phase3-shift.test.js` verifies finisher-only admission, branch endings, no rewind, guards, email audit, preserved team data and real gameplay admission on the winning branch.
 
 The manual Phase 1 Continue path (55_phase2_bridge before 2_1001) still exists in the story graph, but mutual exclusivity makes it effectively unreachable in normal play: Phase 1 closes in the same action that opens Phase 2, so there is no longer a window where a team can be mid-Phase-1 with Phase 2 already open. Any team still in Phase 1 at that moment is swept directly to 2_1001 by the shift instead.
 
@@ -103,6 +115,6 @@ For a direct Atlas change, edit collection `gamecontrols`, document `_id: "globa
 
 `node --test tests/phase-testing.test.js` covers admin-only writes, validation, stale revisions, email audits, all phase reads, Phase 2 → Phase 3 advancement, Phase 3 scoring, new registrations, unchanged team records, normal restoration, direct database changes and retained pause/blacklist restrictions.
 
-Phase cards use `/api/admin/phases` fields `inProgress` and `atEnding`. Both count regular teams by their current checkpoint in the bundled phase graph. `inProgress` excludes terminal checkpoints; `atEnding` includes all valid endings for that phase (55 for Phase 1, each branch ending for Phases 2 and 3). Stored completion timestamps and teams now in a later phase do not count as currently at the ending. Unknown checkpoints and staff are excluded. `finished` and `teamsHere` retain their existing meaning. `waiting` on the Phase 2 card now previews the Phase 1 → 2 shift's full cohort (every team currently anywhere in Phase 1), not just those at node 55; `waiting` on the Phase 3 card is unchanged (teams at Phase 2's ending — the top 30 among finishers is previewed separately via `phase3Shift.ready`, and the teams bound for the losing branch via `phase3Shift.losing`). Counts refresh with the existing ten-second poll and dashboard Refresh button.
+Phase cards use `/api/admin/phases` fields `inProgress` and `atEnding`. Both count regular teams by their current checkpoint in the bundled phase graph. `inProgress` excludes terminal checkpoints; `atEnding` includes all valid endings for that phase (55 for Phase 1, each branch ending for Phases 2 and 3). Stored completion timestamps and teams now in a later phase do not count as currently at the ending. Unknown checkpoints and staff are excluded. `finished` and `teamsHere` retain their existing meaning. `waiting` on the Phase 2 card now previews the Phase 1 → 2 shift's full cohort (every team currently anywhere in Phase 1), not just those at node 55; `waiting` on the Phase 3 card is unchanged (teams at Phase 2's ending — every finisher is previewed separately via `phase3Shift.ready`). Counts refresh with the existing ten-second poll and dashboard Refresh button.
 
-A previous Phase 2 completion timestamp alone never qualifies a team for the Phase 3 shift: its current checkpoint must be one of Phase 2’s valid terminal nodes. Reaching a terminal checkpoint establishes completion; missing legacy timestamps are recorded during the shift. Only two team-eligibility conditions are evaluated on the server: current Phase 2 ending and global scoreboard rank 1–30. No separate completion timestamp, minimum score, minigame-win count or prior phase-selection flag is required.
+A previous Phase 2 completion timestamp alone never qualifies a team for the Phase 3 shift: its current checkpoint must be one of Phase 2’s valid terminal nodes (or already on the main Phase 3 story). Reaching a terminal checkpoint establishes completion; missing legacy timestamps are recorded during the shift. The only team-eligibility condition evaluated on the server is the current Phase 2 ending. No separate completion timestamp, minimum score, minigame-win count, scoreboard rank or prior phase-selection flag is required.
