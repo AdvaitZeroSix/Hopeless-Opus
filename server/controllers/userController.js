@@ -7,11 +7,6 @@ import crypto from "crypto";
 import { sendPasswordResetEmail } from "../utils/email.js";
 import { isBlocked, loginMember } from "../services/accountAccess.js";
 import publicUser from "../utils/publicUser.js";
-import teamIdAllowlist from "../data/teamID_check.json" with { type: "json" };
-
-const ALLOWED_TEAM_IDS = new Set(
-    teamIdAllowlist.teamID_check.map((id) => id.toUpperCase())
-);
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -19,20 +14,42 @@ if (!JWT_SECRET) {
 }
 const isProduction = process.env.NODE_ENV === "production";
 const generateSessionId = () => `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 10)}`;
+const generateCode = (digits) => crypto.randomInt(0, 10 ** digits).toString().padStart(digits, "0");
+
+async function generateUniqueTeamId() {
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const candidate = `TEAM${generateCode(5)}`;
+        if (!(await User.exists({ teamId: candidate }))) return candidate;
+    }
+    throw new Error("Could not generate a unique Team ID");
+}
+
+// Not called from registerUser/updateUser — delegateId is disconnected from
+// registration and dedupe (redundant with email/teamId). Kept for reuse if
+// delegate IDs are reintroduced.
+async function generateUniqueDelegateId() {
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const candidate = `DEL-${generateCode(6)}`;
+        const exists = await User.exists({
+            $or: [{ "teamLeader.delegateId": candidate }, { "player2.delegateId": candidate }],
+        });
+        if (!exists) return candidate;
+    }
+    throw new Error("Could not generate a unique Delegate ID");
+}
 
 // ---------------- Register User (Team) ----------------
 async function registerUser(req, res) {
     try {
-        let { teamId, teamLeader, player2, password } = req.body || {};
+        let { teamLeader, player2, password } = req.body || {};
 
         // Support case variations from different forms
-        teamId = teamId || req.body?.TeamID;
         teamLeader = teamLeader || req.body?.TeamLeader;
 
         // 1. Validate required base fields
-        if (!teamId || !teamLeader || !password) {
+        if (!teamLeader || !password) {
             return res.status(400).json({
-                message: "Team ID, Team Leader details, and password are required",
+                message: "Team Leader details and password are required",
             });
         }
 
@@ -40,13 +57,10 @@ async function registerUser(req, res) {
         const leaderName = teamLeader.name || teamLeader.Name;
         const leaderEmail = teamLeader.email || teamLeader.Email || teamLeader.EmailID;
         const leaderPhone = teamLeader.phone || teamLeader.Phone;
-        const leaderRegNo = teamLeader.registrationNumber || teamLeader.RegistrationNumber || teamLeader.registrationNo;
-        const leaderInstitute = teamLeader.institute || teamLeader.Institute;
-        const leaderDelegateId = teamLeader.delegateId || teamLeader.DelegateId || teamLeader.DelegateID;
 
-        if (!leaderName || !leaderEmail || !leaderPhone || !leaderRegNo || !leaderInstitute || !leaderDelegateId) {
+        if (!leaderName || !leaderEmail || !leaderPhone) {
             return res.status(400).json({
-                message: "All Team Leader fields (name, email, phone, registration number, institute, delegate ID) are required",
+                message: "All Team Leader fields (name, email, phone) are required",
             });
         }
 
@@ -54,39 +68,22 @@ async function registerUser(req, res) {
             name: String(leaderName).trim(),
             email: String(leaderEmail).trim().toLowerCase(),
             phone: String(leaderPhone).trim(),
-            registrationNumber: String(leaderRegNo).trim(),
-            institute: String(leaderInstitute).trim(),
-            delegateId: String(leaderDelegateId).trim(),
         };
 
-        const cleanTeamId = String(teamId).trim();
+        // 2b. Team ID is generated server-side, never trusted from the client
+        const cleanTeamId = await generateUniqueTeamId();
 
-        // 2b. Team ID must be on the pre-approved list (case-insensitive)
-        if (!ALLOWED_TEAM_IDS.has(cleanTeamId.toUpperCase())) {
-            return res.status(400).json({
-                message: "Registration failed: contact the admin",
-            });
-        }
-
-        // 3. Check for existing Team ID
-        const existingTeam = await User.findOne({ teamId: cleanTeamId });
-        if (existingTeam) {
-            return res.status(400).json({ message: "Team ID is already registered" });
-        }
-
-        // 4. Check if Team Leader email or delegate ID is already taken
+        // 4. Check if Team Leader email is already taken
         const existingLeader = await User.findOne({
             $or: [
                 { "teamLeader.email": normalizedLeader.email },
                 { "player2.email": normalizedLeader.email },
-                { "teamLeader.delegateId": normalizedLeader.delegateId },
-                { "player2.delegateId": normalizedLeader.delegateId },
             ],
         });
 
         if (existingLeader) {
             return res.status(400).json({
-                message: "Team Leader email or Delegate ID is already registered",
+                message: "Team Leader email is already registered",
             });
         }
 
@@ -98,17 +95,11 @@ async function registerUser(req, res) {
             const p2Name = player2.name || player2.Name;
             const p2Email = player2.email || player2.Email || player2.EmailID;
             const p2Phone = player2.phone || player2.Phone;
-            const p2RegNo = player2.registrationNumber || player2.RegistrationNumber;
-            const p2Institute = player2.institute || player2.Institute;
-            const p2DelegateId = player2.delegateId || player2.DelegateId || player2.DelegateID;
 
             const normalizedP2 = {
                 name: p2Name ? String(p2Name).trim() : undefined,
                 email: p2Email ? String(p2Email).trim().toLowerCase() : undefined,
                 phone: p2Phone ? String(p2Phone).trim() : undefined,
-                registrationNumber: p2RegNo ? String(p2RegNo).trim() : undefined,
-                institute: p2Institute ? String(p2Institute).trim() : undefined,
-                delegateId: p2DelegateId ? String(p2DelegateId).trim() : undefined,
             };
 
             // Remove undefined fields so MongoDB sparse unique indexes are not polluted
@@ -118,40 +109,30 @@ async function registerUser(req, res) {
 
             // A partial player 2 without an email could never log in and is
             // hidden from the admin directory, which lists members by email.
-            if (!normalizedP2.name || !normalizedP2.email || !normalizedP2.registrationNumber) {
+            if (!normalizedP2.name || !normalizedP2.email) {
                 return res.status(400).json({
-                    message: "Player 2 name, email, and registration number are required when adding a second player",
+                    message: "Player 2 name and email are required when adding a second player",
                 });
             }
 
             // Disallow player 2 duplicating team leader credentials
-            if (
-                (normalizedP2.email && normalizedP2.email === normalizedLeader.email) ||
-                (normalizedP2.delegateId && normalizedP2.delegateId === normalizedLeader.delegateId)
-            ) {
+            if (normalizedP2.email === normalizedLeader.email) {
                 return res.status(400).json({
-                    message: "Player 2 cannot have the same email or Delegate ID as Team Leader",
+                    message: "Player 2 cannot have the same email as Team Leader",
                 });
             }
 
-            // Check if player 2 email or delegate ID is already taken by another team
-            const p2DuplicateConditions = [];
-            if (normalizedP2.email) {
-                p2DuplicateConditions.push({ "teamLeader.email": normalizedP2.email });
-                p2DuplicateConditions.push({ "player2.email": normalizedP2.email });
-            }
-            if (normalizedP2.delegateId) {
-                p2DuplicateConditions.push({ "teamLeader.delegateId": normalizedP2.delegateId });
-                p2DuplicateConditions.push({ "player2.delegateId": normalizedP2.delegateId });
-            }
+            // Check if player 2 email is already taken by another team
+            const p2DuplicateConditions = [
+                { "teamLeader.email": normalizedP2.email },
+                { "player2.email": normalizedP2.email },
+            ];
 
-            if (p2DuplicateConditions.length > 0) {
-                const existingP2 = await User.findOne({ $or: p2DuplicateConditions });
-                if (existingP2) {
-                    return res.status(400).json({
-                        message: "Player 2 email or Delegate ID is already registered",
-                    });
-                }
+            const existingP2 = await User.findOne({ $or: p2DuplicateConditions });
+            if (existingP2) {
+                return res.status(400).json({
+                    message: "Player 2 email is already registered",
+                });
             }
 
             finalPlayer2 = normalizedP2;

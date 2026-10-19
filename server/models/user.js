@@ -17,10 +17,14 @@ const UserSchema = new Schema({
   },
 
   teamLeader: {
+    // Was required for the original event-gated signup (pre-approved delegate
+    // list). Open/world registration no longer collects or generates it, so
+    // it's optional here; sparse keeps the unique index valid for teams with
+    // no value.
     delegateId: {
       type: String,
-      required: true,
       unique: true,
+      sparse: true,
     },
     name: {
       type: String,
@@ -28,7 +32,6 @@ const UserSchema = new Schema({
     },
     registrationNumber: {
       type: String,
-      required: true,
     },
     phone: {
       type: String,
@@ -36,7 +39,6 @@ const UserSchema = new Schema({
     },
     institute: {
       type: String,
-      required: true,
     },
     email: {
       type: String,

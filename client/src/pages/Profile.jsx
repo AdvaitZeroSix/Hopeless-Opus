@@ -223,8 +223,8 @@ export default function Profile() {
                       value={teamLeader.email || ""}
                     />
                     <Field
-                      label="Registration Id"
-                      value={teamLeader.registrationNumber || ""}
+                      label="Delegate ID"
+                      value={teamLeader.delegateId || ""}
                     />
                     <Field
                       label="Phone No"

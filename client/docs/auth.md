@@ -1,7 +1,7 @@
 # Authentication Pages — Feature Guide
 
 > **Author**: Sasha Makam ([sashamakam](https://github.com/sashamakam))
-> **Date modified**: 2026-10-07
+> **Date modified**: 2026-10-19
 > **Status**: Implemented
 > **Classification**: client feature guide
 > **Summary**: Documents the responsive login, signup, and password-recovery interface, and how the session token is kept alive.
@@ -13,6 +13,7 @@
 > - Related docs: [Client overview](./client-overview.md)
 >
 > **Change log:**
+> - 2026-10-19 sparrow7559 — open registration: Team ID and delegate ID are now generated server-side; registration number and institute are no longer collected.
 > - 2026-10-07 sashamakam — unified overview actions, emailed shared passwords, team deletion and checkpoint editing.
 > - 2026-10-06 sashamakam — admin landing and mandatory shared-password change.
 > - 2026-10-05 sparrow7559 — documented the session: Bearer token on every request, refresh-and-retry on 401, redirect to `/login` when the refresh fails (replaces the 5-minute `tokenRefresh.js` timer)
@@ -46,13 +47,15 @@ signup link, and forgot-password link are keyboard accessible.
 
 ### Signup
 
-`/signup` and `/register` open the registration state. The form collects a team
-ID; the team leader's name, email, phone, registration number, institute, and
-delegate ID; and the team's password and password confirmation. A **Solo /
-Team of two** switch (default: Team of two) shows the second player's details;
-a solo team sends no `player2`. When `player2` is sent, the server requires its
-name, email, and registration number. Required fields use native browser
-validation, and the passwords must match before the page displays `Signed up!`.
+`/signup` and `/register` open the registration state. The form collects the
+team leader's name, email, and phone; and the team's password and password
+confirmation. A **Solo / Team of two** switch (default: Team of two) shows the
+second player's details; a solo team sends no `player2`. When `player2` is
+sent, the server requires its name and email. Required fields use native
+browser validation, and the passwords must match before the page displays
+`Signed up!` along with the server-generated Team ID (pattern `TEAMxxxxx`),
+which the team needs to log in. The server also generates a unique delegate ID
+per team member; registration number and institute are no longer collected.
 
 The login page links to `/register` using the label **Register here**. The
 registration page links back to `/login` using **Sign in**.

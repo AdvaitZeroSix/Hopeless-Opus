@@ -1,7 +1,7 @@
 # User Model
 
 > **Author**: sparrow7559
-> **Date modified**: 2026-10-12
+> **Date modified**: 2026-10-19
 > **Status**: Implemented (auth, progress and moderation)
 > **Classification**: backend data model reference
 > **Summary**: One document per competing **team** (one or two players). Holds
@@ -15,6 +15,7 @@
 > - Related model: [Story](./story.md) (`currentStoryId` → `Story.storyID`)
 >
 > **Change log:**
+> - 2026-10-19 sparrow7559 — open registration: `teamId` and `delegateId` are now server-generated instead of client-supplied/pre-approved; `registrationNumber`/`institute` are optional and no longer collected.
 > - 2026-10-12 sashamakam — align Phase 2 ending references with the latest staging graph.
 > - 2026-10-10 sashamakam — integrate updated staging story endings, Phase 3 graph and minigame scoring while retaining admin access gates.
 > - 2026-10-08 sashamakam — add manual phase release, per-team qualification and saved phase-ending gates.
@@ -40,7 +41,7 @@ option is set, so there are no `createdAt` / `updatedAt` fields.
 
 | Field | Type | Required | Unique | Default | Notes |
 |---|---|---|---|---|---|
-| `teamId` | String | yes | yes | — | Stable team identifier |
+| `teamId` | String | yes | yes | — | Stable team identifier. **Server-generated** on registration (`TEAMxxxxx`, 5 random digits) — never accepted from a request body |
 | `teamLeader` | subdocument | yes (fields) | — | — | See 2.1 |
 | `player2` | subdocument | no | — | — | See 2.2 — all fields optional |
 | `password` | String | yes | — | — | **bcrypt hash** (cost 10), never plaintext — see 3.1 |
@@ -61,28 +62,31 @@ option is set, so there are no `createdAt` / `updatedAt` fields.
 
 ### 2.1 `teamLeader` subdocument
 
-All fields **required**.
+`name`, `phone`, and `email` are required; `registrationNumber` and
+`institute` are optional and no longer collected at registration.
 
 | Field | Type | Unique | Notes |
 |---|---|---|---|
-| `delegateId` | String | yes | Event delegate ID of the leader |
+| `delegateId` | String | yes | **Server-generated** (`DEL-xxxxxx`, 6 random digits) — never accepted from a request body |
 | `name` | String | — | |
-| `registrationNumber` | String | — | |
+| `registrationNumber` | String | — | optional, unused by open registration |
 | `phone` | String | — | |
-| `institute` | String | — | |
+| `institute` | String | — | optional, unused by open registration |
 | `email` | String | yes | Login identifier for the team |
 
 ### 2.2 `player2` subdocument
 
-All fields **optional** (a team may have one player).
+All fields **optional** (a team may have one player). When a second player is
+registered, only `name`, `email`, and `phone` are collected; `delegateId` is
+server-generated the same way as the leader's.
 
 | Field | Type | Unique | Notes |
 |---|---|---|---|
-| `delegateId` | String | yes, `sparse` | `sparse` so multiple one-player teams (no `player2.delegateId`) don't collide |
+| `delegateId` | String | yes, `sparse` | **Server-generated**; `sparse` so multiple one-player teams (no `player2.delegateId`) don't collide |
 | `name` | String | — | |
-| `registrationNumber` | String | — | |
+| `registrationNumber` | String | — | optional, unused by open registration |
 | `phone` | String | — | |
-| `institute` | String | — | |
+| `institute` | String | — | optional, unused by open registration |
 | `email` | String | yes, `sparse` | |
 
 ## 3. Rules and gotchas
