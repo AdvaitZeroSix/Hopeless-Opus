@@ -80,35 +80,23 @@ function errorMessage(error) {
 // Register a new team
 export async function register(formData) {
   const payload = {
-    teamId: formData.teamId,
     password: formData.password,
     teamLeader: {
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
-      registrationNumber: formData.registrationNumber,
-      institute: formData.institute,
-      delegateId: formData.delegateId,
     },
   };
 
   // Only add player2 if at least one field is filled
   const hasPlayer2Data =
-    formData.playerTwoName ||
-    formData.playerTwoEmail ||
-    formData.playerTwoPhone ||
-    formData.playerTwoRegistrationNumber ||
-    formData.playerTwoInstitute ||
-    formData.playerTwoDelegateId;
+    formData.playerTwoName || formData.playerTwoEmail || formData.playerTwoPhone;
 
   if (hasPlayer2Data) {
     payload.player2 = {
       name: formData.playerTwoName,
       email: formData.playerTwoEmail,
       phone: formData.playerTwoPhone,
-      registrationNumber: formData.playerTwoRegistrationNumber,
-      institute: formData.playerTwoInstitute,
-      delegateId: formData.playerTwoDelegateId,
     };
   }
 

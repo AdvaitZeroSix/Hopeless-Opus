@@ -6,19 +6,12 @@ import backgroundVideo from '../assets/homefinal.mp4'
 
 
 const initialForm = {
-  teamId: '',
   name: '',
   email: '',
   phone: '',
-  registrationNumber: '',
-  institute: '',
-  delegateId: '',
   playerTwoName: '',
   playerTwoEmail: '',
   playerTwoPhone: '',
-  playerTwoRegistrationNumber: '',
-  playerTwoInstitute: '',
-  playerTwoDelegateId: '',
   otp: '',
   password: '',
   confirmPassword: '',
@@ -171,6 +164,7 @@ function AuthPage({ initialMode = 'login' }) {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
   const [isComplete, setIsComplete] = useState(false)
+  const [registeredTeamId, setRegisteredTeamId] = useState('')
   const [hasPlayerTwo, setHasPlayerTwo] = useState(true)
 
   const isSignup = mode === 'signup'
@@ -251,7 +245,8 @@ function AuthPage({ initialMode = 'login' }) {
     try {
       if (isSignup) {
         // Keep typed player 2 details while toggling, but never send them for a solo team.
-        await register(hasPlayerTwo ? form : { ...form, ...emptyPlayerTwo })
+        const data = await register(hasPlayerTwo ? form : { ...form, ...emptyPlayerTwo })
+        setRegisteredTeamId(data?.user?.teamId || '')
         setIsComplete(true)
       } else {
         const data = await login(form.email, form.password)
@@ -284,8 +279,11 @@ function AuthPage({ initialMode = 'login' }) {
           <h1 className="mt-3 font-['Cinzel',Georgia,serif] text-[clamp(1.6rem,5vw,2.2rem)] font-bold tracking-[0.06em] text-[#f6e3c4] uppercase">
             Signed up!
           </h1>
-          <p className="mx-auto mt-3 mb-8 max-w-sm text-[#cfb08a]">
+          <p className="mx-auto mt-3 mb-2 max-w-sm text-[#cfb08a]">
             Welcome, {form.name}. Your team registration is ready.
+          </p>
+          <p className="mx-auto mb-8 max-w-sm text-[0.9rem] text-[#e8b65c]">
+            Your Team ID is <span className="font-bold">{registeredTeamId || '—'}</span> — save it, you'll need it to log in.
           </p>
           <button className={primaryButtonClassName} type="button" onClick={() => window.location.href = '/login'}>
             Go to login
@@ -340,17 +338,8 @@ function AuthPage({ initialMode = 'login' }) {
         <form className={isSignup ? 'grid gap-9' : 'grid gap-5'} onSubmit={handleSubmit}>
           {isSignup && (
             <>
-              <FormSection id="team-heading" title="Team">
+              <FormSection id="team-heading" title="Team" hint="Your Team ID will be generated automatically after you register.">
                 <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
-                  <AuthInput
-                    label="Team ID"
-                    name="teamId"
-                    value={form.teamId}
-                    onChange={updateField}
-                    placeholder="Enter your Team ID"
-                    autoComplete="off"
-                    required
-                  />
                   <fieldset className="m-0 min-w-0 border-0 p-0">
                     <legend className="mb-1.5 p-0 text-[0.72rem] font-bold tracking-[0.08em] text-[#dcc09a] uppercase">
                       Players
@@ -413,33 +402,6 @@ function AuthPage({ initialMode = 'login' }) {
                       inputMode="tel"
                       required
                     />
-                    <AuthInput
-                      label="Registration Number"
-                      name="registrationNumber"
-                      value={form.registrationNumber}
-                      onChange={updateField}
-                      placeholder="Enter your registration number"
-                      autoComplete="off"
-                      required
-                    />
-                    <AuthInput
-                      label="Institute"
-                      name="institute"
-                      value={form.institute}
-                      onChange={updateField}
-                      placeholder="Enter your institute"
-                      autoComplete="organization"
-                      required
-                    />
-                    <AuthInput
-                      label="Delegate ID"
-                      name="delegateId"
-                      value={form.delegateId}
-                      onChange={updateField}
-                      placeholder="Enter your delegate ID"
-                      autoComplete="off"
-                      required
-                    />
                   </div>
                 </FormSection>
 
@@ -472,33 +434,6 @@ function AuthPage({ initialMode = 'login' }) {
                       placeholder="Enter player 2's phone"
                       type="tel"
                       inputMode="tel"
-                      autoComplete="off"
-                      optional
-                    />
-                    <AuthInput
-                      label="Registration Number"
-                      name="playerTwoRegistrationNumber"
-                      value={form.playerTwoRegistrationNumber}
-                      onChange={updateField}
-                      placeholder="Enter player 2's registration number"
-                      autoComplete="off"
-                      required
-                    />
-                    <AuthInput
-                      label="Institute"
-                      name="playerTwoInstitute"
-                      value={form.playerTwoInstitute}
-                      onChange={updateField}
-                      placeholder="Enter player 2's institute"
-                      autoComplete="off"
-                      optional
-                    />
-                    <AuthInput
-                      label="Delegate ID"
-                      name="playerTwoDelegateId"
-                      value={form.playerTwoDelegateId}
-                      onChange={updateField}
-                      placeholder="Enter player 2's delegate ID"
                       autoComplete="off"
                       optional
                     />
